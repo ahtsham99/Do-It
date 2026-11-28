@@ -5,6 +5,7 @@ import ar from './locales/ar';
 import de from './locales/de';
 import es from './locales/es';
 import fr from './locales/fr';
+import hi from './locales/hi';
 import id from './locales/id';
 import it from './locales/it';
 import ja from './locales/ja';
@@ -25,6 +26,7 @@ export const LANGUAGES = [
   { code: 'en', name: 'English', rtl: false },
   { code: 'ar', name: 'العربية', rtl: true },
   { code: 'ur', name: 'اردو', rtl: true },
+  { code: 'hi', name: 'हिन्दी', rtl: false },
   { code: 'es', name: 'Español', rtl: false },
   { code: 'fr', name: 'Français', rtl: false },
   { code: 'de', name: 'Deutsch', rtl: false },
@@ -40,7 +42,7 @@ export const LANGUAGES = [
 ] as const;
 export type LanguageCode = (typeof LANGUAGES)[number]['code'];
 
-const DICTS: Partial<Record<LanguageCode, Dictionary>> = { ar, ur, es, fr, de, it, tr, id, ms, ru, ja, ko, 'zh-Hans': zhHans, 'zh-Hant': zhHant };
+const DICTS: Partial<Record<LanguageCode, Dictionary>> = { ar, ur, hi, es, fr, de, it, tr, id, ms, ru, ja, ko, 'zh-Hans': zhHans, 'zh-Hant': zhHant };
 
 /** Regional versions: same dictionary, local spelling, words, money and date order. */
 type Variant = { id: string; lang: LanguageCode; name: string; english: string; fix?: (s: string) => string };
@@ -79,6 +81,7 @@ export const VARIANTS: Variant[] = [
   { id: 'en-SG', lang: 'en', name: 'English (Singapore)', english: 'English (Singapore)', fix: spell(false, 'S$') },
   { id: 'ar', lang: 'ar', name: 'العربية', english: 'Arabic' },
   { id: 'ur', lang: 'ur', name: 'اردو', english: 'Urdu' },
+  { id: 'hi-IN', lang: 'hi', name: 'हिन्दी', english: 'Hindi' },
   { id: 'es-ES', lang: 'es', name: 'Español (España)', english: 'Spanish (Spain)' },
   { id: 'es-MX', lang: 'es', name: 'Español (México)', english: 'Spanish (Mexico)', fix: latam },
   { id: 'es-US', lang: 'es', name: 'Español (Estados Unidos)', english: 'Spanish (United States)', fix: latam },
