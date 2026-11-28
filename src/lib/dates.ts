@@ -1,4 +1,4 @@
-import { currentLanguage, locale, t } from '@/lib/i18n';
+import { currentLanguage, currentVariant, locale, t } from '@/lib/i18n';
 /**
  * Date helpers. All "day" values in the app are local calendar days stored as
  * ISO-like keys `YYYY-MM-DD` so they are timezone-safe and easy to sync later.
@@ -128,7 +128,10 @@ export function formatDay(key: DayKey, opts: { relative?: boolean; long?: boolea
   const year = d.getFullYear() === fromKey(today).getFullYear() ? {} : { year: 'numeric' as const };
   if (currentLanguage() === 'en') {
     const month = fmt(d, { month: 'long' });
-    const base = long ? `${fmt(d, { weekday: 'long' })}, ${d.getDate()} ${month}` : `${fmt(d, { weekday: 'short' })} ${d.getDate()} ${month.slice(0, 3)}`;
+    // US and Canada put the month first: "Saturday, November 28".
+    const monthFirst = currentVariant() === 'en-US' || currentVariant() === 'en-CA';
+    const dm = (m: string) => (monthFirst ? `${m} ${d.getDate()}` : `${d.getDate()} ${m}`);
+    const base = long ? `${fmt(d, { weekday: 'long' })}, ${dm(month)}` : `${fmt(d, { weekday: 'short' })}${monthFirst ? ',' : ''} ${dm(month.slice(0, 3))}`;
     return year.year ? `${base} ${d.getFullYear()}` : base;
   }
   return fmt(d, long ? { weekday: 'long', day: 'numeric', month: 'long', ...year } : { weekday: 'short', day: 'numeric', month: 'short', ...year });

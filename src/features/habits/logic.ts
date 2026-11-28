@@ -113,7 +113,8 @@ export function consistency(habits: Habit[], days: number, today: DayKey = today
   const max = Math.max(1, habits.length);
   return {
     expected,
-    kept: Math.min(kept, Math.max(expected, kept)),
+    // Extra check-ins don't count past what was expected ("74 of 73" reads wrong).
+    kept: Math.min(kept, expected),
     pct: expected ? Math.min(100, Math.round((kept / expected) * 100)) : 0,
     series: perDay.map((n) => Math.min(1, n / max)),
     start,

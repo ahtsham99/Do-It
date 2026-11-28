@@ -59,7 +59,7 @@ export function IconPicker({
                     actions: [{ label: t('Sounds good'), onPress: () => {} }],
                   })
             }
-            accessibilityLabel={unlocked ? i : `${i}, premium`}
+            accessibilityLabel={unlocked ? i : t('{i}, premium', { i })}
             accessibilityState={{ selected: sel }}
             style={[styles.cell, { backgroundColor: c.surfaceAlt, borderColor: sel ? color : 'transparent', opacity: unlocked ? 1 : 0.55 }]}>
             <Glyph value={i} size={22} color={c.textMuted} />

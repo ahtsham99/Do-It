@@ -30,8 +30,8 @@ export function ConsistencyCard({ habits }: { habits: Habit[] }) {
           {t('Habits / Consistency')}
         </Text>
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
-        <View>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: space.sm }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
             <Text style={{ fontFamily: SERIF, fontSize: 52, lineHeight: 56 }}>{data.pct}</Text>
             <Text tone="muted">%</Text>

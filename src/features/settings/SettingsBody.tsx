@@ -8,7 +8,7 @@ import { pick } from '@/features/nudges/messages';
 import { PERSONAS } from '@/features/onboarding/suggestions';
 import { Avatar } from '@/features/profile/Avatar';
 import { APP_VERSION } from '@/lib/appInfo';
-import { t, LANGUAGES, deviceLanguage, tk } from '@/lib/i18n';
+import { t, deviceVariant, variantName, tk } from '@/lib/i18n';
 import { requestNotificationPermission, supportsLocalNotifications } from '@/lib/notifications';
 import { PREMIUM_AVAILABLE, useEntitlements } from '@/lib/premium';
 import { updateSettings } from '@/store/actions/settings';
@@ -77,11 +77,11 @@ export function SettingsBody() {
                   accessibilityRole="radio"
                   accessibilityState={{ selected: on }}
                   accessibilityLabel={t('{label} app colour', { label: t(n.label) })}
-                  style={{ alignItems: 'center', gap: 6 }}>
+                  style={styles.swatchItem}>
                   <View style={[styles.swatch, { borderColor: on ? c.text : 'transparent' }]}>
                     <GradientSwatch from={n.swatch[0]} to={n.swatch[1]} id={k} />
                   </View>
-                  <Text variant="small" tone={on ? 'default' : 'muted'} style={{ fontSize: 12, fontWeight: on ? '600' : '400' }}>
+                  <Text variant="small" tone={on ? 'default' : 'muted'} numberOfLines={2} style={[styles.swatchName, { fontWeight: on ? '600' : '400' }]}>
                     {t(n.label)}
                   </Text>
                 </Press>
@@ -93,7 +93,7 @@ export function SettingsBody() {
               accessibilityRole="radio"
               accessibilityState={{ selected: s.nightColor === 'custom' }}
               accessibilityLabel={t('Custom app colour')}
-              style={{ alignItems: 'center', gap: 6 }}>
+              style={styles.swatchItem}>
               <View style={[styles.swatch, { borderColor: s.nightColor === 'custom' ? c.text : 'transparent' }]}>
                 {s.nightColor === 'custom' ? (
                   <GradientSwatch from={customColor(s.customColor).swatch[0]} to={customColor(s.customColor).swatch[1]} id="custom" />
@@ -101,7 +101,7 @@ export function SettingsBody() {
                   <RainbowSwatch />
                 )}
               </View>
-              <Text variant="small" tone={s.nightColor === 'custom' ? 'default' : 'muted'} style={{ fontSize: 12, fontWeight: s.nightColor === 'custom' ? '600' : '400' }}>
+              <Text variant="small" tone={s.nightColor === 'custom' ? 'default' : 'muted'} numberOfLines={2} style={[styles.swatchName, { fontWeight: s.nightColor === 'custom' ? '600' : '400' }]}>
                 {t('Custom')}
               </Text>
             </Press>
@@ -140,7 +140,7 @@ export function SettingsBody() {
       <Card style={{ gap: space.md }}>
         <Text style={styles.label}>{t('Nudges')}</Text>
         <Text tone="muted" style={{ lineHeight: 23 }}>
-          How firmly should the app remind you? “{pick('overdue', s.tone, 'preview')}”
+          {t('How firmly should we remind you?')} “{pick('overdue', s.tone, 'preview')}”
         </Text>
         {TONES.map((tone) => {
           const on = s.tone === tone.value;
@@ -209,20 +209,8 @@ export function SettingsBody() {
         <ListRow
           label={t('Language')}
           last
-          right={
-            <Text tone="muted">
-              {s.language === 'system' ? `${t('Automatic')} · ${LANGUAGES.find((l) => l.code === deviceLanguage())?.name}` : LANGUAGES.find((l) => l.code === s.language)?.name}
-            </Text>
-          }
-          onPress={() =>
-            showDialog({
-              title: t('Language'),
-              actions: [
-                { label: `${t('Automatic')} (${LANGUAGES.find((l) => l.code === deviceLanguage())?.name})`, onPress: () => updateSettings({ language: 'system' }) },
-                ...LANGUAGES.map((l) => ({ label: l.name, onPress: () => updateSettings({ language: l.code }) })),
-              ],
-            })
-          }
+          right={<Text tone="muted">{s.language === 'system' ? `${t('Automatic')} · ${deviceVariant().name}` : variantName(s.language)}</Text>}
+          onPress={() => router.push('/language')}
         />
       </Card>
 
@@ -337,7 +325,7 @@ function Stepper({ value, min, max, step, onChange }: { value: number; min: numb
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
       <IconButton icon="remove" label={t('Less')} size={16} diameter={34} onPress={() => onChange(Math.max(min, value - step))} />
-      <Text style={{ minWidth: 52, textAlign: 'center' }}>{value} min</Text>
+      <Text style={{ minWidth: 52, textAlign: 'center' }}>{t('{m} min', { m: value })}</Text>
       <IconButton icon="add" label={t('More')} size={16} diameter={34} onPress={() => onChange(Math.min(max, value + step))} />
     </View>
   );
@@ -356,7 +344,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   radio: { width: 10, height: 10, borderRadius: 5 },
-  swatches: { flexDirection: 'row', justifyContent: 'space-between' },
+  swatches: { flexDirection: 'row', justifyContent: 'space-between', gap: 4 },
+  swatchItem: { flex: 1, minWidth: 0, alignItems: 'center', gap: 6 },
+  swatchName: { fontSize: 12, lineHeight: 15, textAlign: 'center' },
   swatch: { width: 44, height: 44, borderRadius: 14, borderWidth: 2, padding: 3 },
   bg: { flex: 1, height: 64, borderRadius: radius.md, borderWidth: 2, alignItems: 'center', justifyContent: 'center', gap: 6 },
   swatchInner: { flex: 1, borderRadius: 12, overflow: 'hidden' },

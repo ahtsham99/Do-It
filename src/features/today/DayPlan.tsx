@@ -116,7 +116,7 @@ function FreeGap({ minutes }: { minutes: number }) {
 function NowLine({ now, use24h }: { now: string; use24h: boolean }) {
   const { c } = useTheme();
   return (
-    <View style={styles.nowRow} accessibilityLabel={`Now, ${formatTime(now, use24h)}`}>
+    <View style={styles.nowRow} accessibilityLabel={t('Now, {time}', { time: formatTime(now, use24h) })}>
       <Text variant="small" color={c.accent} style={{ width: TIME_W, fontSize: 11, fontWeight: '700' }}>
         {t('NOW')}
       </Text>

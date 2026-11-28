@@ -6,14 +6,21 @@ import de from './locales/de';
 import es from './locales/es';
 import fr from './locales/fr';
 import id from './locales/id';
+import it from './locales/it';
+import ja from './locales/ja';
+import ko from './locales/ko';
 import ms from './locales/ms';
+import ru from './locales/ru';
 import tr from './locales/tr';
 import ur from './locales/ur';
+import zhHans from './locales/zh-Hans';
+import zhHant from './locales/zh-Hant';
 
 /** A translation: plain text, or plural forms (Intl.PluralRules categories). */
 export type Entry = string | Partial<Record<Intl.LDMLPluralRule, string>>;
 export type Dictionary = Record<string, Entry>;
 
+/** Base languages: one dictionary each. */
 export const LANGUAGES = [
   { code: 'en', name: 'English', rtl: false },
   { code: 'ar', name: 'العربية', rtl: true },
@@ -21,33 +28,116 @@ export const LANGUAGES = [
   { code: 'es', name: 'Español', rtl: false },
   { code: 'fr', name: 'Français', rtl: false },
   { code: 'de', name: 'Deutsch', rtl: false },
+  { code: 'it', name: 'Italiano', rtl: false },
   { code: 'tr', name: 'Türkçe', rtl: false },
   { code: 'id', name: 'Bahasa Indonesia', rtl: false },
   { code: 'ms', name: 'Bahasa Melayu', rtl: false },
+  { code: 'ru', name: 'Русский', rtl: false },
+  { code: 'ja', name: '日本語', rtl: false },
+  { code: 'ko', name: '한국어', rtl: false },
+  { code: 'zh-Hans', name: '简体中文', rtl: false },
+  { code: 'zh-Hant', name: '繁體中文', rtl: false },
 ] as const;
 export type LanguageCode = (typeof LANGUAGES)[number]['code'];
 
-const DICTS: Partial<Record<LanguageCode, Dictionary>> = { ar, ur, es, fr, de, tr, id, ms };
+const DICTS: Partial<Record<LanguageCode, Dictionary>> = { ar, ur, es, fr, de, it, tr, id, ms, ru, ja, ko, 'zh-Hans': zhHans, 'zh-Hant': zhHant };
 
+/** Regional versions: same dictionary, local spelling, words, money and date order. */
+type Variant = { id: string; lang: LanguageCode; name: string; english: string; fix?: (s: string) => string };
+
+// US and Canadian spelling; money and "mum" follow the region.
+const spell = (us: boolean, money: string, mum = 'mum') => (s: string) => {
+  let r = s.replace(/£/g, money).replace(/\bmum\b/g, mum);
+  if (us) {
+    r = r
+      .replace(/olour/g, 'olor')
+      .replace(/(custom|minim|organ|real|recogn|priorit|personal)is(e|ed|es|ing)\b/gi, '$1iz$2')
+      .replace(/\bpractise/g, 'practice')
+      .replace(/avourite/g, 'avorite')
+      .replace(/\bcentre/g, 'center')
+      .replace(/\buni\b/g, 'college');
+  }
+  return r;
+};
+// Latin American Spanish: celular instead of móvil, and curly quotes.
+const latam = (s: string) =>
+  s
+    .replace(/\bmóvil\b/g, 'celular')
+    .replace(/\bMóvil\b/g, 'Celular')
+    .replace(/^Vale$/, 'Está bien')
+    .replace(/«/g, '“')
+    .replace(/»/g, '”');
+// Swiss German has no ß.
+const swiss = (s: string) => s.replace(/ß/g, 'ss');
+
+export const VARIANTS: Variant[] = [
+  { id: 'en-GB', lang: 'en', name: 'English (UK)', english: 'English (United Kingdom)' },
+  { id: 'en-US', lang: 'en', name: 'English (US)', english: 'English (United States)', fix: spell(true, '$', 'mom') },
+  { id: 'en-AU', lang: 'en', name: 'English (Australia)', english: 'English (Australia)', fix: spell(false, '$') },
+  { id: 'en-CA', lang: 'en', name: 'English (Canada)', english: 'English (Canada)', fix: spell(false, '$', 'mom') },
+  { id: 'en-IN', lang: 'en', name: 'English (India)', english: 'English (India)', fix: spell(false, '₹') },
+  { id: 'en-SG', lang: 'en', name: 'English (Singapore)', english: 'English (Singapore)', fix: spell(false, 'S$') },
+  { id: 'ar', lang: 'ar', name: 'العربية', english: 'Arabic' },
+  { id: 'ur', lang: 'ur', name: 'اردو', english: 'Urdu' },
+  { id: 'es-ES', lang: 'es', name: 'Español (España)', english: 'Spanish (Spain)' },
+  { id: 'es-MX', lang: 'es', name: 'Español (México)', english: 'Spanish (Mexico)', fix: latam },
+  { id: 'es-US', lang: 'es', name: 'Español (Estados Unidos)', english: 'Spanish (United States)', fix: latam },
+  { id: 'fr-FR', lang: 'fr', name: 'Français (France)', english: 'French (France)' },
+  { id: 'fr-CA', lang: 'fr', name: 'Français (Canada)', english: 'French (Canada)' },
+  { id: 'de-DE', lang: 'de', name: 'Deutsch (Deutschland)', english: 'German (Germany)' },
+  { id: 'de-AT', lang: 'de', name: 'Deutsch (Österreich)', english: 'German (Austria)' },
+  { id: 'de-CH', lang: 'de', name: 'Deutsch (Schweiz)', english: 'German (Switzerland)', fix: swiss },
+  { id: 'it-IT', lang: 'it', name: 'Italiano', english: 'Italian' },
+  { id: 'tr-TR', lang: 'tr', name: 'Türkçe', english: 'Turkish' },
+  { id: 'id-ID', lang: 'id', name: 'Bahasa Indonesia', english: 'Indonesian' },
+  { id: 'ms-MY', lang: 'ms', name: 'Bahasa Melayu', english: 'Malay' },
+  { id: 'ru-RU', lang: 'ru', name: 'Русский', english: 'Russian' },
+  { id: 'ja-JP', lang: 'ja', name: '日本語', english: 'Japanese' },
+  { id: 'ko-KR', lang: 'ko', name: '한국어', english: 'Korean' },
+  { id: 'zh-CN', lang: 'zh-Hans', name: '简体中文（中国大陆）', english: 'Chinese, Simplified (China Mainland)' },
+  { id: 'zh-TW', lang: 'zh-Hant', name: '繁體中文（台灣）', english: 'Chinese, Traditional (Taiwan)' },
+  { id: 'zh-HK', lang: 'zh-Hant', name: '繁體中文（香港）', english: 'Chinese, Traditional (Hong Kong)' },
+];
+
+let variant: Variant = VARIANTS[0];
 let lang: LanguageCode = 'en';
 
-/** The phone's language, if we have it; otherwise English. */
-export function deviceLanguage(): LanguageCode {
+const byId = (id: string) => VARIANTS.find((v) => v.id === id);
+/** First listed version of a language (old saved settings stored just "en", "es"…). */
+const firstOf = (code: string) => VARIANTS.find((v) => v.lang === code || v.id === code || v.id.split('-')[0] === code);
+
+/** The phone's language and region, matched to the closest version we have; otherwise UK English. */
+export function deviceVariant(): Variant {
   try {
-    const code = getLocales()[0]?.languageCode ?? 'en';
-    return LANGUAGES.some((l) => l.code === code) ? (code as LanguageCode) : 'en';
+    const l = getLocales()[0];
+    const code = l?.languageCode ?? 'en';
+    const region = l?.regionCode ?? '';
+    if (code === 'zh') {
+      const hant = l?.languageScriptCode === 'Hant' || ['TW', 'HK', 'MO'].includes(region);
+      return byId(hant ? (region === 'HK' || region === 'MO' ? 'zh-HK' : 'zh-TW') : 'zh-CN')!;
+    }
+    if (code === 'yue') return byId('zh-HK')!;
+    if (code === 'es' && region && !['ES', 'US'].includes(region)) return byId('es-MX')!;
+    return byId(`${code}-${region}`) ?? firstOf(code) ?? VARIANTS[0];
   } catch {
-    return 'en';
+    return VARIANTS[0];
   }
 }
 
-export function resolveLanguage(setting: string | undefined): LanguageCode {
-  if (setting && setting !== 'system' && LANGUAGES.some((l) => l.code === setting)) return setting as LanguageCode;
-  return deviceLanguage();
+/** The version for a saved setting ("system", a version id, or an old language code). */
+export function resolveVariant(setting: string | undefined): Variant {
+  if (!setting || setting === 'system') return deviceVariant();
+  return byId(setting) ?? firstOf(setting) ?? deviceVariant();
+}
+export function variantName(setting: string | undefined) {
+  return resolveVariant(setting).name;
 }
 
 export function currentLanguage() {
   return lang;
+}
+export function currentVariant() {
+  return variant.id;
 }
 
 export function isRTL(code: LanguageCode = lang) {
@@ -55,17 +145,19 @@ export function isRTL(code: LanguageCode = lang) {
 }
 
 /** Locale for Intl (dates, plurals). Latin digits everywhere, so numbers stay consistent. */
-export function locale(code: LanguageCode = lang) {
-  return code === 'ar' || code === 'ur' ? `${code}-u-nu-latn` : code;
+export function locale() {
+  return lang === 'ar' || lang === 'ur' ? `${lang}-u-nu-latn` : variant.id;
 }
 
 /**
  * Switch language. Web flips the page direction straight away; the native app
  * needs a restart to flip (returns true when one is needed).
  */
-export function applyLanguage(code: LanguageCode): boolean {
-  lang = code;
-  const rtl = isRTL(code);
+export function applyLanguage(v: Variant): boolean {
+  variant = v;
+  lang = v.lang;
+  const code = v.id;
+  const rtl = isRTL(lang);
   if (Platform.OS === 'web') {
     if (typeof document !== 'undefined') {
       document.documentElement.lang = code;
@@ -81,6 +173,7 @@ export function applyLanguage(code: LanguageCode): boolean {
   return false;
 }
 
+const regional = (s: string) => (variant.fix ? variant.fix(s) : s);
 const fill = (s: string, vars?: Record<string, string | number | null | undefined>) => (vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : s);
 
 /**
@@ -90,7 +183,7 @@ const fill = (s: string, vars?: Record<string, string | number | null | undefine
 export function t(en: string, vars?: Record<string, string | number | null | undefined>): string {
   const e = lang === 'en' ? undefined : DICTS[lang]?.[en];
   const s = typeof e === 'string' ? e : typeof e === 'object' ? (e.other ?? en) : en;
-  return fill(s, vars);
+  return fill(regional(s), vars);
 }
 
 /**
@@ -99,12 +192,12 @@ export function t(en: string, vars?: Record<string, string | number | null | und
  */
 export function tn(n: number, one: string, other: string, vars?: Record<string, string | number | null | undefined>): string {
   const v = { n, ...vars };
-  if (lang === 'en') return fill(n === 1 ? one : other, v);
+  if (lang === 'en') return fill(regional(n === 1 ? one : other), v);
   const e = DICTS[lang]?.[other] ?? DICTS[lang]?.[one];
   if (!e) return fill(n === 1 ? one : other, v);
-  if (typeof e === 'string') return fill(e, v);
+  if (typeof e === 'string') return fill(regional(e), v);
   const cat = new Intl.PluralRules(locale()).select(n);
-  return fill(e[cat] ?? e.other ?? other, v);
+  return fill(regional(e[cat] ?? e.other ?? other), v);
 }
 
 /** Marks text for translation without translating it yet (for constants made at load time). */

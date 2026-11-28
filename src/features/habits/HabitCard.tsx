@@ -94,7 +94,7 @@ export function HabitCard({ habit }: { habit: Habit }) {
               haptic={false}
               disabled={future}
               onPress={() => (d === today ? tickHabit(habit, d, tone, weekStartsOn) : setHabitDay(habit, d, !hit))}
-              accessibilityLabel={`${weekdayShort(d)} ${hit ? 'done' : t('not done')}`}
+              accessibilityLabel={`${weekdayShort(d)} ${hit ? t('done') : t('not done')}`}
               style={[
                 styles.day,
                 {

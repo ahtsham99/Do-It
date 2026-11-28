@@ -1,7 +1,7 @@
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, router } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -9,7 +9,7 @@ import { DialogHost, ToastHost, showDialog } from '@/components/ui';
 import { FocusMode } from '@/features/focus/FocusMode';
 import { TimerWatcher } from '@/features/focus/TimerWatcher';
 import { NotificationSync } from '@/features/nudges/NotificationSync';
-import { applyLanguage, resolveLanguage, t } from '@/lib/i18n';
+import { applyLanguage, resolveVariant, t } from '@/lib/i18n';
 import { start as fitViewport } from '@/lib/viewport';
 import { hydrate, useStore } from '@/store/store';
 import { AppThemeProvider, useTheme } from '@/theme';
@@ -40,12 +40,18 @@ function Gate({ hydrated }: { hydrated: boolean }) {
   // Language: applied before anything renders; the app redraws when it changes.
   const setting = useStore((s) => s.settings.language);
   const lang = useMemo(() => {
-    const code = resolveLanguage(setting);
-    return { code, restart: applyLanguage(code) };
+    const v = resolveVariant(setting);
+    return { code: v.id, restart: applyLanguage(v) };
   }, [setting]);
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
+  // Changing language redraws the app; come back to Settings, where it was changed.
+  const prev = useRef<string | null>(null);
+  useEffect(() => {
+    if (ready && prev.current && prev.current !== lang.code) setTimeout(() => router.navigate('/settings'), 0);
+    if (ready) prev.current = lang.code;
+  }, [lang.code, ready]);
   useEffect(() => {
     // The native app flips to right-to-left (or back) after a restart.
     if (lang.restart) showDialog({ title: t('Restart Do It'), message: t('Close and reopen the app to finish switching the layout direction.'), actions: [{ label: t('OK'), onPress: () => {} }] });
@@ -83,6 +89,7 @@ function Navigator() {
         <Stack.Screen name="history" options={{ presentation: 'modal' }} />
         <Stack.Screen name="profile" options={{ presentation: 'modal' }} />
         <Stack.Screen name="privacy-policy" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="language" options={{ presentation: 'modal' }} />
         <Stack.Screen name="fonts" options={{ presentation: 'modal' }} />
         <Stack.Screen name="color" options={{ presentation: 'modal' }} />
         <Stack.Screen name="icons" options={{ presentation: 'modal' }} />

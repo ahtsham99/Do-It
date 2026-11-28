@@ -44,7 +44,7 @@ export default function SuggestionsScreen() {
       <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.xl, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
         <View style={{ gap: space.sm }}>
           <Text variant="caption" tone="muted" style={{ textTransform: 'uppercase' }}>
-            What do you want to work on?
+            {t('What do you want to work on?')}
           </Text>
           <IntentBox value={intent.text} onChange={intent.setText} />
         </View>
