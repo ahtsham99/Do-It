@@ -9,7 +9,7 @@ import type { Occurrence } from '@/features/tasks/logic';
 import { setDisplay, useDisplay } from '@/features/today/display';
 import { addMinutesToTime, formatDuration, formatTime, minutesBetween, nowTime, todayKey, type DayKey } from '@/lib/dates';
 import { useSettings } from '@/store/hooks';
-import { hexAlpha, radius, space, useTheme } from '@/theme';
+import { hexAlpha, radius, space, textOn, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 
 const TIME_W = 54;
@@ -135,6 +135,9 @@ function Row({ occ, label, last }: { occ: Occurrence; label: string; last: boole
   // Longer plans get taller blocks, so the day's shape is visible at a glance.
   const blockH = task.duration ? Math.min(140, Math.max(50, task.duration * 0.8)) : 50;
   const tint = task.color ? paint(task.color) : c.accent;
+  // A chosen colour fills the block solidly (like a calendar event); plain timed plans stay soft.
+  const solid = !!task.color && !done;
+  const ink = solid ? textOn(tint) : undefined;
   return (
     <SwipeToDelete onDelete={() => deleteTaskWithUndo(task, day)} borderRadius={radius.md}>
       <View style={[styles.row, { backgroundColor: c.surface, minHeight: blockH }]}>
@@ -166,22 +169,22 @@ function Row({ occ, label, last }: { occ: Occurrence; label: string; last: boole
           style={[
             styles.body,
             task.duration || task.color
-              ? [styles.block, { backgroundColor: done ? c.surfaceAlt : hexAlpha(tint, 0.16), borderLeftColor: done ? c.border : tint }]
+              ? [styles.block, { backgroundColor: done ? c.surfaceAlt : solid ? tint : hexAlpha(tint, 0.16), borderLeftColor: done ? c.border : solid ? 'rgba(0,0,0,0.22)' : tint }]
               : null,
           ]}
           onPress={() => router.push({ pathname: '/task', params: { id: task.id, day } })}>
-          <Text numberOfLines={2} tone={done ? 'faint' : 'default'} style={[{ fontWeight: '500' }, done && { textDecorationLine: 'line-through' }]}>
+          <Text numberOfLines={2} tone={done ? 'faint' : 'default'} color={ink} style={[{ fontWeight: solid ? '600' : '500' }, done && { textDecorationLine: 'line-through' }]}>
             {task.title}
           </Text>
           {(task.repeat !== 'none' || task.reminder != null || task.duration) && (
             <View style={{ flexDirection: 'row', gap: 6, marginTop: 2, alignItems: 'center' }}>
               {task.duration ? (
-                <Text variant="small" tone="muted" style={{ fontSize: 12 }}>
+                <Text variant="small" tone="muted" color={ink && hexAlpha(ink, 0.8)} style={{ fontSize: 12 }}>
                   {formatDuration(task.duration)}
                 </Text>
               ) : null}
-              {task.repeat !== 'none' && <Icon name="repeat" size={13} color={c.textFaint} />}
-              {task.reminder != null && <Icon name="notifications-outline" size={12} color={c.textFaint} />}
+              {task.repeat !== 'none' && <Icon name="repeat" size={13} color={ink ? hexAlpha(ink, 0.75) : c.textFaint} />}
+              {task.reminder != null && <Icon name="notifications-outline" size={12} color={ink ? hexAlpha(ink, 0.75) : c.textFaint} />}
             </View>
           )}
         </Press>

@@ -10,7 +10,7 @@ import { useColorPreview } from './preview';
 import { displayFont, faceForWeight, facesFor, textFont, type FontChoice } from './fonts';
 
 export { setColorPreview, useColorPreview } from './preview';
-export { DAY_BACKGROUNDS, DEFAULT_ITEM_COLOR, FREE_COLORS, NIGHT_BACKGROUNDS, NIGHT_COLORS, PREMIUM_COLORS, SWATCHES, customColor, hexAlpha, hslToHex } from './colors';
+export { DAY_BACKGROUNDS, DEFAULT_ITEM_COLOR, FREE_COLORS, NIGHT_BACKGROUNDS, NIGHT_COLORS, PREMIUM_COLORS, SWATCHES, customColor, hexAlpha, hslToHex, textOn } from './colors';
 export type { DayBackground, NightBackground } from './colors';
 export type { NightColor, ThemeColors } from './colors';
 

@@ -267,6 +267,14 @@ export function hexAlpha(hex: string, a: number) {
 
 export const dark = darkFor('forest');
 
+/** Text colour that reads well on a solid fill of `hex` (white on most colours, dark on pale ones). */
+export function textOn(hex: string) {
+  const h = hex.replace('#', '');
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return lum > 0.45 ? '#1E1C19' : '#FFFFFF';
+}
+
 /** The default item colour; at night it follows the chosen night colour. */
 export const DEFAULT_ITEM_COLOR = '#2F4F40';
 

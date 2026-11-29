@@ -1,141 +1,298 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { Card, Icon, Press, Text } from '@/components/ui';
-import { completeTask } from '@/features/nudges/celebrate';
+import { Card, Press, Text } from '@/components/ui';
 import { occurrencesOn, type Occurrence } from '@/features/tasks/logic';
 import { fromKey, formatTime, nowTime, todayKey, weekdayShort, type DayKey } from '@/lib/dates';
+import { t } from '@/lib/i18n';
 import { useSettings } from '@/store/hooks';
 import type { Task } from '@/store/types';
-import { SERIF, radius, space, useTheme } from '@/theme';
+import { SERIF, hexAlpha, textOn, useTheme } from '@/theme';
 
 import { useDisplay } from './display';
-import { t } from '@/lib/i18n';
+
+const HOUR_H = 56; // height of one hour
+const GUTTER = 44; // hour labels on the left
+const HEAD_H = 58; // weekday + date
+const CHIP_H = 22; // an "Anytime" plan
+const MIN_COL = 88; // narrowest a day column gets before the grid scrolls sideways
+
+const minutes = (time: string) => {
+  const [h, m] = time.split(':').map(Number);
+  return h * 60 + m;
+};
+const pad = (n: number) => String(n).padStart(2, '0');
+
+type Placed = { occ: Occurrence; top: number; height: number; lane: number; lanes: number };
+
+/** Lay out one day's timed plans; plans that overlap share the column side by side. */
+function place(items: Occurrence[], startHour: number): Placed[] {
+  const sorted = [...items].sort((a, b) => minutes(a.task.time!) - minutes(b.task.time!));
+  const out: Placed[] = [];
+  let cluster: Placed[] = [];
+  let clusterEnd = -1;
+  let laneEnds: number[] = [];
+  const close = () => {
+    for (const p of cluster) p.lanes = laneEnds.length;
+    cluster = [];
+    laneEnds = [];
+  };
+  for (const occ of sorted) {
+    const s = minutes(occ.task.time!);
+    const e = s + Math.max(occ.task.duration ?? 30, 20);
+    if (s >= clusterEnd) close();
+    let lane = laneEnds.findIndex((end) => end <= s);
+    if (lane === -1) lane = laneEnds.push(e) - 1;
+    else laneEnds[lane] = e;
+    clusterEnd = Math.max(clusterEnd, e);
+    const p: Placed = { occ, top: ((s - startHour * 60) / 60) * HOUR_H, height: Math.max(((e - s) / 60) * HOUR_H, 24), lane, lanes: 1 };
+    cluster.push(p);
+    out.push(p);
+  }
+  close();
+  return out;
+}
 
 /**
- * The week on one card: a row per day, the date on the left and that day's
- * plans as short lines on the right. Past days are quieter, today stands out.
- * Tap the date to open that day; + adds to it.
+ * The week as a calendar grid: hours down the side, a column per day, plans
+ * placed by time and length. Plans without a time sit in the "Anytime" row.
+ * When seven columns don't fit, the days slide sideways and open on today.
+ * Tap a day's header to open it, a plan to edit it, or an empty slot to add one there.
  */
 export function WeekView({ days, tasks, onOpenDay }: { days: DayKey[]; tasks: Task[]; onOpenDay: (d: DayKey) => void }) {
   const { c } = useTheme();
-  const today = todayKey();
+  const { use24h } = useSettings();
   const { showCompleted } = useDisplay();
-  // Runs of past days with nothing planned fold into one slim line.
-  const blocks: (DayKey | DayKey[])[] = [];
-  for (const d of days) {
-    const quiet = d < today && occurrencesOn(tasks, d).length === 0;
-    const last = blocks[blocks.length - 1];
-    if (quiet && Array.isArray(last)) last.push(d);
-    else blocks.push(quiet ? [d] : d);
-  }
+  const today = todayKey();
+  const [width, setWidth] = useState(0);
+  const [now, setNow] = useState(nowTime);
+  useEffect(() => {
+    const id = setInterval(() => setNow(nowTime()), 60_000);
+    return () => clearInterval(id);
+  }, []);
+
+  const cols = useMemo(
+    () =>
+      days.map((d) => {
+        const all = occurrencesOn(tasks, d).filter((o) => showCompleted || !o.done);
+        return { d, timed: all.filter((o) => o.task.time), anytime: all.filter((o) => !o.task.time) };
+      }),
+    [days, tasks, showCompleted],
+  );
+
+  // Hours shown: at least 7am–10pm, stretched to fit early or late plans.
+  const [startHour, endHour] = useMemo(() => {
+    let s = 7;
+    let e = 22;
+    for (const col of cols)
+      for (const o of col.timed) {
+        const m = minutes(o.task.time!);
+        s = Math.min(s, Math.floor(m / 60));
+        e = Math.max(e, Math.ceil((m + (o.task.duration ?? 30)) / 60));
+      }
+    return [s, Math.min(24, e)];
+  }, [cols]);
+  const hours = Array.from({ length: endHour - startHour }, (_, i) => startHour + i);
+
+  const maxAnytime = Math.max(0, ...cols.map((x) => x.anytime.length));
+  const anytimeRows = Math.min(3, maxAnytime);
+  const anytimeH = anytimeRows ? anytimeRows * (CHIP_H + 3) + 8 : 0;
+
+  const avail = Math.max(0, width - GUTTER);
+  const fits = avail / 7 >= MIN_COL;
+  const colW = fits ? avail / 7 : Math.max(MIN_COL, avail / 3.5);
+
+  // Open on today (or the start of the week).
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const todayIdx = days.indexOf(today);
+  useEffect(() => {
+    if (!width || fits) return;
+    const x = Math.max(0, Math.min(todayIdx, 7) * colW - colW * 0.25);
+    requestAnimationFrame(() => scroller.current?.scrollTo({ x: todayIdx > 0 ? x : 0, animated: false }));
+  }, [width, fits, colW, todayIdx, days]);
+
+  const addAt = (d: DayKey, hour: number) => router.push({ pathname: '/task', params: { date: d, time: `${pad(hour)}:00` } });
+
+  const nowY = ((minutes(now) - startHour * 60) / 60) * HOUR_H;
+  const gridH = hours.length * HOUR_H;
+
   return (
-    <Card padded={false} style={{ paddingHorizontal: space.md }}>
-      {blocks.map((b, i) => {
-        const border = i < blocks.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border };
-        if (Array.isArray(b)) {
-          const label = b.length === 1 ? weekdayShort(b[0]) : `${weekdayShort(b[0])}–${weekdayShort(b[b.length - 1])}`;
-          return (
-            <Press key={b[0]} onPress={() => onOpenDay(b[0])} style={[styles.quiet, border]} accessibilityLabel={`${label}: nothing planned`}>
-              <View style={{ width: 44, alignItems: 'center' }}>
-                <View style={[styles.quietDot, { backgroundColor: c.border }]} />
-              </View>
-              <Text variant="small" tone="faint">
-                {label} · nothing planned
+    <Card padded={false} style={{ overflow: 'hidden' }}>
+      <View style={{ flexDirection: 'row' }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+        {/* Hour labels stay put while the days slide. */}
+        <View style={{ width: GUTTER }}>
+          <View style={{ height: HEAD_H, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border }} />
+          {anytimeH > 0 && (
+            <View style={[styles.anytimeLabel, { height: anytimeH, borderBottomColor: c.border }]}>
+              <Text variant="small" tone="faint" style={{ fontSize: 9, textAlign: 'center' }} numberOfLines={2}>
+                {t('Anytime')}
               </Text>
-            </Press>
-          );
-        }
-        const d = b;
-        const all = occurrencesOn(tasks, d).sort((a, b) => ((a.task.time ?? '') < (b.task.time ?? '') ? -1 : 1));
-        const items = showCompleted ? all : all.filter((o) => !o.done);
-        const done = all.filter((o) => o.done).length;
-        const isToday = d === today;
-        const past = d < today;
-        return (
-          <View key={d} style={[styles.day, border, past && { opacity: 0.55 }]}>
-            <Press onPress={() => onOpenDay(d)} accessibilityRole="button" accessibilityLabel={`Open ${weekdayShort(d)} ${fromKey(d).getDate()}`} style={styles.date}>
-              <Text variant="caption" color={isToday ? c.accent : c.textMuted} style={{ fontSize: 11, fontWeight: '600', letterSpacing: 1 }}>
-                {weekdayShort(d).toUpperCase()}
-              </Text>
-              <View style={[styles.num, isToday && { backgroundColor: c.accent }]}>
-                <Text color={isToday ? c.accentText : c.text} style={{ fontFamily: SERIF, fontSize: 22, lineHeight: 26 }}>
-                  {fromKey(d).getDate()}
-                </Text>
-              </View>
-            </Press>
-            <View style={{ flex: 1, gap: 2, paddingVertical: 2 }}>
-              {items.length === 0 ? (
-                <Press onPress={() => onOpenDay(d)} style={styles.empty}>
-                  <Text variant="small" tone="faint">
-                    {all.length ? t('All {n} done ✓', { n: all.length }) : past ? t('Nothing planned') : t('Free')}
-                  </Text>
-                </Press>
-              ) : (
-                items.map((o) => <Line key={`${o.task.id}:${o.day}`} occ={o} />)
-              )}
             </View>
-            <View style={styles.side}>
-              {all.length > 0 && (
-                <Text variant="small" tone="faint" style={{ fontSize: 11 }}>
-                  {done}/{all.length}
+          )}
+          <View style={{ height: gridH }}>
+            {hours.map((h, i) =>
+              i === 0 ? null : (
+                <Text key={h} variant="small" tone="faint" style={[styles.hour, { top: i * HOUR_H - 7 }]} numberOfLines={1}>
+                  {formatTime(`${pad(h)}:00`, use24h)}
                 </Text>
-              )}
-              {!past && (
-                <Press onPress={() => router.push({ pathname: '/task', params: { date: d } })} hitSlop={8} accessibilityLabel={t('Add to {day}', { day: weekdayShort(d) })} style={[styles.add, { backgroundColor: c.surfaceAlt }]}>
-                  <Icon name="add" size={15} color={c.textMuted} />
-                </Press>
-              )}
-            </View>
+              ),
+            )}
           </View>
-        );
-      })}
+        </View>
+
+        {width > 0 && (
+          <ScrollView ref={scroller} horizontal scrollEnabled={!fits} showsHorizontalScrollIndicator={false} style={{ flex: 1 }}>
+            <View>
+              {/* Weekday and date */}
+              <View style={{ flexDirection: 'row', height: HEAD_H, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border }}>
+                {cols.map(({ d }) => {
+                  const isToday = d === today;
+                  return (
+                    <Press key={d} onPress={() => onOpenDay(d)} accessibilityRole="button" accessibilityLabel={t('Plans for {day}', { day: weekdayShort(d) })} style={[styles.head, { width: colW }, d < today && { opacity: 0.5 }]}>
+                      <Text variant="caption" color={isToday ? c.accent : c.textMuted} style={{ fontSize: 10, fontWeight: '600', letterSpacing: 0.8 }} numberOfLines={1}>
+                        {weekdayShort(d).toUpperCase()}
+                      </Text>
+                      <View style={[styles.num, isToday && { backgroundColor: c.accent }]}>
+                        <Text color={isToday ? c.accentText : c.text} style={{ fontFamily: SERIF, fontSize: 19, lineHeight: 23 }}>
+                          {fromKey(d).getDate()}
+                        </Text>
+                      </View>
+                    </Press>
+                  );
+                })}
+              </View>
+
+              {/* Anytime: plans without a time */}
+              {anytimeH > 0 && (
+                <View style={{ flexDirection: 'row', height: anytimeH, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border }}>
+                  {cols.map(({ d, anytime }) => {
+                    const shown = anytime.length > anytimeRows ? anytime.slice(0, anytimeRows - 1) : anytime;
+                    const more = anytime.length - shown.length;
+                    return (
+                      <View key={d} style={[styles.anytimeCol, { width: colW, borderLeftColor: c.border }, d < today && { opacity: 0.55 }]}>
+                        {shown.map((o) => (
+                          <Chip key={o.task.id} occ={o} />
+                        ))}
+                        {more > 0 && (
+                          <Press onPress={() => onOpenDay(d)} style={[styles.chip, { backgroundColor: c.surfaceAlt }]}>
+                            <Text variant="small" tone="muted" style={{ fontSize: 11 }}>
+                              {t('{n} more', { n: more })}
+                            </Text>
+                          </Press>
+                        )}
+                      </View>
+                    );
+                  })}
+                </View>
+              )}
+
+              {/* The hours */}
+              <View style={{ flexDirection: 'row', height: gridH }}>
+                {hours.map((h, i) => (i === 0 ? null : <View key={h} pointerEvents="none" style={[styles.hourLine, { top: i * HOUR_H, backgroundColor: c.border }]} />))}
+                {cols.map(({ d, timed }) => {
+                  const past = d < today;
+                  return (
+                    <View key={d} style={[styles.col, { width: colW, borderLeftColor: c.border }, d === today && { backgroundColor: hexAlpha(c.accent, 0.04) }]}>
+                      {/* Each empty hour is a tap target that adds a plan at that time. */}
+                      {!past &&
+                        hours.map((h, i) => (
+                          <Press key={h} haptic={false} onPress={() => addAt(d, h)} accessibilityLabel={t('Add to {day}', { day: `${weekdayShort(d)} ${formatTime(`${pad(h)}:00`, use24h)}` })} style={[styles.slot, { top: i * HOUR_H }]} />
+                        ))}
+                      {place(timed, startHour).map((p) => (
+                        <Event key={`${p.occ.task.id}:${d}`} placed={p} colW={colW} faded={past} />
+                      ))}
+                      {d === today && nowY >= 0 && nowY <= gridH && (
+                        <View pointerEvents="none" style={[styles.now, { top: nowY - 1 }]}>
+                          <View style={[styles.nowDot, { backgroundColor: c.danger }]} />
+                          <View style={[styles.nowLine, { backgroundColor: c.danger }]} />
+                        </View>
+                      )}
+                    </View>
+                  );
+                })}
+              </View>
+            </View>
+          </ScrollView>
+        )}
+      </View>
     </Card>
   );
 }
 
-function Line({ occ }: { occ: Occurrence }) {
+/** A plan on the grid: a solid block in its colour, sized by how long it takes. */
+function Event({ placed, colW, faded }: { placed: Placed; colW: number; faded: boolean }) {
   const { c, paint } = useTheme();
   const { use24h } = useSettings();
+  const { occ, top, height, lane, lanes } = placed;
   const { task, day, done } = occ;
-  const late = !done && (day < todayKey() || (day === todayKey() && !!task.time && task.time < nowTime()));
+  const w = (colW - 4) / lanes;
+  const tint = task.color ? paint(task.color) : c.accent;
+  const solid = !!task.color && !done;
+  const ink = done ? c.textFaint : solid ? textOn(tint) : c.text;
+  // As many title lines as the block can hold; the time only when there's room to spare.
+  const showTime = height >= 52;
+  const titleLines = Math.max(1, Math.floor((height - 6) / 14) - (showTime ? 1 : 0));
   return (
-    <View style={styles.line}>
-      <Press
-        haptic={false}
-        onPress={() => completeTask(task, day)}
-        hitSlop={8}
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: done }}
-        accessibilityLabel={t('Complete {title}', { title: task.title })}
-        style={[styles.tick, { borderColor: done ? c.accent : late ? c.danger : c.border, backgroundColor: done ? c.accent : 'transparent' }]}>
-        {done && <Icon name="checkmark" size={11} color={c.accentText} />}
-      </Press>
-      <Press haptic={false} onPress={() => router.push({ pathname: '/task', params: { id: task.id, day } })} style={{ flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-        {task.color ? <View style={[styles.bar, { backgroundColor: done ? c.border : paint(task.color) }]} /> : null}
-        {task.time ? (
-          <Text variant="small" tone={late ? 'danger' : 'muted'} style={{ fontSize: 12, minWidth: 40 }}>
-            {formatTime(task.time, use24h)}
-          </Text>
-        ) : null}
-        <Text numberOfLines={1} tone={done ? 'faint' : 'default'} style={[{ flex: 1, fontSize: 15 }, done && { textDecorationLine: 'line-through' }]}>
-          {task.title}
+    <Press
+      haptic={false}
+      onPress={() => router.push({ pathname: '/task', params: { id: task.id, day } })}
+      accessibilityLabel={`${task.title}, ${formatTime(task.time, use24h)}`}
+      style={[
+        styles.event,
+        {
+          top: top + 1,
+          height: height - 2,
+          left: 2 + lane * w,
+          width: w - 2,
+          backgroundColor: done ? c.surfaceAlt : solid ? tint : hexAlpha(tint, 0.18),
+          borderLeftColor: done ? c.border : solid ? 'rgba(0,0,0,0.22)' : tint,
+        },
+        faded && !done && { opacity: 0.6 },
+      ]}>
+      <Text color={ink} numberOfLines={titleLines} style={[{ fontSize: 11.5, lineHeight: 14, fontWeight: '600' }, done && { textDecorationLine: 'line-through' }]}>
+        {task.title}
+      </Text>
+      {showTime && (
+        <Text color={ink} numberOfLines={1} style={{ fontSize: 10, lineHeight: 13, opacity: 0.8 }}>
+          {formatTime(task.time, use24h)}
         </Text>
-      </Press>
-    </View>
+      )}
+    </Press>
+  );
+}
+
+/** A plan without a time, in the Anytime row. */
+function Chip({ occ }: { occ: Occurrence }) {
+  const { c, paint } = useTheme();
+  const { task, day, done } = occ;
+  const tint = task.color ? paint(task.color) : null;
+  const solid = !!tint && !done;
+  return (
+    <Press
+      haptic={false}
+      onPress={() => router.push({ pathname: '/task', params: { id: task.id, day } })}
+      accessibilityLabel={task.title}
+      style={[styles.chip, { backgroundColor: solid ? tint! : c.surfaceAlt }]}>
+      <Text numberOfLines={1} color={done ? c.textFaint : solid ? textOn(tint!) : c.text} style={[{ fontSize: 11, fontWeight: '500' }, done && { textDecorationLine: 'line-through' }]}>
+        {task.title}
+      </Text>
+    </Press>
   );
 }
 
 const styles = StyleSheet.create({
-  quietDot: { width: 6, height: 6, borderRadius: 3 },
-  quiet: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
-  day: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingVertical: space.md, minHeight: 64 },
-  date: { width: 44, alignItems: 'center', gap: 2 },
-  num: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  empty: { minHeight: 44, justifyContent: 'center' },
-  line: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 30 },
-  bar: { width: 3, height: 14, borderRadius: 2, alignSelf: 'center' },
-  tick: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  side: { alignItems: 'flex-end', justifyContent: 'space-between', gap: space.sm, minHeight: 44, paddingTop: 4 },
-  add: { width: 26, height: 26, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  head: { alignItems: 'center', justifyContent: 'center', gap: 2 },
+  num: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  anytimeLabel: { justifyContent: 'center', paddingHorizontal: 2, borderBottomWidth: StyleSheet.hairlineWidth },
+  anytimeCol: { paddingHorizontal: 2, paddingVertical: 4, gap: 3, borderLeftWidth: StyleSheet.hairlineWidth },
+  chip: { height: CHIP_H, borderRadius: 6, paddingHorizontal: 5, justifyContent: 'center' },
+  hour: { position: 'absolute', right: 6, fontSize: 10 },
+  hourLine: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth },
+  col: { borderLeftWidth: StyleSheet.hairlineWidth },
+  slot: { position: 'absolute', left: 0, right: 0, height: HOUR_H },
+  event: { position: 'absolute', borderRadius: 6, borderLeftWidth: 3, paddingHorizontal: 4, paddingVertical: 2, overflow: 'hidden' },
+  now: { position: 'absolute', left: -4, right: 0, flexDirection: 'row', alignItems: 'center' },
+  nowDot: { width: 8, height: 8, borderRadius: 4 },
+  nowLine: { flex: 1, height: 2 },
 });
