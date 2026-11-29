@@ -29,7 +29,7 @@ export function parseQuickAdd(input: string, today: DayKey = todayKey()): Parsed
   let duration: number | undefined;
 
   // `fn` returns false to say "not a date or time after all": the text is left alone.
-  const take = (re: RegExp, fn: (m: RegExpMatchArray) => void | false) => {
+  const take = (re: RegExp, fn: (m: RegExpMatchArray) => unknown) => {
     const m = text.match(re);
     if (m && m.index !== undefined) {
       if (fn(m) === false) return;

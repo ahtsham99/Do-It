@@ -14,6 +14,16 @@ export function setStorageDriver(next: StorageDriver) {
 
 const k = (key: string) => `${NAMESPACE}:${key}`;
 
+const writeErrorListeners = new Set<(key: string, error: unknown) => void>();
+
+/** Hear about saves that failed (storage full, private mode…), so the app can say so. */
+export function onWriteError(fn: (key: string, error: unknown) => void) {
+  writeErrorListeners.add(fn);
+  return () => {
+    writeErrorListeners.delete(fn);
+  };
+}
+
 export const storage = {
   async read<T>(key: string, fallback: T): Promise<T> {
     try {
@@ -29,6 +39,7 @@ export const storage = {
       await driver.setItem(k(key), JSON.stringify(value));
     } catch (e) {
       console.warn(`[storage] failed to write ${key}`, e);
+      writeErrorListeners.forEach((fn) => fn(key, e));
     }
   },
   async remove(key: string): Promise<void> {

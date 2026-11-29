@@ -43,12 +43,17 @@ export async function requestNotificationPermission(): Promise<boolean> {
   return next.granted;
 }
 
+let lastScheduled = '';
+
+/** Replace every scheduled notification with the current plan. Skips the work when nothing changed. */
 export async function rescheduleAll(state: AppState) {
+  const perm = state.settings.notificationsEnabled ? await Notifications.getPermissionsAsync() : null;
+  const plan = perm?.granted ? planNotifications(state) : [];
+  const key = JSON.stringify(plan.map((n) => [n.id, n.date.getTime(), n.title, n.body, n.url]));
+  if (key === lastScheduled) return;
+  lastScheduled = '';
   await Notifications.cancelAllScheduledNotificationsAsync();
-  if (!state.settings.notificationsEnabled) return;
-  const perm = await Notifications.getPermissionsAsync();
-  if (!perm.granted) return;
-  for (const n of planNotifications(state)) {
+  for (const n of plan) {
     await Notifications.scheduleNotificationAsync({
       identifier: n.id,
       content: { title: n.title, body: n.body, data: { url: n.url }, sound: true },
@@ -59,4 +64,5 @@ export async function rescheduleAll(state: AppState) {
       },
     });
   }
+  lastScheduled = key;
 }

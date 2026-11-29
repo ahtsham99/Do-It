@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { DialogHost, ToastHost, showDialog } from '@/components/ui';
+import { SaveWatcher } from '@/features/data/SaveWatcher';
 import { FocusMode } from '@/features/focus/FocusMode';
 import { TimerWatcher } from '@/features/focus/TimerWatcher';
 import { NotificationSync } from '@/features/nudges/NotificationSync';
@@ -95,6 +96,7 @@ function Navigator() {
         <Stack.Screen name="icons" options={{ presentation: 'modal' }} />
         <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
       </Stack>
+      <SaveWatcher />
       <NotificationSync />
       <TimerWatcher />
       <FocusMode />

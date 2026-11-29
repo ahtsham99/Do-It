@@ -1,3 +1,5 @@
+import { describe, expect, it } from '@jest/globals';
+
 import { parseQuickAdd } from '../parseQuickAdd';
 
 // 2026-11-29 is a Sunday.
