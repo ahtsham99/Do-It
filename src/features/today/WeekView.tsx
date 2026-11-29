@@ -149,7 +149,7 @@ export function WeekView({ days, tasks, onOpenDay }: { days: DayKey[]; tasks: Ta
                 {cols.map(({ d }) => {
                   const isToday = d === today;
                   return (
-                    <Press key={d} onPress={() => onOpenDay(d)} accessibilityRole="button" accessibilityLabel={t('Plans for {day}', { day: weekdayShort(d) })} style={[styles.head, { width: colW }, d < today && { opacity: 0.5 }]}>
+                    <Press key={d} onPress={() => onOpenDay(d)} accessibilityRole="button" accessibilityLabel={t('Plan for {day}', { day: weekdayShort(d) })} style={[styles.head, { width: colW }, d < today && { opacity: 0.5 }]}>
                       <Text variant="caption" color={isToday ? c.accent : c.textMuted} style={{ fontSize: 10, fontWeight: '600', letterSpacing: 0.8 }} numberOfLines={1}>
                         {weekdayShort(d).toUpperCase()}
                       </Text>
