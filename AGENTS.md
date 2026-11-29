@@ -21,7 +21,7 @@ npx expo-doctor             # diagnose dependency and config issues
 npx expo install --fix      # fix incompatible package versions
 ```
 
-Run lint and typecheck before declaring any task done.
+Run lint, typecheck, `npm test` and `npm run i18n:check` before declaring any task done. New user-facing strings go through `t()` and need an entry in every file in `src/lib/i18n/locales/`.
 
 ## Navigation & Routing
 
