@@ -1043,6 +1043,9 @@ const d: Dictionary = {
   "“{title}” will be removed.": "“{title}” akan dibuang.",
   "🔥 Keep your {n}-day streak": "🔥 Kekalkan rentetan {n} hari anda",
   "🔥 {n}-day streak at risk!": "🔥 Rentetan {n} hari dalam bahaya!",
+  "Couldn’t save your latest changes. Your phone may be out of space.": "Perubahan terkini anda tidak dapat disimpan. Mungkin ruang telefon anda penuh.",
+  "That file isn’t a Do It backup.": "Fail itu bukan sandaran Do It.",
+  "Couldn’t restore that backup": "Tidak dapat memulihkan sandaran itu",
 };
 
 export default d;

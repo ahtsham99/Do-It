@@ -1043,6 +1043,9 @@ const d: Dictionary = {
   "“{title}” will be removed.": "「{title}」が削除されます。",
   "🔥 Keep your {n}-day streak": "🔥 {n}日の連続記録を続けよう",
   "🔥 {n}-day streak at risk!": "🔥 {n}日の連続記録がピンチ！",
+  "Couldn’t save your latest changes. Your phone may be out of space.": "最新の変更を保存できませんでした。スマートフォンの空き容量が不足している可能性があります。",
+  "That file isn’t a Do It backup.": "このファイルは Do It のバックアップではありません。",
+  "Couldn’t restore that backup": "このバックアップを復元できませんでした",
 };
 
 export default d;
