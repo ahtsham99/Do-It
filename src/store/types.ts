@@ -102,6 +102,24 @@ export interface Countdown extends SyncMeta {
   notes?: string;
 }
 
+/** One line of a note: a paragraph, or a checklist item you can tick. */
+export interface NoteLine {
+  id: string;
+  kind: 'text' | 'check';
+  text: string;
+  done?: boolean;
+}
+
+/** Free-form notes: recipes, lists, ideas — things that aren't plans. */
+export interface Note extends SyncMeta {
+  title: string;
+  lines: NoteLine[];
+  color?: string | null;
+  pinned?: boolean;
+  /** Last time the words changed (ticking from the list doesn't count), for sorting. */
+  editedAt: number;
+}
+
 export type TimerMode = 'focus' | 'break';
 
 /** The one live timer. Running timers store an end time so they survive the app closing. */
@@ -211,6 +229,7 @@ export interface AppState {
   goals: Goal[];
   lists: ReminderList[];
   reminders: ReminderItem[];
+  notes: Note[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {

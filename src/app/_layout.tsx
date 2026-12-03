@@ -84,6 +84,7 @@ function Navigator() {
         <Stack.Screen name="countdown" options={SHEET} />
         <Stack.Screen name="habit" options={SHEET} />
         <Stack.Screen name="goal" options={SHEET} />
+        <Stack.Screen name="note" />
         <Stack.Screen name="suggestions" options={{ presentation: 'modal' }} />
         <Stack.Screen name="streaks" options={{ presentation: 'modal' }} />
         <Stack.Screen name="history" options={{ presentation: 'modal' }} />

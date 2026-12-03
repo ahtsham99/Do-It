@@ -10,9 +10,9 @@ import { DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, type App
  * write through the action modules in `src/store/actions/*`.
  */
 
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
 type Slice = Exclude<keyof AppState, 'hydrated'>;
-const SLICES: Slice[] = ['tasks', 'habits', 'countdowns', 'settings', 'stats', 'timer', 'sessions', 'goals', 'lists', 'reminders'];
+const SLICES: Slice[] = ['tasks', 'habits', 'countdowns', 'settings', 'stats', 'timer', 'sessions', 'goals', 'lists', 'reminders', 'notes'];
 
 function initialState(hydrated: boolean): AppState {
   return {
@@ -27,6 +27,7 @@ function initialState(hydrated: boolean): AppState {
     goals: [],
     lists: DEFAULT_LISTS,
     reminders: [],
+    notes: [],
   };
 }
 
@@ -72,7 +73,7 @@ export async function hydrate() {
   if (state.hydrated) return;
   const version = await storage.read<number>('schemaVersion', SCHEMA_VERSION);
   const base = initialState(true);
-  const [tasks, habits, countdowns, settings, stats, timer, sessions, goals, lists, reminders] = await Promise.all([
+  const [tasks, habits, countdowns, settings, stats, timer, sessions, goals, lists, reminders, notes] = await Promise.all([
     storage.read('tasks', base.tasks),
     storage.read('habits', base.habits),
     storage.read('countdowns', base.countdowns),
@@ -83,8 +84,9 @@ export async function hydrate() {
     storage.read('goals', base.goals),
     storage.read('lists', base.lists),
     storage.read('reminders', base.reminders),
+    storage.read('notes', base.notes),
   ]);
-  state = fromSaved(version, { tasks, habits, countdowns, settings, stats, timer, sessions, goals, lists, reminders });
+  state = fromSaved(version, { tasks, habits, countdowns, settings, stats, timer, sessions, goals, lists, reminders, notes });
   await storage.write('schemaVersion', SCHEMA_VERSION);
   listeners.forEach((l) => l());
 }
@@ -107,6 +109,7 @@ function fromSaved(version: number, saved: Partial<Record<Slice, unknown>>): App
     goals: arr(saved.goals, base.goals),
     lists: lists.length ? lists : DEFAULT_LISTS,
     reminders: arr(saved.reminders, base.reminders),
+    notes: arr(saved.notes, base.notes),
   });
 }
 
@@ -140,7 +143,7 @@ export async function restoreAll(json: string) {
   return { tasks: state.tasks.filter((t) => !t.deletedAt).length, habits: state.habits.filter((h) => !h.deletedAt).length };
 }
 
-/** Hook for future data shape changes. v2–v4 only added slices with defaults. */
+/** Hook for future data shape changes. v2–v5 only added slices with defaults. */
 function migrate(_from: number, s: AppState): AppState {
   return s;
 }

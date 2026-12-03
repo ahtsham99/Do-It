@@ -36,3 +36,8 @@ export function useReminders() {
   const items = useStore((s) => s.reminders);
   return useMemo(() => items.filter((r) => !r.deletedAt), [items]);
 }
+
+export function useNotes() {
+  const notes = useStore((s) => s.notes);
+  return useMemo(() => notes.filter((n) => !n.deletedAt), [notes]);
+}

@@ -11,12 +11,15 @@ export function Checkbox({
   color,
   size = 26,
   label,
+  ring,
 }: {
   checked: boolean;
   onToggle: () => void;
   color?: string;
   size?: number;
   label?: string;
+  /** Outline colour while unticked (defaults to the border colour). */
+  ring?: string;
 }) {
   const { c } = useTheme();
   const tint = color ?? c.accent;
@@ -37,7 +40,7 @@ export function Checkbox({
           width: size,
           height: size,
           borderRadius: size / 2,
-          borderColor: checked ? tint : c.border,
+          borderColor: checked ? tint : (ring ?? c.border),
           backgroundColor: checked ? tint : 'transparent',
         },
       ]}>
