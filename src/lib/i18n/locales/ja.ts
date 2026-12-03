@@ -1064,6 +1064,16 @@ const d: Dictionary = {
   "Couldn’t save your latest changes. Your phone may be out of space.": "最新の変更を保存できませんでした。スマートフォンの空き容量が不足している可能性があります。",
   "That file isn’t a Do It backup.": "このファイルは Do It のバックアップではありません。",
   "Couldn’t restore that backup": "このバックアップを復元できませんでした",
+  "Back up first": "先にバックアップ",
+  "It’s still saved and nothing has been overwritten. Close and reopen Do It to try again.": "データは保存されたままで、上書きもされていません。Do It を閉じて開き直してください。",
+  "Last check": "最終確認",
+  "No earlier copies yet. One is saved each day you use Do It.": "以前のコピーはまだありません。Do It を使った日ごとに1つ保存されます。",
+  "Restore an earlier copy": "以前のコピーを復元",
+  "Some of your data didn’t load": "一部のデータを読み込めませんでした",
+  "What’s here now is saved as a copy first, so you can switch back.": "今の内容は先にコピーとして保存されるので、元に戻せます。",
+  "Yes, erase everything": "はい、すべて消去します",
+  "Your data and its automatic copies will be gone for good.": "データとその自動コピーは完全に削除されます。",
+  "Plans: {tasks}, habits: {habits}": "プラン：{tasks}件・習慣：{habits}件",
 };
 
 export default d;
