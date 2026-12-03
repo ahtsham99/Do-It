@@ -52,7 +52,7 @@ export interface ResolvedFonts {
 interface Theme {
   dark: boolean;
   c: ThemeColors;
-  /** An item colour as shown: its own colour, or the app colour for the default one. */
+  /** An item colour as shown. Picked colours never follow the app colour. */
   paint: (color: string, mode?: 'line' | 'fill') => string;
   fonts: ResolvedFonts;
   fontsReady: boolean;
@@ -105,7 +105,7 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => {
       const c = isDark ? darkFor(night, custom, nightBg as NightBackground) : lightFor(night, custom, dayBg as DayBackground);
-      const paint = (color: string) => itemColor(color, c.accent);
+      const paint = (color: string) => itemColor(color, isDark);
       return { dark: isDark, c, paint, fonts: applied ? resolve(applied) : SYSTEM, fontsReady: !!applied };
     },
     [isDark, applied, night, custom, dayBg, nightBg],
