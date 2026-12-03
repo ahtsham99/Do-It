@@ -16,6 +16,7 @@ const state = (over: Partial<AppState> = {}): AppState => ({
   goals: [],
   lists: DEFAULT_LISTS,
   reminders: [],
+  notes: [],
   ...over,
 });
 

@@ -134,7 +134,7 @@ describe('never losing saved progress', () => {
     const pre = list.find((s) => s.reason === 'before-update');
     expect(pre).toMatchObject({ habits: 1 });
     expect(JSON.parse((await snaps.readSnapshot(pre!.key))!).schemaVersion).toBe(2);
-    expect(saved(env.mem, 'schemaVersion')).toBe(4);
+    expect(saved(env.mem, 'schemaVersion')).toBe(5);
   });
 
   it('never marks newer data as older (e.g. after an update is rolled back)', async () => {

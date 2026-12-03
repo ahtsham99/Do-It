@@ -11,9 +11,9 @@ import { DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, type App
  * write through the action modules in `src/store/actions/*`.
  */
 
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
 type Slice = Exclude<keyof AppState, 'hydrated'>;
-const SLICES: Slice[] = ['tasks', 'habits', 'countdowns', 'settings', 'stats', 'timer', 'sessions', 'goals', 'lists', 'reminders'];
+const SLICES: Slice[] = ['tasks', 'habits', 'countdowns', 'settings', 'stats', 'timer', 'sessions', 'goals', 'lists', 'reminders', 'notes'];
 
 function initialState(hydrated: boolean): AppState {
   return {
@@ -28,6 +28,7 @@ function initialState(hydrated: boolean): AppState {
     goals: [],
     lists: DEFAULT_LISTS,
     reminders: [],
+    notes: [],
   };
 }
 
@@ -190,7 +191,7 @@ async function load() {
 
 /** Something worth protecting: any record the person made (settings alone don't count). */
 function hasProgress(saved: Partial<Record<Slice, unknown>>) {
-  return (['tasks', 'habits', 'countdowns', 'sessions', 'goals', 'reminders'] as const).some((s) => Array.isArray(saved[s]) && (saved[s] as unknown[]).length > 0);
+  return (['tasks', 'habits', 'countdowns', 'sessions', 'goals', 'reminders', 'notes'] as const).some((s) => Array.isArray(saved[s]) && (saved[s] as unknown[]).length > 0);
 }
 
 function backupJson(data: Partial<Record<Slice, unknown>>, schemaVersion = SCHEMA_VERSION) {
@@ -328,6 +329,12 @@ function fromSaved(version: number, saved: Partial<Record<Slice, unknown>>): App
     goals: records(saved.goals, (r) => ({ ...r, title: text(r.title), icon: text(r.icon), color: text(r.color), steps: Array.isArray(r.steps) ? r.steps.filter(isRec) : [] })),
     lists: lists.length ? lists : DEFAULT_LISTS,
     reminders: records(saved.reminders, (r) => ({ ...r, title: text(r.title), listId: text(r.listId), done: !!r.done })),
+    notes: records(saved.notes, (r) => ({
+      ...r,
+      title: text(r.title),
+      lines: Array.isArray(r.lines) ? r.lines.filter(isRec).map((l) => ({ ...l, id: text(l.id), kind: l.kind === 'check' ? 'check' : 'text', text: text(l.text) })) : [],
+      editedAt: typeof r.editedAt === 'number' ? r.editedAt : typeof r.createdAt === 'number' ? r.createdAt : 0,
+    })),
   });
 }
 
@@ -375,7 +382,7 @@ export async function restoreAll(json: string) {
   return { tasks: state.tasks.filter((t) => !t.deletedAt).length, habits: state.habits.filter((h) => !h.deletedAt).length };
 }
 
-/** Hook for future data shape changes. v2–v4 only added slices with defaults. */
+/** Hook for future data shape changes. v2–v5 only added slices with defaults. */
 function migrate(_from: number, s: AppState): AppState {
   return s;
 }

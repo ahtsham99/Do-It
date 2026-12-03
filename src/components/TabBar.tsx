@@ -13,8 +13,34 @@ export const TAB_META: Record<string, { title: string; icon: IconName }> = {
   index: { title: t('Today'), icon: 'sunny-outline' },
   habits: { title: t('Habits'), icon: 'flame-outline' },
   reminders: { title: t('Reminders'), icon: 'alarm-outline' },
+  notes: { title: t('Notes'), icon: 'document-text-outline' },
   focus: { title: t('Focus'), icon: 'timer-outline' },
 };
+
+const LABEL = 10.5;
+
+/** A tab label that shrinks a little when a language's word is too long for the tab. */
+function FitLabel({ text, color, bold }: { text: string; color: string; bold: boolean }) {
+  const [room, setRoom] = useState(0);
+  const [natural, setNatural] = useState(0);
+  // Padding (2 each side) and a little slack for rounding.
+  const fit = room - 6;
+  const size = room && natural > fit ? Math.max(8.5, (LABEL * fit) / natural) : LABEL;
+  const style = { fontSize: LABEL, fontWeight: '600' } as const;
+  return (
+    <View style={styles.label} onLayout={(e) => setRoom(e.nativeEvent.layout.width)}>
+      {/* Measured at full size (bold, the wider weight) without a width limit. */}
+      <View pointerEvents="none" style={styles.measure} aria-hidden>
+        <Text style={style} onLayout={(e) => setNatural(e.nativeEvent.layout.width)}>
+          {text}
+        </Text>
+      </View>
+      <Text numberOfLines={1} color={color} style={{ fontSize: size, fontWeight: bold ? '600' : '400', textAlign: 'center' }}>
+        {text}
+      </Text>
+    </View>
+  );
+}
 
 /** Floating, pill-shaped tab bar. */
 export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
@@ -76,12 +102,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
               <View style={styles.iconPill} onLayout={i === visible[0]?.i ? (e) => setPillY(e.nativeEvent.layout.y) : undefined}>
                 <Icon name={meta.icon} size={22} color={focused ? active : c.textMuted} />
               </View>
-              <Text
-                numberOfLines={1}
-                color={focused ? active : c.textMuted}
-                style={{ fontSize: 10.5, fontWeight: focused ? '600' : '400' }}>
-                {t(meta.title)}
-              </Text>
+              <FitLabel text={t(meta.title)} color={focused ? active : c.textMuted} bold={focused} />
             </Press>
           );
         })}
@@ -105,5 +126,7 @@ const styles = StyleSheet.create({
   glass: { borderRadius: radius.pill, overflow: 'hidden' },
   item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, height: '100%' },
   slider: { position: 'absolute', left: 0, width: 46, height: 34, borderRadius: 17 },
+  label: { alignSelf: 'stretch', paddingHorizontal: 2, alignItems: 'center' },
+  measure: { position: 'absolute', top: 0, left: 0, width: 400, opacity: 0, alignItems: 'flex-start' },
   iconPill: { width: 46, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
 });

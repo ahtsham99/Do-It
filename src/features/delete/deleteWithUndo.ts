@@ -3,9 +3,10 @@ import { formatDay, type DayKey } from '@/lib/dates';
 import { deleteCountdown, updateCountdown } from '@/store/actions/countdowns';
 import { deleteGoal, restoreGoal } from '@/store/actions/goals';
 import { deleteHabit, updateHabit } from '@/store/actions/habits';
+import { deleteNote, updateNote } from '@/store/actions/notes';
 import { deleteTask, skipOccurrence, updateTask } from '@/store/actions/tasks';
 import { getState } from '@/store/store';
-import type { Countdown, Goal, Habit, Task } from '@/store/types';
+import type { Countdown, Goal, Habit, Note, Task } from '@/store/types';
 import { t } from '@/lib/i18n';
 
 // Every delete is a soft delete, so undo just clears deletedAt.
@@ -25,6 +26,11 @@ export function deleteHabitWithUndo(habit: Habit) {
 export function deleteCountdownWithUndo(item: Countdown) {
   deleteCountdown(item.id);
   undoToast(item.title, () => updateCountdown(item.id, { deletedAt: null }));
+}
+
+export function deleteNoteWithUndo(note: Note, label: string) {
+  deleteNote(note.id);
+  undoToast(label || t('Note'), () => updateNote(note.id, { deletedAt: null }));
 }
 
 /** One-off reminders delete straight away; repeating ones ask "this day or all?". */
