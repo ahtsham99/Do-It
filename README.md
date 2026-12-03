@@ -16,8 +16,14 @@ npm install
 npm run web          # dev server → open the printed URL
 npm run build:web    # static export to ./dist (this is what Vercel/Netlify deploy)
 npm run typecheck
+npm run lint
+npm test             # unit tests (Jest): quick-add, habits, store, notifications
+npm run i18n:check   # every language has every string
 npm start            # Expo dev server for native (Expo Go / dev build)
 ```
+
+Every push and pull request runs type check, lint, the translation check,
+the tests and a web build on GitHub Actions (`.github/workflows/ci.yml`).
 
 ---
 
@@ -37,10 +43,8 @@ rewrites and the caching headers. You don't need to configure anything by hand.
      build and output settings alone.
 4. Tap **Deploy** and wait about 2 minutes. You'll get a URL like
    `do-it-xyz.vercel.app`.
-5. **Which branch:** Vercel builds the repo's *production branch* (usually
-   `main`). Either merge `claude/planner-app-expo-ckfkkw` into `main`, or set
-   **Project → Settings → Git → Production Branch** to that branch. Every
-   other branch you push also gets its own *preview* URL automatically.
+5. **Which branch:** Vercel builds the repo's *production branch* (`main`).
+   Every other branch you push also gets its own *preview* URL automatically.
 
 ### Option B: Netlify
 
@@ -60,6 +64,8 @@ rewrites and the caching headers. You don't need to configure anything by hand.
 > storage**, separate from Safari tabs, so data you enter in a Safari tab
 > won't appear in the installed app. Use the installed app.
 > Every new deploy updates the app the next time you open it.
+> The web app can't send notifications (reminders show inside the app);
+> for real reminders on iPhone, use the native build below.
 
 ---
 
@@ -88,13 +94,16 @@ rewrites and the caching headers. You don't need to configure anything by hand.
 src/
   app/                      Expo Router routes (screens only)
     _layout.tsx             root: hydrate store, theme, stack, dialogs/toasts, notification sync
-    (tabs)/                 Today · Habits · Reminders (planner.tsx) · Focus · Countdowns  (+ settings, hidden from the bar)
-    task.tsx habit.tsx countdown.tsx plan.tsx suggestions.tsx streaks.tsx profile.tsx onboarding.tsx   (modals/flows)
+    (tabs)/                 Today · Habits · Reminders · Focus  (+ countdowns and settings, hidden from the bar)
+    task.tsx reminder.tsx habit.tsx goal.tsx countdown.tsx …   (sheets, modals and flows)
   features/                 domain logic + feature components
-    tasks/ habits/ countdowns/ focus/ nudges/ onboarding/
+    tasks/ habits/ goals/ reminders/ countdowns/ focus/ nudges/ onboarding/ today/ data/
+    */__tests__/            unit tests next to the code they test
   store/
     types.ts                data model (every record has id/createdAt/updatedAt/deletedAt)
-    store.ts                tiny local-first store, one storage key per slice, schema version + migrate()
+    store.ts                tiny local-first store, one storage key per slice, schema version + migrate();
+                            saves 250 ms after a change, or at once when the app is backgrounded;
+                            loaded and restored data is checked, and items deleted 30+ days ago are cleared
     actions/                the only place state is written
     hooks.ts                useTasks/useHabits/useCountdowns/useSettings
   lib/
@@ -102,6 +111,7 @@ src/
     notifications/          index.ts (native, expo-notifications) / index.web.ts (no-op) + pure planner
     premium.ts              plans, feature flags, limits  ← paid tier hooks in here
     dates.ts                timezone-safe YYYY-MM-DD helpers
+    i18n/                   t()/tn(), 15 languages, each loaded only when chosen
   components/ui/            design system (Text, Button, Card, Banner, Dialog, Toast, …)
   components/TabBar.tsx     floating tab bar
   theme/                    light/dark tokens, font registry + loading (fonts.ts), shadows
@@ -120,11 +130,24 @@ driver can merge by `updatedAt` without touching any screen. Call
 `<PremiumGate feature="…">`, and set `settings.plan` from your purchase
 provider (RevenueCat / StoreKit / Stripe).
 
-### Native builds (later)
-`app.json` already has bundle IDs, icons, splash, and the notifications and
-date-picker plugins. Run `npx eas-cli@latest build -p ios` once you have an
-Apple developer account. Notifications and the native date/time pickers need a
-development build (they aren't all in Expo Go).
+### Native builds (iOS)
+The native app is what sends real reminders and notifications. `app.json`
+already has the bundle ID (`app.doit.planner`), icons, splash, and the
+notifications, date-picker and photo plugins.
+
+What you need to do (needs your accounts):
+1. Join the Apple Developer Program (developer.apple.com, $99/year).
+2. Set your support email in `src/lib/appInfo.ts` and `public/privacy.html`.
+3. Create an Expo account, then once: `npx eas-cli@latest login` and
+   `npx eas-cli@latest init` (adds the project id to `app.json`).
+4. `npm run build:ios` builds in the cloud and asks for your Apple login
+   to set up signing. `npm run submit:ios` sends it to App Store Connect / TestFlight.
+5. In App Store Connect, use your deployed `/privacy` page as the privacy
+   policy URL. The app collects no data, so the privacy label is "Data Not Collected".
+
+For testing on your own phone first: `npx eas-cli@latest build -p ios --profile development`.
+Notifications and the native date/time pickers need a build like this (they
+aren't all in Expo Go).
 
 ## Manual test checklist
 - First launch → onboarding → pick a persona → starter kit gets added.
@@ -141,6 +164,9 @@ development build (they aren't all in Expo Go).
 - On iPhone: Add to Home Screen → opens full-screen, status bar blends, works offline.
 
 ## Latest additions
+- Quick add no longer mistakes counts ("Read pages 10-20"), short words ("Study for SAT", "Get some sun") or names ("Morning pages") for times and days. Short day names need "on" or "next" ("Gym on sat").
+- Changes save the moment the app goes to the background, and a failed save is shown instead of lost silently.
+- The web app works fully offline, and languages load only when chosen (faster start).
 - Main page: **Plan | Stats**. Stats shows streak, plans done, focus, habit check-ins, reminders done, focus by day, a habit week grid and 6 months of history, and goals.
 - Plans with a length ("Gym 7-8am", "Study at 4pm for 2h") show as blocks with free time between; in the evening, move unfinished plans to tomorrow in one tap.
 - Habits can have a daily count ("Drink water 0/8").

@@ -1043,6 +1043,9 @@ const d: Dictionary = {
   "“{title}” will be removed.": "« {title} » sera supprimé.",
   "🔥 Keep your {n}-day streak": "🔥 Gardez votre série de {n} jours",
   "🔥 {n}-day streak at risk!": "🔥 Série de {n} jours en danger !",
+  "Couldn’t save your latest changes. Your phone may be out of space.": "Impossible d’enregistrer tes dernières modifications. Ton téléphone est peut-être plein.",
+  "That file isn’t a Do It backup.": "Ce fichier n’est pas une sauvegarde Do It.",
+  "Couldn’t restore that backup": "Impossible de restaurer cette sauvegarde",
 };
 
 export default d;

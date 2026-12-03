@@ -61,7 +61,9 @@ function scheduleFlush() {
   flushTimer = setTimeout(flush, 250);
 }
 
+/** Save pending changes now. Called when the app goes to the background or the page is hidden. */
 export async function flush() {
+  if (flushTimer) clearTimeout(flushTimer);
   flushTimer = null;
   const slices = [...dirty];
   dirty.clear();
@@ -89,28 +91,76 @@ export async function hydrate() {
   listeners.forEach((l) => l());
 }
 
+/** Deleted items stay this long (for undo and, later, sync) before they're cleared out. */
+const KEEP_DELETED_MS = 30 * 86_400_000;
+
+type Rec = Record<string, unknown>;
+const isRec = (v: unknown): v is Rec => !!v && typeof v === 'object' && !Array.isArray(v);
+const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+
+/**
+ * Records from storage or a backup file: drops anything that isn't a record
+ * with an id, fills the fields screens rely on, and clears long-deleted items.
+ * A damaged or hand-edited backup then can't crash the app.
+ */
+function records<T>(v: unknown, fill: (r: Rec) => Rec = (r) => r, now = Date.now()): T[] {
+  if (!Array.isArray(v)) return [];
+  const out: T[] = [];
+  for (const r of v) {
+    if (!isRec(r) || typeof r.id !== 'string') continue;
+    if (typeof r.deletedAt === 'number' && now - r.deletedAt > KEEP_DELETED_MS) continue;
+    const createdAt = typeof r.createdAt === 'number' ? r.createdAt : now;
+    out.push({ ...fill(r), createdAt, updatedAt: typeof r.updatedAt === 'number' ? r.updatedAt : createdAt } as T);
+  }
+  return out;
+}
+const text = (v: unknown, d = '') => (typeof v === 'string' ? v : d);
+
 /** Saved slices → full state, merged with defaults so newly added fields get sensible values. */
 function fromSaved(version: number, saved: Partial<Record<Slice, unknown>>): AppState {
-  const base = initialState(true);
-  const arr = <T,>(v: unknown, d: T[]) => (Array.isArray(v) ? (v as T[]) : d);
-  const obj = <T,>(v: unknown) => (v && typeof v === 'object' ? (v as Partial<T>) : {});
-  const lists = arr(saved.lists, base.lists);
+  const obj = <T,>(v: unknown) => (isRec(v) ? (v as Partial<T>) : {});
+  const lists = records<AppState['lists'][number]>(saved.lists, (r) => ({ ...r, name: text(r.name), icon: text(r.icon) }));
   return migrate(version, {
     hydrated: true,
-    tasks: arr(saved.tasks, base.tasks),
-    habits: arr(saved.habits, base.habits),
-    countdowns: arr(saved.countdowns, base.countdowns),
+    tasks: records(saved.tasks, (r) => ({
+      ...r,
+      title: text(r.title),
+      date: text(r.date),
+      completedDates: strings(r.completedDates),
+      ...(r.skippedDates !== undefined ? { skippedDates: strings(r.skippedDates) } : {}),
+      repeat: r.repeat ?? 'none',
+      reminder: typeof r.reminder === 'number' ? r.reminder : null,
+    })),
+    habits: records(saved.habits, (r) => ({
+      ...r,
+      name: text(r.name),
+      icon: text(r.icon),
+      color: text(r.color),
+      frequency: r.frequency === 'weekly' ? 'weekly' : 'daily',
+      timesPerWeek: typeof r.timesPerWeek === 'number' ? r.timesPerWeek : 1,
+      history: strings(r.history),
+      ...(r.counts !== undefined ? { counts: isRec(r.counts) ? r.counts : {} } : {}),
+    })),
+    countdowns: records(saved.countdowns, (r) => ({ ...r, title: text(r.title), date: text(r.date), category: text(r.category), icon: text(r.icon), color: text(r.color) })),
     settings: { ...DEFAULT_SETTINGS, ...obj<AppState['settings']>(saved.settings) },
     stats: { ...DEFAULT_STATS, ...obj<AppState['stats']>(saved.stats) },
     timer: { ...DEFAULT_TIMER, ...obj<AppState['timer']>(saved.timer) },
-    sessions: arr(saved.sessions, base.sessions),
-    goals: arr(saved.goals, base.goals),
+    sessions: records(saved.sessions, (r) => ({ ...r, minutes: typeof r.minutes === 'number' ? r.minutes : 0, day: text(r.day) })),
+    goals: records(saved.goals, (r) => ({ ...r, title: text(r.title), icon: text(r.icon), color: text(r.color), steps: Array.isArray(r.steps) ? r.steps.filter(isRec) : [] })),
     lists: lists.length ? lists : DEFAULT_LISTS,
-    reminders: arr(saved.reminders, base.reminders),
+    reminders: records(saved.reminders, (r) => ({ ...r, title: text(r.title), listId: text(r.listId), done: !!r.done })),
   });
 }
 
 const BACKUP_APP = 'do-it';
+
+/** Thrown by restoreAll when the chosen file isn't a Do It backup (the screen shows its own, translated, message). */
+export class NotABackupError extends Error {
+  constructor() {
+    super('That file isn’t a Do It backup.');
+    this.name = 'NotABackupError';
+  }
+}
 
 /** Everything, as a backup file's contents. */
 export function exportAll(): string {
@@ -128,9 +178,9 @@ export async function restoreAll(json: string) {
   try {
     parsed = JSON.parse(json);
   } catch {
-    throw new Error('That file isn’t a Do It backup.');
+    throw new NotABackupError();
   }
-  if (parsed?.app !== BACKUP_APP || !parsed.data || typeof parsed.data !== 'object') throw new Error('That file isn’t a Do It backup.');
+  if (parsed?.app !== BACKUP_APP || !isRec(parsed.data)) throw new NotABackupError();
   state = fromSaved(parsed.schemaVersion ?? SCHEMA_VERSION, parsed.data);
   if (flushTimer) clearTimeout(flushTimer);
   dirty.clear();
@@ -147,6 +197,9 @@ function migrate(_from: number, s: AppState): AppState {
 
 /** Danger zone: wipe everything (used by Settings → Erase everything). */
 export async function resetAll() {
+  if (flushTimer) clearTimeout(flushTimer);
+  flushTimer = null;
+  dirty.clear();
   await Promise.all(SLICES.map((s) => storage.remove(s)));
   state = initialState(true);
   listeners.forEach((l) => l());

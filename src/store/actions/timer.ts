@@ -1,4 +1,4 @@
-import { todayKey } from '@/lib/dates';
+import { toKey, todayKey, type DayKey } from '@/lib/dates';
 import { uid } from '@/lib/id';
 
 import { stepHabit } from './habits';
@@ -67,12 +67,16 @@ export function addMinutes(min: number) {
   }
 }
 
-function record(t: TimerState, completed: boolean) {
+const KEEP_SESSIONS_DAYS = 400;
+
+function record(t: TimerState, completed: boolean, day: DayKey = todayKey()) {
   const focusedSec = t.durationSec - remainingSec(t);
   const minutes = Math.round(focusedSec / 60);
   // Ignore sessions abandoned within the first minute.
   if (!completed && minutes < 1) return;
   const now = Date.now();
+  // Keep about 13 months of history (stats look back six months).
+  const oldest = toKey(new Date(now - KEEP_SESSIONS_DAYS * 86_400_000));
   setState((s) => ({
     sessions: [
       ...s.sessions,
@@ -85,11 +89,11 @@ function record(t: TimerState, completed: boolean) {
         plannedMin: Math.round(t.durationSec / 60),
         minutes: completed ? Math.round(t.durationSec / 60) : minutes,
         completed,
-        day: todayKey(),
+        day,
         taskId: t.taskId ?? null,
         habitId: t.habitId ?? null,
       },
-    ].slice(-500),
+    ].filter((x) => x.day >= oldest),
   }));
 }
 
@@ -109,10 +113,13 @@ export function completeTimer(): TimerState | null {
   const t = getState().timer;
   if (t.status !== 'running') return null;
   if (t.mode === 'focus') {
-    record(t, true);
-    markActive(todayKey());
+    // The day it finished, not the day the app was next opened (a late-night
+    // session noticed the next morning belongs to the night before).
+    const day = t.endsAt ? toKey(new Date(Math.min(t.endsAt, Date.now()))) : todayKey();
+    record(t, true, day);
+    markActive(day);
     const habit = t.habitId ? getState().habits.find((h) => h.id === t.habitId && !h.deletedAt) : null;
-    if (habit && !habit.history.includes(todayKey())) stepHabit(habit, todayKey());
+    if (habit && !habit.history.includes(day)) stepHabit(habit, day);
   }
   setState(() => ({ timer: { ...t, status: 'idle', endsAt: null, remainingSec: 0 } }));
   return t;

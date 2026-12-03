@@ -1043,6 +1043,9 @@ const d: Dictionary = {
   "“{title}” will be removed.": "“{title}”이(가) 삭제돼요.",
   "🔥 Keep your {n}-day streak": "🔥 {n}일 연속 기록을 이어 가요",
   "🔥 {n}-day streak at risk!": "🔥 {n}일 연속 기록이 위험해요!",
+  "Couldn’t save your latest changes. Your phone may be out of space.": "최근 변경 사항을 저장할 수 없어요. 휴대폰 저장 공간이 부족할 수 있어요.",
+  "That file isn’t a Do It backup.": "이 파일은 Do It 백업이 아니에요.",
+  "Couldn’t restore that backup": "이 백업을 복원할 수 없어요",
 };
 
 export default d;

@@ -1,21 +1,6 @@
 import { getLocales } from 'expo-localization';
 import { I18nManager, Platform } from 'react-native';
 
-import ar from './locales/ar';
-import de from './locales/de';
-import es from './locales/es';
-import fr from './locales/fr';
-import hi from './locales/hi';
-import id from './locales/id';
-import it from './locales/it';
-import ja from './locales/ja';
-import ko from './locales/ko';
-import ms from './locales/ms';
-import ru from './locales/ru';
-import tr from './locales/tr';
-import ur from './locales/ur';
-import zhHans from './locales/zh-Hans';
-import zhHant from './locales/zh-Hant';
 
 /** A translation: plain text, or plural forms (Intl.PluralRules categories). */
 export type Entry = string | Partial<Record<Intl.LDMLPluralRule, string>>;
@@ -42,7 +27,44 @@ export const LANGUAGES = [
 ] as const;
 export type LanguageCode = (typeof LANGUAGES)[number]['code'];
 
-const DICTS: Partial<Record<LanguageCode, Dictionary>> = { ar, ur, hi, es, fr, de, it, tr, id, ms, ru, ja, ko, 'zh-Hans': zhHans, 'zh-Hant': zhHant };
+/**
+ * Each language is its own file, loaded only when it's chosen, so the app
+ * doesn't download all fifteen at start-up. English needs no file.
+ */
+const LOADERS: Record<Exclude<LanguageCode, 'en'>, () => Promise<{ default: Dictionary }>> = {
+  ar: () => import('./locales/ar'),
+  ur: () => import('./locales/ur'),
+  hi: () => import('./locales/hi'),
+  es: () => import('./locales/es'),
+  fr: () => import('./locales/fr'),
+  de: () => import('./locales/de'),
+  it: () => import('./locales/it'),
+  tr: () => import('./locales/tr'),
+  id: () => import('./locales/id'),
+  ms: () => import('./locales/ms'),
+  ru: () => import('./locales/ru'),
+  ja: () => import('./locales/ja'),
+  ko: () => import('./locales/ko'),
+  'zh-Hans': () => import('./locales/zh-Hans'),
+  'zh-Hant': () => import('./locales/zh-Hant'),
+};
+const DICTS: Partial<Record<LanguageCode, Dictionary>> = {};
+
+/** Has this language's text been loaded? (English always has.) */
+export function isLanguageLoaded(code: LanguageCode) {
+  return code === 'en' || !!DICTS[code];
+}
+
+/** Load a language's text. If it can't be loaded, the app stays readable in English. */
+export async function loadLanguage(code: LanguageCode): Promise<void> {
+  if (code === 'en' || isLanguageLoaded(code)) return;
+  try {
+    DICTS[code] = (await LOADERS[code]()).default;
+  } catch (e) {
+    console.warn(`[i18n] couldn't load ${code}`, e);
+    DICTS[code] = {};
+  }
+}
 
 /** Regional versions: same dictionary, local spelling, words, money and date order. */
 type Variant = { id: string; lang: LanguageCode; name: string; english: string; fix?: (s: string) => string };

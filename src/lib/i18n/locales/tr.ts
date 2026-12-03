@@ -1043,6 +1043,9 @@ const d: Dictionary = {
   "“{title}” will be removed.": "“{title}” kaldırılacak.",
   "🔥 Keep your {n}-day streak": "🔥 {n} günlük serini koru",
   "🔥 {n}-day streak at risk!": "🔥 {n} günlük seri tehlikede!",
+  "Couldn’t save your latest changes. Your phone may be out of space.": "Son değişikliklerin kaydedilemedi. Telefonunda yer kalmamış olabilir.",
+  "That file isn’t a Do It backup.": "Bu dosya bir Do It yedeği değil.",
+  "Couldn’t restore that backup": "Bu yedek geri yüklenemedi",
 };
 
 export default d;
