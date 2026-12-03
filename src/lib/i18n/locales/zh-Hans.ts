@@ -1046,6 +1046,16 @@ const d: Dictionary = {
   "Couldn’t save your latest changes. Your phone may be out of space.": "无法保存你最近的更改。手机存储空间可能已满。",
   "That file isn’t a Do It backup.": "这个文件不是 Do It 备份。",
   "Couldn’t restore that backup": "无法恢复这个备份",
+  "Back up first": "先备份",
+  "It’s still saved and nothing has been overwritten. Close and reopen Do It to try again.": "数据仍然保存着，没有被覆盖。请关闭并重新打开 Do It 再试一次。",
+  "Last check": "最后确认",
+  "No earlier copies yet. One is saved each day you use Do It.": "还没有较早的副本。每天使用 Do It 时都会保存一份。",
+  "Restore an earlier copy": "恢复较早的副本",
+  "Some of your data didn’t load": "部分数据没有加载",
+  "What’s here now is saved as a copy first, so you can switch back.": "当前内容会先保存为副本，你可以随时切换回来。",
+  "Yes, erase everything": "是的，全部抹掉",
+  "Your data and its automatic copies will be gone for good.": "你的数据及其自动副本将被永久删除。",
+  "Plans: {tasks}, habits: {habits}": "计划：{tasks} 个，习惯：{habits} 个",
 };
 
 export default d;

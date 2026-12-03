@@ -1046,6 +1046,16 @@ const d: Dictionary = {
   "Couldn’t save your latest changes. Your phone may be out of space.": "Не удалось сохранить последние изменения. Возможно, на телефоне закончилось место.",
   "That file isn’t a Do It backup.": "Этот файл не является копией Do It.",
   "Couldn’t restore that backup": "Не удалось восстановить эту копию",
+  "Back up first": "Сначала сохранить копию",
+  "It’s still saved and nothing has been overwritten. Close and reopen Do It to try again.": "Они по-прежнему сохранены, ничего не перезаписано. Закройте и снова откройте Do It.",
+  "Last check": "Последняя проверка",
+  "No earlier copies yet. One is saved each day you use Do It.": "Предыдущих копий пока нет. Копия сохраняется каждый день, когда вы пользуетесь Do It.",
+  "Restore an earlier copy": "Вернуть предыдущую копию",
+  "Some of your data didn’t load": "Часть данных не загрузилась",
+  "What’s here now is saved as a copy first, so you can switch back.": "Текущие данные сначала сохранятся как копия, так что можно будет вернуться.",
+  "Yes, erase everything": "Да, стереть всё",
+  "Your data and its automatic copies will be gone for good.": "Ваши данные и их автоматические копии будут удалены навсегда.",
+  "Plans: {tasks}, habits: {habits}": "Планов: {tasks}, привычек: {habits}",
 };
 
 export default d;
