@@ -1,11 +1,14 @@
-/* Minimal offline support for the home-screen app.
+/* Offline support for the home-screen app.
+ * - Install: every app file is downloaded up front (the list is written in at
+ *   export time), so screens and languages you haven't opened yet still work offline.
  * - Navigations: network first, fall back to the cached app shell.
  * - Hashed static assets (/_expo, /assets, /icons): cache first.
  * BUILD_ID is replaced at export time so each deploy gets a fresh cache. */
 const CACHE = 'doit-__BUILD_ID__';
+const PRECACHE = ['/', '/manifest.json'] /* __PRECACHE__ */;
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/manifest.json'])));
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)));
   self.skipWaiting();
 });
 

@@ -1,15 +1,16 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, router } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { DialogHost, ToastHost, showDialog } from '@/components/ui';
+import { SaveWatcher } from '@/features/data/SaveWatcher';
 import { FocusMode } from '@/features/focus/FocusMode';
 import { TimerWatcher } from '@/features/focus/TimerWatcher';
 import { NotificationSync } from '@/features/nudges/NotificationSync';
-import { applyLanguage, resolveVariant, t } from '@/lib/i18n';
+import { applyLanguage, isLanguageLoaded, loadLanguage, resolveVariant, t } from '@/lib/i18n';
 import { start as fitViewport } from '@/lib/viewport';
 import { hydrate, useStore } from '@/store/store';
 import { AppThemeProvider, useTheme } from '@/theme';
@@ -36,13 +37,22 @@ export default function RootLayout() {
 /** Waits for saved data and the chosen fonts, then shows the app. */
 function Gate({ hydrated }: { hydrated: boolean }) {
   const { fontsReady } = useTheme();
-  const ready = hydrated && fontsReady;
   // Language: applied before anything renders; the app redraws when it changes.
   const setting = useStore((s) => s.settings.language);
   const lang = useMemo(() => {
     const v = resolveVariant(setting);
-    return { code: v.id, restart: applyLanguage(v) };
+    return { code: v.id, base: v.lang, restart: applyLanguage(v) };
   }, [setting]);
+  // Its text is loaded on demand; redraw once it's in.
+  const [, setLoaded] = useState('');
+  useEffect(() => {
+    let live = true;
+    if (!isLanguageLoaded(lang.base)) loadLanguage(lang.base).then(() => live && setLoaded(lang.base));
+    return () => {
+      live = false;
+    };
+  }, [lang.base]);
+  const ready = hydrated && fontsReady && isLanguageLoaded(lang.base);
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
@@ -96,6 +106,7 @@ function Navigator() {
         <Stack.Screen name="icons" options={{ presentation: 'modal' }} />
         <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
       </Stack>
+      <SaveWatcher />
       <NotificationSync />
       <TimerWatcher />
       <FocusMode />

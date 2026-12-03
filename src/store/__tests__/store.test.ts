@@ -1,0 +1,88 @@
+import { beforeEach, describe, expect, it } from '@jest/globals';
+
+import { setStorageDriver, type StorageDriver } from '@/lib/storage';
+
+import { completeTimer, startTimer } from '../actions/timer';
+import { exportAll, flush, getState, NotABackupError, restoreAll, setState } from '../store';
+
+const mem = new Map<string, string>();
+const driver: StorageDriver = {
+  getItem: async (k) => mem.get(k) ?? null,
+  setItem: async (k, v) => void mem.set(k, v),
+  removeItem: async (k) => void mem.delete(k),
+};
+setStorageDriver(driver);
+
+const backup = (data: object) => JSON.stringify({ app: 'do-it', schemaVersion: 4, data });
+
+describe('backup restore', () => {
+  beforeEach(() => mem.clear());
+
+  it('rejects files that are not Do It backups', async () => {
+    await expect(restoreAll('not json')).rejects.toBeInstanceOf(NotABackupError);
+    await expect(restoreAll(JSON.stringify({ app: 'other', data: {} }))).rejects.toBeInstanceOf(NotABackupError);
+    await expect(restoreAll(JSON.stringify({ app: 'do-it', data: [] }))).rejects.toBeInstanceOf(NotABackupError);
+  });
+
+  it('drops broken records and fills missing fields instead of crashing', async () => {
+    const r = await restoreAll(
+      backup({
+        tasks: [null, 'x', { title: 'no id' }, { id: 't1', title: 'Gym', date: '2026-11-29' }],
+        habits: [{ id: 'h1', name: 'Read', history: ['2026-11-28', 5] }],
+        goals: [{ id: 'g1', title: 'Run', steps: 'oops' }],
+        lists: 'nope',
+        settings: [1, 2],
+      }),
+    );
+    expect(r).toEqual({ tasks: 1, habits: 1 });
+    const s = getState();
+    expect(s.tasks[0]).toMatchObject({ id: 't1', completedDates: [], repeat: 'none', reminder: null });
+    expect(s.habits[0]).toMatchObject({ history: ['2026-11-28'], frequency: 'daily', timesPerWeek: 1 });
+    expect(s.goals[0].steps).toEqual([]);
+    expect(s.lists.length).toBeGreaterThan(0);
+    expect(s.settings.onboarded).toBe(false);
+  });
+
+  it('clears items deleted more than 30 days ago, keeps recent deletes for undo', async () => {
+    const now = Date.now();
+    await restoreAll(
+      backup({
+        countdowns: [
+          { id: 'old', title: 'Old', date: '2025-01-01', deletedAt: now - 40 * 86_400_000 },
+          { id: 'new', title: 'New', date: '2025-01-01', deletedAt: now - 86_400_000 },
+        ],
+      }),
+    );
+    expect(getState().countdowns.map((c) => c.id)).toEqual(['new']);
+  });
+
+  it('round-trips an export', async () => {
+    await restoreAll(backup({ tasks: [{ id: 't1', title: 'Gym', date: '2026-11-29', completedDates: [], repeat: 'none', reminder: null, createdAt: 1, updatedAt: 2 }] }));
+    const again = await restoreAll(exportAll());
+    expect(again.tasks).toBe(1);
+    expect(getState().tasks[0]).toMatchObject({ id: 't1', createdAt: 1, updatedAt: 2 });
+  });
+
+  it('saves straight away on flush', async () => {
+    setState((s) => ({ tasks: [...s.tasks, { ...s.tasks[0], id: 't2' }] }));
+    await flush();
+    expect(JSON.parse(mem.get('doit:tasks') ?? '[]')).toHaveLength(2);
+  });
+});
+
+describe('focus timer', () => {
+  it('records a session on the day it ended, even if noticed the next day', async () => {
+    await restoreAll(backup({ habits: [{ id: 'h1', name: 'Read', history: [] }] }));
+    startTimer({ minutes: 25, habitId: 'h1' });
+    const yesterdayEvening = new Date();
+    yesterdayEvening.setDate(yesterdayEvening.getDate() - 1);
+    yesterdayEvening.setHours(23, 40, 0, 0);
+    setState((s) => ({ timer: { ...s.timer, endsAt: yesterdayEvening.getTime() } }));
+    completeTimer();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const day = `${yesterdayEvening.getFullYear()}-${pad(yesterdayEvening.getMonth() + 1)}-${pad(yesterdayEvening.getDate())}`;
+    const s = getState();
+    expect(s.sessions.at(-1)).toMatchObject({ day, completed: true, minutes: 25 });
+    expect(s.habits[0].history).toEqual([day]);
+  });
+});

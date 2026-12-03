@@ -14,7 +14,7 @@ import { pickBackup, saveBackup } from '@/lib/backup';
 import { PREMIUM_AVAILABLE, useEntitlements } from '@/lib/premium';
 import { updateSettings } from '@/store/actions/settings';
 import { useGoals, useHabits, useReminders, useSettings, useTasks } from '@/store/hooks';
-import { restoreAll, useStore } from '@/store/store';
+import { NotABackupError, restoreAll, useStore } from '@/store/store';
 import { SERIF, radius, space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 
@@ -103,7 +103,7 @@ export default function ProfileScreen() {
               const r = await restoreAll(text);
               showToast(t('Restored {tasks} plans and {habits} habits', { tasks: r.tasks, habits: r.habits }));
             } catch (e) {
-              showToast((e as Error).message, 'alert-circle-outline');
+              showToast(e instanceof NotABackupError ? t('That file isn’t a Do It backup.') : t('Couldn’t restore that backup'), 'alert-circle-outline');
             }
           },
         },

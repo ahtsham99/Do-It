@@ -1061,6 +1061,9 @@ const d: Dictionary = {
   "Title": "Заголовок",
   "Unpin": "Открепить",
   "{done} of {total}": "{done} из {total}",
+  "Couldn’t save your latest changes. Your phone may be out of space.": "Не удалось сохранить последние изменения. Возможно, на телефоне закончилось место.",
+  "That file isn’t a Do It backup.": "Этот файл не является копией Do It.",
+  "Couldn’t restore that backup": "Не удалось восстановить эту копию",
 };
 
 export default d;

@@ -1061,6 +1061,9 @@ const d: Dictionary = {
   "Title": "標題",
   "Unpin": "取消置頂",
   "{done} of {total}": "{done}/{total}",
+  "Couldn’t save your latest changes. Your phone may be out of space.": "無法儲存你最近的變更。手機儲存空間可能已滿。",
+  "That file isn’t a Do It backup.": "這個檔案不是 Do It 備份。",
+  "Couldn’t restore that backup": "無法還原這個備份",
 };
 
 export default d;

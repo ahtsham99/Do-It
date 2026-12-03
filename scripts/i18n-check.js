@@ -4,6 +4,7 @@
  *   node scripts/i18n-check.js            → summary per language
  *   node scripts/i18n-check.js --keys     → all English keys (JSON)
  *   node scripts/i18n-check.js --missing es → missing keys for one language
+ *   node scripts/i18n-check.js --strict     → summary, and fails if any language is missing a key (CI)
  *
  * Keys come from t()/tn()/tk() calls, plus the text fields of the data files
  * that are translated where they're shown (suggestions, nudge lines, etc.).
@@ -93,9 +94,15 @@ if (arg === '--missing') {
   process.exit(0);
 }
 console.log(`${all.length} keys`);
+let anyMissing = false;
 for (const c of codes) {
   const d = loadDict(c);
   const missing = all.filter((k) => !(k in d));
+  if (missing.length) anyMissing = true;
   const extra = Object.keys(d).filter((k) => !keys.has(k));
   console.log(`${c}: ${all.length - missing.length}/${all.length} translated${missing.length ? `, ${missing.length} missing` : ''}${extra.length ? `, ${extra.length} unused` : ''}`);
+}
+if (arg === '--strict' && anyMissing) {
+  console.error('Some languages are missing translations. Run with --missing <code> to list them.');
+  process.exit(1);
 }

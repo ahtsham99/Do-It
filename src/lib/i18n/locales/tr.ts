@@ -1061,6 +1061,9 @@ const d: Dictionary = {
   "Title": "Başlık",
   "Unpin": "Sabitlemeyi kaldır",
   "{done} of {total}": "{done}/{total}",
+  "Couldn’t save your latest changes. Your phone may be out of space.": "Son değişikliklerin kaydedilemedi. Telefonunda yer kalmamış olabilir.",
+  "That file isn’t a Do It backup.": "Bu dosya bir Do It yedeği değil.",
+  "Couldn’t restore that backup": "Bu yedek geri yüklenemedi",
 };
 
 export default d;

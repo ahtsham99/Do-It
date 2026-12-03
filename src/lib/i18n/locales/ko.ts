@@ -1061,6 +1061,9 @@ const d: Dictionary = {
   "Title": "제목",
   "Unpin": "고정 해제",
   "{done} of {total}": "{total}개 중 {done}개",
+  "Couldn’t save your latest changes. Your phone may be out of space.": "최근 변경 사항을 저장할 수 없어요. 휴대폰 저장 공간이 부족할 수 있어요.",
+  "That file isn’t a Do It backup.": "이 파일은 Do It 백업이 아니에요.",
+  "Couldn’t restore that backup": "이 백업을 복원할 수 없어요",
 };
 
 export default d;

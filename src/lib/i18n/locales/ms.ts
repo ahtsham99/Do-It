@@ -1061,6 +1061,9 @@ const d: Dictionary = {
   "Title": "Tajuk",
   "Unpin": "Nyahpin",
   "{done} of {total}": "{done} daripada {total}",
+  "Couldn’t save your latest changes. Your phone may be out of space.": "Perubahan terkini anda tidak dapat disimpan. Mungkin ruang telefon anda penuh.",
+  "That file isn’t a Do It backup.": "Fail itu bukan sandaran Do It.",
+  "Couldn’t restore that backup": "Tidak dapat memulihkan sandaran itu",
 };
 
 export default d;

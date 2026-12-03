@@ -1061,6 +1061,9 @@ const d: Dictionary = {
   "Title": "العنوان",
   "Unpin": "إلغاء التثبيت",
   "{done} of {total}": "{done} من {total}",
+  "Couldn’t save your latest changes. Your phone may be out of space.": "تعذّر حفظ آخر تغييراتك. قد تكون مساحة هاتفك ممتلئة.",
+  "That file isn’t a Do It backup.": "هذا الملف ليس نسخة احتياطية من Do It.",
+  "Couldn’t restore that backup": "تعذّرت استعادة هذه النسخة الاحتياطية",
 };
 
 export default d;
