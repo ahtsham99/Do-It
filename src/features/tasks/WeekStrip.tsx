@@ -2,9 +2,9 @@ import { useMemo } from 'react';
 import { PanResponder, StyleSheet, View } from 'react-native';
 
 import { Press, Text } from '@/components/ui';
-import { fromKey, range, startOfWeek, todayKey, weekdayShort, type DayKey } from '@/lib/dates';
+import { fromKey, range, startOfWeek, todayKey, weekdayLetters, weekdayShort, type DayKey } from '@/lib/dates';
 import type { Task } from '@/store/types';
-import { radius, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 import { isRTL } from '@/lib/i18n';
 
 import { occurrencesOn } from './logic';
@@ -25,6 +25,7 @@ export function WeekStrip({
 }) {
   const { c } = useTheme();
   const today = todayKey();
+  const letters = weekdayLetters(weekStartsOn);
   // Pass a stable onSwipe (e.g. from useCallback) so this is built once.
   const pan = useMemo(
     () =>
@@ -43,22 +44,21 @@ export function WeekStrip({
     <View
       style={styles.row}
       {...(onSwipe ? pan.panHandlers : null)}>
-      {range(startOfWeek(selected, weekStartsOn), 7).map((d) => {
+      {range(startOfWeek(selected, weekStartsOn), 7).map((d, i) => {
         const sel = d === selected;
         const open = occurrencesOn(tasks, d).some((o) => !o.done);
+        // Plain numbers; only the chosen day gets a filled circle.
         return (
-          <Press
-            key={d}
-            haptic={false}
-            onPress={() => onSelect(d)}
-            style={[styles.day, { backgroundColor: sel ? c.accent : c.surface, borderColor: c.border }]}>
-            <Text variant="caption" color={sel ? c.accentText : c.textMuted}>
-              {weekdayShort(d).toUpperCase()}
+          <Press key={d} haptic={false} onPress={() => onSelect(d)} accessibilityRole="button" accessibilityState={{ selected: sel }} accessibilityLabel={`${weekdayShort(d)} ${fromKey(d).getDate()}`} style={styles.day}>
+            <Text variant="caption" color={sel ? c.accent : c.textMuted} style={{ fontWeight: sel ? '700' : '500', letterSpacing: 0 }}>
+              {letters[i]}
             </Text>
-            <Text variant="heading" color={sel ? c.accentText : d === today ? c.accent : c.text}>
-              {fromKey(d).getDate()}
-            </Text>
-            <View style={[styles.dot, { backgroundColor: open ? (sel ? c.accentText : c.flame) : 'transparent' }]} />
+            <View style={[styles.num, sel && { backgroundColor: c.accent }]}>
+              <Text style={{ fontSize: 18, fontWeight: sel || d === today ? '600' : '400' }} color={sel ? c.accentText : d === today ? c.accent : c.text}>
+                {fromKey(d).getDate()}
+              </Text>
+            </View>
+            <View style={[styles.dot, { backgroundColor: open ? c.flame : 'transparent' }]} />
           </Press>
         );
       })}
@@ -67,14 +67,8 @@ export function WeekStrip({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 6 },
-  day: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 8,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    gap: 2,
-  },
+  row: { flexDirection: 'row', justifyContent: 'space-between' },
+  day: { flex: 1, alignItems: 'center', gap: 4, paddingVertical: 4 },
+  num: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 5, height: 5, borderRadius: 3 },
 });
