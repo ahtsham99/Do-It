@@ -35,7 +35,7 @@ appstoreconnect.apple.com → **Apps → + → New App**
 | Platform | iOS |
 | Name | `Do It: Habits & Reminders` (must be unique on the store; "Do It" alone is probably taken) |
 | Primary language | English (U.K.) or (U.S.) |
-| Bundle ID | `app.doit.planner` (if it isn't in the list, the first build registers it, or add it under Certificates, IDs & Profiles → Identifiers) |
+| Bundle ID | `app.doit.planner` (if it isn't in the list, the first build registers it, or add it under Certificates, IDs & Profiles → Identifiers). The widget has its own ID, `app.doit.planner.widgets`, which the build sets up for you. |
 | SKU | `doit-ios` (anything, only you see it) |
 
 ## 4. Build and upload
@@ -50,6 +50,34 @@ The build shows up under **TestFlight** after Apple processes it
 (10–30 min). Add yourself as an internal tester to install it on your
 iPhone with the TestFlight app. Test reminders and notifications there:
 they only work in a real build.
+
+### What to check in the TestFlight build
+
+TestFlight internal testing is private: no App Review and no public
+listing. The support email and website can wait until you go public.
+
+**Notifications**
+- Onboarding asks for permission. Say Allow.
+- Add a plan for 2–3 minutes from now with "At time" reminder. Lock the
+  phone: the notification should arrive. Tap it: the app opens on that plan.
+- Do it again with the app fully closed (swipe it away first). The tap
+  should still open that plan.
+- Start a short focus session, leave the app: "Focus session complete"
+  arrives when it ends.
+- Settings → Notifications off, then on: nothing arrives while off.
+- Change the language, then tap a notification: it should still open the
+  right screen.
+- Known limit: nudges are planned a week ahead each time you open the app,
+  so they stop if the app isn't opened for over a week.
+
+**Home-screen widget**
+- Long-press the home screen → + → search "Do It" → add **Today** (small
+  or medium).
+- It shows the date, what's left today (untimed plans first, like the
+  Today tab), and your streak from 2 days.
+- Tick a plan in the app, go home: the widget updates.
+- After midnight it switches to the new day on its own.
+- Tapping it opens the app.
 
 ## 5. Fill in the listing
 

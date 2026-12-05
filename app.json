@@ -62,6 +62,21 @@
       ],
       "@react-native-community/datetimepicker",
       [
+        "expo-widgets",
+        {
+          "groupIdentifier": "group.app.doit.planner",
+          "bundleIdentifier": "app.doit.planner.widgets",
+          "widgets": [
+            {
+              "name": "TodayWidget",
+              "displayName": "Today",
+              "description": "What's left today, and your streak.",
+              "ios": { "supportedFamilies": ["systemSmall", "systemMedium"] }
+            }
+          ]
+        }
+      ],
+      [
         "expo-image-picker",
         { "photosPermission": "Do It uses your photos only to set your profile picture.", "cameraPermission": false, "microphonePermission": false }
       ]
