@@ -246,7 +246,8 @@ export default function NoteEditor() {
       )}
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.page}>
+        {/* Scrolling puts the keyboard away (on iPhone it follows your finger down, like Notes). */}
+        <ScrollView keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.page}>
           <TextInput
             value={title}
             onChangeText={setTitle}
