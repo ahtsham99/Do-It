@@ -1089,6 +1089,10 @@ const d: Dictionary = {
   "{n} from earlier": "{n} en retard",
   "Daily": "Quotidien",
   "Press and hold to move": "Appuyez longuement pour déplacer",
+  "No countdowns yet": "Aucun compte à rebours",
+  "Tap to start {n} min": "Touchez pour lancer {n} min",
+  "{n} left": "encore {n}",
+  "{n} min": "{n} min",
 };
 
 export default d;

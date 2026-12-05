@@ -1,49 +1,301 @@
+import { daysUntil } from '@/features/countdowns/logic';
 import { isDueToday } from '@/features/habits/logic';
 import { occurrencesOn } from '@/features/tasks/logic';
 import { addDays, combine, formatDay, formatTime, type DayKey } from '@/lib/dates';
 import { t, tn } from '@/lib/i18n';
+import { countFor } from '@/store/actions/habits';
 import { currentStreak } from '@/store/actions/stats';
-import type { AppState } from '@/store/types';
+import type { AppState, Habit } from '@/store/types';
 
-/** What the home-screen widget shows. Plain data: the widget can't run app code. */
-export interface TodayWidgetProps {
+/*
+ * What the home-screen widgets show. Plain data only: widgets run in their own
+ * tiny runtime and can't call app code, so every string is translated here.
+ */
+
+export type WidgetItemKind = 'task' | 'habit' | 'reminder';
+
+/** One tappable row. `count`/`target` are for habits done several times a day. */
+export interface WidgetItem {
+  id: string;
+  k: WidgetItemKind;
+  day: DayKey;
+  title: string;
+  /** Time, or a short note such as "2/8". */
+  sub: string;
+  icon: string;
+  done: boolean;
+  count: number;
+  target: number;
+}
+
+/**
+ * A tap made on a widget while the app was closed. It says what the item
+ * should be (not "toggle"), so applying it twice is harmless.
+ */
+export interface WidgetAction {
+  k: WidgetItemKind;
+  id: string;
+  day: DayKey;
+  done: boolean;
+  count: number;
+  /** When it was tapped (epoch ms). */
+  at: number;
+}
+
+interface Tappable {
+  items: WidgetItem[];
+  /** Taps waiting for the app to pick them up. */
+  queue: WidgetAction[];
+}
+
+export interface TodayWidgetProps extends Tappable {
   day: string;
   left: number;
-  headline: string;
-  items: { title: string; time: string }[];
-  more: string;
+  /** headlines[n] = the headline when n things are left. */
+  headlines: string[];
   empty: string;
+  /** "{n} more", with {n} left in for the widget to fill. */
+  moreLabel: string;
+  streak: string;
+  /** Short "{n} left" for the Lock Screen. */
+  leftShort: string[];
+}
+
+export interface HabitsWidgetProps extends Tappable {
+  title: string;
+  empty: string;
+  /** "{done}/{total}" style progress, filled in by the widget. */
+  total: number;
   streak: string;
 }
 
-/** Props for one day. Tomorrow's streak counts up to today, since nothing is done yet. */
-export function widgetPropsFor(state: AppState, day: DayKey, isToday: boolean): TodayWidgetProps {
-  const { settings, stats } = state;
-  const tasks = state.tasks.filter((x) => !x.deletedAt);
-  const habits = state.habits.filter((h) => !h.deletedAt && !h.archived);
-  const all = occurrencesOn(tasks, day);
-  const open = all.filter((o) => !o.done);
-  const habitsDue = habits.filter((h) => isDueToday(h, day, settings.weekStartsOn)).length;
-  const left = open.length + habitsDue;
-  const streak = currentStreak(stats.activeDays, isToday ? day : addDays(day, -1));
-  const shown = open.slice(0, 3);
-  const extra = left - shown.length;
+export interface RemindersWidgetProps extends Tappable {
+  title: string;
+  empty: string;
+  moreLabel: string;
+  open: number;
+}
+
+export interface FocusWidgetProps {
+  status: 'idle' | 'running' | 'paused';
+  /** Epoch ms the running timer ends, or 0. */
+  endsAt: number;
+  /** Epoch ms the running timer started, or 0. */
+  startedAt: number;
+  title: string;
+  label: string;
+  /** Remaining time when paused, e.g. "12 min". */
+  pausedLabel: string;
+  presets: { minutes: number; label: string }[];
+  defaultMinutes: number;
+  tapToStart: string;
+}
+
+export interface CountdownWidgetProps {
+  items: { title: string; icon: string; big: string; small: string; color: string }[];
+  empty: string;
+}
+
+/** How many rows a widget keeps in its props (the large size shows this many). */
+const MAX_ROWS = 8;
+
+const minutesLabel = (n: number) => t('{n} min', { n });
+
+function habitItem(h: Habit, day: DayKey): WidgetItem {
+  const target = Math.max(1, h.perDay ?? 1);
+  const count = countFor(h, day);
   return {
-    day: formatDay(day, { relative: false }),
-    left,
-    headline: left ? tn(left, '{n} thing left today', '{n} things left today') : t('Done'),
-    items: shown.map((o) => ({ title: o.task.title, time: o.task.time ? formatTime(o.task.time, settings.use24h) : '' })),
-    more: extra > 0 ? t('{n} more', { n: extra }) : '',
-    empty: all.length || habits.length ? t('All done for today. Enjoy the quiet.') : t('Nothing planned'),
-    streak: streak >= 2 ? t('{n}-day streak', { n: streak }) : '',
+    id: h.id,
+    k: 'habit',
+    day,
+    title: h.name,
+    sub: target > 1 ? `${count}/${target}` : '',
+    icon: h.icon,
+    done: h.history.includes(day),
+    count,
+    target,
   };
 }
 
-/** Today now, then tomorrow from midnight, so the widget turns over without the app. */
-export function widgetTimeline(state: AppState, today: DayKey, now = new Date()) {
+/** Habits that belong on a day: the ones due, and the ones already done that day. */
+function habitsFor(state: AppState, day: DayKey) {
+  return state.habits
+    .filter((h) => !h.deletedAt && !h.archived)
+    .filter((h) => h.history.includes(day) || isDueToday(h, day, state.settings.weekStartsOn))
+    .sort((a, b) => ((a as { order?: number }).order ?? 0) - ((b as { order?: number }).order ?? 0));
+}
+
+function headlinesUpTo(max: number) {
+  return Array.from({ length: max + 1 }, (_, n) => (n ? tn(n, '{n} thing left today', '{n} things left today') : t('Done')));
+}
+
+function streakLabel(state: AppState, day: DayKey, isToday: boolean) {
+  const streak = currentStreak(state.stats.activeDays, isToday ? day : addDays(day, -1));
+  return streak >= 2 ? t('{n}-day streak', { n: streak }) : '';
+}
+
+/** Today: open plans first (in Today order), then habits due, then what's already done. */
+export function widgetPropsFor(state: AppState, day: DayKey, isToday: boolean): TodayWidgetProps {
+  const { settings } = state;
+  const tasks = state.tasks.filter((x) => !x.deletedAt);
+  const all = occurrencesOn(tasks, day);
+  const taskItems: WidgetItem[] = all.map((o) => ({
+    id: o.task.id,
+    k: 'task',
+    day,
+    title: o.task.title,
+    sub: o.task.time ? formatTime(o.task.time, settings.use24h) : '',
+    icon: '',
+    done: o.done,
+    count: o.done ? 1 : 0,
+    target: 1,
+  }));
+  const habitItems = habitsFor(state, day).map((h) => habitItem(h, day));
+  const everything = [...taskItems.filter((i) => !i.done), ...habitItems.filter((i) => !i.done), ...taskItems.filter((i) => i.done), ...habitItems.filter((i) => i.done)];
+  const left = everything.filter((i) => !i.done).length;
+  return {
+    day: formatDay(day, { relative: false }),
+    left,
+    headlines: headlinesUpTo(everything.length),
+    leftShort: Array.from({ length: everything.length + 1 }, (_, n) => (n ? t('{n} left', { n }) : '✓')),
+    items: everything.slice(0, MAX_ROWS),
+    moreLabel: t('{n} more', { n: '{n}' }),
+    empty: everything.length ? t('All done for today. Enjoy the quiet.') : t('Nothing planned'),
+    streak: streakLabel(state, day, isToday),
+    queue: [],
+  };
+}
+
+export function habitsWidgetProps(state: AppState, day: DayKey, isToday: boolean): HabitsWidgetProps {
+  const items = habitsFor(state, day).map((h) => habitItem(h, day));
+  return {
+    title: t('Habits'),
+    empty: state.habits.some((h) => !h.deletedAt && !h.archived) ? t('All done for today. Enjoy the quiet.') : t('No habits yet'),
+    items: items.slice(0, MAX_ROWS),
+    total: items.length,
+    streak: streakLabel(state, day, isToday),
+    queue: [],
+  };
+}
+
+export function remindersWidgetProps(state: AppState, day: DayKey): RemindersWidgetProps {
+  const open = state.reminders
+    .filter((r) => !r.deletedAt && !r.done)
+    .sort((a, b) => (a.remindAt ?? Infinity) - (b.remindAt ?? Infinity) || a.createdAt - b.createdAt);
+  return {
+    title: t('Reminders'),
+    empty: t('Nothing to remember'),
+    moreLabel: t('{n} more', { n: '{n}' }),
+    open: open.length,
+    items: open.slice(0, MAX_ROWS).map((r) => ({
+      id: r.id,
+      k: 'reminder',
+      day,
+      title: r.title,
+      sub: r.remindAt ? reminderWhen(r.remindAt, day, state.settings.use24h) : '',
+      icon: '',
+      done: false,
+      count: 0,
+      target: 1,
+    })),
+    queue: [],
+  };
+}
+
+function reminderWhen(at: number, day: DayKey, use24h: boolean) {
+  const d = new Date(at);
+  const hhmm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return key === day ? formatTime(hhmm, use24h) : formatDay(key, { relative: true });
+}
+
+export function focusWidgetProps(state: AppState, now = Date.now()): FocusWidgetProps {
+  const { timer, settings } = state;
+  const running = timer.status === 'running' && !!timer.endsAt && timer.endsAt > now;
+  const status = running ? 'running' : timer.status === 'paused' ? 'paused' : 'idle';
+  const presets = [...new Set([15, settings.focusMinutes || 25, 50])].sort((a, b) => a - b).slice(0, 3);
+  return {
+    status,
+    endsAt: running ? timer.endsAt! : 0,
+    startedAt: running ? (timer.startedAt ?? now) : 0,
+    title: timer.mode === 'break' ? t('Break') : t('Focus'),
+    label: status === 'idle' ? '' : timer.label,
+    pausedLabel: status === 'paused' ? t('Paused') + ' · ' + minutesLabel(Math.ceil(timer.remainingSec / 60)) : '',
+    presets: presets.map((m) => ({ minutes: m, label: minutesLabel(m) })),
+    defaultMinutes: settings.focusMinutes || 25,
+    tapToStart: t('Tap to start {n} min', { n: settings.focusMinutes || 25 }),
+  };
+}
+
+export function countdownWidgetProps(state: AppState, day: DayKey): CountdownWidgetProps {
+  const upcoming = state.countdowns
+    .filter((c) => !c.deletedAt && c.date >= day)
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+    .slice(0, 3);
+  return {
+    items: upcoming.map((c) => {
+      const days = daysUntil(c, day);
+      return {
+        title: c.title,
+        icon: c.icon,
+        color: c.color,
+        big: days === 0 ? t('Today') : String(days),
+        small: days === 0 ? '' : tn(days, 'day left', 'days left'),
+      };
+    }),
+    empty: t('No countdowns yet'),
+  };
+}
+
+/** Today now, then tomorrow from midnight, so a widget turns over without the app. */
+function dayTimeline<P>(today: DayKey, now: Date, make: (day: DayKey, isToday: boolean) => P) {
   const tomorrow = addDays(today, 1);
   return [
-    { date: now, props: widgetPropsFor(state, today, true) },
-    { date: combine(tomorrow, '00:00'), props: widgetPropsFor(state, tomorrow, false) },
+    { date: now, props: make(today, true) },
+    { date: combine(tomorrow, '00:00'), props: make(tomorrow, false) },
   ];
+}
+
+export function widgetTimeline(state: AppState, today: DayKey, now = new Date()) {
+  return dayTimeline(today, now, (d, isToday) => widgetPropsFor(state, d, isToday));
+}
+
+export function habitsTimeline(state: AppState, today: DayKey, now = new Date()) {
+  return dayTimeline(today, now, (d, isToday) => habitsWidgetProps(state, d, isToday));
+}
+
+export function remindersTimeline(state: AppState, today: DayKey, now = new Date()) {
+  return dayTimeline(today, now, (d) => remindersWidgetProps(state, d));
+}
+
+export function countdownTimeline(state: AppState, today: DayKey, now = new Date()) {
+  return dayTimeline(today, now, (d) => countdownWidgetProps(state, d));
+}
+
+/** While a timer runs: show it, then go back to the start buttons when it ends. */
+export function focusTimeline(state: AppState, now = new Date()) {
+  const props = focusWidgetProps(state, now.getTime());
+  const entries = [{ date: now, props }];
+  if (props.status === 'running') {
+    entries.push({ date: new Date(props.endsAt), props: focusWidgetProps({ ...state, timer: { ...state.timer, status: 'idle' } }, props.endsAt) });
+  }
+  return entries;
+}
+
+/** Every tap waiting in any widget's timeline, oldest first. */
+export function collectActions(timelines: { props?: { queue?: unknown } | null }[][]): WidgetAction[] {
+  const out: WidgetAction[] = [];
+  for (const entries of timelines) {
+    for (const e of entries) {
+      const q = e.props?.queue;
+      if (Array.isArray(q)) for (const a of q) if (isAction(a)) out.push(a);
+    }
+  }
+  return out.sort((a, b) => a.at - b.at);
+}
+
+function isAction(a: unknown): a is WidgetAction {
+  if (!a || typeof a !== 'object') return false;
+  const x = a as Record<string, unknown>;
+  return (x.k === 'task' || x.k === 'habit' || x.k === 'reminder') && typeof x.id === 'string' && typeof x.day === 'string' && typeof x.done === 'boolean';
 }

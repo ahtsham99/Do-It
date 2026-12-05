@@ -1089,6 +1089,10 @@ const d: Dictionary = {
   "{n} from earlier": "önceden {n} tane",
   "Daily": "Günlük",
   "Press and hold to move": "Taşımak için basılı tutun",
+  "No countdowns yet": "Henüz geri sayım yok",
+  "Tap to start {n} min": "{n} dk başlatmak için dokun",
+  "{n} left": "{n} kaldı",
+  "{n} min": "{n} dk",
 };
 
 export default d;

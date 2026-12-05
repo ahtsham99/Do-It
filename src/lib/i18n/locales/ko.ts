@@ -1089,6 +1089,10 @@ const d: Dictionary = {
   "{n} from earlier": "이전 항목 {n}개",
   "Daily": "매일",
   "Press and hold to move": "길게 눌러 이동",
+  "No countdowns yet": "아직 카운트다운이 없어요",
+  "Tap to start {n} min": "탭하여 {n}분 시작",
+  "{n} left": "{n}개 남음",
+  "{n} min": "{n}분",
 };
 
 export default d;

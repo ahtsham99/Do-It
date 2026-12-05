@@ -1089,6 +1089,10 @@ const d: Dictionary = {
   "{n} from earlier": "{n} dari sebelum ini",
   "Daily": "Harian",
   "Press and hold to move": "Tekan lama untuk alih",
+  "No countdowns yet": "Belum ada kiraan detik",
+  "Tap to start {n} min": "Ketik untuk mula {n} min",
+  "{n} left": "{n} lagi",
+  "{n} min": "{n} min",
 };
 
 export default d;
