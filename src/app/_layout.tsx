@@ -11,6 +11,7 @@ import { SaveWatcher } from '@/features/data/SaveWatcher';
 import { FocusMode } from '@/features/focus/FocusMode';
 import { TimerWatcher } from '@/features/focus/TimerWatcher';
 import { NotificationSync } from '@/features/nudges/NotificationSync';
+import { WidgetSync } from '@/features/widget/WidgetSync';
 import { applyLanguage, isLanguageLoaded, loadLanguage, resolveVariant, t } from '@/lib/i18n';
 import { start as fitViewport } from '@/lib/viewport';
 import { hydrate, useStore } from '@/store/store';
@@ -110,6 +111,7 @@ function Navigator() {
       </Stack>
       <SaveWatcher />
       <NotificationSync />
+      <WidgetSync />
       <TimerWatcher />
       <FocusMode />
       <ToastHost />

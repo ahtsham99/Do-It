@@ -6,7 +6,7 @@ import { Glyph, Icon, IconButton, Press, Text, showDialog } from '@/components/u
 import { ICON_GROUPS } from '@/features/countdowns/iconCatalog';
 import { iconRequest } from '@/features/countdowns/iconPick';
 import { useSheetTopInset } from '@/hooks/useTopInset';
-import { useEntitlements } from '@/lib/premium';
+import { showLockedPremium, useEntitlements } from '@/lib/premium';
 import { radius, space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 
@@ -19,6 +19,7 @@ export default function IconsScreen() {
   const top = useSheetTopInset();
   const { has } = useEntitlements();
   const unlocked = has('premiumIcons');
+  const showPremium = showLockedPremium(unlocked);
   const req = iconRequest();
   const [value, setValue] = useState(req?.value ?? '');
   const accent = req?.color ?? c.accent;
@@ -98,7 +99,7 @@ export default function IconsScreen() {
             <View key={g.id} onLayout={(e) => (offsets.current[g.id] = e.nativeEvent.layout.y)} style={{ marginBottom: space.xl }}>
               <Text style={styles.section}>{t(g.label)}</Text>
               <View style={styles.grid}>
-                {[...g.free.map((i) => [i, false] as const), ...g.premium.map((i) => [i, true] as const)].map(([i, premium]) => {
+                {[...g.free.map((i) => [i, false] as const), ...(showPremium ? g.premium : []).map((i) => [i, true] as const)].map(([i, premium]) => {
                   const sel = i === value;
                   return (
                     <Press
@@ -119,7 +120,7 @@ export default function IconsScreen() {
               </View>
             </View>
           ))}
-          {!unlocked && (
+          {!unlocked && showPremium && (
             <Text variant="small" tone="muted" style={{ textAlign: 'center' }}>
               {t('Icons with a ✦ come with Premium.')}
             </Text>

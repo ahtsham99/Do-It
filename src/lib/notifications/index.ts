@@ -11,9 +11,44 @@ export const supportsLocalNotifications = true;
 
 let configured = false;
 
+let handled = '';
+
+/**
+ * Sets up how notifications show and listens for taps. Safe to call on every
+ * mount: the handler and channel are set once, and each call returns a
+ * cleanup for its own tap listener (the navigator remounts on a language
+ * change, and taps must keep working after that).
+ */
 export function configureNotifications() {
-  if (configured) return () => {};
+  if (!configured) setUp();
   configured = true;
+  const open = (res: Notifications.NotificationResponse | null) => {
+    if (!res) return;
+    // The same tap can reach us twice (launch response + listener): act once.
+    const key = `${res.notification.request.identifier}:${res.notification.date}`;
+    if (key === handled) return;
+    handled = key;
+    const url = res.notification.request.content.data?.url;
+    if (typeof url === 'string') router.push(url as never);
+  };
+  const sub = Notifications.addNotificationResponseReceivedListener(open);
+  // A tap that launched the app from closed can arrive before the listener
+  // exists, so pick it up once the navigator has mounted.
+  const launch = setTimeout(() => {
+    try {
+      open(Notifications.getLastNotificationResponse());
+      Notifications.clearLastNotificationResponse();
+    } catch (e) {
+      console.warn('[notifications] launch response', e);
+    }
+  }, 0);
+  return () => {
+    clearTimeout(launch);
+    sub.remove();
+  };
+}
+
+function setUp() {
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
       shouldShowBanner: true,
@@ -29,11 +64,6 @@ export function configureNotifications() {
       importance: Notifications.AndroidImportance.HIGH,
     }).catch(() => {});
   }
-  const sub = Notifications.addNotificationResponseReceivedListener((res) => {
-    const url = res.notification.request.content.data?.url;
-    if (typeof url === 'string') router.push(url as never);
-  });
-  return () => sub.remove();
 }
 
 export async function requestNotificationPermission(): Promise<boolean> {
