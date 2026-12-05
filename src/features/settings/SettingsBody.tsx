@@ -10,7 +10,7 @@ import { Avatar } from '@/features/profile/Avatar';
 import { APP_VERSION } from '@/lib/appInfo';
 import { t, deviceVariant, variantName, tk } from '@/lib/i18n';
 import { requestNotificationPermission, supportsLocalNotifications } from '@/lib/notifications';
-import { PREMIUM_AVAILABLE, useEntitlements } from '@/lib/premium';
+import { PREMIUM_AVAILABLE, showLockedPremium, useEntitlements } from '@/lib/premium';
 import { updateSettings } from '@/store/actions/settings';
 import { useSettings } from '@/store/hooks';
 import { resetAll } from '@/store/store';
@@ -35,7 +35,8 @@ const THEMES: { value: ThemePreference; label: string; icon?: 'sunny-outline' | 
 export function SettingsBody() {
   const { c } = useTheme();
   const s = useSettings();
-  const { isPremium } = useEntitlements();
+  const entitlements = useEntitlements();
+  const { isPremium } = entitlements;
 
   const toggleNotifications = async (on: boolean) => {
     if (!on) return updateSettings({ notificationsEnabled: false });
@@ -107,7 +108,7 @@ export function SettingsBody() {
             </Press>
           </View>
         </View>
-        <PremiumPalettes />
+        {showLockedPremium(entitlements.has('themes')) && <PremiumPalettes />}
         <View style={{ gap: space.sm }}>
           <Text variant="small" tone="muted">
             {t('Day background')}

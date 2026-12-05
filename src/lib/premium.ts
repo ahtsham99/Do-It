@@ -13,6 +13,13 @@ import type { Plan } from '@/store/types';
  */
 export const PREMIUM_AVAILABLE = false;
 
+/**
+ * Whether locked Premium items (palettes, colours, icons) should be shown.
+ * App Review rejects locked or "coming soon" content that can't be bought,
+ * so they stay hidden until purchases ship. Unlocked users always see them.
+ */
+export const showLockedPremium = (unlocked: boolean) => unlocked || PREMIUM_AVAILABLE;
+
 export type Feature =
   | 'unlimitedHabits'
   | 'unlimitedCountdowns'

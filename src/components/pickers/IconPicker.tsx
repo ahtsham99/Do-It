@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Glyph, Icon, Press, Text, showDialog } from '@/components/ui';
-import { useEntitlements } from '@/lib/premium';
+import { showLockedPremium, useEntitlements } from '@/lib/premium';
 import { radius, space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 
@@ -37,6 +37,8 @@ export function IconPicker({
         );
       })}
     </View>
+    {showLockedPremium(unlocked) && (
+    <>
     {/* Premium set: shown locked on the free plan. */}
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
       <Icon name="diamond-outline" size={14} color={c.flame} />
@@ -72,6 +74,8 @@ export function IconPicker({
         );
       })}
     </View>
+    </>
+    )}
     </View>
   );
 }
