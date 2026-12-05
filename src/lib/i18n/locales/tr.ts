@@ -1061,6 +1061,16 @@ const d: Dictionary = {
   "Couldn’t save your latest changes. Your phone may be out of space.": "Son değişikliklerin kaydedilemedi. Telefonunda yer kalmamış olabilir.",
   "That file isn’t a Do It backup.": "Bu dosya bir Do It yedeği değil.",
   "Couldn’t restore that backup": "Bu yedek geri yüklenemedi",
+  "Back up first": "Önce yedekle",
+  "It’s still saved and nothing has been overwritten. Close and reopen Do It to try again.": "Hâlâ kayıtlı ve hiçbir şeyin üzerine yazılmadı. Tekrar denemek için Do It’i kapatıp yeniden aç.",
+  "Last check": "Son kontrol",
+  "No earlier copies yet. One is saved each day you use Do It.": "Henüz önceki kopya yok. Do It’i kullandığın her gün bir kopya kaydedilir.",
+  "Restore an earlier copy": "Önceki bir kopyayı geri yükle",
+  "Some of your data didn’t load": "Verilerinin bir kısmı yüklenemedi",
+  "What’s here now is saved as a copy first, so you can switch back.": "Şu anki hâli önce kopya olarak kaydedilir, böylece geri dönebilirsin.",
+  "Yes, erase everything": "Evet, her şeyi sil",
+  "Your data and its automatic copies will be gone for good.": "Verilerin ve otomatik kopyaları tamamen silinecek.",
+  "Plans: {tasks}, habits: {habits}": "Plan: {tasks}, alışkanlık: {habits}",
   "Back to today": "Bugüne dön",
   "Celebrate a finished day": "Biten bir günü kutla",
   "Change view": "Görünümü değiştir",
@@ -1077,6 +1087,8 @@ const d: Dictionary = {
   "focused": "odak",
   "plans": { one: "plan", other: "plan" },
   "{n} from earlier": "önceden {n} tane",
+  "Daily": "Günlük",
+  "Press and hold to move": "Taşımak için basılı tutun",
 };
 
 export default d;

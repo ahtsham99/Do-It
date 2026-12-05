@@ -1061,6 +1061,16 @@ const d: Dictionary = {
   "Couldn’t save your latest changes. Your phone may be out of space.": "Perubahan terkini anda tidak dapat disimpan. Mungkin ruang telefon anda penuh.",
   "That file isn’t a Do It backup.": "Fail itu bukan sandaran Do It.",
   "Couldn’t restore that backup": "Tidak dapat memulihkan sandaran itu",
+  "Back up first": "Sandarkan dahulu",
+  "It’s still saved and nothing has been overwritten. Close and reopen Do It to try again.": "Data masih disimpan dan tiada apa-apa ditulis ganti. Tutup dan buka semula Do It untuk cuba lagi.",
+  "Last check": "Semakan terakhir",
+  "No earlier copies yet. One is saved each day you use Do It.": "Belum ada salinan terdahulu. Satu salinan disimpan setiap hari anda guna Do It.",
+  "Restore an earlier copy": "Pulihkan salinan terdahulu",
+  "Some of your data didn’t load": "Sebahagian data anda tidak dimuatkan",
+  "What’s here now is saved as a copy first, so you can switch back.": "Apa yang ada sekarang disimpan sebagai salinan dahulu, jadi anda boleh kembali.",
+  "Yes, erase everything": "Ya, padam semua",
+  "Your data and its automatic copies will be gone for good.": "Data anda dan salinan automatiknya akan hilang buat selamanya.",
+  "Plans: {tasks}, habits: {habits}": "Rancangan: {tasks}, tabiat: {habits}",
   "Back to today": "Kembali ke hari ini",
   "Celebrate a finished day": "Raikan hari yang selesai",
   "Change view": "Tukar paparan",
@@ -1077,6 +1087,8 @@ const d: Dictionary = {
   "focused": "fokus",
   "plans": { other: "rancangan" },
   "{n} from earlier": "{n} dari sebelum ini",
+  "Daily": "Harian",
+  "Press and hold to move": "Tekan lama untuk alih",
 };
 
 export default d;

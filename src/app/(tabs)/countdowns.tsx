@@ -71,7 +71,7 @@ export default function CountdownsScreen() {
 
         {items.length > 0 && (
           <Press onPress={chooseCategory} style={[styles.filter, { backgroundColor: c.surface, borderColor: c.border, ...cardShadow(c) }]}>
-            <Text style={{ fontSize: 17 }}>{category ?? t('All events')}</Text>
+            <Text style={{ fontSize: 16 }}>{category ?? t('All events')}</Text>
             <Icon name="chevron-down" size={18} color={c.textMuted} />
           </Press>
         )}
@@ -91,7 +91,7 @@ export default function CountdownsScreen() {
         ) : (
           groups.map((g) => (
             <Section key={g.category} title={category ? undefined : g.category}>
-              <View style={{ gap: space.md }}>
+              <View style={{ gap: 6 }}>
                 {g.items.map((x) => (
                   <CountdownCard key={x.id} item={x} />
                 ))}
@@ -110,8 +110,9 @@ export default function CountdownsScreen() {
               value={when}
               onChange={setWhen}
               options={[
-                { value: 'future', label: t('Future'), badge: futureCount },
+                // Past on the left, Future on the right (time runs left to right).
                 { value: 'past', label: t('Past'), badge: items.length - futureCount },
+                { value: 'future', label: t('Future'), badge: futureCount },
               ]}
             />
           </View>
@@ -126,8 +127,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 58,
-    paddingHorizontal: space.xl - 4,
+    height: 46,
+    paddingHorizontal: space.lg,
     borderRadius: radius.pill,
     borderWidth: 1,
   },

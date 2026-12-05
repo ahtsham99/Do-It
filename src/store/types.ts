@@ -65,6 +65,8 @@ export interface Habit extends SyncMeta {
   perDay?: number;
   /** Partial progress per day, for habits with perDay > 1. */
   counts?: Record<DayKey, number>;
+  /** Position in lists (smaller first). Set by long-press and drag. */
+  order?: number;
 }
 
 export type GoalKind = 'steps' | 'number';
@@ -91,6 +93,8 @@ export interface Goal extends SyncMeta {
   current?: number;
   unit?: string;
   completedAt?: number | null;
+  /** Position in lists (smaller first). Set by long-press and drag. */
+  order?: number;
 }
 
 export interface Countdown extends SyncMeta {

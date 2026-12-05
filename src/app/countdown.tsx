@@ -59,7 +59,7 @@ export default function CountdownEditor() {
       <View>
         <SheetHeader title={existing ? t('Edit countdown') : t('New countdown')} onSave={save} canSave={canSave} />
       </View>
-      <ScrollView
+      <ScrollView keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: space.lg, gap: space.xl, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>

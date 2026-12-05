@@ -91,7 +91,7 @@ export function ReminderForm({
   return (
     <>
     {header(() => save(false), canSave)}
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={contentStyle}>
+    <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={contentStyle}>
     <View style={{ gap: space.lg }}>
       <Field
         placeholder={shopping ? t('Add an item') : t('Add a reminder')}

@@ -1061,6 +1061,16 @@ const d: Dictionary = {
   "Couldn’t save your latest changes. Your phone may be out of space.": "Impossible d’enregistrer tes dernières modifications. Ton téléphone est peut-être plein.",
   "That file isn’t a Do It backup.": "Ce fichier n’est pas une sauvegarde Do It.",
   "Couldn’t restore that backup": "Impossible de restaurer cette sauvegarde",
+  "Back up first": "Sauvegarder d’abord",
+  "It’s still saved and nothing has been overwritten. Close and reopen Do It to try again.": "Elles sont toujours enregistrées et rien n’a été écrasé. Fermez puis rouvrez Do It pour réessayer.",
+  "Last check": "Dernière vérification",
+  "No earlier copies yet. One is saved each day you use Do It.": "Pas encore de copie antérieure. Une copie est enregistrée chaque jour où vous utilisez Do It.",
+  "Restore an earlier copy": "Restaurer une copie antérieure",
+  "Some of your data didn’t load": "Certaines de vos données ne se sont pas chargées",
+  "What’s here now is saved as a copy first, so you can switch back.": "L’état actuel est d’abord enregistré comme copie, pour que vous puissiez revenir en arrière.",
+  "Yes, erase everything": "Oui, tout effacer",
+  "Your data and its automatic copies will be gone for good.": "Vos données et leurs copies automatiques seront définitivement supprimées.",
+  "Plans: {tasks}, habits: {habits}": "Tâches : {tasks}, habitudes : {habits}",
   "Back to today": "Retour à aujourd’hui",
   "Celebrate a finished day": "Célébrer une journée terminée",
   "Change view": "Changer de vue",
@@ -1077,6 +1087,8 @@ const d: Dictionary = {
   "focused": "de concentration",
   "plans": { one: "plan", other: "plans" },
   "{n} from earlier": "{n} en retard",
+  "Daily": "Quotidien",
+  "Press and hold to move": "Appuyez longuement pour déplacer",
 };
 
 export default d;

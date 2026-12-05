@@ -5,25 +5,28 @@ import { Glyph, Press, SwipeToDelete, Text } from '@/components/ui';
 import { deleteCountdownWithUndo } from '@/features/delete/deleteWithUndo';
 import { formatDay } from '@/lib/dates';
 import type { Countdown } from '@/store/types';
-import { SERIF, hexAlpha, radius, space, useTheme, wash } from '@/theme';
+import { SERIF, radius, space, textOn, useTheme } from '@/theme';
 
 import { countdownLabel, daysUntil } from './logic';
 import { t, tn } from '@/lib/i18n';
 
-/** Countdown card with a soft wash of its colour. `hero` is the large "Next up" version on Today. */
+/**
+ * Countdown card filled with its own colour (the colour picked for it, which
+ * never follows the app colour). `hero` is the larger "Next up" card on Today.
+ */
 export function CountdownCard({ item, hero, flat }: { item: Countdown; hero?: boolean; flat?: boolean }) {
-  const { c, paint, dark } = useTheme();
+  const { c, paint } = useTheme();
   const fill = paint(item.color, 'fill');
-  // Calm colour: solid colour is kept for the day's timeline.
-  const WHITE = c.text;
-  const SOFT = c.textMuted;
-  const card = { backgroundColor: wash(c.surface, fill, dark ? 0.22 : 0.1), borderColor: wash(c.border, fill, dark ? 0.4 : 0.25), borderWidth: 1 };
-  const tile = { backgroundColor: hexAlpha(fill, dark ? 0.3 : 0.16) };
+  const solid = /^#[0-9a-f]{6}$/i.test(fill) ? fill : c.accent;
+  const WHITE = textOn(solid);
+  const SOFT = WHITE === '#FFFFFF' ? 'rgba(255,255,255,0.78)' : 'rgba(30,28,25,0.66)';
+  const card = { backgroundColor: solid };
+  const tile = { backgroundColor: WHITE === '#FFFFFF' ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.45)' };
   const days = daysUntil(item);
   const past = days < 0;
   const { big, small } = countdownLabel(days);
   const open = () => router.push({ pathname: '/countdown', params: { id: item.id } });
-  const shadow = { boxShadow: `0px 10px 24px ${c.shadow}` };
+  const shadow = { boxShadow: `0px 4px 12px ${c.shadow}` };
 
   if (hero) {
     return (
@@ -33,11 +36,11 @@ export function CountdownCard({ item, hero, flat }: { item: Countdown; hero?: bo
             {t('Next up')}
           </Text>
           <View style={[styles.heroIcon, tile]}>
-            <Glyph value={item.icon} size={18} color={fill} />
+            <Glyph value={item.icon} size={16} color={WHITE} />
           </View>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm, flexWrap: 'wrap', marginTop: -space.sm }}>
-          <Text color={WHITE} style={{ fontFamily: SERIF, fontSize: 44, lineHeight: 48 }}>
+          <Text color={WHITE} style={{ fontFamily: SERIF, fontSize: 38, lineHeight: 42 }}>
             {big}
           </Text>
           <Text color={WHITE} style={{ fontSize: 16, flexShrink: 1 }} numberOfLines={2}>
@@ -53,24 +56,24 @@ export function CountdownCard({ item, hero, flat }: { item: Countdown; hero?: bo
 
   return (
     <SwipeToDelete onDelete={() => deleteCountdownWithUndo(item)}>
-    <Press onPress={open} style={[styles.row, card, { opacity: past ? 0.7 : 1 }, shadow]}>
+    <Press onPress={open} style={[styles.row, card, { opacity: past ? 0.75 : 1 }, shadow]}>
       <View style={[styles.tile, tile]}>
-        <Glyph value={item.icon} size={26} color={fill} />
+        <Glyph value={item.icon} size={20} color={WHITE} />
       </View>
       <View style={{ flex: 1, gap: 4 }}>
-        <Text color={WHITE} style={{ fontSize: 19 }} numberOfLines={2}>
+        <Text color={WHITE} style={{ fontSize: 16, fontWeight: '600' }} numberOfLines={1}>
           {item.title}
         </Text>
-        <Text variant="caption" color={SOFT} style={{ textTransform: 'uppercase' }}>
+        <Text variant="caption" color={SOFT} style={{ textTransform: 'uppercase', fontSize: 11, letterSpacing: 1.2 }}>
           {formatDay(item.date, { relative: false })}
         </Text>
       </View>
       <View style={{ alignItems: 'flex-end' }}>
-        <Text color={WHITE} style={{ fontFamily: SERIF, fontSize: days === 0 ? 30 : 40, lineHeight: 44 }}>
+        <Text color={WHITE} style={{ fontFamily: SERIF, fontSize: days === 0 ? 20 : 28, lineHeight: 30 }}>
           {big}
         </Text>
         {small ? (
-          <Text color={SOFT} style={{ fontSize: 10, letterSpacing: 2, textTransform: 'uppercase' }}>
+          <Text color={SOFT} style={{ fontSize: 9, letterSpacing: 1.5, textTransform: 'uppercase' }}>
             {small}
           </Text>
         ) : null}
@@ -81,26 +84,27 @@ export function CountdownCard({ item, hero, flat }: { item: Countdown; hero?: bo
 }
 
 const styles = StyleSheet.create({
-  hero: { borderRadius: radius.xl, paddingHorizontal: space.xl - 4, paddingVertical: space.lg, gap: space.sm, minHeight: 128, justifyContent: 'space-between' },
+  hero: { borderRadius: radius.xl, paddingHorizontal: space.lg, paddingVertical: space.md, gap: space.xs, minHeight: 104, justifyContent: 'space-between' },
   heroIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.lg,
-    padding: space.lg + 2,
-    paddingRight: space.xl,
-    borderRadius: radius.xl,
+    gap: space.md,
+    paddingVertical: space.sm,
+    paddingLeft: space.sm,
+    paddingRight: space.lg,
+    borderRadius: radius.lg,
   },
   tile: {
-    width: 58,
-    height: 58,
-    borderRadius: 18,
+    width: 40,
+    height: 40,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },

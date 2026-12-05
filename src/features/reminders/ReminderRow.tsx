@@ -54,5 +54,5 @@ export function ReminderRow({ item, listName, last, onOpen }: { item: ReminderIt
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, minHeight: 56 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm + 2, minHeight: 48 },
 });

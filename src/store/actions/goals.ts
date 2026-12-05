@@ -2,6 +2,7 @@ import { todayKey } from '@/lib/dates';
 import { uid } from '@/lib/id';
 
 import { markActive } from './stats';
+import { nextOrder, reorderedSlots } from '../order';
 import { getState, setState } from '../store';
 import type { Goal, GoalStep } from '../types';
 
@@ -24,9 +25,19 @@ function settle(g: Goal): { goal: Goal; justAchieved: boolean } {
 
 export function addGoal(input: GoalInput): Goal {
   const now = Date.now();
-  const goal = settle({ ...input, id: uid('g_'), createdAt: now, updatedAt: now }).goal;
+  const goal = settle({ ...input, id: uid('g_'), createdAt: now, updatedAt: now, order: nextOrder(getState().goals) }).goal;
   setState((s) => ({ goals: [...s.goals, goal] }));
   return goal;
+}
+
+/** Save a new order after a drag. `ids`: the goals that were shown, in their new order. */
+export function reorderGoals(ids: string[]) {
+  setState((s) => {
+    const moved = reorderedSlots(s.goals, ids);
+    if (!moved.size) return {};
+    const now = Date.now();
+    return { goals: s.goals.map((g) => (moved.has(g.id) ? { ...g, order: moved.get(g.id), updatedAt: now } : g)) };
+  });
 }
 
 /** Updates a goal; returns true if this change completed it. */

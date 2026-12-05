@@ -222,7 +222,7 @@ export default function Onboarding() {
           </View>
           <View style={{ width: 24 }} />
         </View>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, padding: space.lg, gap: space.lg }}>
+        <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, padding: space.lg, gap: space.lg }}>
           {body}
         </ScrollView>
         <View style={{ paddingHorizontal: space.lg }}>

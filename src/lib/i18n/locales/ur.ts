@@ -1061,6 +1061,16 @@ const d: Dictionary = {
   "Couldn’t save your latest changes. Your phone may be out of space.": "آپ کی تازہ تبدیلیاں محفوظ نہیں ہو سکیں۔ شاید فون میں جگہ نہیں ہے۔",
   "That file isn’t a Do It backup.": "یہ فائل Do It کا بیک اپ نہیں ہے۔",
   "Couldn’t restore that backup": "یہ بیک اپ بحال نہیں ہو سکا",
+  "Back up first": "پہلے بیک اپ لیں",
+  "It’s still saved and nothing has been overwritten. Close and reopen Do It to try again.": "یہ اب بھی محفوظ ہے اور کچھ بھی اوور رائٹ نہیں ہوا۔ دوبارہ کوشش کے لیے Do It بند کر کے پھر کھولیں۔",
+  "Last check": "آخری تصدیق",
+  "No earlier copies yet. One is saved each day you use Do It.": "ابھی کوئی پرانی کاپی نہیں۔ جس دن بھی آپ Do It استعمال کریں، ایک کاپی محفوظ ہوتی ہے۔",
+  "Restore an earlier copy": "پرانی کاپی بحال کریں",
+  "Some of your data didn’t load": "آپ کا کچھ ڈیٹا لوڈ نہیں ہوا",
+  "What’s here now is saved as a copy first, so you can switch back.": "ابھی جو کچھ ہے وہ پہلے کاپی کے طور پر محفوظ ہو گا، تاکہ آپ واپس جا سکیں۔",
+  "Yes, erase everything": "ہاں، سب کچھ مٹا دیں",
+  "Your data and its automatic copies will be gone for good.": "آپ کا ڈیٹا اور اس کی خودکار کاپیاں ہمیشہ کے لیے ختم ہو جائیں گی۔",
+  "Plans: {tasks}, habits: {habits}": "منصوبے: {tasks}، عادتیں: {habits}",
   "Back to today": "آج پر واپس",
   "Celebrate a finished day": "دن مکمل ہونے پر جشن منائیں",
   "Change view": "منظر بدلیں",
@@ -1077,6 +1087,8 @@ const d: Dictionary = {
   "focused": "فوکس",
   "plans": { one: "پلان", other: "پلان" },
   "{n} from earlier": "پہلے کے {n}",
+  "Daily": "روزانہ",
+  "Press and hold to move": "منتقل کرنے کے لیے دبا کر رکھیں",
 };
 
 export default d;

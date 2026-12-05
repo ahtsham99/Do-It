@@ -33,7 +33,7 @@ export function ConsistencyCard({ habits }: { habits: Habit[] }) {
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: space.sm }}>
         <View style={{ flex: 1, minWidth: 0 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
-            <Text style={{ fontFamily: SERIF, fontSize: 52, lineHeight: 56 }}>{data.pct}</Text>
+            <Text style={{ fontFamily: SERIF, fontSize: 40, lineHeight: 44 }}>{data.pct}</Text>
             <Text tone="muted">%</Text>
           </View>
           <Text variant="small" tone="muted">
@@ -83,10 +83,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    height: 38,
-    paddingHorizontal: space.lg,
+    height: 32,
+    paddingHorizontal: space.md,
     borderRadius: radius.pill,
   },
-  chart: { height: 64, flexDirection: 'row', alignItems: 'flex-end', gap: 3, borderBottomWidth: 2, marginTop: space.sm },
+  chart: { height: 48, flexDirection: 'row', alignItems: 'flex-end', gap: 3, borderBottomWidth: 2, marginTop: space.sm },
   col: { flex: 1, height: '100%', justifyContent: 'flex-end', alignItems: 'center' },
 });

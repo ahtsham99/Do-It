@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 
+import { byOrder } from './order';
 import { useStore } from './store';
 
 /** Live (non-deleted) collections. */
@@ -10,7 +11,7 @@ export function useTasks() {
 
 export function useHabits() {
   const habits = useStore((s) => s.habits);
-  return useMemo(() => habits.filter((h) => !h.deletedAt && !h.archived), [habits]);
+  return useMemo(() => byOrder(habits.filter((h) => !h.deletedAt && !h.archived)), [habits]);
 }
 
 export function useCountdowns() {
@@ -24,7 +25,7 @@ export function useSettings() {
 
 export function useGoals() {
   const goals = useStore((s) => s.goals);
-  return useMemo(() => goals.filter((g) => !g.deletedAt), [goals]);
+  return useMemo(() => byOrder(goals.filter((g) => !g.deletedAt)), [goals]);
 }
 
 export function useLists() {

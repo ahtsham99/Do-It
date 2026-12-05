@@ -1061,6 +1061,16 @@ const d: Dictionary = {
   "Couldn’t save your latest changes. Your phone may be out of space.": "Deine letzten Änderungen konnten nicht gespeichert werden. Vielleicht ist dein Handy voll.",
   "That file isn’t a Do It backup.": "Diese Datei ist kein Do-It-Backup.",
   "Couldn’t restore that backup": "Das Backup konnte nicht wiederhergestellt werden",
+  "Back up first": "Zuerst sichern",
+  "It’s still saved and nothing has been overwritten. Close and reopen Do It to try again.": "Sie sind weiterhin gespeichert, nichts wurde überschrieben. Schließe Do It und öffne es erneut.",
+  "Last check": "Letzte Bestätigung",
+  "No earlier copies yet. One is saved each day you use Do It.": "Noch keine früheren Kopien. An jedem Tag, an dem du Do It nutzt, wird eine gespeichert.",
+  "Restore an earlier copy": "Frühere Kopie wiederherstellen",
+  "Some of your data didn’t load": "Einige deiner Daten wurden nicht geladen",
+  "What’s here now is saved as a copy first, so you can switch back.": "Der aktuelle Stand wird vorher als Kopie gespeichert, du kannst also zurückwechseln.",
+  "Yes, erase everything": "Ja, alles löschen",
+  "Your data and its automatic copies will be gone for good.": "Deine Daten und ihre automatischen Kopien sind dann endgültig weg.",
+  "Plans: {tasks}, habits: {habits}": "Pläne: {tasks}, Gewohnheiten: {habits}",
   "Back to today": "Zurück zu heute",
   "Celebrate a finished day": "Einen geschafften Tag feiern",
   "Change view": "Ansicht ändern",
@@ -1077,6 +1087,8 @@ const d: Dictionary = {
   "focused": "fokussiert",
   "plans": { one: "Plan", other: "Pläne" },
   "{n} from earlier": "{n} von früher",
+  "Daily": "Täglich",
+  "Press and hold to move": "Gedrückt halten zum Verschieben",
 };
 
 export default d;

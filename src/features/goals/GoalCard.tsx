@@ -20,23 +20,23 @@ export function GoalCard({ goal, compact }: { goal: Goal; compact?: boolean }) {
   return (
     <SwipeToDelete onDelete={() => deleteGoalWithUndo(goal)}>
     <Press haptic={false} onPress={() => router.push({ pathname: '/goal', params: { id: goal.id } })}>
-      <Card style={{ gap: space.md, padding: compact || simple ? space.lg : space.xl - 4, opacity: done ? 0.75 : 1 }}>
+      <Card style={{ gap: space.sm, padding: space.md, opacity: done ? 0.75 : 1 }}>
         <View style={styles.top}>
           <View style={[styles.tile, { backgroundColor: hexAlpha(color, 0.16), borderColor: hexAlpha(color, 0.5) }]}>
-            <Glyph value={goal.icon} size={compact ? 20 : 24} color={color} />
+            <Glyph value={goal.icon} size={compact ? 17 : 19} color={color} />
           </View>
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={{ fontSize: compact ? 17 : 19, fontWeight: '500' }} numberOfLines={2}>
+            <Text style={{ fontSize: compact ? 15 : 16, fontWeight: '500' }} numberOfLines={2}>
               {goal.title}
             </Text>
             {simple ? (
               goal.why?.trim() || done ? (
-                <Text variant="small" tone="muted" numberOfLines={1} style={{ fontStyle: done ? 'normal' : 'italic' }}>
+                <Text variant="small" tone="muted" numberOfLines={1} style={{ fontSize: 13, fontStyle: done ? 'normal' : 'italic' }}>
                   {done ? t('Achieved') : `“${goal.why!.trim()}”`}
                 </Text>
               ) : null
             ) : (
-              <Text variant="small" tone="muted" numberOfLines={1}>
+              <Text variant="small" tone="muted" numberOfLines={1} style={{ fontSize: 13 }}>
                 {goalStatus(goal)}
               </Text>
             )}
@@ -53,7 +53,7 @@ export function GoalCard({ goal, compact }: { goal: Goal; compact?: boolean }) {
             ) : null
           ) : (
           <View style={{ alignItems: 'flex-end' }}>
-            <Text style={{ fontFamily: SERIF, fontSize: compact ? 30 : 38, lineHeight: compact ? 34 : 42 }}>
+            <Text style={{ fontFamily: SERIF, fontSize: compact ? 24 : 28, lineHeight: compact ? 28 : 32 }}>
               {pct}
               <Text variant="small" tone="muted">
                 %
@@ -87,6 +87,6 @@ export function GoalCard({ goal, compact }: { goal: Goal; compact?: boolean }) {
 
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  tile: { width: 50, height: 50, borderRadius: 16, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  track: { height: 8, borderRadius: radius.pill, overflow: 'hidden' },
+  tile: { width: 40, height: 40, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  track: { height: 6, borderRadius: radius.pill, overflow: 'hidden' },
 });

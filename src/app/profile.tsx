@@ -14,6 +14,7 @@ import { pickBackup, saveBackup } from '@/lib/backup';
 import { PREMIUM_AVAILABLE, useEntitlements } from '@/lib/premium';
 import { updateSettings } from '@/store/actions/settings';
 import { useGoals, useHabits, useReminders, useSettings, useTasks } from '@/store/hooks';
+import { listSnapshots, readSnapshot } from '@/store/snapshots';
 import { NotABackupError, restoreAll, useStore } from '@/store/store';
 import { SERIF, radius, space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
@@ -21,6 +22,9 @@ import { t } from '@/lib/i18n';
 const EMOJIS = ['🦊', '🐼', '🐨', '🦁', '🐯', '🐸', '🐧', '🦉', '🐙', '🦋', '🌻', '🌙', '⭐', '🔥', '🌊', '🍀', '🎧', '📚', '☕', '🚀', '🎨', '⚽', '🧠', '😊'];
 
 /** Profile: who you are, what you've done, and your data. */
+/** One photo picker at a time (a double tap mustn't open two). */
+let pickingPhoto = false;
+
 export default function ProfileScreen() {
   const { c, fonts } = useTheme();
   const sheetTop = useSheetTopInset();
@@ -61,6 +65,8 @@ export default function ProfileScreen() {
   const focus = totals.focusMin >= 60 ? t('{h}h', { h: Math.floor(totals.focusMin / 60) }) : t('{m}m', { m: totals.focusMin });
 
   const choosePhoto = async () => {
+    if (pickingPhoto) return;
+    pickingPhoto = true;
     try {
       const uri = await pickProfilePhoto();
       if (uri) {
@@ -69,6 +75,8 @@ export default function ProfileScreen() {
       }
     } catch {
       showToast(t('Couldn’t open that photo'), 'alert-circle-outline');
+    } finally {
+      pickingPhoto = false;
     }
   };
   const editAvatar = () =>
@@ -111,13 +119,40 @@ export default function ProfileScreen() {
     });
   };
 
+  /** Automatic restore points: pick one to go back to. */
+  const earlier = async () => {
+    const list = await listSnapshots().catch(() => []);
+    if (!list.length) {
+      showToast(t('No earlier copies yet. One is saved each day you use Do It.'), 'time-outline');
+      return;
+    }
+    const when = (at: number) => new Date(at).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    showDialog({
+      title: t('Restore an earlier copy'),
+      message: t('What’s here now is saved as a copy first, so you can switch back.'),
+      actions: list.map((snap) => ({
+        label: `${when(snap.at)} · ${t('Plans: {tasks}, habits: {habits}', { tasks: snap.tasks, habits: snap.habits })}`,
+        onPress: async () => {
+          try {
+            const json = await readSnapshot(snap.key);
+            if (!json) throw new Error('missing');
+            const r = await restoreAll(json);
+            showToast(t('Restored {tasks} plans and {habits} habits', { tasks: r.tasks, habits: r.habits }));
+          } catch {
+            showToast(t('Couldn’t restore that backup'), 'alert-circle-outline');
+          }
+        },
+      })),
+    });
+  };
+
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Glow height={420} />
       <View style={{ paddingTop: sheetTop }}>
         <SheetHeader title={t('Profile')} cancelLabel={t('Close')} />
       </View>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+      <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         {/* Who you are */}
         <View style={{ alignItems: 'center', gap: space.sm }}>
           <Press onPress={editAvatar} accessibilityRole="button" accessibilityLabel={t('Change profile picture')}>
@@ -261,7 +296,8 @@ export default function ProfileScreen() {
           <Label>{t('Your data')}</Label>
           <Card padded={false} style={{ paddingHorizontal: space.xl - 4 }}>
             <ListRow icon="download-outline" label={t('Back up to a file')} onPress={backup} />
-            <ListRow icon="push-outline" label={t('Restore from a backup')} last onPress={restore} />
+            <ListRow icon="push-outline" label={t('Restore from a backup')} onPress={restore} />
+            <ListRow icon="time-outline" label={t('Restore an earlier copy')} last onPress={earlier} />
           </Card>
           <Text variant="small" tone="muted">
             {Platform.OS === 'web' ? t('Everything lives on this device. A backup keeps it safe if you switch phones or clear your browser.') : t('Everything lives on this phone. A backup keeps it safe if you switch phones.')}
