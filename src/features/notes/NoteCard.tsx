@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Icon, Press, Text } from '@/components/ui';
 import { toggleNoteLine } from '@/store/actions/notes';
 import type { Note } from '@/store/types';
-import { cardShadow, hexAlpha, radius, space, textOn, useTheme } from '@/theme';
+import { cardShadow, hexAlpha, radius, space, useTheme, wash } from '@/theme';
 import { t, tn } from '@/lib/i18n';
 
 import { checkProgress } from './logic';
@@ -13,10 +13,11 @@ const PREVIEW = 7;
 
 /** A note in the grid: title, the first few lines, and tickable checklist items. */
 export function NoteCard({ note, onMenu }: { note: Note; onMenu: () => void }) {
-  const { c, paint } = useTheme();
+  const { c, paint, dark } = useTheme();
+  // Colour stays calm here (a soft wash and a dot); solid colour is for the day's timeline.
   const tint = note.color ? paint(note.color) : null;
-  const ink = tint ? textOn(tint) : c.text;
-  const soft = tint ? hexAlpha(ink, 0.78) : c.textMuted;
+  const ink = c.text;
+  const soft = c.textMuted;
   const lines = note.lines.filter((l) => l.text.trim());
   const shown = lines.slice(0, PREVIEW);
   const more = lines.length - shown.length;
@@ -30,10 +31,13 @@ export function NoteCard({ note, onMenu }: { note: Note; onMenu: () => void }) {
       accessibilityLabel={note.title || t('Note')}
       style={[
         styles.card,
-        tint ? { backgroundColor: tint, borderColor: 'transparent' } : { backgroundColor: c.surface, borderColor: c.border, ...cardShadow(c) },
+        tint
+          ? { backgroundColor: wash(c.surface, tint, dark ? 0.22 : 0.1), borderColor: wash(c.border, tint, dark ? 0.4 : 0.25) }
+          : { backgroundColor: c.surface, borderColor: c.border, ...cardShadow(c) },
       ]}>
       {(note.title.trim() || note.pinned) && (
         <View style={styles.head}>
+          {tint && <View style={[styles.dot, { backgroundColor: tint }]} />}
           {!!note.title.trim() && (
             <Text numberOfLines={2} color={ink} style={styles.title}>
               {note.title.trim()}
@@ -60,12 +64,12 @@ export function NoteCard({ note, onMenu }: { note: Note; onMenu: () => void }) {
               accessibilityRole="checkbox"
               accessibilityState={{ checked: !!l.done }}
               accessibilityLabel={l.text}
-              style={[styles.tick, { borderColor: l.done ? (tint ? ink : c.accent) : soft, backgroundColor: l.done ? (tint ? ink : c.accent) : 'transparent' }]}>
-              {l.done && <Icon name="checkmark" size={11} color={tint ?? c.accentText} />}
+              style={[styles.tick, { borderColor: l.done ? (tint ?? c.accent) : soft, backgroundColor: l.done ? (tint ?? c.accent) : 'transparent' }]}>
+              {l.done && <Icon name="checkmark" size={11} color="#FFFFFF" />}
             </Press>
             <Text
               numberOfLines={2}
-              color={l.done ? hexAlpha(tint ? ink : c.textMuted, 0.6) : ink}
+              color={l.done ? c.textFaint : ink}
               style={[styles.body, { flex: 1 }, l.done && { textDecorationLine: 'line-through' }]}>
               {l.text.trim()}
             </Text>
@@ -75,7 +79,7 @@ export function NoteCard({ note, onMenu }: { note: Note; onMenu: () => void }) {
       {(more > 0 || prog.total > 0) && (
         <View style={styles.foot}>
           {prog.total > 0 && (
-            <View style={[styles.chip, { backgroundColor: tint ? hexAlpha(ink, 0.14) : c.surfaceAlt }]}>
+            <View style={[styles.chip, { backgroundColor: tint ? hexAlpha(tint, 0.16) : c.surfaceAlt }]}>
               <Icon name="checkmark-done" size={12} color={soft} />
               <Text color={soft} style={styles.chipText}>
                 {t('{done} of {total}', { done: prog.done, total: prog.total })}
@@ -95,7 +99,8 @@ export function NoteCard({ note, onMenu }: { note: Note; onMenu: () => void }) {
 
 const styles = StyleSheet.create({
   card: { borderRadius: radius.lg, borderWidth: 1, padding: space.md + 2, gap: 6 },
-  head: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
+  head: { flexDirection: 'row', alignItems: 'flex-start', gap: 7 },
+  dot: { width: 8, height: 8, borderRadius: 4, marginTop: 7 },
   title: { fontSize: 16, fontWeight: '700', flexShrink: 1 },
   body: { fontSize: 14, lineHeight: 19 },
   item: { flexDirection: 'row', alignItems: 'flex-start', gap: 7 },

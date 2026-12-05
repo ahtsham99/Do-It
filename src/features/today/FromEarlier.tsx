@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Card, Checkbox, Icon, Press, Section, Text } from '@/components/ui';
@@ -16,11 +17,27 @@ import { t } from '@/lib/i18n';
 export function FromEarlier({ items }: { items: Occurrence[] }) {
   const { why } = useSettings();
   const { c } = useTheme();
+  const [open, setOpen] = useState(false);
   if (items.length === 0) return null;
   const movable = items.filter((o) => o.task.repeat === 'none');
+  // Folded into one quiet line until you want to deal with them.
+  const line = (
+    <Press onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={[styles.line, { borderTopColor: c.border }]}>
+      <Icon name="time-outline" size={16} color={c.danger} />
+      <Text numberOfLines={1} tone="muted" style={{ flex: 1, fontSize: 14 }}>
+        {t('{n} from earlier', { n: items.length })}
+        {!open ? ` · ${items[0].task.title}` : ''}
+      </Text>
+      <Text variant="small" color={c.accent} style={{ fontWeight: '600' }}>
+        {open ? t('Hide') : t('Review')} {open ? '' : '›'}
+      </Text>
+    </Press>
+  );
+  if (!open) return line;
   return (
+    <View style={{ gap: space.sm }}>
+    {line}
     <Section
-      title={t('From earlier · {n}', { n: items.length })}
       right={movable.length > 1 ? <Button small kind="secondary" label={t('All to today')} onPress={() => moveToToday(movable.map((o) => o.task.id))} style={{ height: 32 }} /> : undefined}>
       {/* Your why, from your profile: a reminder of what this is all for. */}
       {why.trim() ? (
@@ -34,6 +51,7 @@ export function FromEarlier({ items }: { items: Occurrence[] }) {
         ))}
       </Card>
     </Section>
+    </View>
   );
 }
 
@@ -69,6 +87,7 @@ function Leftover({ occ, last }: { occ: Occurrence; last: boolean }) {
 }
 
 const styles = StyleSheet.create({
+  line: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 32, borderTopWidth: StyleSheet.hairlineWidth, paddingTop: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.md },
   act: { height: 32, paddingHorizontal: 10, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
 });

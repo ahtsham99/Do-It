@@ -76,7 +76,8 @@ export function DayPlan({ day, items: all, compact }: { day: DayKey; items: Occu
   }
 
   return (
-    <Card padded={false} style={{ paddingVertical: space.sm, paddingHorizontal: space.md, overflow: 'hidden' }}>
+    // Straight on the page, not inside another card, so the colour comes first.
+    <View style={{ paddingVertical: space.xs }}>
       {anytime.map((o, i) => (
         <Row key={`${o.task.id}:${o.day}`} occ={o} label={i === 0 ? t('Anytime') : ''} last={i === anytime.length - 1 && timed.length === 0} />
       ))}
@@ -94,7 +95,7 @@ export function DayPlan({ day, items: all, compact }: { day: DayKey; items: Occu
         );
       })}
       {showNowAtEnd && <NowLine now={now} use24h={use24h} />}
-    </Card>
+    </View>
   );
 }
 
@@ -140,7 +141,7 @@ function Row({ occ, label, last }: { occ: Occurrence; label: string; last: boole
   const ink = solid ? textOn(tint) : undefined;
   return (
     <SwipeToDelete onDelete={() => deleteTaskWithUndo(task, day)} borderRadius={radius.md}>
-      <View style={[styles.row, { backgroundColor: c.surface, minHeight: blockH }]}>
+      <View style={[styles.row, { minHeight: blockH }]}>
         <View style={{ width: TIME_W }}>
           <Text variant="small" tone={late ? 'danger' : 'muted'} style={{ fontSize: 13, fontWeight: '500' }} numberOfLines={1}>
             {label}
@@ -160,7 +161,7 @@ function Row({ occ, label, last }: { occ: Occurrence; label: string; last: boole
             accessibilityRole="checkbox"
             accessibilityState={{ checked: done }}
             accessibilityLabel={t('Complete {title}', { title: task.title })}
-            style={[styles.dot, { borderColor: done ? c.accent : late ? c.danger : c.border, backgroundColor: done ? c.accent : c.surface }]}>
+            style={[styles.dot, { borderColor: done ? c.accent : late ? c.danger : c.border, backgroundColor: done ? c.accent : c.bg }]}>
             {done && <Icon name="checkmark" size={14} color={c.accentText} />}
           </Press>
         </View>

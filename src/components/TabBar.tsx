@@ -126,7 +126,8 @@ const styles = StyleSheet.create({
   glass: { borderRadius: radius.pill, overflow: 'hidden' },
   item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, height: '100%' },
   slider: { position: 'absolute', left: 0, width: 46, height: 34, borderRadius: 17 },
-  label: { alignSelf: 'stretch', paddingHorizontal: 2, alignItems: 'center' },
+  // overflow hidden: the wide measuring box inside must never widen the page.
+  label: { alignSelf: 'stretch', paddingHorizontal: 2, alignItems: 'center', overflow: 'hidden' },
   measure: { position: 'absolute', top: 0, left: 0, width: 400, opacity: 0, alignItems: 'flex-start' },
   iconPill: { width: 46, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
 });

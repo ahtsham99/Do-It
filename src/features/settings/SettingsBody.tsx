@@ -207,6 +207,7 @@ export function SettingsBody() {
           right={<Toggle value={s.weekStartsOn === 1} onValueChange={(v) => updateSettings({ weekStartsOn: v ? 1 : 0 })} />}
         />
         <ListRow label={t('24-hour time')} right={<Toggle value={s.use24h} onValueChange={(use24h) => updateSettings({ use24h })} />} />
+        <ListRow label={t('Celebrate a finished day')} right={<Toggle value={s.celebrateDay !== false} onValueChange={(celebrateDay) => updateSettings({ celebrateDay })} />} />
         <ListRow
           label={t('Language')}
           last
