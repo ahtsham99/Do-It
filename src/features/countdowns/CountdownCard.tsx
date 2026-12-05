@@ -5,18 +5,20 @@ import { Glyph, Press, SwipeToDelete, Text } from '@/components/ui';
 import { deleteCountdownWithUndo } from '@/features/delete/deleteWithUndo';
 import { formatDay } from '@/lib/dates';
 import type { Countdown } from '@/store/types';
-import { SERIF, radius, space, useTheme } from '@/theme';
+import { SERIF, hexAlpha, radius, space, useTheme, wash } from '@/theme';
 
 import { countdownLabel, daysUntil } from './logic';
 import { t, tn } from '@/lib/i18n';
 
-const WHITE = '#FFFFFF';
-const SOFT = 'rgba(255,255,255,0.72)';
-
-/** Coloured countdown card. `hero` is the large "Next up" version on Today. */
+/** Countdown card with a soft wash of its colour. `hero` is the large "Next up" version on Today. */
 export function CountdownCard({ item, hero, flat }: { item: Countdown; hero?: boolean; flat?: boolean }) {
-  const { c, paint } = useTheme();
+  const { c, paint, dark } = useTheme();
   const fill = paint(item.color, 'fill');
+  // Calm colour: solid colour is kept for the day's timeline.
+  const WHITE = c.text;
+  const SOFT = c.textMuted;
+  const card = { backgroundColor: wash(c.surface, fill, dark ? 0.22 : 0.1), borderColor: wash(c.border, fill, dark ? 0.4 : 0.25), borderWidth: 1 };
+  const tile = { backgroundColor: hexAlpha(fill, dark ? 0.3 : 0.16) };
   const days = daysUntil(item);
   const past = days < 0;
   const { big, small } = countdownLabel(days);
@@ -25,13 +27,13 @@ export function CountdownCard({ item, hero, flat }: { item: Countdown; hero?: bo
 
   if (hero) {
     return (
-      <Press onPress={open} style={[styles.hero, { backgroundColor: fill }, !flat && shadow]}>
+      <Press onPress={open} style={[styles.hero, card, !flat && shadow]}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <Text variant="caption" color={SOFT} style={{ textTransform: 'uppercase' }}>
             {t('Next up')}
           </Text>
-          <View style={styles.heroIcon}>
-            <Glyph value={item.icon} size={18} />
+          <View style={[styles.heroIcon, tile]}>
+            <Glyph value={item.icon} size={18} color={fill} />
           </View>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm, flexWrap: 'wrap', marginTop: -space.sm }}>
@@ -51,9 +53,9 @@ export function CountdownCard({ item, hero, flat }: { item: Countdown; hero?: bo
 
   return (
     <SwipeToDelete onDelete={() => deleteCountdownWithUndo(item)}>
-    <Press onPress={open} style={[styles.row, { backgroundColor: fill, opacity: past ? 0.7 : 1 }, shadow]}>
-      <View style={styles.tile}>
-        <Glyph value={item.icon} size={26} />
+    <Press onPress={open} style={[styles.row, card, { opacity: past ? 0.7 : 1 }, shadow]}>
+      <View style={[styles.tile, tile]}>
+        <Glyph value={item.icon} size={26} color={fill} />
       </View>
       <View style={{ flex: 1, gap: 4 }}>
         <Text color={WHITE} style={{ fontSize: 19 }} numberOfLines={2}>
@@ -84,7 +86,6 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: 'rgba(255,255,255,0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -100,7 +101,6 @@ const styles = StyleSheet.create({
     width: 58,
     height: 58,
     borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },

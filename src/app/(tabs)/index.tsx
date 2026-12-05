@@ -1,21 +1,20 @@
 import { useNavigation } from 'expo-router';
 import { useEffect, useState } from 'react';
 
-import { Screen } from '@/components/ui';
-import { BrandRow, type MainMode } from '@/features/today/BrandRow';
+import { Icon, Press, Screen, Text } from '@/components/ui';
+import { BrandRow } from '@/features/today/BrandRow';
 import { PlannerView } from '@/features/today/PlannerView';
 import { StatsView } from '@/features/today/StatsView';
 import { recall, remember } from '@/lib/uiMemory';
-import { space } from '@/theme';
+import { space, useTheme } from '@/theme';
+import { t } from '@/lib/i18n';
 
-const MODES: MainMode[] = ['plan', 'stats'];
+type MainMode = 'plan' | 'stats';
 
-/** The main page: the daily planner, sharing the tab with your stats. */
+/** The main page: the daily planner. Tapping its big "done" number opens your progress. */
 export default function TodayScreen() {
-  const [mode, setModeState] = useState<MainMode>(() => {
-    const saved = recall<MainMode>('main.mode', 'plan');
-    return MODES.includes(saved) ? saved : 'plan';
-  });
+  const { c } = useTheme();
+  const [mode, setModeState] = useState<MainMode>(() => (recall<MainMode>('main.mode', 'plan') === 'stats' ? 'stats' : 'plan'));
   const setMode = (m: MainMode) => {
     remember('main.mode', m);
     setModeState(m);
@@ -29,8 +28,23 @@ export default function TodayScreen() {
 
   return (
     <Screen contentStyle={{ gap: space.md + 2 }}>
-      <BrandRow mode={mode} onMode={setMode} modes={MODES} />
-      {mode === 'stats' ? <StatsView /> : <PlannerView />}
+      {mode === 'stats' ? (
+        <>
+          <BrandRow
+            left={
+              <Press onPress={() => setMode('plan')} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('Back to today')} style={{ flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start' }}>
+                <Icon name="chevron-back" size={20} color={c.accent} />
+                <Text color={c.accent} style={{ fontWeight: '600' }}>
+                  {t('Today')}
+                </Text>
+              </Press>
+            }
+          />
+          <StatsView />
+        </>
+      ) : (
+        <PlannerView onStats={() => setMode('stats')} />
+      )}
     </Screen>
   );
 }

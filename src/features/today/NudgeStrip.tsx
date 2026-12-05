@@ -12,26 +12,22 @@ export interface Nudge {
   onPress?: () => void;
 }
 
-/** One slim line for the most important nudge, so Today fits on one screen. */
+/** One quiet line for the most important nudge, so Today stays calm. */
 export function NudgeStrip({ nudge, more, onMore }: { nudge: Nudge; more: number; onMore: () => void }) {
   const { c } = useTheme();
-  const tone = {
-    accent: { bg: c.accentSoft, fg: c.accent },
-    danger: { bg: c.dangerSoft, fg: c.danger },
-    warning: { bg: c.warningSoft, fg: c.warning },
-  }[nudge.kind];
+  const fg = { accent: c.accent, danger: c.danger, warning: c.warning }[nudge.kind];
   return (
-    <View style={styles.row}>
-      <Press onPress={nudge.onPress} style={[styles.strip, { backgroundColor: tone.bg }]} accessibilityRole="button">
-        <Icon name={nudge.icon} size={18} color={tone.fg} />
-        <Text numberOfLines={1} style={{ flex: 1, fontSize: 15, fontWeight: '500' }}>
+    <View style={[styles.row, { borderTopColor: c.border }]}>
+      <Press onPress={nudge.onPress} style={styles.strip} accessibilityRole="button">
+        <Icon name={nudge.icon} size={16} color={fg} />
+        <Text numberOfLines={1} style={{ flex: 1, fontSize: 14 }} tone="muted">
           {nudge.title}
         </Text>
-        <Icon name="chevron-forward" size={16} color={c.textMuted} />
+        <Icon name="chevron-forward" size={14} color={c.textFaint} />
       </Press>
       {more > 0 && (
-        <Press onPress={onMore} accessibilityLabel={t('{n} more', { n: more })} style={[styles.more, { backgroundColor: c.surface, borderColor: c.border }]}>
-          <Text variant="small" style={{ fontWeight: '600' }}>
+        <Press onPress={onMore} hitSlop={8} accessibilityLabel={t('{n} more', { n: more })} style={[styles.more, { backgroundColor: c.surfaceAlt }]}>
+          <Text variant="small" tone="muted" style={{ fontWeight: '600', fontSize: 12 }}>
             +{more}
           </Text>
         </Press>
@@ -41,7 +37,7 @@ export function NudgeStrip({ nudge, more, onMore }: { nudge: Nudge; more: number
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: space.sm },
-  strip: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, height: 42, paddingHorizontal: space.lg, borderRadius: radius.pill },
-  more: { height: 42, minWidth: 42, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderTopWidth: StyleSheet.hairlineWidth, paddingTop: space.sm },
+  strip: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 32 },
+  more: { height: 26, minWidth: 34, paddingHorizontal: 8, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 });

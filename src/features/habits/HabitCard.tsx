@@ -56,8 +56,7 @@ export function HabitRing({ habit, size = 64, onPress }: { habit: Habit; size?: 
 }
 
 export function HabitCard({ habit }: { habit: Habit }) {
-  const { c, paint } = useTheme();
-  const color = paint(habit.color);
+  const { c } = useTheme();
   const { weekStartsOn, tone } = useSettings();
   const today = todayKey();
   const streak = habitStreak(habit, today, weekStartsOn);
@@ -98,12 +97,13 @@ export function HabitCard({ habit }: { habit: Habit }) {
               style={[
                 styles.day,
                 {
-                  borderColor: hit ? color : d === today ? c.textMuted : c.border,
-                  backgroundColor: hit ? color : 'transparent',
+                  // Ticked days use the app's one accent; the habit's own colour stays on its icon.
+                  borderColor: hit ? c.accent : d === today ? c.textMuted : c.border,
+                  backgroundColor: hit ? c.accent : 'transparent',
                   opacity: future ? 0.4 : 1,
                 },
               ]}>
-              <Text style={{ fontSize: 12, fontWeight: '500' }} color={hit ? '#fff' : c.textMuted}>
+              <Text style={{ fontSize: 12, fontWeight: '500' }} color={hit ? c.accentText : c.textMuted}>
                 {weekdayShort(d).slice(0, 1)}
               </Text>
             </Press>

@@ -18,6 +18,12 @@ export function markPlanned(day: DayKey = todayKey()) {
   markActive(day);
 }
 
+/** Remember that today's "Day done" moment was shown. */
+export function markCelebrated(day: DayKey = todayKey()) {
+  const { stats } = getState();
+  setState(() => ({ stats: { ...stats, celebratedDay: day } }));
+}
+
 /** Consecutive active days ending today (or yesterday, if today isn't done yet). */
 export function currentStreak(activeDays: DayKey[], today: DayKey = todayKey()): number {
   const set = new Set(activeDays);

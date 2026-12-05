@@ -282,3 +282,14 @@ export const DEFAULT_ITEM_COLOR = '#2F4F40';
 export function itemColor(hex: string, accent: string) {
   return hex.toLowerCase() === DEFAULT_ITEM_COLOR.toLowerCase() ? accent : hex;
 }
+
+/** A soft wash of `tint` over `base` (both '#RRGGBB'), as a solid colour. */
+export function wash(base: string, tint: string, amount: number) {
+  const rgb = (hex: string) => {
+    const h = hex.replace('#', '');
+    return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+  };
+  if (!/^#[0-9a-f]{6}$/i.test(base) || !/^#[0-9a-f]{6}$/i.test(tint)) return base;
+  const [a, b] = [rgb(base), rgb(tint)];
+  return `#${a.map((v, i) => Math.round(v + (b[i] - v) * amount).toString(16).padStart(2, '0')).join('')}`;
+}

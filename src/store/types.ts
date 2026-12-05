@@ -196,6 +196,8 @@ export interface Settings {
   display: PlanDisplay;
   /** 'system' follows the phone, or a code from src/lib/i18n LANGUAGES. */
   language: string;
+  /** Show the full-screen "Day done" moment when the last plan of the day is ticked. */
+  celebrateDay: boolean;
 }
 
 export interface PlanDisplay {
@@ -215,6 +217,8 @@ export interface Stats {
   /** Days the user tapped through the daily plan prompt. */
   plannedDays: DayKey[];
   bestStreak: number;
+  /** The last day the "Day done" moment was shown (once a day at most). */
+  celebratedDay?: DayKey | null;
 }
 
 export interface AppState {
@@ -258,6 +262,7 @@ export const DEFAULT_SETTINGS: Settings = {
   why: '',
   display: DEFAULT_DISPLAY,
   language: 'system',
+  celebrateDay: true,
   focusSound: 'off',
 };
 
