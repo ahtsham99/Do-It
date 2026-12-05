@@ -284,8 +284,8 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
             {habits.map((h) => {
               const streak = habitStreak(h, n.today, weekStartsOn);
               return (
-                <View key={h.id} style={{ alignItems: 'center', gap: 4, width: 72 }}>
-                  <HabitRing habit={h} size={58} onPress={() => tickHabit(h, n.today, tone, weekStartsOn)} />
+                <View key={h.id} style={{ alignItems: 'center', gap: 2, width: 64 }}>
+                  <HabitRing habit={h} size={48} onPress={() => tickHabit(h, n.today, tone, weekStartsOn)} />
                   <Text variant="small" tone="muted" numberOfLines={1} style={{ marginTop: 2, fontSize: 12 }}>
                     {h.name}
                   </Text>

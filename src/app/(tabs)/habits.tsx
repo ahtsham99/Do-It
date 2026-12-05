@@ -2,13 +2,15 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Chip, Empty, IconButton, Press, Screen, Section, Segmented, Text } from '@/components/ui';
+import { Chip, Empty, IconButton, Press, ReorderList, Screen, Section, Segmented, Text } from '@/components/ui';
 import { CountdownCard } from '@/features/countdowns/CountdownCard';
 import { GoalCard } from '@/features/goals/GoalCard';
 import { GOAL_TEMPLATES } from '@/features/goals/logic';
 import { ConsistencyCard } from '@/features/habits/ConsistencyCard';
 import { HabitCard } from '@/features/habits/HabitCard';
 import { todayKey } from '@/lib/dates';
+import { reorderGoals } from '@/store/actions/goals';
+import { reorderHabits } from '@/store/actions/habits';
 import { useCountdowns, useGoals, useHabits } from '@/store/hooks';
 import { space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
@@ -31,6 +33,8 @@ export default function HabitsScreen() {
   };
 
   const { c } = useTheme();
+  // The list stops scrolling while an item is lifted to be moved.
+  const [dragging, setDragging] = useState(false);
   const habits = useHabits();
   const goals = useGoals();
   const countdowns = useCountdowns();
@@ -53,6 +57,7 @@ export default function HabitsScreen() {
 
   return (
     <Screen
+      scrollEnabled={!dragging}
       title={view === 'habits' ? t('Habits') : t('Goals')}
       subtitle={subtitle}
       right={<IconButton icon="add" label={view === 'habits' ? t('Add habit') : t('Add goal')} onPress={() => router.push(view === 'habits' ? '/habit' : '/goal')} />}>
@@ -72,20 +77,19 @@ export default function HabitsScreen() {
         ) : (
           <>
             <ConsistencyCard habits={habits} />
-            <View style={{ gap: space.md }}>
-              {daily.map((h) => (
-                <HabitCard key={h.id} habit={h} />
-              ))}
-            </View>
-            {weekly.length > 0 && (
-              <Section title={t('Weekly')}>
-                <View style={{ gap: space.lg }}>
-                  {weekly.map((h) => (
-                    <HabitCard key={h.id} habit={h} />
-                  ))}
-                </View>
+            {daily.length > 0 && (
+              <Section title={weekly.length > 0 ? t('Daily') : undefined}>
+                <ReorderList items={daily} gap={space.sm} onReorder={reorderHabits} onDragging={setDragging} renderItem={(h) => <HabitCard habit={h} />} />
               </Section>
             )}
+            {weekly.length > 0 && (
+              <Section title={t('Weekly')}>
+                <ReorderList items={weekly} gap={space.sm} onReorder={reorderHabits} onDragging={setDragging} renderItem={(h) => <HabitCard habit={h} />} />
+              </Section>
+            )}
+            <Text variant="small" tone="faint" style={{ textAlign: 'center' }}>
+              {t('Press and hold to move')}
+            </Text>
           </>
         )
       ) : goals.length === 0 ? (
@@ -107,10 +111,8 @@ export default function HabitsScreen() {
         </>
       ) : (
         <>
-          <View style={{ gap: space.md }}>
-            {active.map((g) => (
-              <GoalCard key={g.id} goal={g} />
-            ))}
+          <View style={{ gap: space.sm }}>
+            <ReorderList items={active} gap={space.sm} onReorder={reorderGoals} onDragging={setDragging} renderItem={(g) => <GoalCard goal={g} />} />
             {active.length === 0 && (
               <Text tone="muted" style={{ textAlign: 'center', paddingVertical: space.md }}>
                 Every goal achieved. Time for a new one?
@@ -119,7 +121,7 @@ export default function HabitsScreen() {
           </View>
           {achieved.length > 0 && (
             <Section title={t('Achieved')}>
-              <View style={{ gap: space.md }}>
+              <View style={{ gap: space.sm }}>
                 {achieved.map((g) => (
                   <GoalCard key={g.id} goal={g} compact />
                 ))}

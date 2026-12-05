@@ -1,9 +1,15 @@
 import { tk } from '@/lib/i18n';
 
-/** Swatches users can pick for countdowns and habits (muted, to suit the palette). */
+/**
+ * Swatches users can pick for countdowns, habits, goals, plans and notes:
+ * calm shades first, then bright ones. A picked colour never changes with the
+ * app colour. Only append here: saved items keep the exact hex they picked.
+ */
 export const SWATCHES = [
   '#2F4F40', '#4A6B8A', '#8A5A44', '#B5873A', '#7A5C8E',
   '#A8554B', '#3F7C7A', '#5F6B4E', '#6B6660', '#22201D',
+  '#E5484D', '#F76B15', '#F5B82E', '#30A46C', '#12A594',
+  '#0090FF', '#3E63DD', '#8E4EC6', '#D6409F', '#E8577E',
 ];
 
 export interface ThemeColors {

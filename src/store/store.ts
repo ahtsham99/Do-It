@@ -11,7 +11,7 @@ import { DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, type App
  * write through the action modules in `src/store/actions/*`.
  */
 
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 6;
 type Slice = Exclude<keyof AppState, 'hydrated'>;
 const SLICES: Slice[] = ['tasks', 'habits', 'countdowns', 'settings', 'stats', 'timer', 'sessions', 'goals', 'lists', 'reminders', 'notes'];
 
@@ -176,6 +176,8 @@ async function load() {
     next = initialState(true);
   }
   state = next;
+  // v6 added `order` to habits and goals: save it (blocked slices are still never written).
+  if (savedVersion < 6) (['habits', 'goals'] as const).forEach((sl) => !blocked.has(sl) && dirty.add(sl));
   // Never lower the version: an older build (e.g. a rolled-back update) mustn't
   // mark newer data as old.
   if ((savedVersion < SCHEMA_VERSION || v.status === 'missing') && !blocked.size) await storage.write('schemaVersion', SCHEMA_VERSION, { quiet: true });
@@ -382,9 +384,22 @@ export async function restoreAll(json: string) {
   return { tasks: state.tasks.filter((t) => !t.deletedAt).length, habits: state.habits.filter((h) => !h.deletedAt).length };
 }
 
-/** Hook for future data shape changes. v2–v5 only added slices with defaults. */
-function migrate(_from: number, s: AppState): AppState {
-  return s;
+/**
+ * Data shape changes, oldest first. v2–v5 only added slices with defaults.
+ * v6: habits and goals get an `order` (for long-press reordering), taken from
+ * the order they were already shown in. Nothing else changes.
+ */
+function migrate(from: number, s: AppState): AppState {
+  let next = s;
+  if (from < 6) next = { ...next, habits: withOrder(next.habits), goals: withOrder(next.goals) };
+  return next;
+}
+
+/** Give records without an `order` one after the others, keeping their current order. */
+export function withOrder<T extends { order?: number }>(items: T[]): T[] {
+  let top = Math.max(-1, ...items.map((r) => (typeof r.order === 'number' && Number.isFinite(r.order) ? r.order : -1)));
+  if (items.every((r) => typeof r.order === 'number')) return items;
+  return items.map((r) => (typeof r.order === 'number' && Number.isFinite(r.order) ? r : { ...r, order: ++top }));
 }
 
 /**

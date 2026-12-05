@@ -1087,6 +1087,8 @@ const d: Dictionary = {
   "focused": "odak",
   "plans": { one: "plan", other: "plan" },
   "{n} from earlier": "önceden {n} tane",
+  "Daily": "Günlük",
+  "Press and hold to move": "Taşımak için basılı tutun",
 };
 
 export default d;

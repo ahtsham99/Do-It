@@ -1087,6 +1087,8 @@ const d: Dictionary = {
   "focused": "집중",
   "plans": { other: "계획" },
   "{n} from earlier": "이전 항목 {n}개",
+  "Daily": "매일",
+  "Press and hold to move": "길게 눌러 이동",
 };
 
 export default d;

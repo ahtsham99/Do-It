@@ -10,7 +10,7 @@ export function Card({ style, padded = true, ...rest }: ViewProps & { padded?: b
       style={[
         styles.card,
         { backgroundColor: c.surface, borderColor: c.border, ...cardShadow(c) },
-        padded && { padding: space.xl - 4 },
+        padded && { padding: space.md + 2 },
         style,
       ]}
     />

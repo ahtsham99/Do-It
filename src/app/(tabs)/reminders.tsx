@@ -184,6 +184,6 @@ export default function RemindersScreen() {
 }
 
 const styles = StyleSheet.create({
-  addField: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, height: 52, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth },
+  addField: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, height: 46, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth },
   list: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1 },
 });

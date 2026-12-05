@@ -1087,6 +1087,8 @@ const d: Dictionary = {
   "focused": "فوکس",
   "plans": { one: "پلان", other: "پلان" },
   "{n} from earlier": "پہلے کے {n}",
+  "Daily": "روزانہ",
+  "Press and hold to move": "منتقل کرنے کے لیے دبا کر رکھیں",
 };
 
 export default d;

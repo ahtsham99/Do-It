@@ -1087,6 +1087,8 @@ const d: Dictionary = {
   "focused": "fokus",
   "plans": { other: "rencana" },
   "{n} from earlier": "{n} dari sebelumnya",
+  "Daily": "Harian",
+  "Press and hold to move": "Tekan lama untuk memindahkan",
 };
 
 export default d;

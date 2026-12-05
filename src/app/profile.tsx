@@ -22,6 +22,9 @@ import { t } from '@/lib/i18n';
 const EMOJIS = ['🦊', '🐼', '🐨', '🦁', '🐯', '🐸', '🐧', '🦉', '🐙', '🦋', '🌻', '🌙', '⭐', '🔥', '🌊', '🍀', '🎧', '📚', '☕', '🚀', '🎨', '⚽', '🧠', '😊'];
 
 /** Profile: who you are, what you've done, and your data. */
+/** One photo picker at a time (a double tap mustn't open two). */
+let pickingPhoto = false;
+
 export default function ProfileScreen() {
   const { c, fonts } = useTheme();
   const sheetTop = useSheetTopInset();
@@ -62,6 +65,8 @@ export default function ProfileScreen() {
   const focus = totals.focusMin >= 60 ? t('{h}h', { h: Math.floor(totals.focusMin / 60) }) : t('{m}m', { m: totals.focusMin });
 
   const choosePhoto = async () => {
+    if (pickingPhoto) return;
+    pickingPhoto = true;
     try {
       const uri = await pickProfilePhoto();
       if (uri) {
@@ -70,6 +75,8 @@ export default function ProfileScreen() {
       }
     } catch {
       showToast(t('Couldn’t open that photo'), 'alert-circle-outline');
+    } finally {
+      pickingPhoto = false;
     }
   };
   const editAvatar = () =>
@@ -145,7 +152,7 @@ export default function ProfileScreen() {
       <View style={{ paddingTop: sheetTop }}>
         <SheetHeader title={t('Profile')} cancelLabel={t('Close')} />
       </View>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+      <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         {/* Who you are */}
         <View style={{ alignItems: 'center', gap: space.sm }}>
           <Press onPress={editAvatar} accessibilityRole="button" accessibilityLabel={t('Change profile picture')}>

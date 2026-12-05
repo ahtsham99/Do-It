@@ -2,6 +2,7 @@ import { todayKey, type DayKey } from '@/lib/dates';
 import { uid } from '@/lib/id';
 
 import { markActive } from './stats';
+import { nextOrder, reorderedSlots } from '../order';
 import { setState } from '../store';
 import type { Habit } from '../types';
 
@@ -9,9 +10,22 @@ export type HabitInput = Pick<Habit, 'name' | 'icon' | 'color' | 'frequency' | '
 
 export function addHabit(input: HabitInput): Habit {
   const now = Date.now();
-  const habit: Habit = { id: uid('h_'), createdAt: now, updatedAt: now, history: [], ...input };
-  setState((s) => ({ habits: [...s.habits, habit] }));
+  let habit!: Habit;
+  setState((s) => {
+    habit = { id: uid('h_'), createdAt: now, updatedAt: now, history: [], ...input, order: nextOrder(s.habits) };
+    return { habits: [...s.habits, habit] };
+  });
   return habit;
+}
+
+/** Save a new order after a drag. `ids`: the habits that were shown, in their new order. */
+export function reorderHabits(ids: string[]) {
+  setState((s) => {
+    const moved = reorderedSlots(s.habits, ids);
+    if (!moved.size) return {};
+    const now = Date.now();
+    return { habits: s.habits.map((h) => (moved.has(h.id) ? { ...h, order: moved.get(h.id), updatedAt: now } : h)) };
+  });
 }
 
 export function updateHabit(id: string, patch: Partial<Habit>) {

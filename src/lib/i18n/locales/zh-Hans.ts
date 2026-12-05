@@ -1087,6 +1087,8 @@ const d: Dictionary = {
   "focused": "专注",
   "plans": { other: "项计划" },
   "{n} from earlier": "之前的 {n} 项",
+  "Daily": "每天",
+  "Press and hold to move": "长按可移动",
 };
 
 export default d;

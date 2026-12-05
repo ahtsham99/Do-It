@@ -1087,6 +1087,8 @@ const d: Dictionary = {
   "focused": "تركيز",
   "plans": { zero: "خطة", one: "خطة", two: "خطتان", few: "خطط", many: "خطة", other: "خطة" },
   "{n} from earlier": "{n} من قبل",
+  "Daily": "يومي",
+  "Press and hold to move": "اضغط مطولاً للنقل",
 };
 
 export default d;

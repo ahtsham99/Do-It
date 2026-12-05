@@ -33,7 +33,7 @@ export function Screen({
   return (
     <View style={[styles.root, { backgroundColor: c.bg, paddingTop: top }]}>
       <Glow />
-      <ScrollView
+      <ScrollView keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.content, { paddingBottom: TAB_BAR_SPACE + tabBottom + space.lg }, contentStyle]}
@@ -56,12 +56,12 @@ export function Screen({
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: {
-    paddingHorizontal: space.xl - 4,
-    gap: space.lg,
+    paddingHorizontal: space.lg,
+    gap: space.md,
     width: '100%',
     maxWidth: MAX_WIDTH,
     alignSelf: 'center',
   },
-  header: { flexDirection: 'row', alignItems: 'flex-start', paddingTop: space.md },
+  header: { flexDirection: 'row', alignItems: 'flex-start', paddingTop: space.sm },
   right: { flexDirection: 'row', gap: space.sm, marginLeft: space.md, paddingTop: 2 },
 });

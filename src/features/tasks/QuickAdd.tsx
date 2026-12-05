@@ -61,7 +61,7 @@ export function QuickAdd({ date, placeholder = t('Add to your day… e.g. Gym at
           style={[font.body, styles.input, { color: c.text, fontFamily: fonts.text(400) }]}
         />
         {text.trim().length > 0 && (
-          <Press onPress={submit} style={[styles.go, { backgroundColor: c.accent }]} accessibilityLabel={t('Add')}>
+          <Press keepKeyboard onPress={submit} style={[styles.go, { backgroundColor: c.accent }]} accessibilityLabel={t('Add')}>
             <Icon name="arrow-up" size={18} color={c.accentText} />
           </Press>
         )}

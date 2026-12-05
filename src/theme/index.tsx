@@ -22,9 +22,9 @@ export const SERIF = '$display';
 export const LOGO = '$logo';
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
-export const radius = { sm: 10, md: 16, lg: 22, xl: 28, pill: 999 } as const;
+export const radius = { sm: 10, md: 14, lg: 18, xl: 22, pill: 999 } as const;
 export const font = {
-  display: { fontFamily: SERIF, fontSize: 42, fontWeight: '400' as const, letterSpacing: -0.6, lineHeight: 48 },
+  display: { fontFamily: SERIF, fontSize: 34, fontWeight: '400' as const, letterSpacing: -0.5, lineHeight: 40 },
   title: { fontFamily: SERIF, fontSize: 30, fontWeight: '400' as const, letterSpacing: -0.3, lineHeight: 36 },
   heading: { fontSize: 18, fontWeight: '500' as const, letterSpacing: -0.1 },
   body: { fontSize: 16, fontWeight: '400' as const },
@@ -35,7 +35,7 @@ export const font = {
 
 /** Soft card shadow, same on web and native. */
 export function cardShadow(c: ThemeColors) {
-  return { boxShadow: `0px 6px 22px ${c.shadow}` } as const;
+  return { boxShadow: `0px 3px 10px ${c.shadow}` } as const;
 }
 
 /** Height reserved at the bottom of screens for the floating tab bar. */

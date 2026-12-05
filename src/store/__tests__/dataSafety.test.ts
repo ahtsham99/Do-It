@@ -134,7 +134,7 @@ describe('never losing saved progress', () => {
     const pre = list.find((s) => s.reason === 'before-update');
     expect(pre).toMatchObject({ habits: 1 });
     expect(JSON.parse((await snaps.readSnapshot(pre!.key))!).schemaVersion).toBe(2);
-    expect(saved(env.mem, 'schemaVersion')).toBe(5);
+    expect(saved(env.mem, 'schemaVersion')).toBe(6);
   });
 
   it('never marks newer data as older (e.g. after an update is rolled back)', async () => {
@@ -222,5 +222,20 @@ describe('safety of backup files', () => {
   it('refuses absurdly large files', async () => {
     const { store } = launch(makeDriver().driver);
     await expect(store.restoreAll('x'.repeat(25_000_001))).rejects.toBeInstanceOf(store.NotABackupError);
+  });
+});
+
+describe('v6: order for habits and goals', () => {
+  it('upgrading gives every habit and goal an order and keeps all their progress', async () => {
+    const env = makeDriver();
+    env.mem.set('doit:schemaVersion', '5');
+    env.mem.set('doit:habits', JSON.stringify([{ id: 'h1', name: 'Read', history: ['2026-12-01'], createdAt: 1, updatedAt: 1 }, { id: 'h2', name: 'Gym', history: [], createdAt: 2, updatedAt: 2 }]));
+    env.mem.set('doit:goals', JSON.stringify([{ id: 'g1', title: 'Get fit', steps: [{ id: 's', title: 'x', doneAt: 5 }] }]));
+    const { store } = launch(env.driver);
+    await store.hydrate();
+    const s = store.getState();
+    expect(s.habits.map((h) => [h.id, h.order, h.history])).toEqual([['h1', 0, ['2026-12-01']], ['h2', 1, []]]);
+    expect(s.goals[0]).toMatchObject({ id: 'g1', order: 0, steps: [{ id: 's', doneAt: 5 }] });
+    expect(saved(env.mem, 'schemaVersion')).toBe(6);
   });
 });

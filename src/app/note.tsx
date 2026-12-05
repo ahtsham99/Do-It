@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { ColorPicker, PremiumColorDots } from '@/components/pickers';
-import { Checkbox, Icon, IconButton, Press, Text, showDialog } from '@/components/ui';
+import { Checkbox, Icon, IconButton, KeepKeyboard, Press, Text, showDialog } from '@/components/ui';
 import { deleteNoteWithUndo } from '@/features/delete/deleteWithUndo';
 import { addOpenItemsToToday } from '@/features/notes/menu';
 import { isEmptyNote, newLine, noteLabel, openItems } from '@/features/notes/logic';
@@ -202,6 +202,8 @@ export default function NoteEditor() {
   const empty = lines.length === 1 && !lines[0].text && lines[0].kind === 'text';
 
   return (
+    // The toolbar and ticks keep the keyboard up while you write.
+    <KeepKeyboard.Provider value>
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       {tint && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: hexAlpha(tint, dark ? 0.16 : 0.12) }]} />}
       <View style={[styles.bar, { paddingTop: top + 6 }]}>
@@ -301,6 +303,7 @@ export default function NoteEditor() {
         </ScrollView>
       </KeyboardAvoidingView>
     </View>
+    </KeepKeyboard.Provider>
   );
 }
 

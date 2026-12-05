@@ -101,7 +101,7 @@ export default function GoalScreen() {
       <View>
         <SheetHeader title={existing ? t('Goal') : t('New goal')} onSave={save} saveLabel={existing ? t('Done') : t('Save')} canSave={canSave} cancelLabel={existing ? t('Close') : t('Cancel')} />
       </View>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+      <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
           <View style={[styles.icon, { borderColor: col, backgroundColor: hexAlpha(col, 0.12) }]}>
             <Glyph value={g.icon} size={28} color={col} />
@@ -207,7 +207,7 @@ export default function GoalScreen() {
                   placeholderTextColor={c.textFaint}
                   style={[font.body, { flex: 1, height: 48, color: c.text, fontFamily: fonts.text(400), outlineStyle: 'none' } as object]}
                 />
-                {stepText.trim().length > 0 && <IconButton icon="arrow-up" label={t('Add step')} size={16} diameter={34} bg={c.accent} color={c.accentText} onPress={addOne} />}
+                {stepText.trim().length > 0 && <IconButton keepKeyboard icon="arrow-up" label={t('Add step')} size={16} diameter={34} bg={c.accent} color={c.accentText} onPress={addOne} />}
               </View>
             </View>
           ) : (
