@@ -14,8 +14,7 @@ manifest, and "no special encryption" so you skip the export questions.
 
 ## 2. Before the first build
 
-1. Put your real support email in `src/lib/appInfo.ts` and
-   `public/privacy.html` (search for `YOUR-EMAIL`).
+1. Support email is set in `src/lib/appInfo.ts` and `public/privacy.html`.
 2. Deploy the web version (see the README) so `https://<your-site>/privacy`
    is live. App Store Connect needs that link.
 3. In a terminal, in this folder:
