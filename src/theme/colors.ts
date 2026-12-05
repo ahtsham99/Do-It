@@ -275,12 +275,19 @@ export function textOn(hex: string) {
   return lum > 0.45 ? '#1E1C19' : '#FFFFFF';
 }
 
-/** The default item colour; at night it follows the chosen night colour. */
+/** The first swatch (Forest green). */
 export const DEFAULT_ITEM_COLOR = '#2F4F40';
 
-/** Item colours keep their own colour; the default one follows the app colour. */
-export function itemColor(hex: string, accent: string) {
-  return hex.toLowerCase() === DEFAULT_ITEM_COLOR.toLowerCase() ? accent : hex;
+/**
+ * An item colour as shown. Every picked colour stays fixed when the app colour
+ * changes. The Forest swatch is the one stored colour that differs by day and
+ * night (deep by day, brighter at night), exactly as it looked under the Forest
+ * app colour, so existing items keep their look. Items with no colour use the
+ * app colour; callers handle that case themselves.
+ */
+export function itemColor(hex: string, dark: boolean) {
+  if (hex.toLowerCase() !== DEFAULT_ITEM_COLOR.toLowerCase()) return hex;
+  return dark ? NIGHT_COLORS.forest.accent : NIGHT_COLORS.forest.day.accent;
 }
 
 /** A soft wash of `tint` over `base` (both '#RRGGBB'), as a solid colour. */
