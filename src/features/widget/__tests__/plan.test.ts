@@ -1,9 +1,9 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { addDays, todayKey } from '@/lib/dates';
-import { DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, type AppState, type Task } from '@/store/types';
+import { DEFAULT_LISTS, type Habit, type ReminderItem, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, type AppState, type Task } from '@/store/types';
 
-import { widgetPropsFor, widgetTimeline } from '../plan';
+import { collectActions, countdownWidgetProps, focusTimeline, habitsWidgetProps, remindersWidgetProps, widgetPropsFor, widgetTimeline } from '../plan';
 
 const state = (over: Partial<AppState> = {}): AppState => ({
   hydrated: true,
@@ -35,7 +35,7 @@ const task = (id: string, over: Partial<Task> = {}): Task => ({
 });
 
 describe('widget plan', () => {
-  it('shows open plans in Today order (untimed first) and counts the rest', () => {
+  it('lists open plans in Today order (untimed first), then what is done', () => {
     const today = todayKey();
     const s = state({
       tasks: [
@@ -49,8 +49,10 @@ describe('widget plan', () => {
     });
     const p = widgetPropsFor(s, today, true);
     expect(p.left).toBe(4);
-    expect(p.items.map((i) => i.title)).toEqual(['Task d', 'Task e', 'Task b']);
-    expect(p.more).not.toBe('');
+    expect(p.items.map((i) => i.title)).toEqual(['Task d', 'Task e', 'Task b', 'Task a', 'Task c']);
+    expect(p.items.map((i) => i.done)).toEqual([false, false, false, false, true]);
+    expect(p.headlines[p.left]).toMatch(/4/);
+    expect(p.moreLabel).toContain('{n}');
   });
 
   it('says so when nothing is planned', () => {
@@ -68,5 +70,56 @@ describe('widget plan', () => {
     expect(next.props.left).toBe(1);
     expect(next.date.getHours()).toBe(0);
     expect(next.date.getTime()).toBeGreaterThan(now.date.getTime());
+  });
+
+  it('puts habits due today after plans, with their progress', () => {
+    const today = todayKey();
+    const habit = (id: string, over: Partial<Habit> = {}): Habit => ({ id, createdAt: 0, updatedAt: 0, name: id, icon: '💧', color: '#000', frequency: 'daily', timesPerWeek: 7, history: [], ...over });
+    const s = state({ tasks: [task('a')], habits: [habit('water', { perDay: 8, counts: { [today]: 3 } }), habit('read', { history: [today] }), habit('old', { archived: true })] });
+    const p = widgetPropsFor(s, today, true);
+    expect(p.items.map((i) => [i.k, i.id, i.done])).toEqual([
+      ['task', 'a', false],
+      ['habit', 'water', false],
+      ['habit', 'read', true],
+    ]);
+    expect(p.items[1]).toMatchObject({ count: 3, target: 8, sub: '3/8' });
+    expect(p.left).toBe(2);
+    const h = habitsWidgetProps(s, today, true);
+    expect(h.items.map((i) => i.id)).toEqual(['water', 'read']);
+    expect(h.total).toBe(2);
+  });
+
+  it('lists open reminders, soonest first', () => {
+    const r = (id: string, over: Partial<ReminderItem> = {}): ReminderItem => ({ id, createdAt: 1, updatedAt: 1, listId: 'x', title: id, done: false, ...over });
+    const s = state({ reminders: [r('later', { remindAt: Date.now() + 9e6 }), r('none'), r('soon', { remindAt: Date.now() + 1e6 }), r('done', { done: true }), r('gone', { deletedAt: 5 })] });
+    const p = remindersWidgetProps(s, todayKey());
+    expect(p.items.map((i) => i.id)).toEqual(['soon', 'later', 'none']);
+    expect(p.open).toBe(3);
+  });
+
+  it('shows the next countdowns only', () => {
+    const today = todayKey();
+    const c = (id: string, date: string) => ({ id, createdAt: 0, updatedAt: 0, title: id, date, category: 'Events', icon: '✨', color: '#000' });
+    const s = state({ countdowns: [c('past', addDays(today, -1)), c('far', addDays(today, 30)), c('now', today), c('soon', addDays(today, 2))] });
+    const p = countdownWidgetProps(s, today);
+    expect(p.items.map((i) => i.title)).toEqual(['now', 'soon', 'far']);
+    expect(p.items[1].big).toBe('2');
+  });
+
+  it('shows a running focus timer, then the start buttons when it ends', () => {
+    const now = new Date();
+    const s = state({ timer: { ...DEFAULT_TIMER, status: 'running', endsAt: now.getTime() + 60_000, startedAt: now.getTime(), durationSec: 60 } });
+    const [a, b] = focusTimeline(s, now);
+    expect(a.props.status).toBe('running');
+    expect(b.props.status).toBe('idle');
+    expect(b.date.getTime()).toBe(now.getTime() + 60_000);
+    expect(focusTimeline(state(), now)).toHaveLength(1);
+  });
+
+  it('collects queued taps from every widget, oldest first, ignoring junk', () => {
+    const a = { k: 'task', id: 't', day: '2026-01-01', done: true, count: 1, at: 5 };
+    const b = { k: 'habit', id: 'h', day: '2026-01-01', done: false, count: 2, at: 2 };
+    const got = collectActions([[{ props: { queue: [a] } }, { props: null }], [{ props: { queue: [b, { k: 'bad' }, null] } }], []]);
+    expect(got).toEqual([b, a]);
   });
 });

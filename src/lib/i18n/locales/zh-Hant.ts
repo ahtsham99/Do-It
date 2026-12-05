@@ -1089,6 +1089,10 @@ const d: Dictionary = {
   "{n} from earlier": "之前的 {n} 項",
   "Daily": "每天",
   "Press and hold to move": "長按可移動",
+  "No countdowns yet": "還沒有倒數日",
+  "Tap to start {n} min": "輕點開始 {n} 分鐘",
+  "{n} left": "還剩 {n}",
+  "{n} min": "{n} 分鐘",
 };
 
 export default d;

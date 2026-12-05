@@ -102,11 +102,67 @@
             {
               "name": "TodayWidget",
               "displayName": "Today",
-              "description": "What's left today, and your streak.",
+              "description": "What's left today. Tap a circle to tick it off.",
               "ios": {
                 "supportedFamilies": [
                   "systemSmall",
-                  "systemMedium"
+                  "systemMedium",
+                  "systemLarge",
+                  "accessoryCircular",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ]
+              }
+            },
+            {
+              "name": "HabitsWidget",
+              "displayName": "Habits",
+              "description": "Check in your habits for today.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge",
+                  "accessoryCircular"
+                ]
+              }
+            },
+            {
+              "name": "RemindersWidget",
+              "displayName": "Reminders",
+              "description": "Check off your reminders.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge"
+                ]
+              }
+            },
+            {
+              "name": "FocusWidget",
+              "displayName": "Focus",
+              "description": "Start a focus session, and see the time left.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryCircular",
+                  "accessoryRectangular"
+                ]
+              }
+            },
+            {
+              "name": "CountdownWidget",
+              "displayName": "Countdown",
+              "description": "Days left to what's coming up.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryCircular",
+                  "accessoryRectangular",
+                  "accessoryInline"
                 ]
               }
             }
