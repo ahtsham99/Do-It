@@ -66,9 +66,9 @@ export function HabitCard({ habit }: { habit: Habit }) {
 
   return (
     <SwipeToDelete onDelete={() => deleteHabitWithUndo(habit)}>
-    <Card style={{ gap: space.sm + 2, paddingVertical: space.md }}>
+    <Card style={{ gap: space.sm, paddingVertical: space.sm + 2 }}>
       <View style={styles.top}>
-        <HabitRing habit={habit} size={44} onPress={() => tickHabit(habit, today, tone, weekStartsOn)} />
+        <HabitRing habit={habit} size={40} onPress={() => tickHabit(habit, today, tone, weekStartsOn)} />
         <Press haptic={false} onPress={open} style={{ flex: 1, gap: 3 }}>
           <Text variant="heading" numberOfLines={1} style={{ fontSize: 16 }}>
             {habit.name}

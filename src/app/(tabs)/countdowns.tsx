@@ -91,7 +91,7 @@ export default function CountdownsScreen() {
         ) : (
           groups.map((g) => (
             <Section key={g.category} title={category ? undefined : g.category}>
-              <View style={{ gap: space.sm }}>
+              <View style={{ gap: 6 }}>
                 {g.items.map((x) => (
                   <CountdownCard key={x.id} item={x} />
                 ))}

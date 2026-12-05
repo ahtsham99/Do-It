@@ -69,7 +69,7 @@ export function CountdownCard({ item, hero, flat }: { item: Countdown; hero?: bo
         </Text>
       </View>
       <View style={{ alignItems: 'flex-end' }}>
-        <Text color={WHITE} style={{ fontFamily: SERIF, fontSize: days === 0 ? 22 : 30, lineHeight: 34 }}>
+        <Text color={WHITE} style={{ fontFamily: SERIF, fontSize: days === 0 ? 20 : 28, lineHeight: 30 }}>
           {big}
         </Text>
         {small ? (
@@ -96,14 +96,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
-    paddingVertical: space.sm + 2,
-    paddingLeft: space.sm + 2,
+    paddingVertical: space.sm,
+    paddingLeft: space.sm,
     paddingRight: space.lg,
     borderRadius: radius.lg,
   },
   tile: {
-    width: 42,
-    height: 42,
+    width: 40,
+    height: 40,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
