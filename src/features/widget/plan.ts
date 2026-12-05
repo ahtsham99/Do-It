@@ -122,7 +122,7 @@ function habitsFor(state: AppState, day: DayKey) {
   return state.habits
     .filter((h) => !h.deletedAt && !h.archived)
     .filter((h) => h.history.includes(day) || isDueToday(h, day, state.settings.weekStartsOn))
-    .sort((a, b) => ((a as { order?: number }).order ?? 0) - ((b as { order?: number }).order ?? 0));
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
 
 function headlinesUpTo(max: number) {
