@@ -139,7 +139,7 @@ Full step-by-step, including the App Store listing text: [docs/APP_STORE.md](doc
 
 In short (needs your accounts):
 1. Join the Apple Developer Program (developer.apple.com, $99/year).
-2. Set your support email in `src/lib/appInfo.ts` and `public/privacy.html`.
+2. Support email is set in `src/lib/appInfo.ts` and `public/privacy.html`.
 3. Create an Expo account, then once: `npx eas-cli@latest login` and
    `npx eas-cli@latest init` (adds the project id to `app.json`).
 4. `npm run build:ios` builds in the cloud and asks for your Apple login
