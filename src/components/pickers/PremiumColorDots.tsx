@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import { Icon, Press, showDialog } from '@/components/ui';
-import { useEntitlements } from '@/lib/premium';
+import { showLockedPremium, useEntitlements } from '@/lib/premium';
 import { NIGHT_COLORS, PREMIUM_COLORS, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 
@@ -9,6 +9,7 @@ import { t } from '@/lib/i18n';
 export function PremiumColorDots({ value, onChange }: { value?: string | null; onChange: (col: string) => void }) {
   const { c } = useTheme();
   const unlocked = useEntitlements().has('themes');
+  if (!showLockedPremium(unlocked)) return null;
   return (
     <>
         {PREMIUM_COLORS.map((k) => {

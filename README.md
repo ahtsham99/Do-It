@@ -135,7 +135,9 @@ The native app is what sends real reminders and notifications. `app.json`
 already has the bundle ID (`app.doit.planner`), icons, splash, and the
 notifications, date-picker and photo plugins.
 
-What you need to do (needs your accounts):
+Full step-by-step, including the App Store listing text: [docs/APP_STORE.md](docs/APP_STORE.md).
+
+In short (needs your accounts):
 1. Join the Apple Developer Program (developer.apple.com, $99/year).
 2. Set your support email in `src/lib/appInfo.ts` and `public/privacy.html`.
 3. Create an Expo account, then once: `npx eas-cli@latest login` and
