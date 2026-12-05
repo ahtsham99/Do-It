@@ -8,6 +8,7 @@ import { pick } from '@/features/nudges/messages';
 import { PERSONAS } from '@/features/onboarding/suggestions';
 import { Avatar } from '@/features/profile/Avatar';
 import { APP_VERSION } from '@/lib/appInfo';
+import { saveBackup } from '@/lib/backup';
 import { t, deviceVariant, variantName, tk } from '@/lib/i18n';
 import { requestNotificationPermission, supportsLocalNotifications } from '@/lib/notifications';
 import { PREMIUM_AVAILABLE, showLockedPremium, useEntitlements } from '@/lib/premium';
@@ -263,7 +264,24 @@ export function SettingsBody() {
             showDialog({
               title: t('Erase everything?'),
               message: t('All reminders, habits, countdowns, focus history and streaks will be deleted. This can’t be undone.'),
-              actions: [{ label: t('Erase all data'), destructive: true, onPress: () => resetAll() }],
+              actions: [
+                { label: t('Back up first'), onPress: () => saveBackup().catch(() => showToast(t('Couldn’t save the backup'), 'alert-circle-outline')) },
+                {
+                  label: t('Erase all data'),
+                  destructive: true,
+                  // A second, separate tap: erasing is the one thing that can't be brought back.
+                  onPress: () =>
+                    setTimeout(
+                      () =>
+                        showDialog({
+                          title: t('Last check'),
+                          message: t('Your data and its automatic copies will be gone for good.'),
+                          actions: [{ label: t('Yes, erase everything'), destructive: true, onPress: () => resetAll() }],
+                        }),
+                      250,
+                    ),
+                },
+              ],
             })
           }
         />

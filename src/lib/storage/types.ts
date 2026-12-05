@@ -9,6 +9,8 @@ export interface StorageDriver {
   getItem(key: string): Promise<string | null>;
   setItem(key: string, value: string): Promise<void>;
   removeItem(key: string): Promise<void>;
+  /** Every saved key (used by "Erase everything" to leave nothing behind). Optional for simple drivers. */
+  getAllKeys?(): Promise<readonly string[]>;
 }
 
 /** Every persisted record carries these so it can be merged/synced later. */
