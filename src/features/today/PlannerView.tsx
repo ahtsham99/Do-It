@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Empty, Icon, IconButton, Press, Section, Text, showDialog, showToast } from '@/components/ui';
@@ -9,11 +9,10 @@ import { GoalCard } from '@/features/goals/GoalCard';
 import { HabitRing, tickHabit } from '@/features/habits/HabitCard';
 import { habitStreak } from '@/features/habits/logic';
 import { countFor } from '@/store/actions/habits';
-import { greeting } from '@/features/nudges/messages';
 import { ReminderCard } from '@/features/nudges/ReminderCard';
 import { DueReminderCard, useDueReminders } from '@/features/reminders/DueReminders';
 import { useNudges } from '@/features/nudges/useNudges';
-import { occurrencesOn } from '@/features/tasks/logic';
+import { occurrencesInRange, occurrencesOn } from '@/features/tasks/logic';
 import { MonthGrid } from '@/features/tasks/MonthGrid';
 import { QuickAdd } from '@/features/tasks/QuickAdd';
 import { WeekStrip } from '@/features/tasks/WeekStrip';
@@ -24,6 +23,7 @@ import { WeekView } from '@/features/today/WeekView';
 import { FromEarlier } from '@/features/today/FromEarlier';
 import { NudgeStrip, type Nudge } from '@/features/today/NudgeStrip';
 import { StatCard } from '@/features/today/StatCard';
+import { BrandRow } from '@/features/today/BrandRow';
 import { addDays, addMonths, diffDays, formatDay, fromKey, monthName, range, startOfWeek, type DayKey } from '@/lib/dates';
 import { useCountdowns, useGoals, useHabits, useSettings, useTasks } from '@/store/hooks';
 import { moveToDay, restoreDates } from '@/store/actions/tasks';
@@ -47,10 +47,10 @@ function dayTitle(day: DayKey, today: DayKey) {
  * to it in one line. Habits, goals and countdowns follow underneath.
  */
 /** The daily planner: pick a day, see its plan as a timeline, add in one line. */
-export function PlannerView() {
+export function PlannerView({ onStats }: { onStats: () => void }) {
   const { c } = useTheme();
   const n = useNudges();
-  const { tone, name, weekStartsOn, use24h } = useSettings();
+  const { tone, weekStartsOn, use24h } = useSettings();
   const tasks = useTasks();
   const habits = useHabits();
   const countdowns = useCountdowns();
@@ -108,6 +108,7 @@ export function PlannerView() {
     showToast(t('Moved {n} to tomorrow', { n: moved.length }), 'arrow-forward-circle-outline', { label: t('Undo'), onPress: () => restoreDates(moved) });
   };
 
+  const swipeWeek = useCallback((dir: 1 | -1) => setDay((d) => addDays(d, 7 * dir)), []);
   const pick = (d: DayKey) => {
     setDay(d);
     setMonthOpen(false);
@@ -128,51 +129,79 @@ export function PlannerView() {
 
   // Shrink the big title so long words (Tomorrow, November, Wednesday) always fit.
   const titleText = showMonth ? monthName(day) : span === 'week' ? weekLabel : dayTitle(day, n.today);
-  const titleSize = Math.round(Math.max(24, Math.min(46, (titleW - 30) / (titleText.length * 0.62))));
+  const titleSize = Math.round(Math.max(26, Math.min(60, (titleW - 30) / (titleText.length * 0.6))));
+
+  // The one big number: what's done out of what's planned (the day, or the week).
+  const weekOcc = span === 'week' ? occurrencesInRange(tasks, weekStart, 7) : [];
+  const count = showMonth ? null : span === 'week' ? { done: weekOcc.filter((o) => o.done).length, total: weekOcc.length } : { done, total: items.length };
+  const dateLabel = showMonth
+    ? formatDay(day, { relative: false, long: true })
+    : span === 'week'
+      ? `${formatDay(weekStart, { relative: false })} – ${formatDay(addDays(weekStart, 6), { relative: false })}`
+      : formatDay(day, { relative: false, long: true });
+  const menu = () =>
+    showDialog({
+      title: t('More'),
+      actions: [
+        { label: t('Change view'), onPress: () => setSheet(true) },
+        { label: t('Your progress'), onPress: onStats },
+        ...(items.length && span === 'day' && !showMonth ? [{ label: t('Share your day'), onPress: () => router.push({ pathname: '/share-day', params: { day } }) }] : []),
+      ],
+    });
 
   return (
     <>
-      {/* Day title + calendar controls */}
-      <View style={{ gap: 2 }}>
-        <View style={styles.titleRow}>
-          <Press haptic={false} disabled={layout === 'month'} onPress={() => setMonthOpen(!monthOpen)} onLayout={(e) => setTitleW(e.nativeEvent.layout.width)} accessibilityRole="button" accessibilityLabel={monthOpen ? t('Hide month') : t('Show month')} style={styles.titleBtn}>
-            <Text style={{ fontFamily: SERIF, fontSize: titleSize, lineHeight: titleSize + 4, letterSpacing: -0.8, flexShrink: 1 }} numberOfLines={1}>
-              {titleText}
-            </Text>
-            {layout !== 'month' && <Icon name={monthOpen ? 'chevron-up' : 'chevron-down'} size={20} color={c.textMuted} />}
-          </Press>
-          {!isToday && (
-            <Press onPress={() => pick(n.today)} style={[styles.todayPill, { backgroundColor: c.accentSoft }]} accessibilityRole="button">
-              <Text variant="small" color={c.accent} style={{ fontWeight: '600' }}>
-                {t('Today')}
-              </Text>
-            </Press>
-          )}
-          <IconButton icon="chevron-back" label={showMonth ? t('Previous month') : t('Previous week')} size={16} diameter={34} onPress={() => step(-1)} />
-          <IconButton icon="chevron-forward" label={showMonth ? t('Next month') : t('Next week')} size={16} diameter={34} onPress={() => step(1)} />
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-          <Text variant="small" tone="muted" numberOfLines={1} style={{ flex: 1 }}>
-            {showMonth
-              ? `${formatDay(day, { relative: false, long: true })}${isToday ? ` · ${greeting(n.now.getHours())}` : ''}`
-              : span === 'week'
-                ? `${formatDay(weekStart, { relative: false })} – ${formatDay(addDays(weekStart, 6), { relative: false })}`
-                : `${formatDay(day, { relative: false, long: true })}${isToday ? ` · ${greeting(n.now.getHours())}${name.trim() ? `, ${name.trim()}` : ''}` : ''}`}
+      <BrandRow
+        left={
+          <Text variant="small" tone="muted" numberOfLines={1} style={{ fontWeight: '500' }}>
+            {dateLabel}
           </Text>
-          <Press onPress={() => setSheet(true)} accessibilityRole="button" accessibilityLabel={t('Display: {name} layout', { name: t(layout === 'day' ? 'Day' : layout === 'week' ? 'Week' : 'Month') })} style={[styles.displayBtn, { backgroundColor: c.surfaceAlt, borderColor: c.border }]}>
-            <Icon name="options-outline" size={14} color={c.text} />
-            <Text variant="small" style={{ fontWeight: '600', fontSize: 12 }}>
-              {layout === 'day' ? t('Day') : layout === 'week' ? t('Week') : t('Month')}
+        }
+        actions={<IconButton icon="ellipsis-horizontal" label={t('More')} size={18} diameter={36} onPress={menu} />}
+      />
+
+      {/* The day (or week, or month) in big type, and the one big number */}
+      <View style={styles.titleRow}>
+        <Press haptic={false} disabled={layout === 'month'} onPress={() => setMonthOpen(!monthOpen)} onLayout={(e) => setTitleW(e.nativeEvent.layout.width)} accessibilityRole="button" accessibilityLabel={monthOpen ? t('Hide month') : t('Show month')} style={styles.titleBtn}>
+          <Text style={{ fontFamily: SERIF, fontSize: titleSize, lineHeight: titleSize + 6, letterSpacing: -1, flexShrink: 1 }} numberOfLines={1}>
+            {titleText}
+          </Text>
+          {layout !== 'month' && <Icon name={monthOpen ? 'chevron-up' : 'chevron-down'} size={18} color={c.textFaint} />}
+        </Press>
+        {!isToday && (
+          <Press onPress={() => pick(n.today)} style={[styles.todayPill, { backgroundColor: c.accentSoft }]} accessibilityRole="button">
+            <Text variant="small" color={c.accent} style={{ fontWeight: '600' }}>
+              {t('Today')}
             </Text>
           </Press>
-        </View>
+        )}
+        {/* The week strip swipes between weeks; the week and month views keep their arrows. */}
+        {(span === 'week' || showMonth) && (
+          <>
+            <IconButton icon="chevron-back" label={showMonth ? t('Previous month') : t('Previous week')} size={16} diameter={34} onPress={() => step(-1)} />
+            <IconButton icon="chevron-forward" label={showMonth ? t('Next month') : t('Next week')} size={16} diameter={34} onPress={() => step(1)} />
+          </>
+        )}
+        {count && count.total > 0 && (
+          <Press onPress={onStats} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('{done} of {n} done', { done: count.done, n: count.total }) + ', ' + t('Your progress')} style={styles.count}>
+            <Text style={{ fontFamily: SERIF, fontSize: 44, lineHeight: 48, letterSpacing: -0.5 }}>
+              {count.done}
+              <Text style={{ fontFamily: SERIF, fontSize: 26, lineHeight: 30 }} color={c.textFaint}>
+                /{count.total}
+              </Text>
+            </Text>
+            <Text variant="small" tone="muted" style={{ fontSize: 12, marginTop: -2 }}>
+              {t('done')} ›
+            </Text>
+          </Press>
+        )}
       </View>
 
       <DisplaySheet visible={sheet} onClose={() => setSheet(false)} />
       {showMonth ? (
         <MonthGrid month={day} selected={day} onSelect={pickFromStrip} tasks={tasks} weekStartsOn={weekStartsOn} />
       ) : span === 'week' ? null : (
-        <WeekStrip selected={day} onSelect={pickFromStrip} tasks={tasks} weekStartsOn={weekStartsOn} />
+        <WeekStrip selected={day} onSelect={pickFromStrip} onSwipe={swipeWeek} tasks={tasks} weekStartsOn={weekStartsOn} />
       )}
 
       {isToday && (!timerIdle ? <FocusNowCard compact /> : nudges[0] ? <NudgeStrip nudge={nudges[0]} more={nudges.length - 1} onMore={() => showDialog({ title: t('Also waiting'), actions: nudges.slice(1).map((x) => ({ label: x.title, onPress: () => x.onPress?.() })) })} /> : null)}
@@ -189,11 +218,6 @@ export function PlannerView() {
           title={isToday ? t('Your day') : t('Plan for {day}', { day: formatDay(day) })}
           right={
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
-              {items.length ? (
-                <Text variant="small" tone="muted">
-                  {t('{done} of {n} done', { done, n: items.length })}
-                </Text>
-              ) : null}
               <Press onPress={() => router.push({ pathname: '/task', params: { date: day } })} hitSlop={10} accessibilityLabel={t('Add a plan')}>
                 <Text variant="small" color={c.accent} style={{ fontWeight: '600' }}>
                   {t('+ Add')}
@@ -322,5 +346,5 @@ const styles = StyleSheet.create({
   titleBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
   todayPill: { height: 34, paddingHorizontal: 12, borderRadius: 17, justifyContent: 'center' },
   carry: { flexDirection: 'row', alignItems: 'center', gap: space.sm, height: 46, paddingHorizontal: space.lg, borderRadius: 999, borderWidth: 1 },
-  displayBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 30, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1 },
+  count: { alignItems: 'flex-end', marginLeft: 'auto', paddingLeft: space.sm },
 });

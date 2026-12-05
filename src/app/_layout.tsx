@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { DialogHost, ToastHost, showDialog } from '@/components/ui';
+import { DayDoneHost } from '@/features/today/DayDoneHost';
 import { SaveWatcher } from '@/features/data/SaveWatcher';
 import { FocusMode } from '@/features/focus/FocusMode';
 import { TimerWatcher } from '@/features/focus/TimerWatcher';
@@ -101,6 +102,7 @@ function Navigator() {
         <Stack.Screen name="profile" options={{ presentation: 'modal' }} />
         <Stack.Screen name="privacy-policy" options={{ presentation: 'modal' }} />
         <Stack.Screen name="language" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="share-day" options={{ presentation: 'modal' }} />
         <Stack.Screen name="fonts" options={{ presentation: 'modal' }} />
         <Stack.Screen name="color" options={{ presentation: 'modal' }} />
         <Stack.Screen name="icons" options={{ presentation: 'modal' }} />
@@ -112,6 +114,7 @@ function Navigator() {
       <FocusMode />
       <ToastHost />
       <DialogHost />
+      <DayDoneHost />
     </ThemeProvider>
   );
 }
