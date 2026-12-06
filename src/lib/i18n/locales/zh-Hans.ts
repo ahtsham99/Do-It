@@ -1115,6 +1115,9 @@ const d: Dictionary = {
   "Stuck?": "卡住了？",
   "Tick off a few habits each day and watch your streak grow.": "每天打卡几个习惯，看着连续天数增长。",
   "Today · {done} of {total}": "今天 · {done}/{total}",
+  "You’re all set, {name}!": "{name}，一切就绪！",
+  "You’re all set!": "一切就绪！",
+  "Your day is ready. Let’s get it done.": "你的一天已准备好。开始行动吧。",
 };
 
 export default d;

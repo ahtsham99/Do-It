@@ -7,6 +7,7 @@ import { useTopInset } from '@/hooks/useTopInset';
 import { Card, Field, Icon, Press, Segmented, Text, showToast } from '@/components/ui';
 import { applySuggestions } from '@/features/onboarding/applySuggestions';
 import { OB_FONTS, useOnboardingFonts } from '@/features/onboarding/fonts';
+import { showAllSet } from '@/features/intro/allSet';
 import { IntentBox } from '@/features/onboarding/IntentBox';
 import { SuggestionPicker } from '@/features/onboarding/SuggestionPicker';
 import { useIntentPicks } from '@/features/onboarding/useIntentPicks';
@@ -71,6 +72,7 @@ export default function Onboarding() {
     let notificationsEnabled = settings.notificationsEnabled;
     if (supportsLocalNotifications) notificationsEnabled = await requestNotificationPermission().catch(() => false);
     updateSettings({ onboarded: true, name: name.trim(), persona, tone, notificationsEnabled });
+    showAllSet();
     router.replace('/');
   };
 

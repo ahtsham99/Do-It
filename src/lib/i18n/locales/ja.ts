@@ -1115,6 +1115,9 @@ const d: Dictionary = {
   "Stuck?": "手が止まった?",
   "Tick off a few habits each day and watch your streak grow.": "毎日いくつかの習慣にチェックして、連続記録を伸ばそう。",
   "Today · {done} of {total}": "今日 · {total}件中{done}件",
+  "You’re all set, {name}!": "準備完了、{name}さん！",
+  "You’re all set!": "準備完了！",
+  "Your day is ready. Let’s get it done.": "今日の準備ができました。さあ、始めよう。",
 };
 
 export default d;

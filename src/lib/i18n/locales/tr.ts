@@ -1115,6 +1115,9 @@ const d: Dictionary = {
   "Stuck?": "Takıldın mı?",
   "Tick off a few habits each day and watch your streak grow.": "Her gün birkaç alışkanlığı işaretle ve serinin büyümesini izle.",
   "Today · {done} of {total}": "Bugün · {total} içinden {done}",
+  "You’re all set, {name}!": "Her şey hazır, {name}!",
+  "You’re all set!": "Her şey hazır!",
+  "Your day is ready. Let’s get it done.": "Günün hazır. Hadi başlayalım.",
 };
 
 export default d;

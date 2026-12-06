@@ -1115,6 +1115,9 @@ const d: Dictionary = {
   "Stuck?": "عالق؟",
   "Tick off a few habits each day and watch your streak grow.": "أنجز بعض العادات كل يوم وشاهد سلسلتك تكبر.",
   "Today · {done} of {total}": "اليوم · {done} من {total}",
+  "You’re all set, {name}!": "أنت جاهز تمامًا، {name}!",
+  "You’re all set!": "أنت جاهز تمامًا!",
+  "Your day is ready. Let’s get it done.": "يومك جاهز. هيا ننجزه.",
 };
 
 export default d;

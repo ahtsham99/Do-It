@@ -8,6 +8,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DialogHost, ToastHost, showDialog } from '@/components/ui';
 import { DayDoneHost } from '@/features/today/DayDoneHost';
 import { SaveWatcher } from '@/features/data/SaveWatcher';
+import { AllSetHost } from '@/features/intro/AllSetHost';
+import { OpeningIntro } from '@/features/intro/OpeningIntro';
 import { FocusMode } from '@/features/focus/FocusMode';
 import { TimerWatcher } from '@/features/focus/TimerWatcher';
 import { NotificationSync } from '@/features/nudges/NotificationSync';
@@ -117,6 +119,8 @@ function Navigator() {
       <ToastHost />
       <DialogHost />
       <DayDoneHost />
+      <AllSetHost />
+      <OpeningIntro />
     </ThemeProvider>
   );
 }
