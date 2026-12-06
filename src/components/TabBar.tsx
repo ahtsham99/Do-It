@@ -12,10 +12,13 @@ import { isRTL, t } from '@/lib/i18n';
 export const TAB_META: Record<string, { title: string; icon: IconName }> = {
   index: { title: t('Today'), icon: 'sunny-outline' },
   habits: { title: t('Habits'), icon: 'flame-outline' },
+  goals: { title: t('Goals'), icon: 'flag-outline' },
   reminders: { title: t('Reminders'), icon: 'alarm-outline' },
-  notes: { title: t('Notes'), icon: 'document-text-outline' },
   focus: { title: t('Focus'), icon: 'timer-outline' },
 };
+
+/** Screens that aren't in the bar light up the tab they belong to. */
+const TAB_OF: Record<string, string> = { countdowns: 'goals' };
 
 const LABEL = 10.5;
 
@@ -49,7 +52,9 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const active = c.accent;
   // A single highlight that slides between tabs.
   const visible = state.routes.map((r, i) => ({ r, i })).filter(({ r }) => TAB_META[r.name]);
-  const at = visible.findIndex(({ i }) => i === state.index);
+  const currentName = state.routes[state.index]?.name ?? '';
+  const ownerName = TAB_OF[currentName] ?? currentName;
+  const at = visible.findIndex(({ r }) => r.name === ownerName);
   const [barW, setBarW] = useState(0);
   const [pillY, setPillY] = useState(12);
   const [x] = useState(() => new Animated.Value(0));
@@ -86,10 +91,10 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
         {state.routes.map((route, i) => {
           const meta = TAB_META[route.name];
           if (!meta) return null;
-          const focused = state.index === i;
+          const focused = route.name === ownerName;
           const onPress = () => {
             const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-            if (!focused && !e.defaultPrevented) navigateToTab(route.key);
+            if (state.index !== i && !e.defaultPrevented) navigateToTab(route.key);
           };
           return (
             <Press

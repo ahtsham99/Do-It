@@ -8,9 +8,11 @@ import { GOAL_ICONS, GOAL_TEMPLATES, daysLeftLabel, goalProgress, isSimple } fro
 import { addDays, todayKey } from '@/lib/dates';
 import { addGoal, deleteGoal, linkHabit, logProgress, newStep, setAchieved, toggleStep, updateGoal, type GoalInput } from '@/store/actions/goals';
 import { addTask } from '@/store/actions/tasks';
-import { useHabits } from '@/store/hooks';
+import { folderName } from '@/features/goals/FolderMenu';
+import { folderIdOf } from '@/store/actions/goalFolders';
+import { useGoalFolders, useHabits } from '@/store/hooks';
 import { useStore } from '@/store/store';
-import type { Goal, GoalKind, GoalStep } from '@/store/types';
+import { MAIN_GOAL_FOLDER, type Goal, type GoalKind, type GoalStep } from '@/store/types';
 import { SERIF, SWATCHES, font, hexAlpha, radius, space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 
@@ -28,7 +30,8 @@ function celebrate(title: string) {
  */
 export default function GoalScreen() {
   const { c, fonts, paint } = useTheme();
-  const params = useLocalSearchParams<{ id?: string; template?: string }>();
+  const params = useLocalSearchParams<{ id?: string; template?: string; folder?: string }>();
+  const folders = useGoalFolders();
   const existing = useStore((s) => s.goals.find((g) => g.id === params.id && !g.deletedAt));
   const habits = useHabits();
   const template = params.template != null ? GOAL_TEMPLATES[Number(params.template)] : undefined;
@@ -47,6 +50,7 @@ export default function GoalScreen() {
           target: template?.target ?? 10,
           current: 0,
           unit: template?.unit ? t(template.unit) : '',
+          folderId: params.folder || MAIN_GOAL_FOLDER,
         },
   );
   const [stepText, setStepText] = useState('');
@@ -59,7 +63,7 @@ export default function GoalScreen() {
   };
 
   const canSave = g.title.trim().length > 0;
-  const close = () => (router.canGoBack() ? router.back() : router.replace('/habits'));
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/goals'));
   const save = () => {
     if (!canSave) return;
     if (!existing) {
@@ -110,6 +114,17 @@ export default function GoalScreen() {
             <Field placeholder={t('What do you want to achieve?')} value={g.title} onChangeText={(title) => apply({ title })}  />
           </View>
         </View>
+
+        {folders.length > 1 && (
+          <View style={{ gap: space.sm }}>
+            <Label>{t('Folder')}</Label>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: space.sm }}>
+              {folders.map((f) => (
+                <Chip key={f.id} label={folderName(f)} selected={folderIdOf(g, folders) === f.id} onPress={() => apply({ folderId: f.id })} />
+              ))}
+            </ScrollView>
+          </View>
+        )}
 
         {!existing && !template && !draft.title && (
           <View style={{ gap: space.sm }}>

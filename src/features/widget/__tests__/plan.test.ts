@@ -3,12 +3,13 @@ import { describe, expect, it } from '@jest/globals';
 import { addDays, todayKey } from '@/lib/dates';
 import { DEFAULT_LISTS, type Habit, type ReminderItem, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, type AppState, type Task } from '@/store/types';
 
-import { collectActions, countdownWidgetProps, focusTimeline, habitsWidgetProps, remindersWidgetProps, widgetPropsFor, widgetTimeline } from '../plan';
+import { collectActions, countdownWidgetProps, focusTimeline, habitsWidgetProps, remindersWidgetProps, streakWidgetProps, widgetPropsFor, widgetTimeline } from '../plan';
 
 const state = (over: Partial<AppState> = {}): AppState => ({
   hydrated: true,
   tasks: [],
   habits: [],
+  goalFolders: [],
   countdowns: [],
   settings: { ...DEFAULT_SETTINGS, onboarded: true },
   stats: DEFAULT_STATS,
@@ -121,5 +122,18 @@ describe('widget plan', () => {
     const b = { k: 'habit', id: 'h', day: '2026-01-01', done: false, count: 2, at: 2 };
     const got = collectActions([[{ props: { queue: [a] } }, { props: null }], [{ props: { queue: [b, { k: 'bad' }, null] } }], []]);
     expect(got).toEqual([b, a]);
+  });
+
+  it('shows the streak, the best one, and this week', () => {
+    const today = todayKey();
+    const s = state({ stats: { ...DEFAULT_STATS, activeDays: [addDays(today, -2), addDays(today, -1)], bestStreak: 5 } });
+    const p = streakWidgetProps(s, today, true);
+    expect(p.streak).toBe(2);
+    expect(p.best).toMatch(/5/);
+    expect(p.week).toHaveLength(7);
+    expect(p.week.filter((d) => d.today)).toEqual([expect.objectContaining({ state: -1 })]);
+    const tomorrow = streakWidgetProps(s, addDays(today, 1), false);
+    // At midnight the streak is still alive until the new day is missed.
+    expect(tomorrow.streak).toBe(2);
   });
 });

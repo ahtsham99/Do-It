@@ -42,3 +42,8 @@ export function useNotes() {
   const notes = useStore((s) => s.notes);
   return useMemo(() => notes.filter((n) => !n.deletedAt), [notes]);
 }
+
+export function useGoalFolders() {
+  const folders = useStore((s) => s.goalFolders);
+  return useMemo(() => byOrder(folders.filter((f) => !f.deletedAt)), [folders]);
+}

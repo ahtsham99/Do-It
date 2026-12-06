@@ -25,6 +25,7 @@ import { NudgeStrip, type Nudge } from '@/features/today/NudgeStrip';
 import { StatCard } from '@/features/today/StatCard';
 import { BrandRow } from '@/features/today/BrandRow';
 import { addDays, addMonths, diffDays, formatDay, fromKey, monthName, range, startOfWeek, type DayKey } from '@/lib/dates';
+import { isUpcoming, sortCountdowns } from '@/features/countdowns/logic';
 import { useCountdowns, useGoals, useHabits, useSettings, useTasks } from '@/store/hooks';
 import { moveToDay, restoreDates } from '@/store/actions/tasks';
 import { useStore } from '@/store/store';
@@ -72,7 +73,7 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
   const items = occurrencesOn(tasks, day);
   const done = items.filter((o) => o.done).length;
 
-  const upcoming = countdowns.filter((x) => x.date >= n.today).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const upcoming = sortCountdowns(countdowns.filter((x) => isUpcoming(x, n.today)), n.today);
   const focusToday = sessions.filter((x) => x.mode === 'focus' && x.day === n.today && !x.deletedAt).reduce((m, x) => m + x.minutes, 0);
   const overdueIds = new Set(n.overdue.map((o) => o.task.id));
   const reminders = n.dueReminders.filter((o) => !overdueIds.has(o.task.id) && !dismissed.has(`${o.task.id}:${n.today}`));
@@ -316,7 +317,7 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
         <Section
           title={t('Goals')}
           right={
-            <Press onPress={() => router.push({ pathname: '/habits', params: { view: 'goals' } })} hitSlop={10}>
+            <Press onPress={() => router.push('/goals')} hitSlop={10}>
               <Text variant="small" tone="muted">
                 {t('All')}
               </Text>

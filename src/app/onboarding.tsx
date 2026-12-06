@@ -4,22 +4,31 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 're
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTopInset } from '@/hooks/useTopInset';
-import { Button, Card, Field, Icon, Press, Segmented, Text } from '@/components/ui';
+import { Card, Field, Icon, Press, Segmented, Text, showToast } from '@/components/ui';
 import { applySuggestions } from '@/features/onboarding/applySuggestions';
+import { OB_FONTS, useOnboardingFonts } from '@/features/onboarding/fonts';
+import { showAllSet } from '@/features/intro/allSet';
 import { IntentBox } from '@/features/onboarding/IntentBox';
 import { SuggestionPicker } from '@/features/onboarding/SuggestionPicker';
 import { useIntentPicks } from '@/features/onboarding/useIntentPicks';
+import { Glow, Welcome } from '@/features/onboarding/Welcome';
+import { pickBackup } from '@/lib/backup';
 import { ONBOARDING_PERSONAS, PERSONAS, SUGGESTIONS, suggestionKey } from '@/features/onboarding/suggestions';
 import { pick } from '@/features/nudges/messages';
 import { requestNotificationPermission, supportsLocalNotifications } from '@/lib/notifications';
 import { updateSettings } from '@/store/actions/settings';
+import { NotABackupError, restoreAll } from '@/store/store';
 import { useSettings } from '@/store/hooks';
 import type { Persona, Tone } from '@/store/types';
-import { SERIF, radius, space, useTheme } from '@/theme';
+import { space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 
 const STEPS = ['welcome', 'name', 'persona', 'suggest', 'tone', 'finish'] as const;
 type Step = (typeof STEPS)[number];
+
+/** Header colour wash for the setup steps (the first welcome slide's green). */
+const HEADER_GLOW = ['#3FD68A', '#14965A', '#0B3D2A'] as const;
+const PERSONA_EMOJI: Record<string, string> = { student: '🎓', professional: '💼', parent: '🏡', athlete: '🏋️', other: '✨' };
 
 function isStandaloneWeb() {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return true;
@@ -37,6 +46,8 @@ export default function Onboarding() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [tone, setTone] = useState<Tone>(settings.tone);
   const intent = useIntentPicks(selected, setSelected);
+  const fontsReady = useOnboardingFonts();
+  const [restoring, setRestoring] = useState(false);
 
   const idx = STEPS.indexOf(step);
   const next = () => setStep(STEPS[Math.min(idx + 1, STEPS.length - 1)]);
@@ -61,76 +72,93 @@ export default function Onboarding() {
     let notificationsEnabled = settings.notificationsEnabled;
     if (supportsLocalNotifications) notificationsEnabled = await requestNotificationPermission().catch(() => false);
     updateSettings({ onboarded: true, name: name.trim(), persona, tone, notificationsEnabled });
+    showAllSet();
     router.replace('/');
   };
 
+  /** Coming back to Do It: bring a backup file in and skip setup. */
+  const restore = async () => {
+    const text = await pickBackup().catch(() => null);
+    if (!text) return;
+    setRestoring(true);
+    try {
+      const r = await restoreAll(text);
+      updateSettings({ onboarded: true });
+      showToast(t('Restored {tasks} plans and {habits} habits', { tasks: r.tasks, habits: r.habits }));
+      router.replace('/');
+    } catch (e) {
+      showToast(e instanceof NotABackupError ? t('That file isn’t a Do It backup.') : t('Couldn’t restore that backup'), 'alert-circle-outline');
+    } finally {
+      setRestoring(false);
+    }
+  };
+
+  if (!fontsReady) return <View style={{ flex: 1, backgroundColor: HEADER_GLOW[2] }} />;
+  if (step === 'welcome') return <Welcome onStart={next} onRestore={restore} restoring={restoring} />;
+
   let body: React.ReactNode;
+  let title = '';
+  let sub = '';
   let cta = t('Continue');
   let canNext = true;
   let onCta = next;
 
   switch (step) {
-    case 'welcome':
-      cta = t('Begin');
-      body = (
-        <View style={{ flex: 1, justifyContent: 'center', gap: space.lg }}>
-          <View style={[styles.logo, { backgroundColor: c.accent }]}>
-            <Icon name="checkmark" size={44} color="#fff" />
-          </View>
-          <Text style={{ fontFamily: SERIF, fontSize: 56, letterSpacing: -1, lineHeight: 58 }}>
-            {t('Remember it.')}{'\n'}{t('Start it.')}
-          </Text>
-          <Text variant="body" tone="muted" style={{ fontSize: 18, lineHeight: 26 }}>
-            {t('A calm habit planner for people who forget things and put things off. Small daily habits, gentle reminders, and a focus timer for when starting is the hard part.')}
-          </Text>
-        </View>
-      );
-      break;
     case 'name':
+      title = t('What should we call you?');
+      sub = t('So the app can greet you properly.');
       body = (
         <View style={{ gap: space.lg }}>
-          <Heading title={t('What should we call you?')} sub={t('So the app can greet you properly.')} />
           <Field placeholder={t('First name (optional)')} value={name} onChangeText={setName} returnKeyType="next" onSubmitEditing={next} />
         </View>
       );
       break;
     case 'persona':
       canNext = !!persona;
+      title = t('Who are you?');
+      sub = t('We’ll suggest habits and reminders that fit. Everything else stays the same.');
       body = (
-        <View style={{ gap: space.lg }}>
-          <Heading title={t('Who are you?')} sub={t('We’ll suggest habits and reminders that fit. Everything else stays the same.')} />
-          <View style={{ gap: space.sm }}>
-            {ONBOARDING_PERSONAS.map((p) => {
-              const sel = persona === p.value;
-              return (
-                <Press
-                  key={p.value}
-                  onPress={() => choosePersona(p.value)}
-                  style={[styles.persona, { backgroundColor: sel ? c.accent : c.surface, borderColor: sel ? c.accent : c.border }]}>
-                  <View style={[styles.personaIcon, { backgroundColor: sel ? 'rgba(255,255,255,0.16)' : c.surfaceAlt }]}>
-                    <Icon name={p.icon} size={22} color={sel ? '#fff' : c.text} />
+        <View style={styles.grid}>
+          {ONBOARDING_PERSONAS.map((p) => {
+            const sel = persona === p.value;
+            const wide = p.value === 'other';
+            return (
+              <Press
+                key={p.value}
+                onPress={() => choosePersona(p.value)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: sel }}
+                style={[
+                  styles.persona,
+                  wide ? styles.personaWide : styles.personaTile,
+                  { backgroundColor: sel ? HEADER_GLOW[1] : c.surface, borderColor: sel ? HEADER_GLOW[1] : c.border },
+                ]}>
+                <Text style={{ fontSize: 28, lineHeight: 34 }}>{PERSONA_EMOJI[p.value] ?? '✨'}</Text>
+                <View style={wide ? { flex: 1 } : null}>
+                  <Text style={[{ fontSize: 19, lineHeight: 23 }, OB_FONTS.display]} color={sel ? '#fff' : c.text}>
+                    {t(p.label)}
+                  </Text>
+                  <Text numberOfLines={wide ? 1 : 2} style={[{ fontSize: 13, lineHeight: 17 }, OB_FONTS.text]} color={sel ? 'rgba(255,255,255,0.85)' : c.textMuted}>
+                    {t(p.blurb)}
+                  </Text>
+                </View>
+                {sel && (
+                  <View style={[styles.check, !wide && { position: 'absolute', top: 12, right: 12 }]}>
+                    <Icon name="checkmark" size={16} color={HEADER_GLOW[1]} />
                   </View>
-                  <View style={{ flex: 1 }}>
-                    <Text variant="bodyStrong" color={sel ? c.accentText : c.text}>
-                      {t(p.label)}
-                    </Text>
-                    <Text variant="small" color={sel ? c.accentText : c.textMuted} style={{ opacity: sel ? 0.75 : 1 }}>
-                      {t(p.blurb)}
-                    </Text>
-                  </View>
-                  {sel && <Icon name="checkmark-circle" size={22} color={c.accentText} />}
-                </Press>
-              );
-            })}
-          </View>
+                )}
+              </Press>
+            );
+          })}
         </View>
       );
       break;
     case 'suggest':
       cta = selected.size ? t('Add {n} & continue', { n: selected.size }) : t('Skip for now');
+      title = t('What do you want to work on?');
+      sub = t('A few words is enough. We’ll suggest a goal, habits and reminders to match. Or skip it.');
       body = (
         <View style={{ gap: space.lg }}>
-          <Heading title={t('What do you want to work on?')} sub={t('A few words is enough. We’ll suggest a goal, habits and reminders to match. Or skip it.')} />
           <IntentBox value={intent.text} onChange={intent.setText} />
           {intent.matches.length > 0 && (
             <>
@@ -152,9 +180,10 @@ export default function Onboarding() {
       );
       break;
     case 'tone':
+      title = t('How firmly should we remind you?');
+      sub = t('You can change this in Settings.');
       body = (
         <View style={{ gap: space.lg }}>
-          <Heading title={t('How firmly should we remind you?')} sub={t('You can change this in Settings.')} />
           <Segmented
             tone="accent"
             options={[
@@ -183,12 +212,10 @@ export default function Onboarding() {
     case 'finish':
       cta = supportsLocalNotifications ? t('Allow notifications & start') : t('Start planning');
       onCta = finish;
+      title = name.trim() ? t('You’re in, {name}.', { name: name.trim() }) : t('You’re in.');
+      sub = t('Each morning we’ll invite you to plan your day, and each evening we’ll check in. Showing up, even a little, grows your streak.');
       body = (
         <View style={{ gap: space.lg }}>
-          <Heading
-            title={name.trim() ? t('You’re in, {name}.', { name: name.trim() }) : t('You’re in.')}
-            sub={t('Each morning we’ll invite you to plan your day, and each evening we’ll check in. Showing up, even a little, grows your streak.')}
-          />
           {supportsLocalNotifications ? (
             <Tip icon="notifications" text={t('Turn on notifications and we’ll remind you at the right moments.')} />
           ) : !isStandaloneWeb() ? (
@@ -206,43 +233,46 @@ export default function Onboarding() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <View style={{ flex: 1, paddingTop: top + space.md, paddingBottom: insets.bottom + space.lg, width: '100%', maxWidth: 560, alignSelf: 'center' }}>
-        <View style={[styles.top, { paddingHorizontal: space.lg }]}>
-          {idx > 0 ? (
+      <View style={[styles.header, { paddingTop: top + space.md }]}>
+        <Glow id="header" colors={HEADER_GLOW} />
+        <View style={styles.headerInner}>
+          <View style={styles.top}>
             <Press onPress={back} hitSlop={12} accessibilityLabel={t('Back')}>
-              <Icon name="chevron-back" size={24} color={c.textMuted} />
+              <Icon name="chevron-back" size={24} color="#fff" />
             </Press>
-          ) : (
+            <View style={styles.dots}>
+              {STEPS.slice(1).map((s, i) => (
+                <View key={s} style={[styles.dot, { opacity: i + 1 <= idx ? 1 : 0.4, width: i + 1 === idx ? 22 : 6 }]} />
+              ))}
+            </View>
             <View style={{ width: 24 }} />
-          )}
-          <View style={styles.dots}>
-            {STEPS.map((s, i) => (
-              <View key={s} style={[styles.dot, { backgroundColor: i <= idx ? c.accent : c.border, width: i === idx ? 20 : 6 }]} />
-            ))}
           </View>
-          <View style={{ width: 24 }} />
+          <Text style={[styles.title, OB_FONTS.display]} color="#fff">
+            {title}
+          </Text>
+          <Text style={[styles.sub, OB_FONTS.text]} color="rgba(255,255,255,0.86)">
+            {sub}
+          </Text>
         </View>
-        <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, padding: space.lg, gap: space.lg }}>
+      </View>
+      <View style={{ flex: 1, paddingBottom: insets.bottom + space.md, width: '100%', maxWidth: 560, alignSelf: 'center' }}>
+        <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, padding: space.md, paddingTop: space.lg, gap: space.lg }}>
           {body}
         </ScrollView>
-        <View style={{ paddingHorizontal: space.lg }}>
-          <Button label={cta} onPress={onCta} disabled={!canNext} />
+        <View style={{ paddingHorizontal: space.md }}>
+          <Press
+            onPress={onCta}
+            disabled={!canNext}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !canNext }}
+            style={[styles.cta, { backgroundColor: c.text, opacity: canNext ? 1 : 0.35 }]}>
+            <Text style={[{ fontSize: 17 }, OB_FONTS.textBold]} color={c.bg}>
+              {cta}
+            </Text>
+          </Press>
         </View>
       </View>
     </KeyboardAvoidingView>
-  );
-}
-
-function Heading({ title, sub }: { title: string; sub: string }) {
-  return (
-    <View style={{ gap: space.sm, paddingTop: space.md }}>
-      <Text variant="title" style={{ fontSize: 36, lineHeight: 40 }}>
-        {title}
-      </Text>
-      <Text tone="muted" style={{ fontSize: 17, lineHeight: 24 }}>
-        {sub}
-      </Text>
-    </View>
   );
 }
 
@@ -260,17 +290,18 @@ function Tip({ icon, text }: { icon: React.ComponentProps<typeof Icon>['name']; 
 
 const styles = StyleSheet.create({
   group: { textTransform: 'uppercase', fontSize: 11, marginBottom: -space.sm, marginTop: space.sm },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 32 },
+  header: { borderBottomLeftRadius: 28, borderBottomRightRadius: 28, overflow: 'hidden', paddingBottom: space.xl },
+  headerInner: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: space.xl },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 32, marginBottom: space.xl },
+  title: { fontSize: 38, lineHeight: 41, letterSpacing: -1.2 },
+  sub: { fontSize: 15, lineHeight: 21, marginTop: 6 },
   dots: { flexDirection: 'row', gap: 6, alignItems: 'center' },
-  dot: { height: 6, borderRadius: 3 },
-  logo: { width: 84, height: 84, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
-  persona: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    padding: space.lg,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-  },
+  dot: { height: 6, borderRadius: 3, backgroundColor: '#fff' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  persona: { borderRadius: 22, borderWidth: 1, padding: space.lg },
+  personaTile: { width: '48.5%', flexGrow: 1, flexBasis: '45%', minHeight: 124, justifyContent: 'space-between', gap: space.sm },
+  personaWide: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: space.md },
+  check: { width: 26, height: 26, borderRadius: 13, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   personaIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  cta: { height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
 });

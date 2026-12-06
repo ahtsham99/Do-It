@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { reportWriteError, storage, storageKey } from '@/lib/storage';
 
 import { clearSnapshots, dailySnapshotDue, dropOldestSnapshot, saveSnapshot, type SnapshotReason } from './snapshots';
-import { DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, type AppState } from './types';
+import { DEFAULT_GOAL_FOLDERS, DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, MAIN_GOAL_FOLDER, type AppState, type GoalFolder } from './types';
 
 /**
  * Tiny local-first store. State lives in memory, every slice is persisted to
@@ -11,9 +11,9 @@ import { DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, type App
  * write through the action modules in `src/store/actions/*`.
  */
 
-const SCHEMA_VERSION = 6;
+const SCHEMA_VERSION = 8;
 type Slice = Exclude<keyof AppState, 'hydrated'>;
-const SLICES: Slice[] = ['tasks', 'habits', 'countdowns', 'settings', 'stats', 'timer', 'sessions', 'goals', 'lists', 'reminders', 'notes'];
+const SLICES: Slice[] = ['tasks', 'habits', 'countdowns', 'settings', 'stats', 'timer', 'sessions', 'goals', 'goalFolders', 'lists', 'reminders', 'notes'];
 
 function initialState(hydrated: boolean): AppState {
   return {
@@ -26,6 +26,7 @@ function initialState(hydrated: boolean): AppState {
     timer: DEFAULT_TIMER,
     sessions: [],
     goals: [],
+    goalFolders: DEFAULT_GOAL_FOLDERS,
     lists: DEFAULT_LISTS,
     reminders: [],
     notes: [],
@@ -178,6 +179,10 @@ async function load() {
   state = next;
   // v6 added `order` to habits and goals: save it (blocked slices are still never written).
   if (savedVersion < 6) (['habits', 'goals'] as const).forEach((sl) => !blocked.has(sl) && dirty.add(sl));
+  // v7 gave countdowns an explicit repeat and alert: save that too.
+  if (savedVersion < 7 && !blocked.has('countdowns')) dirty.add('countdowns');
+  // v8 put every goal in a folder: save that, and the folder list.
+  if (savedVersion < 8) (['goals', 'goalFolders'] as const).forEach((sl) => !blocked.has(sl) && dirty.add(sl));
   // Never lower the version: an older build (e.g. a rolled-back update) mustn't
   // mark newer data as old.
   if ((savedVersion < SCHEMA_VERSION || v.status === 'missing') && !blocked.size) await storage.write('schemaVersion', SCHEMA_VERSION, { quiet: true });
@@ -302,6 +307,7 @@ function safeSettings(s: AppState['settings']): AppState['settings'] {
 function fromSaved(version: number, saved: Partial<Record<Slice, unknown>>): AppState {
   const obj = <T,>(v: unknown) => (isRec(v) ? (v as Partial<T>) : {});
   const lists = records<AppState['lists'][number]>(saved.lists, (r) => ({ ...r, name: text(r.name), icon: text(r.icon) }));
+  const goalFolders = withMainFolder(records<AppState['goalFolders'][number]>(saved.goalFolders, (r) => ({ ...r, name: text(r.name) })));
   return migrate(version, {
     hydrated: true,
     tasks: records(saved.tasks, (r) => ({
@@ -323,12 +329,20 @@ function fromSaved(version: number, saved: Partial<Record<Slice, unknown>>): App
       history: strings(r.history),
       ...(r.counts !== undefined ? { counts: isRec(r.counts) ? r.counts : {} } : {}),
     })),
-    countdowns: records(saved.countdowns, (r) => ({ ...r, title: text(r.title), date: text(r.date), category: text(r.category), icon: text(r.icon), color: text(r.color) })),
+    countdowns: records(saved.countdowns, (r) => safeCountdown({ ...r, title: text(r.title), date: text(r.date), category: text(r.category), icon: text(r.icon), color: text(r.color) })),
     settings: safeSettings({ ...DEFAULT_SETTINGS, ...obj<AppState['settings']>(saved.settings) }),
     stats: { ...DEFAULT_STATS, ...obj<AppState['stats']>(saved.stats) },
     timer: { ...DEFAULT_TIMER, ...obj<AppState['timer']>(saved.timer) },
     sessions: records(saved.sessions, (r) => ({ ...r, minutes: typeof r.minutes === 'number' ? r.minutes : 0, day: text(r.day) })),
-    goals: records(saved.goals, (r) => ({ ...r, title: text(r.title), icon: text(r.icon), color: text(r.color), steps: Array.isArray(r.steps) ? r.steps.filter(isRec) : [] })),
+    goals: records(saved.goals, (r) => ({
+      ...r,
+      title: text(r.title),
+      icon: text(r.icon),
+      color: text(r.color),
+      steps: Array.isArray(r.steps) ? r.steps.filter(isRec) : [],
+      ...(r.folderId !== undefined ? { folderId: typeof r.folderId === 'string' && r.folderId ? r.folderId : MAIN_GOAL_FOLDER } : {}),
+    })),
+    goalFolders,
     lists: lists.length ? lists : DEFAULT_LISTS,
     reminders: records(saved.reminders, (r) => ({ ...r, title: text(r.title), listId: text(r.listId), done: !!r.done })),
     notes: records(saved.notes, (r) => ({
@@ -388,11 +402,44 @@ export async function restoreAll(json: string) {
  * Data shape changes, oldest first. v2–v5 only added slices with defaults.
  * v6: habits and goals get an `order` (for long-press reordering), taken from
  * the order they were already shown in. Nothing else changes.
+ * v7: countdowns can have a subtitle, time, end date, repeat and alert (all
+ * optional). Existing ones are set to "doesn't repeat" and "no alert", so
+ * nothing about them changes and they don't start sending notifications.
+ * v8: goals live in folders (e.g. "2027", "Gym"). Every existing goal goes into
+ * the main "Goals" folder, which is always there; nothing else changes.
  */
 function migrate(from: number, s: AppState): AppState {
   let next = s;
   if (from < 6) next = { ...next, habits: withOrder(next.habits), goals: withOrder(next.goals) };
+  if (from < 7) next = { ...next, countdowns: next.countdowns.map((c) => ({ ...c, repeat: c.repeat ?? 'none', alert: c.alert ?? null })) };
+  if (from < 8) next = { ...next, goals: next.goals.map((g) => (g.folderId ? g : { ...g, folderId: MAIN_GOAL_FOLDER })) };
   return next;
+}
+
+/**
+ * The main folder is always there and never deleted, so every goal has a home.
+ * If it's missing (older data, a damaged file) or was deleted, it comes back.
+ */
+function withMainFolder(folders: GoalFolder[]): GoalFolder[] {
+  const main = folders.find((f) => f.id === MAIN_GOAL_FOLDER);
+  if (!main) return [...DEFAULT_GOAL_FOLDERS, ...folders];
+  if (main.deletedAt) return folders.map((f) => (f.id === MAIN_GOAL_FOLDER ? { ...f, deletedAt: null } : f));
+  return folders;
+}
+
+const REPEATS = ['none', 'weekly', 'monthly', 'yearly'] as const;
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_RE = /^\d{2}:\d{2}$/;
+
+/** Drops any new countdown field that isn't valid, keeping the countdown itself. */
+export function safeCountdown<T extends Record<string, unknown> & { date: string }>(r: T): T {
+  const out: Record<string, unknown> = { ...r };
+  if (out.subtitle !== undefined && typeof out.subtitle !== 'string') delete out.subtitle;
+  if (out.time != null && !(typeof out.time === 'string' && TIME_RE.test(out.time))) delete out.time;
+  if (out.endDate != null && !(typeof out.endDate === 'string' && DAY_RE.test(out.endDate) && out.endDate > r.date)) delete out.endDate;
+  if (out.repeat !== undefined && !REPEATS.includes(out.repeat as never)) out.repeat = 'none';
+  if (out.alert != null && !(typeof out.alert === 'number' && Number.isFinite(out.alert) && out.alert >= 0)) out.alert = null;
+  return out as T;
 }
 
 /** Give records without an `order` one after the others, keeping their current order. */

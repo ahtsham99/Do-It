@@ -134,7 +134,7 @@ describe('never losing saved progress', () => {
     const pre = list.find((s) => s.reason === 'before-update');
     expect(pre).toMatchObject({ habits: 1 });
     expect(JSON.parse((await snaps.readSnapshot(pre!.key))!).schemaVersion).toBe(2);
-    expect(saved(env.mem, 'schemaVersion')).toBe(6);
+    expect(saved(env.mem, 'schemaVersion')).toBe(8);
   });
 
   it('never marks newer data as older (e.g. after an update is rolled back)', async () => {
@@ -236,6 +236,118 @@ describe('v6: order for habits and goals', () => {
     const s = store.getState();
     expect(s.habits.map((h) => [h.id, h.order, h.history])).toEqual([['h1', 0, ['2026-12-01']], ['h2', 1, []]]);
     expect(s.goals[0]).toMatchObject({ id: 'g1', order: 0, steps: [{ id: 's', doneAt: 5 }] });
-    expect(saved(env.mem, 'schemaVersion')).toBe(6);
+    expect(saved(env.mem, 'schemaVersion')).toBe(8);
+  });
+});
+
+describe('v7: countdown subtitle, time, end date, repeat and alert', () => {
+  it('upgrading keeps every countdown as it was, with no repeat and no alert, and saves that', async () => {
+    const env = makeDriver();
+    env.mem.set('doit:schemaVersion', '6');
+    const cd = { id: 'c1', title: 'Exam', date: '2026-03-30', category: 'Exams', icon: '🎓', color: '#2F4F40', createdAt: 1, updatedAt: 1 };
+    env.mem.set('doit:countdowns', JSON.stringify([cd]));
+    const { store } = launch(env.driver);
+    await store.hydrate();
+    expect(store.getState().countdowns).toEqual([{ ...cd, repeat: 'none', alert: null }]);
+    await store.flush();
+    expect(saved(env.mem, 'countdowns')).toEqual([{ ...cd, repeat: 'none', alert: null }]);
+    expect(saved(env.mem, 'schemaVersion')).toBe(8);
+  });
+
+  it('drops broken new fields but keeps the countdown', async () => {
+    const env = makeDriver();
+    env.mem.set('doit:schemaVersion', '7');
+    env.mem.set(
+      'doit:countdowns',
+      JSON.stringify([{ id: 'c1', title: 'Trip', date: '2026-12-20', subtitle: 5, time: 'noon', endDate: '2026-12-10', repeat: 'daily', alert: -3 }]),
+    );
+    const { store } = launch(env.driver);
+    await store.hydrate();
+    const c = store.getState().countdowns[0];
+    expect(c).toMatchObject({ id: 'c1', title: 'Trip', date: '2026-12-20', repeat: 'none', alert: null });
+    expect(c.subtitle).toBeUndefined();
+    expect(c.time).toBeUndefined();
+    expect(c.endDate).toBeUndefined();
+  });
+});
+
+describe('v8: goal folders', () => {
+  it('upgrading puts every goal in the main Goals folder, keeps all progress, and saves it', async () => {
+    const env = makeDriver();
+    env.mem.set('doit:schemaVersion', '7');
+    const g1 = { id: 'g1', title: 'Get fit', icon: '🏃', color: '#000', kind: 'steps', steps: [{ id: 's', title: 'x', doneAt: 5 }], order: 0, createdAt: 1, updatedAt: 1 };
+    const g2 = { id: 'g2', title: 'Read', icon: '📚', color: '#000', kind: 'number', steps: [], target: 12, current: 4, order: 1, completedAt: null, createdAt: 2, updatedAt: 2 };
+    env.mem.set('doit:goals', JSON.stringify([g1, g2]));
+    const { store } = launch(env.driver);
+    await store.hydrate();
+    const s = store.getState();
+    expect(s.goals).toEqual([
+      { ...g1, folderId: 'gf_main' },
+      { ...g2, folderId: 'gf_main' },
+    ]);
+    expect(s.goalFolders.map((f) => [f.id, f.name])).toEqual([['gf_main', 'Goals']]);
+    await store.flush();
+    expect(saved(env.mem, 'goals')).toEqual([
+      { ...g1, folderId: 'gf_main' },
+      { ...g2, folderId: 'gf_main' },
+    ]);
+    expect(saved(env.mem, 'goalFolders').map((f: { id: string }) => f.id)).toEqual(['gf_main']);
+    expect(saved(env.mem, 'schemaVersion')).toBe(8);
+  });
+
+  it('an old backup (no folders) restores with every goal in the main folder', async () => {
+    const env = makeDriver();
+    const { store } = launch(env.driver);
+    await store.hydrate();
+    await store.restoreAll(JSON.stringify({ app: 'do-it', schemaVersion: 7, data: { goals: [{ id: 'g1', title: 'Run', steps: [] }] } }));
+    expect(store.getState().goals[0].folderId).toBe('gf_main');
+    expect(store.getState().goalFolders.some((f) => f.id === 'gf_main' && !f.deletedAt)).toBe(true);
+  });
+
+  it('brings the main folder back if it is missing or was deleted', async () => {
+    const env = makeDriver();
+    env.mem.set('doit:schemaVersion', '8');
+    env.mem.set('doit:goalFolders', JSON.stringify([{ id: 'gf_main', name: 'Mine', deletedAt: Date.now() - 1000 }, { id: 'gf_2027', name: '2027' }]));
+    const { store } = launch(env.driver);
+    await store.hydrate();
+    expect(store.getState().goalFolders.map((f) => [f.id, f.name, f.deletedAt ?? null])).toEqual([
+      ['gf_main', 'Mine', null],
+      ['gf_2027', '2027', null],
+    ]);
+  });
+
+  it('deleting a folder never deletes its goals: they move to the main folder, and undo puts them back', async () => {
+    const env = makeDriver();
+    const { store } = launch(env.driver);
+    await store.hydrate();
+    /* eslint-disable @typescript-eslint/no-require-imports -- same module copy as the store above */
+    let folders!: typeof import('../actions/goalFolders');
+    let goals!: typeof import('../actions/goals');
+    jest.isolateModules(() => {
+      jest.doMock('../store', () => store);
+      folders = require('../actions/goalFolders');
+      goals = require('../actions/goals');
+    });
+    /* eslint-enable @typescript-eslint/no-require-imports */
+    const gym = folders.addGoalFolder('Gym');
+    const g = goals.addGoal({ title: 'Bench 100kg', icon: '🏋️', color: '#000', kind: 'steps', steps: [], folderId: gym.id });
+    const moved = folders.deleteGoalFolder(gym.id);
+    expect(moved).toEqual([g.id]);
+    const after = store.getState();
+    expect(after.goals.find((x) => x.id === g.id)).toMatchObject({ folderId: 'gf_main' });
+    expect(after.goals.find((x) => x.id === g.id)?.deletedAt).toBeFalsy();
+    expect(folders.deleteGoalFolder('gf_main')).toEqual([]);
+    folders.restoreGoalFolder(gym.id, moved);
+    expect(store.getState().goals.find((x) => x.id === g.id)?.folderId).toBe(gym.id);
+    expect(store.getState().goalFolders.find((f) => f.id === gym.id)?.deletedAt).toBeNull();
+  });
+
+  it('a goal pointing at a folder that is gone is shown in the main folder', () => {
+    /* eslint-disable-next-line @typescript-eslint/no-require-imports */
+    const { folderIdOf } = require('../actions/goalFolders') as typeof import('../actions/goalFolders');
+    const fs = [{ id: 'gf_main', name: 'Goals', createdAt: 0, updatedAt: 0 }, { id: 'x', name: 'Old', deletedAt: 1, createdAt: 0, updatedAt: 0 }];
+    expect(folderIdOf({ folderId: 'x' }, fs)).toBe('gf_main');
+    expect(folderIdOf({ folderId: 'nope' }, fs)).toBe('gf_main');
+    expect(folderIdOf({}, fs)).toBe('gf_main');
   });
 });
