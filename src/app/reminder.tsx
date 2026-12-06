@@ -9,7 +9,7 @@ import { t } from '@/lib/i18n';
 
 /** Reminder editor (used from notifications and links), shown as a sheet. */
 export default function ReminderEditor() {
-  const params = useLocalSearchParams<{ id?: string; listId?: string }>();
+  const params = useLocalSearchParams<{ id?: string; listId?: string; quick?: string }>();
   const existing = useStore((s) => s.reminders.find((r) => r.id === params.id && !r.deletedAt));
   const close = () => (router.canGoBack() ? router.back() : router.replace('/reminders'));
 
@@ -18,6 +18,7 @@ export default function ReminderEditor() {
       <ReminderForm
         existing={existing}
         defaultListId={params.listId}
+        autoFocus={!existing && params.quick === '1'}
         onDone={close}
         contentStyle={{ padding: space.lg, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' }}
         header={(save, canSave) => (

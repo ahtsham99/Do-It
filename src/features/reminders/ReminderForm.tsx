@@ -32,6 +32,7 @@ export function ReminderForm({
   onDone,
   header,
   contentStyle,
+  autoFocus = false,
 }: {
   existing?: ReminderItem;
   defaultListId?: string;
@@ -39,6 +40,8 @@ export function ReminderForm({
   /** Header above the scrolling form, given the save action (e.g. Cancel · Title · Save). */
   header: (save: () => void, canSave: boolean) => ReactNode;
   contentStyle?: StyleProp<ViewStyle>;
+  /** Open with the keyboard up (quick add from the home-screen widget). */
+  autoFocus?: boolean;
 }) {
   const lists = useLists();
   const { use24h } = useSettings();
@@ -96,6 +99,7 @@ export function ReminderForm({
       <Field
         placeholder={shopping ? t('Add an item') : t('Add a reminder')}
         value={title}
+        autoFocus={autoFocus}
         onChangeText={(t) => setTitle(use24h ? to24hText(t) : t)}
         returnKeyType={shopping && !existing ? 'next' : 'done'}
         submitBehavior={shopping && !existing ? 'submit' : 'blurAndSubmit'}
