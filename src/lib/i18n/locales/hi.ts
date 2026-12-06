@@ -3,7 +3,9 @@ import type { Dictionary } from '../index';
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
   " · ended early": " · जल्दी खत्म",
-  " · until {time}": " · {time} तक",
+  "Ends": "खत्म",
+  "Pick an end time after {time}.": "{time} के बाद का समय चुनें।",
+  "Starts": "शुरू",
   " · {total} total": " · कुल {total}",
   "+ Add": "+ जोड़ें",
   "+5 min": "+5 मिनट",

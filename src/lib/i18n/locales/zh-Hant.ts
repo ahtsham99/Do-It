@@ -3,7 +3,9 @@ import type { Dictionary } from '../index';
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
   " · ended early": " · 提前結束",
-  " · until {time}": " · 到 {time}",
+  "Ends": "結束",
+  "Pick an end time after {time}.": "請選擇 {time} 之後的結束時間。",
+  "Starts": "開始",
   " · {total} total": " · 共 {total}",
   "+ Add": "+ 新增",
   "+5 min": "+5 分鐘",

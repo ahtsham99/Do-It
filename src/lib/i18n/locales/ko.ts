@@ -3,7 +3,9 @@ import type { Dictionary } from '../index';
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
   " · ended early": " · 일찍 종료",
-  " · until {time}": " · {time}까지",
+  "Ends": "종료",
+  "Pick an end time after {time}.": "{time} 이후의 종료 시간을 선택하세요.",
+  "Starts": "시작",
   " · {total} total": " · 총 {total}",
   "+ Add": "+ 추가",
   "+5 min": "+5분",
