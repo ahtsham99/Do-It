@@ -1,7 +1,7 @@
 import { daysUntil } from '@/features/countdowns/logic';
 import { isDueToday } from '@/features/habits/logic';
 import { occurrencesOn } from '@/features/tasks/logic';
-import { addDays, combine, formatDay, formatTime, type DayKey } from '@/lib/dates';
+import { addDays, combine, formatDay, formatTime, startOfWeek, weekdayLetters, type DayKey } from '@/lib/dates';
 import { t, tn } from '@/lib/i18n';
 import { countFor } from '@/store/actions/habits';
 import { currentStreak } from '@/store/actions/stats';
@@ -91,6 +91,17 @@ export interface FocusWidgetProps {
   presets: { minutes: number; label: string }[];
   defaultMinutes: number;
   tapToStart: string;
+}
+
+export interface StreakWidgetProps {
+  title: string;
+  streak: number;
+  best: string;
+  unit: string;
+  /** Inline Lock Screen line, e.g. "12-day streak · Best streak 21". */
+  line: string;
+  /** This week, in week order: 1 = showed up, 0 = didn't, -1 = still ahead (today counts as ahead until done). */
+  week: { letter: string; state: 1 | 0 | -1; today: boolean }[];
 }
 
 export interface CountdownWidgetProps {
@@ -249,6 +260,30 @@ export function countdownWidgetProps(state: AppState, day: DayKey): CountdownWid
   };
 }
 
+/** Your streak and this week. For tomorrow's entry nothing is done yet, so it counts up to today. */
+export function streakWidgetProps(state: AppState, day: DayKey, isToday: boolean): StreakWidgetProps {
+  const { stats, settings } = state;
+  const streak = currentStreak(stats.activeDays, isToday ? day : addDays(day, -1));
+  const bestN = Math.max(stats.bestStreak, streak);
+  const active = new Set(stats.activeDays);
+  const letters = weekdayLetters(settings.weekStartsOn);
+  const first = startOfWeek(day, settings.weekStartsOn);
+  const week = letters.map((letter, i) => {
+    const d = addDays(first, i);
+    const state: 1 | 0 | -1 = active.has(d) && (isToday || d < day) ? 1 : d >= day ? -1 : 0;
+    return { letter, state, today: d === day };
+  });
+  const best = bestN ? `${t('Best streak')} ${bestN}` : '';
+  return {
+    title: t('Streak'),
+    streak,
+    best,
+    unit: t('day streak'),
+    line: (streak ? t('{n}-day streak', { n: streak }) : t('Streak') + ' 0') + (best ? ` · ${best}` : ''),
+    week,
+  };
+}
+
 /** Today now, then tomorrow from midnight, so a widget turns over without the app. */
 function dayTimeline<P>(today: DayKey, now: Date, make: (day: DayKey, isToday: boolean) => P) {
   const tomorrow = addDays(today, 1);
@@ -272,6 +307,10 @@ export function remindersTimeline(state: AppState, today: DayKey, now = new Date
 
 export function countdownTimeline(state: AppState, today: DayKey, now = new Date()) {
   return dayTimeline(today, now, (d) => countdownWidgetProps(state, d));
+}
+
+export function streakTimeline(state: AppState, today: DayKey, now = new Date()) {
+  return dayTimeline(today, now, (d, isToday) => streakWidgetProps(state, d, isToday));
 }
 
 /** While a timer runs: show it, then go back to the start buttons when it ends. */

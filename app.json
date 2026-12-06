@@ -165,6 +165,20 @@
                   "accessoryInline"
                 ]
               }
+            },
+            {
+              "name": "StreakWidget",
+              "displayName": "Streak",
+              "description": "Your streak and this week.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryCircular",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ]
+              }
             }
           ]
         }
