@@ -1,4 +1,4 @@
-import { daysUntil } from '@/features/countdowns/logic';
+import { daysUntil, isUpcoming, sortCountdowns } from '@/features/countdowns/logic';
 import { isDueToday } from '@/features/habits/logic';
 import { occurrencesOn } from '@/features/tasks/logic';
 import { addDays, combine, formatDay, formatTime, type DayKey } from '@/lib/dates';
@@ -228,10 +228,7 @@ export function focusWidgetProps(state: AppState, now = Date.now()): FocusWidget
 }
 
 export function countdownWidgetProps(state: AppState, day: DayKey): CountdownWidgetProps {
-  const upcoming = state.countdowns
-    .filter((c) => !c.deletedAt && c.date >= day)
-    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
-    .slice(0, 3);
+  const upcoming = sortCountdowns(state.countdowns.filter((c) => !c.deletedAt && isUpcoming(c, day)), day).slice(0, 3);
   return {
     items: upcoming.map((c) => {
       const days = daysUntil(c, day);

@@ -3,11 +3,12 @@ import { StyleSheet, View } from 'react-native';
 
 import { Glyph, Press, SwipeToDelete, Text } from '@/components/ui';
 import { deleteCountdownWithUndo } from '@/features/delete/deleteWithUndo';
-import { formatDay } from '@/lib/dates';
 import type { Countdown } from '@/store/types';
 import { SERIF, radius, space, textOn, useTheme } from '@/theme';
 
-import { countdownLabel, daysUntil } from './logic';
+import { useStore } from '@/store/store';
+
+import { countdownLabel, daysUntil, whenLabel } from './logic';
 import { t, tn } from '@/lib/i18n';
 
 /**
@@ -22,7 +23,9 @@ export function CountdownCard({ item, hero, flat }: { item: Countdown; hero?: bo
   const SOFT = WHITE === '#FFFFFF' ? 'rgba(255,255,255,0.78)' : 'rgba(30,28,25,0.66)';
   const card = { backgroundColor: solid };
   const tile = { backgroundColor: WHITE === '#FFFFFF' ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.45)' };
+  const use24h = useStore((s) => s.settings.use24h);
   const days = daysUntil(item);
+  const when = whenLabel(item, use24h);
   const past = days < 0;
   const { big, small } = countdownLabel(days);
   const open = () => router.push({ pathname: '/countdown', params: { id: item.id } });
@@ -47,8 +50,8 @@ export function CountdownCard({ item, hero, flat }: { item: Countdown; hero?: bo
             {days === 0 ? t('is {title}', { title: item.title }) : tn(days, 'day to {title}', 'days to {title}', { title: item.title })}
           </Text>
         </View>
-        <Text variant="small" color={SOFT}>
-          {formatDay(item.date, { relative: false })}
+        <Text variant="small" color={SOFT} numberOfLines={1}>
+          {item.subtitle ? `${item.subtitle} · ${when}` : when}
         </Text>
       </Press>
     );
@@ -64,8 +67,13 @@ export function CountdownCard({ item, hero, flat }: { item: Countdown; hero?: bo
         <Text color={WHITE} style={{ fontSize: 16, fontWeight: '600' }} numberOfLines={1}>
           {item.title}
         </Text>
-        <Text variant="caption" color={SOFT} style={{ textTransform: 'uppercase', fontSize: 11, letterSpacing: 1.2 }}>
-          {formatDay(item.date, { relative: false })}
+        {item.subtitle ? (
+          <Text color={SOFT} style={{ fontSize: 13 }} numberOfLines={1}>
+            {item.subtitle}
+          </Text>
+        ) : null}
+        <Text variant="caption" color={SOFT} style={{ textTransform: 'uppercase', fontSize: 11, letterSpacing: 1.2 }} numberOfLines={1}>
+          {when}
         </Text>
       </View>
       <View style={{ alignItems: 'flex-end' }}>
