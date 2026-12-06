@@ -1093,6 +1093,16 @@ const d: Dictionary = {
   "Tap to start {n} min": "{n} dk başlatmak için dokun",
   "{n} left": "{n} kaldı",
   "{n} min": "{n} dk",
+  "A focus timer and firm nudges for when starting is the hard part.": "Başlamak en zor kısım olduğunda bir odak sayacı ve kararlı hatırlatmalar.",
+  "Big streaks.": "Büyük seriler.",
+  "Get started": "Başla",
+  "Just start.": "Sadece başla.",
+  "No account. Everything stays on this phone.": "Hesap yok. Her şey bu telefonda kalır.",
+  "Plans, habits and reminders in one place, so nothing slips.": "Planlar, alışkanlıklar ve hatırlatıcılar tek yerde, hiçbir şey kaçmasın.",
+  "Small steps.": "Küçük adımlar.",
+  "Stuck?": "Takıldın mı?",
+  "Tick off a few habits each day and watch your streak grow.": "Her gün birkaç alışkanlığı işaretle ve serinin büyümesini izle.",
+  "Today · {done} of {total}": "Bugün · {total} içinden {done}",
 };
 
 export default d;

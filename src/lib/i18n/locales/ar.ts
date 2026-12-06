@@ -1093,6 +1093,16 @@ const d: Dictionary = {
   "Tap to start {n} min": "اضغط للبدء {n} دقيقة",
   "{n} left": "متبقٍ {n}",
   "{n} min": "{n} د",
+  "A focus timer and firm nudges for when starting is the hard part.": "مؤقت تركيز وتنبيهات حازمة حين تكون البداية هي الجزء الأصعب.",
+  "Big streaks.": "سلاسل كبيرة.",
+  "Get started": "ابدأ الآن",
+  "Just start.": "فقط ابدأ.",
+  "No account. Everything stays on this phone.": "بلا حساب. كل شيء يبقى على هذا الهاتف.",
+  "Plans, habits and reminders in one place, so nothing slips.": "الخطط والعادات والتذكيرات في مكان واحد، فلا يفوتك شيء.",
+  "Small steps.": "خطوات صغيرة.",
+  "Stuck?": "عالق؟",
+  "Tick off a few habits each day and watch your streak grow.": "أنجز بعض العادات كل يوم وشاهد سلسلتك تكبر.",
+  "Today · {done} of {total}": "اليوم · {done} من {total}",
 };
 
 export default d;
