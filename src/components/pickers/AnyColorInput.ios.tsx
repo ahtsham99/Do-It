@@ -21,7 +21,12 @@ export function AnyColorInput({ value, onChange }: { value: string; onChange: (h
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', height: 48, borderRadius: radius.pill, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, paddingLeft: space.lg }}>
       <Icon name="color-palette-outline" size={18} color={c.text} />
-      <Host style={{ flex: 1, height: 48 }} colorScheme={dark ? 'dark' : 'light'} alignment="center">
+      {/*
+        ignoreSafeArea: the SwiftUI host otherwise picks up the screen's safe-area insets
+        (home indicator, keyboard) while inside a scrolling sheet and shifts the label and
+        swatch up out of the row. alignSelf stretch keeps it inside the 1pt border.
+      */}
+      <Host style={{ flex: 1, alignSelf: 'stretch' }} colorScheme={dark ? 'dark' : 'light'} alignment="center" ignoreSafeArea="all">
         <ColorPicker
           label={t('Pick any colour…')}
           selection={/^#[0-9a-f]{6}$/i.test(value) ? value : null}
