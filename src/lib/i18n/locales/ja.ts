@@ -1105,6 +1105,16 @@ const d: Dictionary = {
   "Tap to start {n} min": "タップして{n}分スタート",
   "{n} left": "残り{n}",
   "{n} min": "{n}分",
+  "A focus timer and firm nudges for when starting is the hard part.": "始めるのがいちばん難しいときのための、集中タイマーとしっかりした通知。",
+  "Big streaks.": "大きな連続記録。",
+  "Get started": "はじめる",
+  "Just start.": "とにかく始めよう。",
+  "No account. Everything stays on this phone.": "アカウント不要。すべてこのスマホの中に。",
+  "Plans, habits and reminders in one place, so nothing slips.": "予定・習慣・リマインダーをひとつに。もう抜け漏れなし。",
+  "Small steps.": "小さな一歩。",
+  "Stuck?": "手が止まった?",
+  "Tick off a few habits each day and watch your streak grow.": "毎日いくつかの習慣にチェックして、連続記録を伸ばそう。",
+  "Today · {done} of {total}": "今日 · {total}件中{done}件",
 };
 
 export default d;

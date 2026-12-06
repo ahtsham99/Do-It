@@ -1105,6 +1105,16 @@ const d: Dictionary = {
   "Tap to start {n} min": "Toca para empezar {n} min",
   "{n} left": "quedan {n}",
   "{n} min": "{n} min",
+  "A focus timer and firm nudges for when starting is the hard part.": "Un temporizador de enfoque y avisos firmes para cuando empezar es lo más difícil.",
+  "Big streaks.": "Grandes rachas.",
+  "Get started": "Empezar",
+  "Just start.": "Solo empieza.",
+  "No account. Everything stays on this phone.": "Sin cuenta. Todo se queda en este teléfono.",
+  "Plans, habits and reminders in one place, so nothing slips.": "Planes, hábitos y recordatorios en un solo lugar, para que nada se te escape.",
+  "Small steps.": "Pasos pequeños.",
+  "Stuck?": "¿Atascado?",
+  "Tick off a few habits each day and watch your streak grow.": "Marca unos pocos hábitos cada día y mira crecer tu racha.",
+  "Today · {done} of {total}": "Hoy · {done} de {total}",
 };
 
 export default d;

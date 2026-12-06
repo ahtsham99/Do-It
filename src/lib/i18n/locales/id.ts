@@ -1105,6 +1105,16 @@ const d: Dictionary = {
   "Tap to start {n} min": "Ketuk untuk mulai {n} mnt",
   "{n} left": "{n} lagi",
   "{n} min": "{n} mnt",
+  "A focus timer and firm nudges for when starting is the hard part.": "Timer fokus dan pengingat tegas saat memulai adalah bagian tersulit.",
+  "Big streaks.": "Streak besar.",
+  "Get started": "Mulai",
+  "Just start.": "Mulai saja.",
+  "No account. Everything stays on this phone.": "Tanpa akun. Semuanya tetap di ponsel ini.",
+  "Plans, habits and reminders in one place, so nothing slips.": "Rencana, kebiasaan, dan pengingat di satu tempat, jadi tak ada yang terlewat.",
+  "Small steps.": "Langkah kecil.",
+  "Stuck?": "Buntu?",
+  "Tick off a few habits each day and watch your streak grow.": "Centang beberapa kebiasaan tiap hari dan lihat streak-mu tumbuh.",
+  "Today · {done} of {total}": "Hari ini · {done} dari {total}",
 };
 
 export default d;
