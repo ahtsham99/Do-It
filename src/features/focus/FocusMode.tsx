@@ -5,7 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { Icon, Press, Text, showDialog, type IconName } from '@/components/ui';
-import { addMinutes, pauseTimer, remainingSec, resumeTimer, stopTimer } from '@/store/actions/timer';
+import { savedToast } from './savedToast';
+import { addMinutes, finishStopwatch, pauseTimer, remainingSec, resumeTimer, shownSec, stopTimer } from '@/store/actions/timer';
 import { getState, useStore } from '@/store/store';
 import { SERIF, hexAlpha } from '@/theme';
 import { darkFor, type NightBackground } from '@/theme/colors';
@@ -53,13 +54,16 @@ function FocusModeView() {
   }, [controls, touchedAt, timer.status]);
 
   const left = remainingSec(timer, now);
+  const stopwatch = !!timer.countUp;
+  // A stopwatch's ring fills once an hour; a timer's empties as time runs out.
+  const progress = stopwatch ? ((timer.durationSec - left) % 3600) / 3600 : timer.durationSec ? left / timer.durationSec : 0;
   const isBreak = timer.mode === 'break';
   const paused = timer.status === 'paused';
   const rounds = timer.rounds ?? 1;
   const ringColor = isBreak ? night.warning : night.accent;
   const round = timer.round ?? 1;
   const size = Math.round(Math.min(320, width - 64, height * 0.42));
-  const clock = formatClock(left);
+  const clock = formatClock(shownSec(timer, now));
   const clockSize = Math.round(Math.min(84, (size * 0.72) / (clock.length * 0.62)));
   const state = paused ? t('Paused') : isBreak ? t('Break · breathe') : t('Focusing');
   const roundText = rounds > 1 ? t('Round {round} of {rounds}', { round: timer.round ?? 1, rounds }) : '';
@@ -80,7 +84,9 @@ function FocusModeView() {
     }
   };
   const end = () =>
-    showDialog({
+    stopwatch
+      ? (stopSound(), savedToast(finishStopwatch()))
+      : showDialog({
       title: isBreak ? t('End the break?') : t('End this session?'),
       message: isBreak ? t('You can start the next round from the Focus tab.') : t('The minutes you’ve already done still count.'),
       actions: [{ label: isBreak ? t('End break') : t('End session'), destructive: true, onPress: () => (stopSound(), stopTimer()) }],
@@ -98,7 +104,7 @@ function FocusModeView() {
 
         <View style={styles.center}>
           <Text style={{ color: DIM, fontSize: 13, letterSpacing: 1.6, textTransform: 'uppercase' }}>{state}</Text>
-          <GlowRing size={size} color={ringColor} progress={timer.durationSec ? left / timer.durationSec : 0}>
+          <GlowRing size={size} color={ringColor} progress={progress}>
             <Text accessibilityRole="timer" numberOfLines={1} style={{ color: INK, fontFamily: SERIF, fontSize: clockSize, lineHeight: clockSize + 10, fontVariant: ['tabular-nums'] }}>
               {clock}
             </Text>
@@ -119,9 +125,9 @@ function FocusModeView() {
         <View style={[styles.controls, { opacity: controls ? 1 : 0 }]} pointerEvents={controls ? 'box-none' : 'none'}>
           {controls ? (
             <>
-              <Round icon="add" label={t('+5 min')} onPress={() => (poke(), addMinutes(5))} />
+              {stopwatch ? <View style={{ width: 84 }} /> : <Round icon="add" label={t('+5 min')} onPress={() => (poke(), addMinutes(5))} />}
               <Round icon={paused ? 'play' : 'pause'} label={paused ? t('Resume') : t('Pause')} onPress={pause} big color={ringColor} />
-              <Round icon="stop" label={t('End')} onPress={end} />
+              <Round icon="stop" label={stopwatch ? t('Finish') : t('End')} onPress={end} />
             </>
           ) : null}
         </View>

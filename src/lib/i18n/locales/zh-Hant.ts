@@ -2,6 +2,23 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Counts up until you press stop, then saves the time. It stops on its own after {length}.": "正計時直到你按停止，然後儲存時間。{length}後會自動停止。",
+  "Finish": "完成",
+  "History": "紀錄",
+  "Last 7 days": "最近 7 天",
+  "Make {m} minutes my default": "將 {m} 分鐘設為預設",
+  "No sessions yet. Your finished sessions show up here.": "還沒有專注紀錄。完成的專注會顯示在這裡。",
+  "Other…": "其他…",
+  "Pomo": "番茄",
+  "Saved {n} focused minutes": "已儲存 {n} 分鐘專注",
+  "Select tag": "選擇標籤",
+  "Stopwatch": "碼錶",
+  "Task": "任務",
+  "Timer": "計時器",
+  "Today · {n} sessions": "今天 · {n} 次",
+  "Under a minute, not saved": "不到一分鐘，未儲存",
+  "Working on {label}": "正在做：{label}",
+  "{rounds} rounds": "{rounds} 輪",
   " · ended early": " · 提前結束",
   " · until {time}": " · 到 {time}",
   " · {total} total": " · 共 {total}",

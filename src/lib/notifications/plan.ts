@@ -125,7 +125,8 @@ export function planNotifications(state: AppState, now = new Date()): PlannedNot
 
   // The focus timer, if one is running.
   const { timer } = state;
-  if (timer.status === 'running' && timer.endsAt && timer.endsAt > now.getTime()) {
+  // A stopwatch has no end to announce (its end time is only a safety cap).
+  if (timer.status === 'running' && !timer.countUp && timer.endsAt && timer.endsAt > now.getTime()) {
     out.push({
       id: 'timer',
       date: new Date(timer.endsAt),

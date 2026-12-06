@@ -2,6 +2,23 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Counts up until you press stop, then saves the time. It stops on its own after {length}.": "Mengira ke atas sehingga anda tekan henti, kemudian simpan masa. Berhenti sendiri selepas {length}.",
+  "Finish": "Selesai",
+  "History": "Sejarah",
+  "Last 7 days": "7 hari lepas",
+  "Make {m} minutes my default": "Jadikan {m} minit lalai",
+  "No sessions yet. Your finished sessions show up here.": "Belum ada sesi. Sesi yang selesai muncul di sini.",
+  "Other…": "Lain…",
+  "Pomo": "Pomo",
+  "Saved {n} focused minutes": "Minit fokus disimpan: {n}",
+  "Select tag": "Pilih tag",
+  "Stopwatch": "Jam randik",
+  "Task": "Tugasan",
+  "Timer": "Pemasa",
+  "Today · {n} sessions": "Hari ini · {n} sesi",
+  "Under a minute, not saved": "Kurang seminit, tidak disimpan",
+  "Working on {label}": "Sedang buat {label}",
+  "{rounds} rounds": "{rounds} pusingan",
   " · ended early": " · tamat awal",
   " · until {time}": " · sehingga {time}",
   " · {total} total": " · jumlah {total}",

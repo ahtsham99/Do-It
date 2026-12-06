@@ -15,6 +15,21 @@ export interface StartTimerInput {
   rounds?: number;
   round?: number;
   roundMinutes?: number;
+  /** Stopwatch: count up (minutes is then the safety cap). */
+  countUp?: boolean;
+}
+
+/** A stopwatch stops on its own after this long, so a forgotten one can't run for days. */
+export const STOPWATCH_CAP_MIN = 4 * 60;
+
+/** Seconds a stopwatch has been running (or a timer has done) so far. */
+export function elapsedSec(t: TimerState, now = Date.now()) {
+  return Math.max(0, t.durationSec - remainingSec(t, now));
+}
+
+/** What the clock shows: time left on a timer, time elapsed on a stopwatch. */
+export function shownSec(t: TimerState, now = Date.now()) {
+  return t.countUp ? elapsedSec(t, now) : remainingSec(t, now);
 }
 
 /** Seconds left on the timer right now. */
@@ -24,7 +39,7 @@ export function remainingSec(t: TimerState, now = Date.now()) {
   return t.durationSec;
 }
 
-export function startTimer({ minutes, mode = 'focus', label = '', taskId = null, habitId = null, rounds = 1, round = 1, roundMinutes }: StartTimerInput) {
+export function startTimer({ minutes, mode = 'focus', label = '', taskId = null, habitId = null, rounds = 1, round = 1, roundMinutes, countUp }: StartTimerInput) {
   const durationSec = Math.round(minutes * 60);
   const now = Date.now();
   setState(() => ({
@@ -41,6 +56,7 @@ export function startTimer({ minutes, mode = 'focus', label = '', taskId = null,
       rounds,
       round,
       roundMinutes: roundMinutes ?? (mode === 'focus' ? minutes : undefined),
+      ...(countUp ? { countUp: true } : {}),
     },
   }));
 }
@@ -105,6 +121,14 @@ export function stopTimer() {
   setState(() => ({ timer: { ...DEFAULT_TIMER, durationSec: t.durationSec, remainingSec: t.durationSec, mode: 'focus' } }));
 }
 
+/** Records a finished focus session, ticks a linked habit and counts toward the streak. */
+function finishFocus(t: TimerState, day: DayKey) {
+  record(t, true, day);
+  markActive(day);
+  const habit = t.habitId ? getState().habits.find((h) => h.id === t.habitId && !h.deletedAt) : null;
+  if (habit && !habit.history.includes(day)) stepHabit(habit, day);
+}
+
 /**
  * Called when the end time passes. Records the session, ticks a linked habit,
  * counts toward the streak, and returns what just finished.
@@ -116,13 +140,24 @@ export function completeTimer(): TimerState | null {
     // The day it finished, not the day the app was next opened (a late-night
     // session noticed the next morning belongs to the night before).
     const day = t.endsAt ? toKey(new Date(Math.min(t.endsAt, Date.now()))) : todayKey();
-    record(t, true, day);
-    markActive(day);
-    const habit = t.habitId ? getState().habits.find((h) => h.id === t.habitId && !h.deletedAt) : null;
-    if (habit && !habit.history.includes(day)) stepHabit(habit, day);
+    finishFocus(t, day);
   }
   setState(() => ({ timer: { ...t, status: 'idle', endsAt: null, remainingSec: 0 } }));
   return t;
+}
+
+/**
+ * Stop a stopwatch and save the time as a finished session (a minute or
+ * more). Returns the minutes saved, or 0 if it was too short to keep.
+ */
+export function finishStopwatch(): number {
+  const t = getState().timer;
+  if (t.status === 'idle') return 0;
+  const done = elapsedSec(t);
+  const minutes = Math.round(done / 60);
+  if (minutes >= 1) finishFocus({ ...t, durationSec: done, endsAt: null, remainingSec: 0, status: 'paused' }, todayKey());
+  setState(() => ({ timer: { ...DEFAULT_TIMER, durationSec: t.durationSec, remainingSec: t.durationSec } }));
+  return minutes >= 1 ? minutes : 0;
 }
 
 /** Return to a clean, ready-to-start timer. */

@@ -2,6 +2,23 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Counts up until you press stop, then saves the time. It stops on its own after {length}.": "Cuenta hacia arriba hasta que pulses detener y guarda el tiempo. Se detiene sola tras {length}.",
+  "Finish": "Terminar",
+  "History": "Historial",
+  "Last 7 days": "Últimos 7 días",
+  "Make {m} minutes my default": "Usar {m} minutos por defecto",
+  "No sessions yet. Your finished sessions show up here.": "Aún no hay sesiones. Tus sesiones terminadas aparecerán aquí.",
+  "Other…": "Otra…",
+  "Pomo": "Pomo",
+  "Saved {n} focused minutes": "Minutos de enfoque guardados: {n}",
+  "Select tag": "Elegir etiqueta",
+  "Stopwatch": "Cronómetro",
+  "Task": "Tarea",
+  "Timer": "Temporizador",
+  "Today · {n} sessions": "Hoy · sesiones: {n}",
+  "Under a minute, not saved": "Menos de un minuto, no se guardó",
+  "Working on {label}": "Trabajando en {label}",
+  "{rounds} rounds": "{rounds} rondas",
   " · ended early": " · terminada antes",
   " · until {time}": " · hasta {time}",
   " · {total} total": " · {total} en total",
