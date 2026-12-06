@@ -11,6 +11,7 @@ import { HabitCard } from '@/features/habits/HabitCard';
 import { todayKey } from '@/lib/dates';
 import { reorderGoals } from '@/store/actions/goals';
 import { reorderHabits } from '@/store/actions/habits';
+import { isUpcoming, sortCountdowns } from '@/features/countdowns/logic';
 import { useCountdowns, useGoals, useHabits } from '@/store/hooks';
 import { space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
@@ -38,7 +39,7 @@ export default function HabitsScreen() {
   const habits = useHabits();
   const goals = useGoals();
   const countdowns = useCountdowns();
-  const upcoming = countdowns.filter((x) => x.date >= todayKey()).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const upcoming = sortCountdowns(countdowns.filter((x) => isUpcoming(x)));
   const today = todayKey();
   const daily = habits.filter((h) => h.frequency === 'daily');
   const weekly = habits.filter((h) => h.frequency === 'weekly');

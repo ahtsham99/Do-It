@@ -1,3 +1,4 @@
+import { planCountdownAlerts } from '@/features/countdowns/alerts';
 import { isDueToday } from '@/features/habits/logic';
 import { chaseLine, pick, titleFor } from '@/features/nudges/messages';
 import { t, tn } from '@/lib/i18n';
@@ -136,6 +137,9 @@ export function planNotifications(state: AppState, now = new Date()): PlannedNot
       url: '/focus',
     });
   }
+
+  // Countdowns with an alert (on the day, or some days before).
+  out.push(...planCountdownAlerts(state, now));
 
   // Goals: a weekly check-in on the first day of the week, and a nudge the day before a target date.
   const goals = state.goals.filter((g) => !g.deletedAt && !g.completedAt);
