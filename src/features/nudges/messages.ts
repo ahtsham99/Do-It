@@ -84,7 +84,15 @@ export const MESSAGES = {
   remindNow: {
     gentle: ['It’s time for this.'],
     balanced: ['It’s time for this.'],
-    savage: ['Still not done? Do it now!', 'No more waiting. Go!', 'Now. Not later. Go!'],
+    savage: [
+      'Still not done? Do it now!',
+      'No more waiting. Go!',
+      'Now. Not later. Go!',
+      'Stop thinking about it. Start it.',
+      'This is the moment. Don’t let it slip.',
+      'Drop what you’re doing. This comes first.',
+      'You planned this for a reason. Go!',
+    ],
   },
   /** An untimed plan for today, or an early heads-up. */
   remindToday: {
@@ -102,7 +110,13 @@ export const MESSAGES = {
   remindAsked: {
     gentle: ['You asked to be reminded.'],
     balanced: ['You asked to be reminded.'],
-    savage: ['You said you’d do this. Do it now!', 'Reminder! Get it done now!', 'Don’t ignore this one. Do it!'],
+    savage: [
+      'You said you’d do this. Do it now!',
+      'Reminder! Get it done now!',
+      'Don’t ignore this one. Do it!',
+      'Past you asked for this. Don’t let them down.',
+      'Two minutes. Just do it and be free of it.',
+    ],
   },
   /** A snoozed plan coming back. */
   remindAgain: {
@@ -115,6 +129,47 @@ export const MESSAGES = {
     gentle: ['A reminder:'],
     balanced: ['A reminder:'],
     savage: ['Do it now!'],
+  },
+  /**
+   * Relentless follow-ups when a reminder is ignored. Ordered by how hard they
+   * push: three lines per level, four levels (see `chaseLine`).
+   */
+  chase: {
+    gentle: [],
+    balanced: [],
+    savage: [
+      'Still not done. Get up and do it.',
+      'You said you would. Prove it. Now!',
+      'Every minute you wait makes it harder. Go!',
+      'Still nothing? Stop scrolling. Start now!',
+      'Excuses don’t tick boxes. Move!',
+      'Another few minutes gone. Don’t lose more.',
+      'This is getting embarrassing. Do it now!',
+      'Future you is watching. Don’t let them down.',
+      'No more delays. Two minutes. Start!',
+      'Last warning. Do it or admit you skipped it.',
+      'I won’t stop until you tick this. Go!',
+      'Still here. Still waiting. Do it now!',
+    ],
+  },
+  /** Wake-up mode: the follow-ups for early-morning reminders. Same layout as `chase`. */
+  wake: {
+    gentle: [],
+    balanced: [],
+    savage: [
+      'Wake up! Feet on the floor. Now!',
+      'Eyes open. Sit up. Go!',
+      'Rise. The day starts now.',
+      'Still in bed? Get up!',
+      'Snooze is not a plan. Up!',
+      'Blanket off. Get up now!',
+      'Stand up. Splash some water. Start!',
+      'The day is starting without you. Up!',
+      'Lights on. Out of bed. Move!',
+      'I’ll keep going until you’re up. Get up!',
+      'Last call. Out of bed. Now!',
+      'You set this for a reason. Get up!',
+    ],
   },
   // ---- Focus timer ----
   focusDone: {
@@ -151,6 +206,14 @@ function hash(s: string) {
 export function pick(situation: Situation, tone: Tone, seed: string | number = new Date().toDateString()) {
   const list = MESSAGES[situation][tone];
   return t(list[hash(`${situation}:${seed}`) % list.length]);
+}
+
+/** A follow-up line for the `level`th ignored ping (0 = first, pushes harder each level). */
+export function chaseLine(kind: 'chase' | 'wake', level: number, seed: string) {
+  const list = MESSAGES[kind].savage;
+  const per = 3;
+  const start = Math.min(level, list.length / per - 1) * per;
+  return t(list[start + (hash(`${kind}:${seed}:${level}`) % per)]);
 }
 
 export function randomLine(situation: Situation, tone: Tone) {
