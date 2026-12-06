@@ -2,6 +2,23 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Counts up until you press stop, then saves the time. It stops on its own after {length}.": "اسٹاپ دبانے تک اوپر گنتا ہے، پھر وقت محفوظ کرتا ہے۔ {length} کے بعد خود رک جاتا ہے۔",
+  "Finish": "ختم کریں",
+  "History": "تاریخچہ",
+  "Last 7 days": "پچھلے 7 دن",
+  "Make {m} minutes my default": "{m} منٹ کو ڈیفالٹ بنائیں",
+  "No sessions yet. Your finished sessions show up here.": "ابھی کوئی سیشن نہیں۔ مکمل سیشن یہاں نظر آئیں گے۔",
+  "Other…": "دیگر…",
+  "Pomo": "پومو",
+  "Saved {n} focused minutes": "محفوظ فوکس منٹ: {n}",
+  "Select tag": "ٹیگ منتخب کریں",
+  "Stopwatch": "اسٹاپ واچ",
+  "Task": "کام",
+  "Timer": "ٹائمر",
+  "Today · {n} sessions": "آج · سیشن: {n}",
+  "Under a minute, not saved": "ایک منٹ سے کم، محفوظ نہیں ہوا",
+  "Working on {label}": "{label} پر کام",
+  "{rounds} rounds": "{rounds} راؤنڈ",
   " · ended early": " · جلدی ختم",
   " · until {time}": " · {time} تک",
   " · {total} total": " · کل {total}",

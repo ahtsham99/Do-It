@@ -82,6 +82,8 @@ export interface FocusWidgetProps {
   endsAt: number;
   /** Epoch ms the running timer started, or 0. */
   startedAt: number;
+  /** Stopwatch: the clock counts up from startedAt instead of down to endsAt. */
+  countsUp?: boolean;
   title: string;
   label: string;
   /** Remaining time when paused, e.g. "12 min". */
@@ -217,8 +219,10 @@ export function focusWidgetProps(state: AppState, now = Date.now()): FocusWidget
   return {
     status,
     endsAt: running ? timer.endsAt! : 0,
-    startedAt: running ? (timer.startedAt ?? now) : 0,
-    title: timer.mode === 'break' ? t('Break') : t('Focus'),
+    // A paused-and-resumed stopwatch: shift the start so the count-up shows the time done.
+    startedAt: running ? (timer.countUp ? timer.endsAt! - timer.durationSec * 1000 : (timer.startedAt ?? now)) : 0,
+    countsUp: !!timer.countUp,
+    title: timer.mode === 'break' ? t('Break') : timer.countUp ? t('Stopwatch') : t('Focus'),
     label: status === 'idle' ? '' : timer.label,
     pausedLabel: status === 'paused' ? t('Paused') + ' · ' + minutesLabel(Math.ceil(timer.remainingSec / 60)) : '',
     presets: presets.map((m) => ({ minutes: m, label: minutesLabel(m) })),

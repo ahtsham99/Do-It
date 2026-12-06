@@ -2,6 +2,23 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Counts up until you press stop, then saves the time. It stops on its own after {length}.": "정지를 누를 때까지 시간을 세고 저장합니다. {length} 후에는 자동으로 멈춥니다.",
+  "Finish": "끝내기",
+  "History": "기록",
+  "Last 7 days": "최근 7일",
+  "Make {m} minutes my default": "{m}분을 기본값으로",
+  "No sessions yet. Your finished sessions show up here.": "아직 세션이 없어요. 끝낸 세션이 여기에 표시됩니다.",
+  "Other…": "기타…",
+  "Pomo": "뽀모",
+  "Saved {n} focused minutes": "집중 {n}분 저장됨",
+  "Select tag": "태그 선택",
+  "Stopwatch": "스톱워치",
+  "Task": "할 일",
+  "Timer": "타이머",
+  "Today · {n} sessions": "오늘 · 세션 {n}개",
+  "Under a minute, not saved": "1분 미만이라 저장되지 않았어요",
+  "Working on {label}": "{label} 작업 중",
+  "{rounds} rounds": "{rounds}라운드",
   " · ended early": " · 일찍 종료",
   " · until {time}": " · {time}까지",
   " · {total} total": " · 총 {total}",

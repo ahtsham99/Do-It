@@ -30,6 +30,15 @@ export function TimerWatcher() {
       stopSound();
       chime();
       const { settings, tasks } = getState();
+      // A stopwatch left running until its cap: saved, nothing else to offer.
+      if (done.countUp) {
+        showDialog({
+          title: t('Session complete'),
+          message: tn(Math.round(done.durationSec / 60), '{n} focused minute. That’s real progress.', '{n} focused minutes. That’s real progress.'),
+          actions: [],
+        });
+        return;
+      }
       const rounds = done.rounds ?? 1;
       const round = done.round ?? 1;
       const roundMinutes = done.roundMinutes ?? settings.focusMinutes;

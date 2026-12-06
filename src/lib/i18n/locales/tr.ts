@@ -2,6 +2,23 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Counts up until you press stop, then saves the time. It stops on its own after {length}.": "Durdur’a basana kadar ileri sayar, sonra süreyi kaydeder. {length} sonra kendiliğinden durur.",
+  "Finish": "Bitir",
+  "History": "Geçmiş",
+  "Last 7 days": "Son 7 gün",
+  "Make {m} minutes my default": "{m} dakikayı varsayılan yap",
+  "No sessions yet. Your finished sessions show up here.": "Henüz oturum yok. Bitirdiğin oturumlar burada görünür.",
+  "Other…": "Diğer…",
+  "Pomo": "Pomo",
+  "Saved {n} focused minutes": "Kaydedilen odak dakikası: {n}",
+  "Select tag": "Etiket seç",
+  "Stopwatch": "Kronometre",
+  "Task": "Görev",
+  "Timer": "Zamanlayıcı",
+  "Today · {n} sessions": "Bugün · oturum: {n}",
+  "Under a minute, not saved": "Bir dakikadan kısa, kaydedilmedi",
+  "Working on {label}": "Üzerinde çalışılan: {label}",
+  "{rounds} rounds": "{rounds} tur",
   " · ended early": " · erken bitti",
   " · until {time}": " · {time} saatine kadar",
   " · {total} total": " · toplam {total}",

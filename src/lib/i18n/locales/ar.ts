@@ -2,6 +2,23 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Counts up until you press stop, then saves the time. It stops on its own after {length}.": "يعدّ تصاعديًا حتى تضغط إيقاف، ثم يحفظ الوقت. يتوقف تلقائيًا بعد {length}.",
+  "Finish": "إنهاء",
+  "History": "السجل",
+  "Last 7 days": "آخر 7 أيام",
+  "Make {m} minutes my default": "اجعل {m} دقيقة الافتراضي",
+  "No sessions yet. Your finished sessions show up here.": "لا جلسات بعد. ستظهر جلساتك المكتملة هنا.",
+  "Other…": "أخرى…",
+  "Pomo": "بومو",
+  "Saved {n} focused minutes": "دقائق التركيز المحفوظة: {n}",
+  "Select tag": "اختر وسمًا",
+  "Stopwatch": "ساعة إيقاف",
+  "Task": "مهمة",
+  "Timer": "مؤقت",
+  "Today · {n} sessions": "اليوم · الجلسات: {n}",
+  "Under a minute, not saved": "أقل من دقيقة، لم تُحفظ",
+  "Working on {label}": "العمل على {label}",
+  "{rounds} rounds": "الجولات: {rounds}",
   " · ended early": " · انتهى مبكرًا",
   " · until {time}": " · حتى {time}",
   " · {total} total": " · المجموع {total}",
