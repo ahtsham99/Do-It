@@ -9,6 +9,7 @@ import { reorderHabits } from '@/store/actions/habits';
 import { useHabits } from '@/store/hooks';
 import { space } from '@/theme';
 import { t } from '@/lib/i18n';
+import { TourSpot } from '@/features/tour/TourSpot';
 
 /** Habits. (Goals have their own tab.) */
 export default function HabitsScreen() {
@@ -25,7 +26,11 @@ export default function HabitsScreen() {
       scrollEnabled={!dragging}
       title={t('Habits')}
       subtitle={habits.length ? t('{doneToday} of {n} ticked today', { doneToday, n: habits.length }) : t('Small things, every day')}
-      right={<IconButton icon="add" label={t('Add habit')} onPress={() => router.push('/habit')} />}>
+      right={
+        <TourSpot id="habits.add">
+          <IconButton icon="add" label={t('Add habit')} onPress={() => router.push('/habit')} />
+        </TourSpot>
+      }>
       {habits.length === 0 ? (
         <Empty icon="flame-outline" title={t('No habits yet')} body={t('Start with one small thing you can do on any day.')} action={t('Add a habit')} onAction={() => router.push('/habit')} />
       ) : (
@@ -33,12 +38,12 @@ export default function HabitsScreen() {
           <ConsistencyCard habits={habits} />
           {daily.length > 0 && (
             <Section title={weekly.length > 0 ? t('Daily') : undefined}>
-              <ReorderList items={daily} gap={space.sm} onReorder={reorderHabits} onDragging={setDragging} renderItem={(h) => <HabitCard habit={h} />} />
+              <ReorderList items={daily} gap={space.sm} onReorder={reorderHabits} onDragging={setDragging} renderItem={(h) => <HabitCard habit={h} tour={h.id === habits[0]?.id} />} />
             </Section>
           )}
           {weekly.length > 0 && (
             <Section title={t('Weekly')}>
-              <ReorderList items={weekly} gap={space.sm} onReorder={reorderHabits} onDragging={setDragging} renderItem={(h) => <HabitCard habit={h} />} />
+              <ReorderList items={weekly} gap={space.sm} onReorder={reorderHabits} onDragging={setDragging} renderItem={(h) => <HabitCard habit={h} tour={h.id === habits[0]?.id} />} />
             </Section>
           )}
           <Text variant="small" tone="faint" style={{ textAlign: 'center' }}>

@@ -15,6 +15,7 @@ import { useCountdowns, useGoalFolders, useGoals } from '@/store/hooks';
 import { MAIN_GOAL_FOLDER, type Goal } from '@/store/types';
 import { space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
+import { TourSpot } from '@/features/tour/TourSpot';
 
 /** Goals, kept in folders (e.g. "2027", "Gym"), and the days you're counting down to. */
 export default function GoalsScreen() {
@@ -179,11 +180,14 @@ export default function GoalsScreen() {
         scrollEnabled={!dragging}
         title={current === ALL_FOLDERS ? t('Goals') : folderName(folder)}
         onTitlePress={() => setMenu(true)}
+        titleTour="goals.folders"
         subtitle={subtitle}
         right={
           <>
             {folder && <IconButton icon="ellipsis-horizontal" label={t('Folder options')} size={20} onPress={folderOptions} />}
-            <IconButton icon="add" label={t('Add goal')} onPress={addHere} />
+            <TourSpot id="goals.add">
+              <IconButton icon="add" label={t('Add goal')} onPress={addHere} />
+            </TourSpot>
           </>
         }>
         {body}

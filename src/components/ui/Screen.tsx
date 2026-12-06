@@ -8,6 +8,7 @@ import { Glow } from './Glow';
 import { Icon } from './Icon';
 import { Press } from './Pressable';
 import { Text } from './Text';
+import { TourSpot } from '@/features/tour/TourSpot';
 
 export const MAX_WIDTH = 640;
 
@@ -22,11 +23,14 @@ export function Screen({
   children,
   contentStyle,
   onTitlePress,
+  titleTour,
   ...scrollProps
 }: {
   title?: string;
   /** Makes the title a menu button (with a ▾), e.g. to switch folders. */
   onTitlePress?: () => void;
+  /** Lets the app tour light up the title (see features/tour). */
+  titleTour?: string;
   subtitle?: string;
   right?: ReactNode;
   children: ReactNode;
@@ -48,12 +52,14 @@ export function Screen({
             <View style={{ flex: 1, gap: 4 }}>
               {title &&
                 (onTitlePress ? (
-                  <Press onPress={onTitlePress} accessibilityRole="button" accessibilityLabel={title} style={styles.titleButton}>
-                    <Text variant="display" numberOfLines={1} style={{ flexShrink: 1 }}>
-                      {title}
-                    </Text>
-                    <Icon name="chevron-down" size={20} color={c.text} />
-                  </Press>
+                  <TourSpot id={titleTour} style={{ alignSelf: 'flex-start', maxWidth: '100%' }}>
+                    <Press onPress={onTitlePress} accessibilityRole="button" accessibilityLabel={title} style={styles.titleButton}>
+                      <Text variant="display" numberOfLines={1} style={{ flexShrink: 1 }}>
+                        {title}
+                      </Text>
+                      <Icon name="chevron-down" size={20} color={c.text} />
+                    </Press>
+                  </TourSpot>
                 ) : (
                   <Text variant="display">{title}</Text>
                 ))}

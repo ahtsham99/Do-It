@@ -33,6 +33,7 @@ import { SERIF, space, useTheme } from '@/theme';
 
 import { dismissed } from './dismissed';
 import { t, locale, tn } from '@/lib/i18n';
+import { TourSpot } from '@/features/tour/TourSpot';
 
 /** Big day title: Today / Tomorrow / Yesterday, or the weekday. */
 function dayTitle(day: DayKey, today: DayKey) {
@@ -184,6 +185,7 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
           </>
         )}
         {count && count.total > 0 && (
+          <TourSpot id="today.count">
           <Press onPress={onStats} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('{done} of {n} done', { done: count.done, n: count.total }) + ', ' + t('Your progress')} style={styles.count}>
             <Text style={{ fontFamily: SERIF, fontSize: 44, lineHeight: 48, letterSpacing: -0.5 }}>
               {count.done}
@@ -195,6 +197,7 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
               {t('done')} ›
             </Text>
           </Press>
+          </TourSpot>
         )}
       </View>
 
@@ -202,7 +205,9 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
       {showMonth ? (
         <MonthGrid month={day} selected={day} onSelect={pickFromStrip} tasks={tasks} weekStartsOn={weekStartsOn} />
       ) : span === 'week' ? null : (
-        <WeekStrip selected={day} onSelect={pickFromStrip} onSwipe={swipeWeek} tasks={tasks} weekStartsOn={weekStartsOn} />
+        <TourSpot id="today.week">
+          <WeekStrip selected={day} onSelect={pickFromStrip} onSwipe={swipeWeek} tasks={tasks} weekStartsOn={weekStartsOn} />
+        </TourSpot>
       )}
 
       {isToday && (!timerIdle ? <FocusNowCard compact /> : nudges[0] ? <NudgeStrip nudge={nudges[0]} more={nudges.length - 1} onMore={() => showDialog({ title: t('Also waiting'), actions: nudges.slice(1).map((x) => ({ label: x.title, onPress: () => x.onPress?.() })) })} /> : null)}
@@ -219,11 +224,13 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
           title={isToday ? t('Your day') : t('Plan for {day}', { day: formatDay(day) })}
           right={
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
-              <Press onPress={() => router.push({ pathname: '/task', params: { date: day } })} hitSlop={10} accessibilityLabel={t('Add a plan')}>
-                <Text variant="small" color={c.accent} style={{ fontWeight: '600' }}>
-                  {t('+ Add')}
-                </Text>
-              </Press>
+              <TourSpot id="today.add">
+                <Press onPress={() => router.push({ pathname: '/task', params: { date: day } })} hitSlop={10} accessibilityLabel={t('Add a plan')}>
+                  <Text variant="small" color={c.accent} style={{ fontWeight: '600' }}>
+                    {t('+ Add')}
+                  </Text>
+                </Press>
+              </TourSpot>
             </View>
           }>
           <DayPlan day={day} items={items} />
