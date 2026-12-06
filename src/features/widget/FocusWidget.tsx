@@ -28,7 +28,7 @@ const FocusWidget = (props: FocusWidgetProps, env: WidgetEnvironment) => {
       <ZStack modifiers={[widgetURL(tapUrl)]}>
         <AccessoryWidgetBackground />
         {timer ? (
-          <Text timerInterval={timer} countsDown modifiers={[font({ size: 13, weight: 'semibold' }), monospacedDigit(), frame({ width: 50 })]} />
+          <Text timerInterval={timer} countsDown={!props.countsUp} modifiers={[font({ size: 13, weight: 'semibold' }), monospacedDigit(), frame({ width: 50 })]} />
         ) : (
           <Text modifiers={[font({ size: 13, weight: 'semibold' })]}>{String(props.defaultMinutes)}</Text>
         )}
@@ -40,7 +40,7 @@ const FocusWidget = (props: FocusWidgetProps, env: WidgetEnvironment) => {
       <VStack alignment="leading" spacing={1} modifiers={[widgetURL(tapUrl)]}>
         <Text modifiers={[font({ size: 14, weight: 'semibold' }), lineLimit(1)]}>{props.label || props.title}</Text>
         {timer ? (
-          <Text timerInterval={timer} countsDown modifiers={[font({ size: 20, weight: 'bold' }), monospacedDigit()]} />
+          <Text timerInterval={timer} countsDown={!props.countsUp} modifiers={[font({ size: 20, weight: 'bold' }), monospacedDigit()]} />
         ) : (
           <Text modifiers={[font({ size: 13 }), lineLimit(1)]}>{props.pausedLabel || props.tapToStart}</Text>
         )}
@@ -54,7 +54,7 @@ const FocusWidget = (props: FocusWidgetProps, env: WidgetEnvironment) => {
       <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(muted), lineLimit(1)]}>{props.title}</Text>
       {props.label ? <Text modifiers={[font({ size: 14, weight: 'semibold' }), foregroundStyle(text), lineLimit(1)]}>{props.label}</Text> : null}
       {timer ? (
-        <Text timerInterval={timer} countsDown modifiers={[font({ size: small ? 32 : 36, weight: 'bold', design: 'rounded' }), monospacedDigit(), foregroundStyle(accent)]} />
+        <Text timerInterval={timer} countsDown={!props.countsUp} modifiers={[font({ size: small ? 32 : 36, weight: 'bold', design: 'rounded' }), monospacedDigit(), foregroundStyle(accent)]} />
       ) : props.pausedLabel ? (
         <Text modifiers={[font({ size: 16, weight: 'semibold' }), foregroundStyle(text), lineLimit(1)]}>{props.pausedLabel}</Text>
       ) : small ? (

@@ -1,8 +1,9 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, type AppState, type ReminderItem } from '@/store/types';
+import { toKey } from '@/lib/dates';
+import { DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, type AppState, type ReminderItem, type Task } from '@/store/types';
 
-import { planNotifications } from '../plan';
+import { CHASE_STEPS, planNotifications, WAKE_STEPS } from '../plan';
 
 const state = (over: Partial<AppState> = {}): AppState => ({
   hydrated: true,
@@ -57,5 +58,54 @@ describe('planNotifications', () => {
       }),
     );
     expect(plan.some((n) => n.id.includes('done') || n.id.includes('gone'))).toBe(false);
+  });
+
+  describe('Relentless follow-ups', () => {
+    // 10:00 local today, so a 10:30 task is in the future and a 06:00 task is early morning.
+    const at = (h: number, m = 0) => {
+      const d = new Date();
+      d.setHours(h, m, 0, 0);
+      return d;
+    };
+    const task = (over: Partial<Task> = {}): Task => ({
+      id: 'gym',
+      createdAt: 0,
+      updatedAt: 0,
+      title: 'Gym',
+      date: toKey(new Date()),
+      time: '10:30',
+      reminder: 0,
+      repeat: 'none',
+      completedDates: [],
+      ...over,
+    });
+    const savage = (tasks: Task[]) => state({ tasks, settings: { ...DEFAULT_SETTINGS, onboarded: true, tone: 'savage' } });
+    const chases = (plan: ReturnType<typeof planNotifications>, id = 'gym') => plan.filter((n) => n.id.startsWith(`task-${id}-`) && n.id.includes('-chase-'));
+
+    it('keeps pinging an ignored task, marked urgent with Done/Snooze target', () => {
+      const plan = planNotifications(savage([task()]), at(10));
+      const first = plan.find((n) => n.id === `task-gym-${toKey(new Date())}`);
+      expect(first?.urgent).toBe(true);
+      expect(first?.target).toEqual({ kind: 'task', id: 'gym', day: toKey(new Date()) });
+      expect(chases(plan).map((n) => n.date.getTime())).toEqual(CHASE_STEPS.map((m) => at(10, 30).getTime() + m * 60_000));
+    });
+
+    it('still chases after the first ping has passed', () => {
+      const plan = planNotifications(savage([task()]), at(10, 42));
+      expect(chases(plan).length).toBe(CHASE_STEPS.filter((m) => m > 12).length);
+    });
+
+    it('uses wake-up mode for early tasks', () => {
+      const plan = planNotifications(savage([task({ time: '06:00' })]), at(5, 50));
+      expect(chases(plan).length).toBe(WAKE_STEPS.length);
+    });
+
+    it('stops once done, and never chases in calmer tones', () => {
+      const day = toKey(new Date());
+      expect(chases(planNotifications(savage([task({ completedDates: [day] })]), at(10)))).toHaveLength(0);
+      const calm = planNotifications(state({ tasks: [task()] }), at(10));
+      expect(chases(calm)).toHaveLength(0);
+      expect(calm.some((n) => n.urgent)).toBe(false);
+    });
   });
 });
