@@ -8,8 +8,9 @@ import CountdownWidget from './CountdownWidget';
 import FocusWidget from './FocusWidget';
 import HabitsWidget from './HabitsWidget';
 import RemindersWidget from './RemindersWidget';
+import StreakWidget from './StreakWidget';
 import TodayWidget from './TodayWidget';
-import { collectActions, countdownTimeline, focusTimeline, habitsTimeline, remindersTimeline, widgetTimeline } from './plan';
+import { collectActions, countdownTimeline, focusTimeline, habitsTimeline, remindersTimeline, streakTimeline, widgetTimeline } from './plan';
 
 type Entry = { date: Date; props: object };
 type AnyWidget = { updateTimeline(entries: Entry[]): void; getTimeline(): Promise<{ props?: object | null }[]> };
@@ -54,6 +55,7 @@ export function syncWidget(getState: () => AppState): Promise<void> {
     push('HabitsWidget', HabitsWidget as unknown as AnyWidget, habitsTimeline(state, today), hadTaps);
     push('RemindersWidget', RemindersWidget as unknown as AnyWidget, remindersTimeline(state, today), hadTaps);
     push('CountdownWidget', CountdownWidget as unknown as AnyWidget, countdownTimeline(state, today), false);
+    push('StreakWidget', StreakWidget as unknown as AnyWidget, streakTimeline(state, today), false);
     push('FocusWidget', FocusWidget as unknown as AnyWidget, focusTimeline(state), false);
   };
   const next = chain.then(run, run);
