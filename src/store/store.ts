@@ -11,7 +11,7 @@ import { DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, type App
  * write through the action modules in `src/store/actions/*`.
  */
 
-const SCHEMA_VERSION = 6;
+const SCHEMA_VERSION = 7;
 type Slice = Exclude<keyof AppState, 'hydrated'>;
 const SLICES: Slice[] = ['tasks', 'habits', 'countdowns', 'settings', 'stats', 'timer', 'sessions', 'goals', 'lists', 'reminders', 'notes'];
 
@@ -178,6 +178,8 @@ async function load() {
   state = next;
   // v6 added `order` to habits and goals: save it (blocked slices are still never written).
   if (savedVersion < 6) (['habits', 'goals'] as const).forEach((sl) => !blocked.has(sl) && dirty.add(sl));
+  // v7 gave countdowns an explicit repeat and alert: save that too.
+  if (savedVersion < 7 && !blocked.has('countdowns')) dirty.add('countdowns');
   // Never lower the version: an older build (e.g. a rolled-back update) mustn't
   // mark newer data as old.
   if ((savedVersion < SCHEMA_VERSION || v.status === 'missing') && !blocked.size) await storage.write('schemaVersion', SCHEMA_VERSION, { quiet: true });
@@ -323,7 +325,7 @@ function fromSaved(version: number, saved: Partial<Record<Slice, unknown>>): App
       history: strings(r.history),
       ...(r.counts !== undefined ? { counts: isRec(r.counts) ? r.counts : {} } : {}),
     })),
-    countdowns: records(saved.countdowns, (r) => ({ ...r, title: text(r.title), date: text(r.date), category: text(r.category), icon: text(r.icon), color: text(r.color) })),
+    countdowns: records(saved.countdowns, (r) => safeCountdown({ ...r, title: text(r.title), date: text(r.date), category: text(r.category), icon: text(r.icon), color: text(r.color) })),
     settings: safeSettings({ ...DEFAULT_SETTINGS, ...obj<AppState['settings']>(saved.settings) }),
     stats: { ...DEFAULT_STATS, ...obj<AppState['stats']>(saved.stats) },
     timer: { ...DEFAULT_TIMER, ...obj<AppState['timer']>(saved.timer) },
@@ -388,11 +390,30 @@ export async function restoreAll(json: string) {
  * Data shape changes, oldest first. v2–v5 only added slices with defaults.
  * v6: habits and goals get an `order` (for long-press reordering), taken from
  * the order they were already shown in. Nothing else changes.
+ * v7: countdowns can have a subtitle, time, end date, repeat and alert (all
+ * optional). Existing ones are set to "doesn't repeat" and "no alert", so
+ * nothing about them changes and they don't start sending notifications.
  */
 function migrate(from: number, s: AppState): AppState {
   let next = s;
   if (from < 6) next = { ...next, habits: withOrder(next.habits), goals: withOrder(next.goals) };
+  if (from < 7) next = { ...next, countdowns: next.countdowns.map((c) => ({ ...c, repeat: c.repeat ?? 'none', alert: c.alert ?? null })) };
   return next;
+}
+
+const REPEATS = ['none', 'weekly', 'monthly', 'yearly'] as const;
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_RE = /^\d{2}:\d{2}$/;
+
+/** Drops any new countdown field that isn't valid, keeping the countdown itself. */
+export function safeCountdown<T extends Record<string, unknown> & { date: string }>(r: T): T {
+  const out: Record<string, unknown> = { ...r };
+  if (out.subtitle !== undefined && typeof out.subtitle !== 'string') delete out.subtitle;
+  if (out.time != null && !(typeof out.time === 'string' && TIME_RE.test(out.time))) delete out.time;
+  if (out.endDate != null && !(typeof out.endDate === 'string' && DAY_RE.test(out.endDate) && out.endDate > r.date)) delete out.endDate;
+  if (out.repeat !== undefined && !REPEATS.includes(out.repeat as never)) out.repeat = 'none';
+  if (out.alert != null && !(typeof out.alert === 'number' && Number.isFinite(out.alert) && out.alert >= 0)) out.alert = null;
+  return out as T;
 }
 
 /** Give records without an `order` one after the others, keeping their current order. */

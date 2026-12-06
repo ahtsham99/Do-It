@@ -134,7 +134,7 @@ describe('never losing saved progress', () => {
     const pre = list.find((s) => s.reason === 'before-update');
     expect(pre).toMatchObject({ habits: 1 });
     expect(JSON.parse((await snaps.readSnapshot(pre!.key))!).schemaVersion).toBe(2);
-    expect(saved(env.mem, 'schemaVersion')).toBe(6);
+    expect(saved(env.mem, 'schemaVersion')).toBe(7);
   });
 
   it('never marks newer data as older (e.g. after an update is rolled back)', async () => {
@@ -236,6 +236,37 @@ describe('v6: order for habits and goals', () => {
     const s = store.getState();
     expect(s.habits.map((h) => [h.id, h.order, h.history])).toEqual([['h1', 0, ['2026-12-01']], ['h2', 1, []]]);
     expect(s.goals[0]).toMatchObject({ id: 'g1', order: 0, steps: [{ id: 's', doneAt: 5 }] });
-    expect(saved(env.mem, 'schemaVersion')).toBe(6);
+    expect(saved(env.mem, 'schemaVersion')).toBe(7);
+  });
+});
+
+describe('v7: countdown subtitle, time, end date, repeat and alert', () => {
+  it('upgrading keeps every countdown as it was, with no repeat and no alert, and saves that', async () => {
+    const env = makeDriver();
+    env.mem.set('doit:schemaVersion', '6');
+    const cd = { id: 'c1', title: 'Exam', date: '2026-03-30', category: 'Exams', icon: '🎓', color: '#2F4F40', createdAt: 1, updatedAt: 1 };
+    env.mem.set('doit:countdowns', JSON.stringify([cd]));
+    const { store } = launch(env.driver);
+    await store.hydrate();
+    expect(store.getState().countdowns).toEqual([{ ...cd, repeat: 'none', alert: null }]);
+    await store.flush();
+    expect(saved(env.mem, 'countdowns')).toEqual([{ ...cd, repeat: 'none', alert: null }]);
+    expect(saved(env.mem, 'schemaVersion')).toBe(7);
+  });
+
+  it('drops broken new fields but keeps the countdown', async () => {
+    const env = makeDriver();
+    env.mem.set('doit:schemaVersion', '7');
+    env.mem.set(
+      'doit:countdowns',
+      JSON.stringify([{ id: 'c1', title: 'Trip', date: '2026-12-20', subtitle: 5, time: 'noon', endDate: '2026-12-10', repeat: 'daily', alert: -3 }]),
+    );
+    const { store } = launch(env.driver);
+    await store.hydrate();
+    const c = store.getState().countdowns[0];
+    expect(c).toMatchObject({ id: 'c1', title: 'Trip', date: '2026-12-20', repeat: 'none', alert: null });
+    expect(c.subtitle).toBeUndefined();
+    expect(c.time).toBeUndefined();
+    expect(c.endDate).toBeUndefined();
   });
 });

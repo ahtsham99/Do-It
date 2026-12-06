@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { Empty, Fab, Field, Icon, IconButton, Press, Screen, Section, Segmented, Text, showDialog } from '@/components/ui';
 import { useTabBarBottom } from '@/hooks/useTopInset';
 import { CountdownCard } from '@/features/countdowns/CountdownCard';
-import { groupCountdowns } from '@/features/countdowns/logic';
+import { groupCountdowns, isUpcoming } from '@/features/countdowns/logic';
 import { todayKey } from '@/lib/dates';
 import { useCountdowns } from '@/store/hooks';
 import { TAB_BAR_SPACE, cardShadow, radius, space, useTheme } from '@/theme';
@@ -23,14 +23,14 @@ export default function CountdownsScreen() {
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
 
-  const futureCount = items.filter((x) => x.date >= today).length;
+  const futureCount = items.filter((x) => isUpcoming(x, today)).length;
   const categories = useMemo(() => [...new Set(items.map((x) => x.category))].sort(), [items]);
 
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
     const visible = items.filter(
       (x) =>
-        (when === 'future' ? x.date >= today : x.date < today) &&
+        (when === 'future') === isUpcoming(x, today) &&
         (!category || x.category === category) &&
         (!q || x.title.toLowerCase().includes(q)),
     );

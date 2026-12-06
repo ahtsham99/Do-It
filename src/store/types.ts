@@ -97,9 +97,22 @@ export interface Goal extends SyncMeta {
   order?: number;
 }
 
+export type CountdownRepeat = 'none' | 'weekly' | 'monthly' | 'yearly';
+
 export interface Countdown extends SyncMeta {
   title: string;
+  /** Optional second line, e.g. "Flight BA123" or "Mum's 60th". */
+  subtitle?: string;
+  /** Start day. For a repeating countdown, the first occurrence. */
   date: DayKey;
+  /** Optional start time (HH:mm). */
+  time?: TimeKey | null;
+  /** Optional last day, for things that span days (a holiday, a festival). */
+  endDate?: DayKey | null;
+  /** Comes round again after it passes (birthdays, anniversaries). Missing = 'none'. */
+  repeat?: CountdownRepeat;
+  /** Alert this many days before (0 = on the day). null/missing = no alert. */
+  alert?: number | null;
   category: string;
   icon: string;
   color: string;
@@ -145,6 +158,12 @@ export interface TimerState {
   round?: number;
   /** Length of each focus round, in minutes. */
   roundMinutes?: number;
+  /**
+   * Stopwatch: counts up instead of down. `durationSec` is only a safety cap
+   * (the session finishes on its own there); time shown is the time elapsed.
+   * Optional and absent on older saved timers, which count down as before.
+   */
+  countUp?: boolean;
 }
 
 /** A finished (or abandoned) focus session, kept for history and stats. */

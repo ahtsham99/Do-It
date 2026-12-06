@@ -50,6 +50,9 @@
             ]
           }
         ]
+      },
+      "entitlements": {
+        "com.apple.developer.usernotifications.time-sensitive": true
       }
     },
     "android": {
@@ -89,7 +92,10 @@
       [
         "expo-notifications",
         {
-          "color": "#E8613C"
+          "color": "#E8613C",
+          "sounds": [
+            "./assets/sounds/doit_alarm.wav"
+          ]
         }
       ],
       "@react-native-community/datetimepicker",
@@ -156,6 +162,20 @@
               "name": "CountdownWidget",
               "displayName": "Countdown",
               "description": "Days left to what's coming up.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryCircular",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ]
+              }
+            },
+            {
+              "name": "StreakWidget",
+              "displayName": "Streak",
+              "description": "Your streak and this week.",
               "ios": {
                 "supportedFamilies": [
                   "systemSmall",
