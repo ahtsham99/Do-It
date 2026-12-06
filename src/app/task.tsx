@@ -5,7 +5,8 @@ import { Platform, ScrollView, View } from 'react-native';
 import { ColorPicker, DateTimeField, PremiumColorDots } from '@/components/pickers';
 import { Button, Card, Chip, Field, Icon, Label, Press, SheetHeader, Text, Toggle, showDialog, SheetScreen } from '@/components/ui';
 import { REMINDER_OPTIONS, REPEAT_LABELS } from '@/features/tasks/logic';
-import { addDays, addMinutesToTime, formatDay, formatDuration, formatTime, todayKey, type DayKey } from '@/lib/dates';
+import { addDays, addMinutesToTime, formatDay, formatDuration, formatTime, minutesBetween, todayKey, type DayKey } from '@/lib/dates';
+import { formatTimeRange } from '@/lib/timeRange';
 import { addTask, deleteTask, skipOccurrence, updateTask } from '@/store/actions/tasks';
 import { useSettings } from '@/store/hooks';
 import { useStore } from '@/store/store';
@@ -25,17 +26,27 @@ export default function TaskEditor() {
   const [notes, setNotes] = useState(existing?.notes ?? '');
   const [date, setDate] = useState<DayKey>(existing?.date ?? params.date ?? todayKey());
   const [time, setTime] = useState<string | null>(existing?.time ?? params.time ?? null);
-  const [duration, setDuration] = useState<number | null>(existing?.duration ?? (params.duration ? Number(params.duration) : null));
+  // The plan's length is stored as minutes; here it's picked as a free end time (e.g. 09:00 to 10:55).
+  const startDuration = existing?.duration ?? (params.duration ? Number(params.duration) : null);
+  const [end, setEnd] = useState<string | null>(time && startDuration ? addMinutesToTime(time, startDuration) : null);
   const [reminder, setReminder] = useState<number | null>(existing?.reminder ?? (params.time ? 0 : null));
   const [repeat, setRepeat] = useState<Repeat>(existing?.repeat ?? 'none');
   const [color, setColor] = useState<string | null>(existing?.color ?? null);
 
-  const canSave = title.trim().length > 0;
+  const duration = time && end ? minutesBetween(time, end) : null;
+  const endInvalid = duration != null && duration <= 0;
+  const canSave = title.trim().length > 0 && !endInvalid;
+
+  // Moving the start keeps the plan's length, like a calendar.
+  const changeStart = (next: string) => {
+    if (time && end && duration && duration > 0) setEnd(addMinutesToTime(next, duration));
+    setTime(next);
+  };
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   const save = () => {
     if (!canSave) return;
-    const data = { title: title.trim(), notes: notes.trim() || undefined, date, time, duration: time ? duration : null, reminder, repeat, color };
+    const data = { title: title.trim(), notes: notes.trim() || undefined, date, time, duration: duration && duration > 0 ? duration : null, reminder, repeat, color };
     if (existing) updateTask(existing.id, data);
     else addTask(data);
     close();
@@ -93,13 +104,14 @@ export default function TaskEditor() {
             <Row label={t('Date')}>
               <DateTimeField mode="date" value={date} onChange={setDate} />
             </Row>
-            <Row label={t('Time')}>
+            <Row label={time && end ? t('Starts') : t('Time')}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-                {time && <DateTimeField mode="time" value={time} onChange={setTime} use24h={use24h} />}
+                {time && <DateTimeField mode="time" value={time} onChange={changeStart} use24h={use24h} />}
                 <Toggle
                   value={time != null}
                   onValueChange={(v) => {
                     setTime(v ? '09:00' : null);
+                    if (!v) setEnd(null);
                     // Forgetful by default: a timed reminder pings you at that time.
                     if (v && reminder == null && !existing) setReminder(0);
                   }}
@@ -107,16 +119,19 @@ export default function TaskEditor() {
               </View>
             </Row>
             {time && (
-              <View style={{ gap: space.sm }}>
-                <Text variant="small" tone="muted">
-                  How long?{duration ? t(' · until {time}', { time: formatTime(addMinutesToTime(time, duration), use24h) }) : ''}
-                </Text>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-                  {[null, 15, 30, 45, 60, 90, 120, 180].map((m) => (
-                    <Chip key={String(m)} label={m ? formatDuration(m) : t('No end')} selected={duration === m} onPress={() => setDuration(m)} />
-                  ))}
+              <Row label={t('Ends')}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+                  {end && <DateTimeField mode="time" value={end} onChange={setEnd} use24h={use24h} />}
+                  <Toggle value={end != null} onValueChange={(v) => setEnd(v ? addMinutesToTime(time, 60) : null)} />
                 </View>
-              </View>
+              </Row>
+            )}
+            {time && end && (
+              <Text variant="small" tone={endInvalid ? 'danger' : 'muted'} style={{ marginTop: -space.sm }}>
+                {endInvalid
+                  ? t('Pick an end time after {time}.', { time: formatTime(time, use24h) })
+                  : `${formatTimeRange(time, duration, use24h)} · ${formatDuration(duration!)}`}
+              </Text>
             )}
           </Card>
         </View>

@@ -5,6 +5,7 @@ import { t, tn } from '@/lib/i18n';
 import { isDone, occurrencesOn, occursOn } from '@/features/tasks/logic';
 import { addDays, combine, diffDays, formatTime, fromKey, todayKey, type DayKey } from '@/lib/dates';
 import { currentStreak } from '@/store/actions/stats';
+import { formatTimeRange } from '@/lib/timeRange';
 import type { AppState } from '@/store/types';
 
 export interface PlannedNotification {
@@ -213,7 +214,7 @@ export function planNotifications(state: AppState, now = new Date()): PlannedNot
             ? stake(pick('remindNow', settings.tone, `${task.id}:${day}`))
             : settings.tone === 'savage'
               ? `${t('At {time}.', { time: formatTime(task.time, settings.use24h) })} ${pick('remindSoon', settings.tone, task.id)}`
-              : t('Coming up at {time}.', { time: formatTime(task.time, settings.use24h) })
+              : t('Coming up at {time}.', { time: formatTimeRange(task.time, task.duration, settings.use24h) })
           : pick('remindToday', settings.tone, task.id),
         url,
         target,
