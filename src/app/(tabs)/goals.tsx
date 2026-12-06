@@ -2,23 +2,25 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
-import { Chip, Empty, IconButton, Press, ReorderList, Screen, Section, Text, showDialog, showToast } from '@/components/ui';
+import { Chip, Empty, Fab, IconButton, Press, ReorderList, Screen, Section, Text, showDialog, showToast } from '@/components/ui';
 import { CountdownCard } from '@/features/countdowns/CountdownCard';
 import { isUpcoming, sortCountdowns } from '@/features/countdowns/logic';
 import { ALL_FOLDERS, FolderMenu, FolderNamePrompt, folderName } from '@/features/goals/FolderMenu';
 import { GoalCard } from '@/features/goals/GoalCard';
+import { useTabBarBottom } from '@/hooks/useTopInset';
 import { GOAL_TEMPLATES } from '@/features/goals/logic';
 import { recall, remember } from '@/lib/uiMemory';
 import { addGoalFolder, deleteGoalFolder, folderIdOf, renameGoalFolder, restoreGoalFolder } from '@/store/actions/goalFolders';
 import { reorderGoals } from '@/store/actions/goals';
 import { useCountdowns, useGoalFolders, useGoals } from '@/store/hooks';
 import { MAIN_GOAL_FOLDER, type Goal } from '@/store/types';
-import { space, useTheme } from '@/theme';
+import { FAB_CLEARANCE, TAB_BAR_SPACE, space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 
 /** Goals, kept in folders (e.g. "2027", "Gym"), and the days you're counting down to. */
 export default function GoalsScreen() {
   const { c } = useTheme();
+  const tabBottom = useTabBarBottom();
   const goals = useGoals();
   const folders = useGoalFolders();
   const countdowns = useCountdowns();
@@ -180,12 +182,8 @@ export default function GoalsScreen() {
         title={current === ALL_FOLDERS ? t('Goals') : folderName(folder)}
         onTitlePress={() => setMenu(true)}
         subtitle={subtitle}
-        right={
-          <>
-            {folder && <IconButton icon="ellipsis-horizontal" label={t('Folder options')} size={20} onPress={folderOptions} />}
-            <IconButton icon="add" label={t('Add goal')} onPress={addHere} />
-          </>
-        }>
+        contentStyle={{ paddingBottom: TAB_BAR_SPACE + tabBottom + FAB_CLEARANCE }}
+        right={folder ? <IconButton icon="ellipsis-horizontal" label={t('Folder options')} size={20} onPress={folderOptions} /> : undefined}>
         {body}
         {active.length > 1 && (
           <Text variant="small" tone="faint" style={{ textAlign: 'center' }}>
@@ -224,6 +222,7 @@ export default function GoalsScreen() {
           )}
         </Section>
       </Screen>
+      <Fab side="left" label={t('Add goal')} onPress={addHere} />
     </>
   );
 }
