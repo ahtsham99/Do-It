@@ -3,7 +3,9 @@ import type { Dictionary } from '../index';
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
   " · ended early": " · 早めに終了",
-  " · until {time}": " · {time}まで",
+  "Ends": "終了",
+  "Pick an end time after {time}.": "{time}より後の終了時刻を選んでください。",
+  "Starts": "開始",
   " · {total} total": " · 合計 {total}",
   "+ Add": "+ 追加",
   "+5 min": "+5分",

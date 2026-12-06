@@ -3,7 +3,9 @@ import type { Dictionary } from '../index';
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
   " · ended early": " · vorzeitig beendet",
-  " · until {time}": " · bis {time}",
+  "Ends": "Endet",
+  "Pick an end time after {time}.": "Wähle eine Endzeit nach {time}.",
+  "Starts": "Beginnt",
   " · {total} total": " · {total} insgesamt",
   "+ Add": "+ Hinzufügen",
   "+5 min": "+5 Min.",

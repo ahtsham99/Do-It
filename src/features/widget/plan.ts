@@ -2,6 +2,7 @@ import { daysUntil } from '@/features/countdowns/logic';
 import { isDueToday } from '@/features/habits/logic';
 import { occurrencesOn } from '@/features/tasks/logic';
 import { addDays, combine, formatDay, formatTime, type DayKey } from '@/lib/dates';
+import { formatTimeRange } from '@/lib/timeRange';
 import { t, tn } from '@/lib/i18n';
 import { countFor } from '@/store/actions/habits';
 import { currentStreak } from '@/store/actions/stats';
@@ -144,7 +145,7 @@ export function widgetPropsFor(state: AppState, day: DayKey, isToday: boolean): 
     k: 'task',
     day,
     title: o.task.title,
-    sub: o.task.time ? formatTime(o.task.time, settings.use24h) : '',
+    sub: o.task.time ? formatTimeRange(o.task.time, o.task.duration, settings.use24h) : '',
     icon: '',
     done: o.done,
     count: o.done ? 1 : 0,
