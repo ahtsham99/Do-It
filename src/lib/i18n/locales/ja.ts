@@ -1105,6 +1105,20 @@ const d: Dictionary = {
   "Tap to start {n} min": "タップして{n}分スタート",
   "{n} left": "残り{n}",
   "{n} min": "{n}分",
+  "Add a goal": "目標を追加",
+  "Add a goal here": "ここに目標を追加",
+  "Add the goals that belong here.": "このフォルダの目標を追加しましょう。",
+  "Delete folder": "フォルダを削除",
+  "Every goal achieved. Time for a new one?": "すべての目標を達成。新しい目標を立てましょう？",
+  "Folder": "フォルダ",
+  "Folder deleted": "フォルダを削除しました",
+  "Folder options": "フォルダのオプション",
+  "New folder": "新しいフォルダ",
+  "Nothing in this folder yet": "このフォルダはまだ空です",
+  "Open ›": "開く ›",
+  "Rename folder": "フォルダ名を変更",
+  "Your goals in it aren’t deleted. They move to {main}.": "中の目標は削除されず、{main}に移動します。",
+  "e.g. 2027 or Gym": "例：2027、ジム",
 };
 
 export default d;

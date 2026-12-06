@@ -1,20 +1,43 @@
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
-import { Card, Empty, Fab, Icon, Press, Screen, Section, Text, showDialog, showToast } from '@/components/ui';
+import { Card, Empty, Fab, Icon, IconButton, Press, Screen, Section, Segmented, Text, showDialog, showToast } from '@/components/ui';
+import { NotesBody } from '@/features/notes/NotesBody';
 import { ReminderSheet } from '@/features/reminders/ReminderSheet';
 import { ReminderRow } from '@/features/reminders/ReminderRow';
 import { addList, clearDone, deleteList, restoreReminders } from '@/store/actions/reminders';
-import { useLists, useReminders } from '@/store/hooks';
+import { useLists, useNotes, useReminders } from '@/store/hooks';
 import { recall, remember } from '@/lib/uiMemory';
 import { INBOX_LIST, type ReminderItem } from '@/store/types';
 import { font, radius, space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 
+type View_ = 'reminders' | 'notes';
 
-/** Things to remember — not your schedule. Lists like Reminders and Groceries. */
+/**
+ * Things to remember — not your schedule. Lists like Reminders and Groceries,
+ * and, one tap over, Notes (recipes, ideas, packing lists).
+ */
 export default function RemindersScreen() {
   const { c, fonts } = useTheme();
+  const params = useLocalSearchParams<{ view?: string }>();
+  const [view, setViewState] = useState<View_>(() => (params.view === 'notes' ? 'notes' : recall<View_>('reminders.view', 'reminders')));
+  const [seen, setSeen] = useState(params.view);
+  if (params.view !== seen) {
+    setSeen(params.view);
+    if (params.view === 'notes' || params.view === 'reminders') setViewState(params.view);
+  }
+  const setView = (v: View_) => {
+    remember('reminders.view', v);
+    setViewState(v);
+    setSearching(false);
+    setQuery('');
+  };
+  const notes = useNotes();
+  const [searching, setSearching] = useState(false);
+  const [query, setQuery] = useState('');
+  const addNote = () => router.push('/note');
   const lists = useLists();
   const items = useReminders();
   const [listId, setListState] = useState(() => recall('reminders.list', INBOX_LIST));
@@ -76,9 +99,36 @@ export default function RemindersScreen() {
     <>
     <ReminderSheet visible={sheet.open} existing={sheet.item} defaultListId={addTo} onClose={() => setSheet({ open: false })} />
     <Screen
-      title={t('Reminders')}
-      subtitle={open.length ? t('{n} to remember', { n: open.length }) : t('Nothing to remember')}
->
+      title={view === 'notes' ? t('Notes') : t('Reminders')}
+      subtitle={view === 'notes' ? t('Lists, ideas and things to keep') : open.length ? t('{n} to remember', { n: open.length }) : t('Nothing to remember')}
+      contentStyle={view === 'notes' ? { paddingBottom: 200 } : undefined}
+      right={
+        view === 'notes' && notes.length > 0 ? (
+          <IconButton
+            icon={searching ? 'close' : 'search'}
+            label={t('Search')}
+            size={20}
+            onPress={() => {
+              setSearching(!searching);
+              setQuery('');
+            }}
+          />
+        ) : undefined
+      }>
+      <Segmented<View_>
+        tone="accent"
+        value={view}
+        onChange={setView}
+        options={[
+          { value: 'reminders', label: t('Reminders'), icon: 'alarm-outline', badge: items.filter((r) => !r.done).length || undefined },
+          { value: 'notes', label: t('Notes'), icon: 'document-text-outline', badge: notes.length || undefined },
+        ]}
+      />
+
+      {view === 'notes' ? (
+        <NotesBody notes={notes} searching={searching} query={query} setQuery={setQuery} onAdd={addNote} />
+      ) : (
+      <>
       {/* Lists */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, paddingRight: space.lg }} style={{ marginHorizontal: -2 }}>
         {lists.map((l) => {
@@ -176,9 +226,15 @@ export default function RemindersScreen() {
           )}
         </Section>
       )}
+      </>
+      )}
     </Screen>
     {/* Within thumb reach, just above the tab bar. */}
-    <Fab label={isShopping ? t('Add an item') : t('Add a reminder')} onPress={() => setSheet({ open: true })} />
+    {view === 'notes' ? (
+      <Fab label={t('New note')} onPress={addNote} />
+    ) : (
+      <Fab label={isShopping ? t('Add an item') : t('Add a reminder')} onPress={() => setSheet({ open: true })} />
+    )}
     </>
   );
 }

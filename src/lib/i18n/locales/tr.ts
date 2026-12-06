@@ -1105,6 +1105,20 @@ const d: Dictionary = {
   "Tap to start {n} min": "{n} dk başlatmak için dokun",
   "{n} left": "{n} kaldı",
   "{n} min": "{n} dk",
+  "Add a goal": "Hedef ekle",
+  "Add a goal here": "Buraya hedef ekle",
+  "Add the goals that belong here.": "Buraya ait hedefleri ekle.",
+  "Delete folder": "Klasörü sil",
+  "Every goal achieved. Time for a new one?": "Tüm hedefler tamamlandı. Yenisi için zaman mı?",
+  "Folder": "Klasör",
+  "Folder deleted": "Klasör silindi",
+  "Folder options": "Klasör seçenekleri",
+  "New folder": "Yeni klasör",
+  "Nothing in this folder yet": "Bu klasörde henüz bir şey yok",
+  "Open ›": "Aç ›",
+  "Rename folder": "Klasörü yeniden adlandır",
+  "Your goals in it aren’t deleted. They move to {main}.": "İçindeki hedeflerin silinmez. {main} klasörüne taşınır.",
+  "e.g. 2027 or Gym": "örn. 2027 veya Spor",
 };
 
 export default d;

@@ -1105,6 +1105,20 @@ const d: Dictionary = {
   "Tap to start {n} min": "Ketik untuk mula {n} min",
   "{n} left": "{n} lagi",
   "{n} min": "{n} min",
+  "Add a goal": "Tambah matlamat",
+  "Add a goal here": "Tambah matlamat di sini",
+  "Add the goals that belong here.": "Tambah matlamat yang sesuai di sini.",
+  "Delete folder": "Padam folder",
+  "Every goal achieved. Time for a new one?": "Semua matlamat tercapai. Masa untuk yang baharu?",
+  "Folder": "Folder",
+  "Folder deleted": "Folder dipadam",
+  "Folder options": "Pilihan folder",
+  "New folder": "Folder baharu",
+  "Nothing in this folder yet": "Belum ada apa-apa dalam folder ini",
+  "Open ›": "Buka ›",
+  "Rename folder": "Namakan semula folder",
+  "Your goals in it aren’t deleted. They move to {main}.": "Matlamat anda di dalamnya tidak dipadam. Ia dipindah ke {main}.",
+  "e.g. 2027 or Gym": "cth. 2027 atau Gim",
 };
 
 export default d;

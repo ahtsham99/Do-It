@@ -1105,6 +1105,20 @@ const d: Dictionary = {
   "Tap to start {n} min": "Tocca per iniziare {n} min",
   "{n} left": "ne mancano {n}",
   "{n} min": "{n} min",
+  "Add a goal": "Aggiungi un obiettivo",
+  "Add a goal here": "Aggiungi un obiettivo qui",
+  "Add the goals that belong here.": "Aggiungi gli obiettivi che vanno qui.",
+  "Delete folder": "Elimina cartella",
+  "Every goal achieved. Time for a new one?": "Tutti gli obiettivi raggiunti. Ora di uno nuovo?",
+  "Folder": "Cartella",
+  "Folder deleted": "Cartella eliminata",
+  "Folder options": "Opzioni cartella",
+  "New folder": "Nuova cartella",
+  "Nothing in this folder yet": "Ancora niente in questa cartella",
+  "Open ›": "Apri ›",
+  "Rename folder": "Rinomina cartella",
+  "Your goals in it aren’t deleted. They move to {main}.": "I tuoi obiettivi non vengono eliminati. Passano in {main}.",
+  "e.g. 2027 or Gym": "es. 2027 o Palestra",
 };
 
 export default d;

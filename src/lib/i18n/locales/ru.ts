@@ -1105,6 +1105,20 @@ const d: Dictionary = {
   "Tap to start {n} min": "Нажмите, чтобы начать {n} мин",
   "{n} left": "осталось {n}",
   "{n} min": "{n} мин",
+  "Add a goal": "Добавить цель",
+  "Add a goal here": "Добавить цель сюда",
+  "Add the goals that belong here.": "Добавьте цели, которые относятся сюда.",
+  "Delete folder": "Удалить папку",
+  "Every goal achieved. Time for a new one?": "Все цели достигнуты. Время для новой?",
+  "Folder": "Папка",
+  "Folder deleted": "Папка удалена",
+  "Folder options": "Параметры папки",
+  "New folder": "Новая папка",
+  "Nothing in this folder yet": "В этой папке пока пусто",
+  "Open ›": "Открыть ›",
+  "Rename folder": "Переименовать папку",
+  "Your goals in it aren’t deleted. They move to {main}.": "Цели в ней не удалятся. Они переместятся в {main}.",
+  "e.g. 2027 or Gym": "напр. 2027 или Спорт",
 };
 
 export default d;

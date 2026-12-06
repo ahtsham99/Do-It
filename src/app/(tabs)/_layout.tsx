@@ -19,7 +19,7 @@ export default function TabLayout() {
       ))}
       {/* Not in the tab bar; opened from your avatar on Today. */}
       <Tabs.Screen name="settings" options={{ title: t('Settings') }} />
-      {/* All countdowns; opened from Goals. */}
+      {/* All countdowns; opened from Goals (the Goals tab stays lit). */}
       <Tabs.Screen name="countdowns" options={{ title: t('Countdowns') }} />
     </Tabs>
   );

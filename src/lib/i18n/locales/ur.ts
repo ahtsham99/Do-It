@@ -1105,6 +1105,20 @@ const d: Dictionary = {
   "Tap to start {n} min": "{n} منٹ شروع کرنے کے لیے ٹیپ کریں",
   "{n} left": "{n} باقی",
   "{n} min": "{n} منٹ",
+  "Add a goal": "ہدف شامل کریں",
+  "Add a goal here": "یہاں ہدف شامل کریں",
+  "Add the goals that belong here.": "یہاں سے متعلق اہداف شامل کریں۔",
+  "Delete folder": "فولڈر حذف کریں",
+  "Every goal achieved. Time for a new one?": "سب اہداف حاصل ہو گئے۔ نئے کا وقت؟",
+  "Folder": "فولڈر",
+  "Folder deleted": "فولڈر حذف ہو گیا",
+  "Folder options": "فولڈر کے اختیارات",
+  "New folder": "نیا فولڈر",
+  "Nothing in this folder yet": "اس فولڈر میں ابھی کچھ نہیں",
+  "Open ›": "کھولیں ›",
+  "Rename folder": "فولڈر کا نام بدلیں",
+  "Your goals in it aren’t deleted. They move to {main}.": "اس میں آپ کے اہداف حذف نہیں ہوں گے۔ وہ {main} میں چلے جائیں گے۔",
+  "e.g. 2027 or Gym": "مثلاً 2027 یا جم",
 };
 
 export default d;

@@ -95,6 +95,15 @@ export interface Goal extends SyncMeta {
   completedAt?: number | null;
   /** Position in lists (smaller first). Set by long-press and drag. */
   order?: number;
+  /** The folder it's kept in (e.g. "2027", "Gym"). Missing = the main Goals folder. */
+  folderId?: string;
+}
+
+/** A folder of goals, e.g. "2027" or "Gym". */
+export interface GoalFolder extends SyncMeta {
+  name: string;
+  /** Position in the folder menu (smaller first). */
+  order?: number;
 }
 
 export type CountdownRepeat = 'none' | 'weekly' | 'monthly' | 'yearly';
@@ -248,6 +257,7 @@ export interface AppState {
   timer: TimerState;
   sessions: FocusSession[];
   goals: Goal[];
+  goalFolders: GoalFolder[];
   lists: ReminderList[];
   reminders: ReminderItem[];
   notes: Note[];
@@ -303,3 +313,7 @@ export const DEFAULT_LISTS: ReminderList[] = [
   { id: INBOX_LIST, name: 'Reminders', icon: '🔔', createdAt: 0, updatedAt: 0 },
   { id: 'list_groceries', name: 'Groceries', icon: '🛒', createdAt: 0, updatedAt: 0 },
 ];
+
+/** The main goals folder: always there, can be renamed but not deleted. Fixed id so it's the same on every device. */
+export const MAIN_GOAL_FOLDER = 'gf_main';
+export const DEFAULT_GOAL_FOLDERS: GoalFolder[] = [{ id: MAIN_GOAL_FOLDER, name: 'Goals', order: 0, createdAt: 0, updatedAt: 0 }];

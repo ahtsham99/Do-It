@@ -64,7 +64,7 @@ export default function CountdownsScreen() {
                 setQuery('');
               }}
             />
-            <IconButton icon="close" label={t('Close')} size={20} onPress={() => (router.canGoBack() ? router.back() : router.replace({ pathname: '/habits', params: { view: 'goals' } }))} />
+            <IconButton icon="close" label={t('Close')} size={20} onPress={() => (router.canGoBack() ? router.back() : router.replace('/goals'))} />
           </>
         }>
         {searching && <Field placeholder={t('Search countdowns…')} value={query} onChangeText={setQuery} autoFocus />}
