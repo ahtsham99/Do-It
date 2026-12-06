@@ -1180,6 +1180,9 @@ const d: Dictionary = {
   "Stuck?": "اٹک گئے؟",
   "Tick off a few habits each day and watch your streak grow.": "ہر روز چند عادتیں مکمل کریں اور اپنی اسٹریک بڑھتی دیکھیں۔",
   "Today · {done} of {total}": "آج · {total} میں سے {done}",
+  "You’re all set, {name}!": "سب تیار ہے، {name}!",
+  "You’re all set!": "سب تیار ہے!",
+  "Your day is ready. Let’s get it done.": "آپ کا دن تیار ہے۔ چلیں کر دکھائیں۔",
 };
 
 export default d;

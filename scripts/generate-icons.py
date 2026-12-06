@@ -9,8 +9,10 @@ WHITE = (255, 255, 255, 255)
 S = 2048  # supersample
 
 
-def mark(draw, cx, cy, r, bg=EMBER, fg=WHITE):
+def mark(draw, cx, cy, r, bg=EMBER, fg=WHITE, tick=True):
     draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=bg)
+    if not tick:
+        return
     w = int(r * 0.2)
     pts = [(cx - r * 0.45, cy + r * 0.02), (cx - r * 0.12, cy + r * 0.34), (cx + r * 0.5, cy - r * 0.32)]
     draw.line(pts, fill=fg, width=w, joint="curve")
@@ -18,14 +20,14 @@ def mark(draw, cx, cy, r, bg=EMBER, fg=WHITE):
         draw.ellipse([p[0] - w / 2, p[1] - w / 2, p[0] + w / 2, p[1] + w / 2], fill=fg)
 
 
-def icon(size, path, scale=0.30, bg=INK, transparent=False, rounded=False):
+def icon(size, path, scale=0.30, bg=INK, transparent=False, rounded=False, tick=True):
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0) if transparent else bg)
     d = ImageDraw.Draw(img)
     if rounded:
         img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
         d.rounded_rectangle([0, 0, S, S], radius=int(S * 0.22), fill=bg)
-    mark(d, S / 2, S / 2, S * scale)
+    mark(d, S / 2, S / 2, S * scale, tick=tick)
     img.resize((size, size), Image.LANCZOS).save(os.path.join(ROOT, path))
 
 
@@ -35,7 +37,8 @@ def solid(size, path, color):
 
 # Native (Expo)
 icon(1024, "assets/images/icon.png")
-icon(1024, "assets/images/splash-icon.png", scale=0.42, transparent=True)
+# Splash: the circle only. The opening animation (src/features/intro) draws the tick on it.
+icon(1024, "assets/images/splash-icon.png", scale=0.42, transparent=True, tick=False)
 icon(1024, "assets/images/android-icon-foreground.png", scale=0.22, transparent=True)
 solid(1024, "assets/images/android-icon-background.png", INK)
 img = Image.new("RGBA", (S, S), (0, 0, 0, 0))

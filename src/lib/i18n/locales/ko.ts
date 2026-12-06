@@ -1180,6 +1180,9 @@ const d: Dictionary = {
   "Stuck?": "막막한가요?",
   "Tick off a few habits each day and watch your streak grow.": "매일 몇 가지 습관을 체크하고 연속 기록이 자라는 걸 지켜보세요.",
   "Today · {done} of {total}": "오늘 · {total}개 중 {done}개",
+  "You’re all set, {name}!": "{name}님, 준비 완료!",
+  "You’re all set!": "준비 완료!",
+  "Your day is ready. Let’s get it done.": "오늘 하루가 준비됐어요. 이제 해 봐요.",
 };
 
 export default d;

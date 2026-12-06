@@ -1180,6 +1180,9 @@ const d: Dictionary = {
   "Stuck?": "Buntu?",
   "Tick off a few habits each day and watch your streak grow.": "Centang beberapa kebiasaan tiap hari dan lihat streak-mu tumbuh.",
   "Today · {done} of {total}": "Hari ini · {done} dari {total}",
+  "You’re all set, {name}!": "Semua siap, {name}!",
+  "You’re all set!": "Semua siap!",
+  "Your day is ready. Let’s get it done.": "Harimu sudah siap. Ayo selesaikan.",
 };
 
 export default d;

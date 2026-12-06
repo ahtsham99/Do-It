@@ -1180,6 +1180,9 @@ const d: Dictionary = {
   "Stuck?": "Festgefahren?",
   "Tick off a few habits each day and watch your streak grow.": "Hake jeden Tag ein paar Gewohnheiten ab und sieh deine Serie wachsen.",
   "Today · {done} of {total}": "Heute · {done} von {total}",
+  "You’re all set, {name}!": "Alles bereit, {name}!",
+  "You’re all set!": "Alles bereit!",
+  "Your day is ready. Let’s get it done.": "Dein Tag ist bereit. Pack’s an.",
 };
 
 export default d;
