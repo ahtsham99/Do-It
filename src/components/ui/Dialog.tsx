@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { ActionSheetIOS, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { radius, space, useTheme } from '@/theme';
@@ -23,8 +23,17 @@ let current: DialogState | null = null;
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
 
-/** Bottom action sheet that looks the same on iOS, Android and web. */
+/**
+ * Bottom action sheet. Android and web draw their own. iPhone uses the
+ * system action sheet instead: our sheet is a React Native <Modal>, which iOS
+ * presents from the app's root screen. While a screen shown as a sheet is open
+ * (Profile, a plan or countdown editor…), iOS refuses to present a second
+ * thing from the root, so our sheet never appeared and the app looked frozen
+ * (the profile picture bug). The system sheet always opens on top, and runs
+ * the chosen action once it has closed, so the photo library can open next.
+ */
 export function showDialog(d: DialogState) {
+  if (Platform.OS === 'ios') return showNativeSheet(d);
   current = d;
   emit();
 }
@@ -33,27 +42,26 @@ function close() {
   emit();
 }
 
-/**
- * iOS can't show a new screen (photo library, share sheet, file picker) while
- * this sheet is still fading out: the new one never appears and an invisible
- * layer blocks every tap, so the app looks frozen. On iOS the chosen action
- * runs once the sheet has fully closed.
- */
-let pending: (() => void) | null = null;
-let fallback: ReturnType<typeof setTimeout> | null = null;
-function runPending() {
-  if (fallback) clearTimeout(fallback);
-  fallback = null;
-  const fn = pending;
-  pending = null;
-  fn?.();
+function showNativeSheet(d: DialogState) {
+  const labels = d.actions.map((a) => t(a.label));
+  const destructive = d.actions.map((a, i) => (a.destructive ? i : -1)).filter((i) => i >= 0);
+  ActionSheetIOS.showActionSheetWithOptions(
+    {
+      title: t(d.title),
+      message: d.message ? t(d.message) : undefined,
+      options: [...labels, t('Cancel')],
+      cancelButtonIndex: labels.length,
+      destructiveButtonIndex: destructive.length ? destructive : undefined,
+    },
+    (i) => {
+      if (i >= 0 && i < d.actions.length) d.actions[i].onPress();
+    },
+  );
 }
+
 function choose(fn: () => void) {
   close();
-  if (Platform.OS !== 'ios') return fn();
-  pending = fn;
-  // In case onDismiss never arrives, don't lose the tap.
-  fallback = setTimeout(runPending, 800);
+  fn();
 }
 
 export function DialogHost() {
@@ -65,7 +73,7 @@ export function DialogHost() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <Modal visible={!!d} transparent animationType="fade" onRequestClose={close} onDismiss={runPending}>
+    <Modal visible={!!d} transparent animationType="fade" onRequestClose={close}>
       <Pressable style={[styles.backdrop, { backgroundColor: c.overlay }]} onPress={close}>
         <Pressable style={[styles.sheet, { backgroundColor: c.surface, paddingBottom: space.lg + insets.bottom }]}>
           {d && (

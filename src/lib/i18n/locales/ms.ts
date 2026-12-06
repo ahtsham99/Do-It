@@ -1119,6 +1119,16 @@ const d: Dictionary = {
   "Rename folder": "Namakan semula folder",
   "Your goals in it aren’t deleted. They move to {main}.": "Matlamat anda di dalamnya tidak dipadam. Ia dipindah ke {main}.",
   "e.g. 2027 or Gym": "cth. 2027 atau Gim",
+  "A focus timer and firm nudges for when starting is the hard part.": "Pemasa fokus dan peringatan tegas apabila bermula ialah bahagian paling sukar.",
+  "Big streaks.": "Rentetan besar.",
+  "Get started": "Mula",
+  "Just start.": "Mulakan saja.",
+  "No account. Everything stays on this phone.": "Tiada akaun. Semuanya kekal di telefon ini.",
+  "Plans, habits and reminders in one place, so nothing slips.": "Rancangan, tabiat dan peringatan di satu tempat, supaya tiada yang terlepas.",
+  "Small steps.": "Langkah kecil.",
+  "Stuck?": "Buntu?",
+  "Tick off a few habits each day and watch your streak grow.": "Tandakan beberapa tabiat setiap hari dan lihat rentetan anda berkembang.",
+  "Today · {done} of {total}": "Hari ini · {done} daripada {total}",
 };
 
 export default d;

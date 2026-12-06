@@ -1119,6 +1119,16 @@ const d: Dictionary = {
   "Rename folder": "重命名文件夹",
   "Your goals in it aren’t deleted. They move to {main}.": "里面的目标不会被删除，会移到「{main}」。",
   "e.g. 2027 or Gym": "例如 2027 或 健身",
+  "A focus timer and firm nudges for when starting is the hard part.": "当开始最难的时候，有专注计时器和坚定的提醒。",
+  "Big streaks.": "大连胜。",
+  "Get started": "开始使用",
+  "Just start.": "开始就好。",
+  "No account. Everything stays on this phone.": "无需账户。一切都留在这部手机上。",
+  "Plans, habits and reminders in one place, so nothing slips.": "计划、习惯和提醒集中一处，不再遗漏。",
+  "Small steps.": "小小步伐。",
+  "Stuck?": "卡住了？",
+  "Tick off a few habits each day and watch your streak grow.": "每天打卡几个习惯，看着连续天数增长。",
+  "Today · {done} of {total}": "今天 · {done}/{total}",
 };
 
 export default d;

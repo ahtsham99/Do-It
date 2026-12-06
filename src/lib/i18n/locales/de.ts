@@ -1119,6 +1119,16 @@ const d: Dictionary = {
   "Rename folder": "Ordner umbenennen",
   "Your goals in it aren’t deleted. They move to {main}.": "Deine Ziele darin werden nicht gelöscht. Sie kommen nach {main}.",
   "e.g. 2027 or Gym": "z. B. 2027 oder Gym",
+  "A focus timer and firm nudges for when starting is the hard part.": "Ein Fokus-Timer und klare Erinnerungen, wenn das Anfangen das Schwerste ist.",
+  "Big streaks.": "Große Serien.",
+  "Get started": "Los geht’s",
+  "Just start.": "Fang einfach an.",
+  "No account. Everything stays on this phone.": "Kein Konto. Alles bleibt auf diesem Handy.",
+  "Plans, habits and reminders in one place, so nothing slips.": "Pläne, Gewohnheiten und Erinnerungen an einem Ort, damit nichts untergeht.",
+  "Small steps.": "Kleine Schritte.",
+  "Stuck?": "Festgefahren?",
+  "Tick off a few habits each day and watch your streak grow.": "Hake jeden Tag ein paar Gewohnheiten ab und sieh deine Serie wachsen.",
+  "Today · {done} of {total}": "Heute · {done} von {total}",
 };
 
 export default d;
