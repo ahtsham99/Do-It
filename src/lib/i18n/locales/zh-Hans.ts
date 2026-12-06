@@ -1093,6 +1093,16 @@ const d: Dictionary = {
   "Tap to start {n} min": "轻点开始 {n} 分钟",
   "{n} left": "还剩 {n}",
   "{n} min": "{n} 分钟",
+  "A focus timer and firm nudges for when starting is the hard part.": "当开始最难的时候，有专注计时器和坚定的提醒。",
+  "Big streaks.": "大连胜。",
+  "Get started": "开始使用",
+  "Just start.": "开始就好。",
+  "No account. Everything stays on this phone.": "无需账户。一切都留在这部手机上。",
+  "Plans, habits and reminders in one place, so nothing slips.": "计划、习惯和提醒集中一处，不再遗漏。",
+  "Small steps.": "小小步伐。",
+  "Stuck?": "卡住了？",
+  "Tick off a few habits each day and watch your streak grow.": "每天打卡几个习惯，看着连续天数增长。",
+  "Today · {done} of {total}": "今天 · {done}/{total}",
 };
 
 export default d;

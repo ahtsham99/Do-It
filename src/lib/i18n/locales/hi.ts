@@ -1093,6 +1093,16 @@ const d: Dictionary = {
   "Tap to start {n} min": "{n} मिनट शुरू करने के लिए टैप करें",
   "{n} left": "{n} बाकी",
   "{n} min": "{n} मिनट",
+  "A focus timer and firm nudges for when starting is the hard part.": "जब शुरू करना ही सबसे मुश्किल हो, तब के लिए फ़ोकस टाइमर और सख़्त याद-दिहानी।",
+  "Big streaks.": "बड़ी स्ट्रीक।",
+  "Get started": "शुरू करें",
+  "Just start.": "बस शुरू करें।",
+  "No account. Everything stays on this phone.": "कोई अकाउंट नहीं। सब कुछ इसी फ़ोन पर रहता है।",
+  "Plans, habits and reminders in one place, so nothing slips.": "प्लान, आदतें और रिमाइंडर एक ही जगह, ताकि कुछ न छूटे।",
+  "Small steps.": "छोटे कदम।",
+  "Stuck?": "अटक गए?",
+  "Tick off a few habits each day and watch your streak grow.": "हर दिन कुछ आदतें पूरी करें और अपनी स्ट्रीक बढ़ती देखें।",
+  "Today · {done} of {total}": "आज · {total} में से {done}",
 };
 
 export default d;
