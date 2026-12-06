@@ -317,7 +317,7 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
         <Section
           title={t('Goals')}
           right={
-            <Press onPress={() => router.push({ pathname: '/habits', params: { view: 'goals' } })} hitSlop={10}>
+            <Press onPress={() => router.push('/goals')} hitSlop={10}>
               <Text variant="small" tone="muted">
                 {t('All')}
               </Text>

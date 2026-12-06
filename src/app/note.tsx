@@ -171,7 +171,7 @@ export default function NoteEditor() {
     setLines((ls) => [...ls]);
   };
 
-  const close = () => (router.canGoBack() ? router.back() : router.replace('/notes'));
+  const close = () => (router.canGoBack() ? router.back() : router.replace({ pathname: '/reminders', params: { view: 'notes' } }));
 
   const more = () => {
     const open = openItems({ lines }).length;

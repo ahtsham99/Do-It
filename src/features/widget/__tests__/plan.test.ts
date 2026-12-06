@@ -9,6 +9,7 @@ const state = (over: Partial<AppState> = {}): AppState => ({
   hydrated: true,
   tasks: [],
   habits: [],
+  goalFolders: [],
   countdowns: [],
   settings: { ...DEFAULT_SETTINGS, onboarded: true },
   stats: DEFAULT_STATS,

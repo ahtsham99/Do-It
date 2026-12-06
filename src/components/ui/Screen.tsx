@@ -5,6 +5,8 @@ import { useTabBarBottom, useTopInset } from '@/hooks/useTopInset';
 import { TAB_BAR_SPACE, space, useTheme } from '@/theme';
 
 import { Glow } from './Glow';
+import { Icon } from './Icon';
+import { Press } from './Pressable';
 import { Text } from './Text';
 
 export const MAX_WIDTH = 640;
@@ -19,9 +21,12 @@ export function Screen({
   right,
   children,
   contentStyle,
+  onTitlePress,
   ...scrollProps
 }: {
   title?: string;
+  /** Makes the title a menu button (with a ▾), e.g. to switch folders. */
+  onTitlePress?: () => void;
   subtitle?: string;
   right?: ReactNode;
   children: ReactNode;
@@ -41,7 +46,17 @@ export function Screen({
         {(title || right) && (
           <View style={styles.header}>
             <View style={{ flex: 1, gap: 4 }}>
-              {title && <Text variant="display">{title}</Text>}
+              {title &&
+                (onTitlePress ? (
+                  <Press onPress={onTitlePress} accessibilityRole="button" accessibilityLabel={title} style={styles.titleButton}>
+                    <Text variant="display" numberOfLines={1} style={{ flexShrink: 1 }}>
+                      {title}
+                    </Text>
+                    <Icon name="chevron-down" size={20} color={c.text} />
+                  </Press>
+                ) : (
+                  <Text variant="display">{title}</Text>
+                ))}
               {subtitle && <Text tone="muted">{subtitle}</Text>}
             </View>
             {right && <View style={styles.right}>{right}</View>}
@@ -63,5 +78,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   header: { flexDirection: 'row', alignItems: 'flex-start', paddingTop: space.sm },
+  titleButton: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', maxWidth: '100%' },
   right: { flexDirection: 'row', gap: space.sm, marginLeft: space.md, paddingTop: 2 },
 });
