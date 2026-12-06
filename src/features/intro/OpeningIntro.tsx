@@ -14,9 +14,9 @@ const SPLASH_BG = { light: '#F7F5F0', dark: '#14120F' };
 let played = false;
 
 /**
- * Opening moment, under a second: the splash's orange circle gives a small
- * squeeze, the tick draws itself, the mark pops, then everything fades and
- * grows away to show the app underneath.
+ * Opening moment, about a second: the splash shows the icon's steps, the
+ * orange sun rises behind them, the tick draws itself in the sun, the tile
+ * pops, then everything fades and grows away to show the app underneath.
  */
 export function OpeningIntro() {
   const scheme = useColorScheme();
@@ -27,6 +27,7 @@ export function OpeningIntro() {
     played = true;
     return first;
   });
+  const [rise] = useState(() => new Animated.Value(0));
   const [draw] = useState(() => new Animated.Value(0));
   const [scale] = useState(() => new Animated.Value(1));
   const [fade] = useState(() => new Animated.Value(1));
@@ -42,30 +43,36 @@ export function OpeningIntro() {
         const steps = reduce
           ? // Reduce Motion: finished mark, then a plain fade.
             Animated.sequence([
-              Animated.timing(draw, { toValue: 1, duration: 0, useNativeDriver: false }),
+              Animated.parallel([
+                Animated.timing(rise, { toValue: 1, duration: 0, useNativeDriver: false }),
+                Animated.timing(draw, { toValue: 1, duration: 0, useNativeDriver: false }),
+              ]),
               Animated.timing(fade, { toValue: 0, duration: 250, delay: 150, useNativeDriver: true }),
             ])
           : Animated.sequence([
-              Animated.timing(scale, { toValue: 0.9, duration: 110, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+              // The sun comes up from behind the steps…
+              Animated.timing(rise, { toValue: 1, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: false }),
+              // …the tick draws itself in it and the tile pops…
               Animated.parallel([
-                Animated.timing(draw, { toValue: 1, duration: 340, easing: Easing.inOut(Easing.cubic), useNativeDriver: false }),
-                Animated.timing(scale, { toValue: 1.06, duration: 340, easing: Easing.out(Easing.back(3)), useNativeDriver: true }),
+                Animated.timing(draw, { toValue: 1, duration: 280, easing: Easing.inOut(Easing.cubic), useNativeDriver: false }),
+                Animated.timing(scale, { toValue: 1.06, duration: 280, easing: Easing.out(Easing.back(3)), useNativeDriver: true }),
               ]),
+              // …then everything grows and fades away into the app.
               Animated.parallel([
-                Animated.timing(scale, { toValue: 1.7, duration: 300, delay: 80, easing: Easing.in(Easing.cubic), useNativeDriver: true }),
-                Animated.timing(fade, { toValue: 0, duration: 300, delay: 80, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+                Animated.timing(scale, { toValue: 1.7, duration: 300, delay: 100, easing: Easing.in(Easing.cubic), useNativeDriver: true }),
+                Animated.timing(fade, { toValue: 0, duration: 300, delay: 100, easing: Easing.in(Easing.quad), useNativeDriver: true }),
               ]),
             ]);
         anim = steps;
         // A light tap lands as the tick finishes.
-        if (!reduce) setTimeout(() => live && tap('light'), 430);
+        if (!reduce) setTimeout(() => live && tap('light'), 700);
         steps.start(() => live && setShow(false));
       });
     return () => {
       live = false;
       anim?.stop();
     };
-  }, [show, draw, scale, fade]);
+  }, [show, rise, draw, scale, fade]);
 
   if (!show) return null;
   return (
@@ -75,7 +82,7 @@ export function OpeningIntro() {
       importantForAccessibility="no-hide-descendants"
       style={[StyleSheet.absoluteFill, styles.wrap, { backgroundColor: scheme === 'dark' ? SPLASH_BG.dark : SPLASH_BG.light, opacity: fade }]}>
       <Animated.View style={{ transform: [{ scale }] }}>
-        <LogoMark size={SPLASH_SIZE} draw={draw} />
+        <LogoMark size={SPLASH_SIZE} rise={rise} draw={draw} />
       </Animated.View>
     </Animated.View>
   );
