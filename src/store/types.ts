@@ -158,6 +158,12 @@ export interface TimerState {
   round?: number;
   /** Length of each focus round, in minutes. */
   roundMinutes?: number;
+  /**
+   * Stopwatch: counts up instead of down. `durationSec` is only a safety cap
+   * (the session finishes on its own there); time shown is the time elapsed.
+   * Optional and absent on older saved timers, which count down as before.
+   */
+  countUp?: boolean;
 }
 
 /** A finished (or abandoned) focus session, kept for history and stats. */

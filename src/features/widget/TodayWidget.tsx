@@ -1,5 +1,5 @@
 import { AccessoryWidgetBackground, Button, HStack, Image, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
-import { buttonStyle, containerBackground, font, foregroundStyle, lineLimit, padding, strikethrough, widgetURL } from '@expo/ui/swift-ui/modifiers';
+import { buttonStyle, containerBackground, font, foregroundStyle, lineLimit, strikethrough, widgetURL } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
 import type { TodayWidgetProps, WidgetItem } from './plan';
@@ -55,35 +55,62 @@ const TodayWidget = (props: TodayWidgetProps, env: WidgetEnvironment) => {
 
   const small = family === 'systemSmall';
   const large = family === 'systemLarge';
-  const rows = large ? 8 : 3;
-  const shown = items.slice(0, rows);
-  const openShown = shown.filter((it: WidgetItem) => !it.done).length;
-  const more = props.left - openShown;
+  // Pages of rows: the arrows flip through them without opening the app.
+  const per = large ? 8 : 3;
+  const pages = Math.max(1, Math.ceil(items.length / per));
+  const page = Math.min(Math.max(0, props.page ?? 0), pages - 1);
+  const start = page * per;
+  const shown = items.slice(start, start + per);
+  const flip = (d: number) => ({ page: (page + d + pages) % pages });
 
   // A tap says what the item should now be, so the app can apply it safely.
+  // Ticked rows sink to the bottom; unticked ones go back above the ticked ones.
   const tap = (i: number) => {
     const it = items[i];
     const target = Math.max(1, it.target || 1);
     const count = target > 1 ? (it.count >= target ? 0 : it.count + 1) : it.done ? 0 : 1;
     const done = count >= target;
-    const next = items.map((x: WidgetItem, j: number) => (j === i ? { ...x, done, count, sub: target > 1 ? `${count}/${target}` : x.sub } : x));
+    const updated = { ...it, done, count, sub: target > 1 ? `${count}/${target}` : it.sub };
+    const rest = items.filter((_x: WidgetItem, j: number) => j !== i);
+    const firstDone = rest.findIndex((x: WidgetItem) => x.done);
+    const next =
+      done && !it.done
+        ? [...rest, updated]
+        : !done && it.done
+          ? firstDone < 0
+            ? [...rest, updated]
+            : [...rest.slice(0, firstDone), updated, ...rest.slice(firstDone)]
+          : items.map((x: WidgetItem, j: number) => (j === i ? updated : x));
     const left = props.left + (it.done ? 1 : 0) - (done ? 1 : 0);
     return { items: next, left, queue: [...queue, { k: it.k, id: it.id, day: it.day, done, count, at: Date.now() }].slice(-200) };
   };
 
   return (
     <VStack alignment="leading" spacing={large ? 7 : 5} modifiers={[containerBackground(bg, 'widget'), widgetURL('doit:///')]}>
-      <HStack>
-        <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(muted), lineLimit(1)]}>{props.day}</Text>
+      <HStack spacing={4}>
+        <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(small ? (props.left ? text : accent) : muted), lineLimit(1)]}>{small ? short : props.day}</Text>
         <Spacer />
-        {props.streak && !small ? <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(flame), lineLimit(1)]}>{props.streak}</Text> : null}
+        {props.streak && !small && pages === 1 ? <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(flame), lineLimit(1)]}>{props.streak}</Text> : null}
+        {pages > 1 ? (
+          <Button onPress={() => flip(-1)} modifiers={[buttonStyle('plain')]}>
+            <Image systemName="chevron.up.circle.fill" size={20} color={muted} />
+          </Button>
+        ) : null}
+        {pages > 1 ? <Text modifiers={[font({ size: 11, weight: 'semibold' }), foregroundStyle(muted)]}>{`${page + 1}/${pages}`}</Text> : null}
+        {pages > 1 ? (
+          <Button onPress={() => flip(1)} modifiers={[buttonStyle('plain')]}>
+            <Image systemName="chevron.down.circle.fill" size={20} color={muted} />
+          </Button>
+        ) : null}
       </HStack>
-      <Text modifiers={[font({ size: small ? 17 : 21, weight: 'bold', design: 'serif' }), foregroundStyle(props.left ? text : accent), lineLimit(1)]}>{headline}</Text>
+      {small ? null : (
+        <Text modifiers={[font({ size: 21, weight: 'bold', design: 'serif' }), foregroundStyle(props.left ? text : accent), lineLimit(1)]}>{headline}</Text>
+      )}
       {shown.length === 0 ? <Text modifiers={[font({ size: 13 }), foregroundStyle(muted), lineLimit(2)]}>{props.empty}</Text> : null}
-      {shown.map((it: WidgetItem, i: number) => (
-        <Button key={`${it.k}:${it.id}`} onPress={() => tap(i)} modifiers={[buttonStyle('plain')]}>
+      {shown.map((it: WidgetItem, n: number) => (
+        <Button key={`${it.k}:${it.id}`} onPress={() => tap(start + n)} modifiers={[buttonStyle('plain')]}>
           <HStack spacing={7}>
-            <Image systemName={it.done ? 'checkmark.circle.fill' : it.target > 1 ? 'plus.circle' : 'circle'} size={small ? 16 : 18} color={accent} />
+            <Image systemName={it.done ? 'checkmark.circle.fill' : it.target > 1 ? 'plus.circle' : 'circle'} size={small ? 17 : 18} color={accent} />
             <Text modifiers={[font({ size: small ? 13 : 14 }), foregroundStyle(it.done ? muted : text), strikethrough({ isActive: it.done, pattern: 'solid', color: muted }), lineLimit(1)]}>
               {it.icon ? `${it.icon} ${it.title}` : it.title}
             </Text>
@@ -92,9 +119,6 @@ const TodayWidget = (props: TodayWidgetProps, env: WidgetEnvironment) => {
           </HStack>
         </Button>
       ))}
-      {more > 0 ? (
-        <Text modifiers={[font({ size: 12 }), foregroundStyle(muted), padding({ top: 1 }), lineLimit(1)]}>{(props.moreLabel ?? '').replace('{n}', String(more))}</Text>
-      ) : null}
       <Spacer />
     </VStack>
   );
