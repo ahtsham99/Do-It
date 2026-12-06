@@ -3,7 +3,8 @@ import { uid } from '@/lib/id';
 import { setState } from '../store';
 import type { Countdown } from '../types';
 
-export type CountdownInput = Pick<Countdown, 'title' | 'date' | 'category' | 'icon' | 'color'> & { notes?: string };
+export type CountdownInput = Pick<Countdown, 'title' | 'date' | 'category' | 'icon' | 'color'> &
+  Partial<Pick<Countdown, 'notes' | 'subtitle' | 'time' | 'endDate' | 'repeat' | 'alert'>>;
 
 export function addCountdown(input: CountdownInput): Countdown {
   const now = Date.now();
