@@ -46,6 +46,8 @@ interface Tappable {
   items: WidgetItem[];
   /** Taps waiting for the app to pick them up. */
   queue: WidgetAction[];
+  /** Which page of rows the widget shows (its up/down arrows change it). */
+  page?: number;
 }
 
 export interface TodayWidgetProps extends Tappable {
@@ -96,8 +98,8 @@ export interface CountdownWidgetProps {
   empty: string;
 }
 
-/** How many rows a widget keeps in its props (the large size shows this many). */
-const MAX_ROWS = 8;
+/** How many rows a widget keeps in its props; it pages through them 3 (or 8) at a time. */
+const MAX_ROWS = 40;
 
 const minutesLabel = (n: number) => t('{n} min', { n });
 
