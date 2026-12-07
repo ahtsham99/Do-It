@@ -1,3 +1,4 @@
+import * as Linking from 'expo-linking';
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, useColorScheme } from 'react-native';
 
@@ -23,7 +24,9 @@ export function OpeningIntro() {
   // First launch has no intro: the "You're all set" burst comes after setup instead.
   const onboarded = useStore((s) => s.settings.onboarded);
   const [show, setShow] = useState(() => {
-    const first = !played && onboarded;
+    // Opened from "New idea" or "New reminder" on a widget: go straight to typing.
+    const quick = /[?&]quick=1(?:&|#|$)/.test(Linking.getLinkingURL() ?? '');
+    const first = !played && onboarded && !quick;
     played = true;
     return first;
   });

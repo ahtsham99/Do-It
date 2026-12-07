@@ -1215,6 +1215,8 @@ const d: Dictionary = {
   "You and your settings": "你和你的設定",
   "Your profile, look and backups. You can take this tour again from here.": "你的個人資料、外觀和備份。也可以從這裡重新查看導覽。",
   "Your score": "你的成績",
+  "New idea": "新想法",
+  "Tap and start typing": "輕點即可開始輸入",
 };
 
 export default d;

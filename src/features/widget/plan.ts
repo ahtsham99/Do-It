@@ -1,5 +1,6 @@
 import { daysUntil, isUpcoming, sortCountdowns } from '@/features/countdowns/logic';
 import { isDueToday } from '@/features/habits/logic';
+import { checkProgress, noteLabel, sortNotes } from '@/features/notes/logic';
 import { occurrencesOn } from '@/features/tasks/logic';
 import { addDays, combine, formatDay, formatTime, startOfWeek, weekdayLetters, type DayKey } from '@/lib/dates';
 import { formatTimeRange } from '@/lib/timeRange';
@@ -94,6 +95,25 @@ export interface FocusWidgetProps {
   presets: { minutes: number; label: string }[];
   defaultMinutes: number;
   tapToStart: string;
+}
+
+/** A note on the Notes widget: tapping it opens that note. */
+export interface NoteWidgetRow {
+  id: string;
+  title: string;
+  /** Checklist progress such as "2/5", or empty. */
+  sub: string;
+  pinned: boolean;
+}
+
+export interface NotesWidgetProps {
+  title: string;
+  /** The big "write something" button. */
+  newLabel: string;
+  /** Small text under it on the small widget. */
+  hint: string;
+  count: number;
+  notes: NoteWidgetRow[];
 }
 
 export interface StreakWidgetProps {
@@ -287,6 +307,26 @@ export function streakWidgetProps(state: AppState, day: DayKey, isToday: boolean
 }
 
 /** Today now, then tomorrow from midnight, so a widget turns over without the app. */
+/** Notes widget rows: pinned first, then the latest you wrote, as in the app. */
+export function notesWidgetProps(state: AppState): NotesWidgetProps {
+  const live = sortNotes(state.notes.filter((n) => !n.deletedAt && noteLabel(n)));
+  return {
+    title: t('Notes'),
+    newLabel: t('New idea'),
+    hint: t('Tap and start typing'),
+    count: live.length,
+    notes: live.slice(0, 8).map((n) => {
+      const p = checkProgress(n);
+      return { id: n.id, title: noteLabel(n), sub: p.total ? `${p.done}/${p.total}` : '', pinned: !!n.pinned };
+    }),
+  };
+}
+
+/** Notes don't change at midnight, so one entry is enough. */
+export function notesTimeline(state: AppState, now = new Date()) {
+  return [{ date: now, props: notesWidgetProps(state) }];
+}
+
 function dayTimeline<P>(today: DayKey, now: Date, make: (day: DayKey, isToday: boolean) => P) {
   const tomorrow = addDays(today, 1);
   return [

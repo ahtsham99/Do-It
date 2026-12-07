@@ -1215,6 +1215,8 @@ const d: Dictionary = {
   "You and your settings": "나와 설정",
   "Your profile, look and backups. You can take this tour again from here.": "프로필, 모양, 백업. 이 둘러보기도 여기서 다시 볼 수 있어요.",
   "Your score": "내 점수",
+  "New idea": "새 아이디어",
+  "Tap and start typing": "탭하고 바로 입력하세요",
 };
 
 export default d;

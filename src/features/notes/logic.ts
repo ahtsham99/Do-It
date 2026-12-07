@@ -31,3 +31,6 @@ export function noteLabel(n: Pick<Note, 'title' | 'lines'>) {
   const first = n.lines.find((l) => l.text.trim())?.text.trim() ?? '';
   return first.split('\n')[0];
 }
+
+/** "doit:///note?quick=1" (the Notes widget's "New idea"): a new note, keyboard up. */
+export const isQuickNoteUrl = (url: string | null | undefined) => !!url && /\/note\?(?:[^#]*&)?quick=1(?:&|#|$)/.test(url) && !/[?&]id=/.test(url);
