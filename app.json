@@ -146,6 +146,20 @@
               }
             },
             {
+              "name": "NotesWidget",
+              "displayName": "Notes",
+              "description": "Write down an idea the moment you have it.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge",
+                  "accessoryCircular",
+                  "accessoryRectangular"
+                ]
+              }
+            },
+            {
               "name": "FocusWidget",
               "displayName": "Focus",
               "description": "Start a focus session, and see the time left.",

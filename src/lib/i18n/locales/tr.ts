@@ -1207,6 +1207,8 @@ const d: Dictionary = {
   "You and your settings": "Sen ve ayarların",
   "Your profile, look and backups. You can take this tour again from here.": "Profilin, görünüm ve yedekler. Bu turu buradan yeniden başlatabilirsin.",
   "Your score": "Skorun",
+  "New idea": "Yeni fikir",
+  "Tap and start typing": "Dokun ve yazmaya başla",
 };
 
 export default d;

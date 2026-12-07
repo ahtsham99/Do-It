@@ -1,12 +1,13 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import * as Linking from 'expo-linking';
+import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { AppState, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { ColorPicker, PremiumColorDots } from '@/components/pickers';
 import { Checkbox, Icon, IconButton, KeepKeyboard, Press, Text, showDialog } from '@/components/ui';
 import { deleteNoteWithUndo } from '@/features/delete/deleteWithUndo';
 import { addOpenItemsToToday } from '@/features/notes/menu';
-import { isEmptyNote, newLine, noteLabel, openItems } from '@/features/notes/logic';
+import { isEmptyNote, isQuickNoteUrl, newLine, noteLabel, openItems } from '@/features/notes/logic';
 import { useTopInset } from '@/hooks/useTopInset';
 import { isRTL, t } from '@/lib/i18n';
 import { addNote, deleteNote, updateNote } from '@/store/actions/notes';
@@ -45,13 +46,34 @@ function GrowInput({ inputRef, style, value, ...props }: TextInputProps & { inpu
 }
 
 /**
+ * The note screen. A new note link (the Notes widget's "New idea") that
+ * arrives while a new note is already open starts a fresh one, so each tap is
+ * a clean page for the next idea. The last one is already saved.
+ */
+export default function NoteScreen() {
+  const { id, quick } = useLocalSearchParams<{ id?: string; quick?: string }>();
+  const focused = useIsFocused();
+  const live = useRef(focused);
+  useEffect(() => {
+    live.current = focused;
+  }, [focused]);
+  const [fresh, setFresh] = useState(0);
+  useEffect(() => {
+    const sub = Linking.addEventListener('url', ({ url }) => {
+      if (live.current && isQuickNoteUrl(url)) setFresh((n) => n + 1);
+    });
+    return () => sub.remove();
+  }, []);
+  return <NoteEditor key={`${id ?? 'new'}:${fresh}`} id={id} quick={quick === '1'} />;
+}
+
+/**
  * Writing a note. Saves as you type. Each line is either text or a checklist
  * item; Enter on an item starts the next one, Enter on an empty one ends the list.
  */
-export default function NoteEditor() {
+function NoteEditor({ id, quick }: { id?: string; quick: boolean }) {
   const { c, paint, dark } = useTheme();
   const top = useTopInset();
-  const { id } = useLocalSearchParams<{ id?: string }>();
   const [initial] = useState(() => getState().notes.find((n) => n.id === id && !n.deletedAt));
 
   const noteId = useRef<string | null>(initial?.id ?? null);
@@ -101,6 +123,25 @@ export default function NoteEditor() {
     if (Platform.OS === 'web') el.setSelectionRange?.(n, n);
     else el.setSelection?.(n, n);
   }, [lines]);
+
+  // A new note opens ready to type in the body, so an idea goes straight down
+  // (its first line becomes its name). From the widget the app may still be
+  // waking up when the screen appears, so make sure the keyboard comes up.
+  useEffect(() => {
+    if (initial || !quick) return;
+    const wake = () => {
+      if (focused.current) return;
+      inputs.current.get(lines[0].id)?.focus();
+    };
+    const timer = setTimeout(wake, 350);
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && setTimeout(wake, 100));
+    return () => {
+      clearTimeout(timer);
+      sub.remove();
+    };
+    // Only on opening.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const focusLine = (lineId: string, at: 'end' | 'start' = 'end') => {
     pending.current = { id: lineId, at };
@@ -254,7 +295,7 @@ export default function NoteEditor() {
             placeholder={t('Title')}
             placeholderTextColor={c.textFaint}
             accessibilityLabel={t('Title')}
-            autoFocus={!initial}
+            onFocus={() => (focused.current = 'title')}
             submitBehavior="submit"
             returnKeyType="next"
             onSubmitEditing={() => {
@@ -263,7 +304,7 @@ export default function NoteEditor() {
             }}
             style={[styles.title, align, { color: c.text }]}
           />
-          {lines.map((l) => (
+          {lines.map((l, i) => (
             <View key={l.id} style={styles.line}>
               {l.kind === 'check' && (
                 <View style={{ paddingTop: 3 }}>
@@ -276,6 +317,7 @@ export default function NoteEditor() {
                 }}
                 value={l.text}
                 onChangeText={(v) => change(l, v)}
+                autoFocus={!initial && i === 0}
                 onFocus={() => (focused.current = l.id)}
                 onKeyPress={(e) => {
                   // Handled here, so the browser mustn't also delete a letter from the line above.

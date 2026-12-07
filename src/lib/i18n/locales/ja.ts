@@ -1207,6 +1207,8 @@ const d: Dictionary = {
   "You and your settings": "あなたと設定",
   "Your profile, look and backups. You can take this tour again from here.": "プロフィール、見た目、バックアップ。このツアーもここからもう一度見られます。",
   "Your score": "スコア",
+  "New idea": "新しいアイデア",
+  "Tap and start typing": "タップしてすぐ入力",
 };
 
 export default d;

@@ -1207,6 +1207,8 @@ const d: Dictionary = {
   "You and your settings": "Du und deine Einstellungen",
   "Your profile, look and backups. You can take this tour again from here.": "Dein Profil, Aussehen und Backups. Hier kannst du diese Tour auch wiederholen.",
   "Your score": "Dein Stand",
+  "New idea": "Neue Idee",
+  "Tap and start typing": "Tippen und lostippen",
 };
 
 export default d;

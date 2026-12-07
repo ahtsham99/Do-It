@@ -30,6 +30,7 @@ export function WidgetSync() {
   const habits = useStore((s) => s.habits);
   const reminders = useStore((s) => s.reminders);
   const countdowns = useStore((s) => s.countdowns);
+  const notes = useStore((s) => s.notes);
   const timer = useStore((s) => s.timer);
   const stats = useStore((s) => s.stats);
   const settings = useStore((s) => s.settings);
@@ -37,7 +38,7 @@ export function WidgetSync() {
   useEffect(() => {
     const id = setTimeout(run, 800);
     return () => clearTimeout(id);
-  }, [tasks, habits, reminders, countdowns, timer, stats, settings]);
+  }, [tasks, habits, reminders, countdowns, notes, timer, stats, settings]);
 
   useEffect(() => {
     // Opening the app picks up widget ticks; leaving it is the last chance to refresh the widgets.
