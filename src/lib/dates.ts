@@ -94,6 +94,9 @@ const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(
 export function weekdayShort(key: DayKey) {
   return fmt(fromKey(key), { weekday: 'short' }).replace(/\.$/, '');
 }
+export function weekdayLong(key: DayKey) {
+  return fmt(fromKey(key), { weekday: 'long' });
+}
 /** One-letter weekday headers, starting on the first day of the week. */
 export function weekdayLetters(weekStartsOn: 0 | 1 = 1) {
   // 2024-01-07 was a Sunday.

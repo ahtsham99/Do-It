@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { reportWriteError, storage, storageKey } from '@/lib/storage';
 
 import { clearSnapshots, dailySnapshotDue, dropOldestSnapshot, saveSnapshot, type SnapshotReason } from './snapshots';
-import { DEFAULT_GOAL_FOLDERS, DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, MAIN_GOAL_FOLDER, type AppState, type GoalFolder } from './types';
+import { DEFAULT_GOAL_FOLDERS, DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, MAIN_GOAL_FOLDER, type AppState, type GoalFolder, type Task } from './types';
 
 /**
  * Tiny local-first store. State lives in memory, every slice is persisted to
@@ -11,7 +11,7 @@ import { DEFAULT_GOAL_FOLDERS, DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, D
  * write through the action modules in `src/store/actions/*`.
  */
 
-const SCHEMA_VERSION = 8;
+const SCHEMA_VERSION = 9;
 type Slice = Exclude<keyof AppState, 'hydrated'>;
 const SLICES: Slice[] = ['tasks', 'habits', 'countdowns', 'settings', 'stats', 'timer', 'sessions', 'goals', 'goalFolders', 'lists', 'reminders', 'notes'];
 
@@ -316,7 +316,7 @@ function fromSaved(version: number, saved: Partial<Record<Slice, unknown>>): App
       date: text(r.date),
       completedDates: strings(r.completedDates),
       ...(r.skippedDates !== undefined ? { skippedDates: strings(r.skippedDates) } : {}),
-      repeat: r.repeat ?? 'none',
+      ...safeRepeat(r.repeat, r.repeatDays),
       reminder: typeof r.reminder === 'number' ? r.reminder : null,
     })),
     habits: records(saved.habits, (r) => ({
@@ -413,7 +413,23 @@ function migrate(from: number, s: AppState): AppState {
   if (from < 6) next = { ...next, habits: withOrder(next.habits), goals: withOrder(next.goals) };
   if (from < 7) next = { ...next, countdowns: next.countdowns.map((c) => ({ ...c, repeat: c.repeat ?? 'none', alert: c.alert ?? null })) };
   if (from < 8) next = { ...next, goals: next.goals.map((g) => (g.folderId ? g : { ...g, folderId: MAIN_GOAL_FOLDER })) };
+  // v9 lets a task repeat on chosen weekdays (repeat 'days' + repeatDays). Older
+  // tasks keep their repeat as it was, so nothing changes for them.
   return next;
+}
+
+/**
+ * A task's repeat as saved. A repeat this build doesn't know stays as it is (it
+ * just shows on its start day here); chosen days that are missing or damaged
+ * fall back to repeating weekly, so the task keeps repeating.
+ */
+function safeRepeat(repeat: unknown, repeatDays: unknown): { repeat: Task['repeat']; repeatDays?: number[] } {
+  if (repeat == null) return { repeat: 'none' };
+  if (repeat !== 'days') return { repeat: repeat as Task['repeat'] };
+  const days = Array.isArray(repeatDays)
+    ? [...new Set(repeatDays.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b)
+    : [];
+  return days.length ? { repeat: 'days', repeatDays: days } : { repeat: 'weekly' };
 }
 
 /**

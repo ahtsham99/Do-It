@@ -3,7 +3,8 @@ import type { SyncMeta } from '@/lib/storage';
 
 export type Persona = 'student' | 'professional' | 'athlete' | 'other' | 'parent' | 'creative' | 'founder' | 'freelancer' | 'teacher' | 'healthcare' | 'jobseeker' | 'retired';
 
-export type Repeat = 'none' | 'daily' | 'weekdays' | 'weekly' | 'monthly';
+/** `days`: on the weekdays listed in Task.repeatDays. */
+export type Repeat = 'none' | 'daily' | 'weekdays' | 'weekly' | 'monthly' | 'days';
 
 /** Minutes before the task time. `null` = no reminder. */
 export type ReminderOffset = number | null;
@@ -17,6 +18,8 @@ export interface Task extends SyncMeta {
   duration?: number | null;
   reminder: ReminderOffset;
   repeat: Repeat;
+  /** With repeat `days`: which weekdays, 0 = Sunday … 6 = Saturday. */
+  repeatDays?: number[];
   /** Non-repeating: the single completion date. Repeating: one entry per finished occurrence. */
   completedDates: DayKey[];
   /** Occurrences of a repeating task the user removed ("delete this one"). */

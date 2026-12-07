@@ -2,6 +2,10 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Chosen days": "선택한 요일",
+  "On day {n} of each month, from {day}.": "매월 {n}일, {day}부터.",
+  "Starts {day}. Tick it off each day on its own.": "{day}부터 시작. 날마다 따로 체크해요.",
+  "Weekends": "주말",
   "Counts up until you press stop, then saves the time. It stops on its own after {length}.": "정지를 누를 때까지 시간을 세고 저장합니다. {length} 후에는 자동으로 멈춥니다.",
   "Finish": "끝내기",
   "History": "기록",

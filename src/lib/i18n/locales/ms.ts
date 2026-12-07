@@ -2,6 +2,10 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Chosen days": "Hari pilihan",
+  "On day {n} of each month, from {day}.": "Pada hari {n} setiap bulan, dari {day}.",
+  "Starts {day}. Tick it off each day on its own.": "Bermula {day}. Setiap hari ditanda berasingan.",
+  "Weekends": "Hujung minggu",
   "Counts up until you press stop, then saves the time. It stops on its own after {length}.": "Mengira ke atas sehingga anda tekan henti, kemudian simpan masa. Berhenti sendiri selepas {length}.",
   "Finish": "Selesai",
   "History": "Sejarah",

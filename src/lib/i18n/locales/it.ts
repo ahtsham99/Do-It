@@ -2,6 +2,10 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Chosen days": "Giorni scelti",
+  "On day {n} of each month, from {day}.": "Il giorno {n} di ogni mese, da {day}.",
+  "Starts {day}. Tick it off each day on its own.": "Inizia {day}. Ogni giorno si spunta a parte.",
+  "Weekends": "Weekend",
   "Counts up until you press stop, then saves the time. It stops on its own after {length}.": "Conta in avanti finché non premi stop, poi salva il tempo. Si ferma da solo dopo {length}.",
   "Finish": "Termina",
   "History": "Cronologia",
