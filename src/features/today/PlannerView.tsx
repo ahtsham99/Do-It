@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Empty, Icon, IconButton, Press, Section, Text, showDialog, showToast } from '@/components/ui';
@@ -34,6 +34,7 @@ import { SERIF, space, useTheme } from '@/theme';
 import { dismissed } from './dismissed';
 import { t, locale, tn } from '@/lib/i18n';
 import { TourSpot } from '@/features/tour/TourSpot';
+import { getSpotlight, subscribeSpotlight } from '@/features/spotlight/spotlight';
 
 /** Big day title: Today / Tomorrow / Yesterday, or the weekday. */
 function dayTitle(day: DayKey, today: DayKey) {
@@ -67,8 +68,25 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
   const display = useDisplay();
   const [sheet, setSheet] = useState(false);
   const layout = display.layout;
-  const span = layout === 'week' ? 'week' : 'day';
-  const setSpan = (v: 'day' | 'week') => layout !== 'month' && setDisplay({ layout: v });
+  // A tapped notification shows its plan's day for a moment, even in the week view (without changing the setting).
+  const [peek, setPeek] = useState<string | null>(null);
+  const span = layout === 'week' && peek !== layout ? 'week' : 'day';
+  const setSpan = (v: 'day' | 'week') => {
+    setPeek(null);
+    if (layout !== 'month') setDisplay({ layout: v });
+  };
+  // Jump to the day of the plan a tapped notification is about (the row then lights itself up).
+  useEffect(() => {
+    const go = () => {
+      const s = getSpotlight();
+      if (s?.kind !== 'task') return;
+      setDay(s.day);
+      setMonthOpen(false);
+      setPeek(layout);
+    };
+    go();
+    return subscribeSpotlight(go);
+  }, [layout]);
   const showMonth = layout === 'month' || monthOpen;
   const isToday = day === n.today;
   const items = occurrencesOn(tasks, day);

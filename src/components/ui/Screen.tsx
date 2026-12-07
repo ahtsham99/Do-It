@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View, type ScrollViewProps } from 'react-native';
+import { createContext, useCallback, useMemo, useRef, type ComponentRef, type ReactNode } from 'react';
+import { ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewProps } from 'react-native';
 
 import { useTabBarBottom, useTopInset } from '@/hooks/useTopInset';
 import { TAB_BAR_SPACE, space, useTheme } from '@/theme';
@@ -11,6 +11,9 @@ import { Text } from './Text';
 import { TourSpot } from '@/features/tour/TourSpot';
 
 export const MAX_WIDTH = 640;
+
+/** Lets something inside a Screen scroll itself into view (see features/spotlight). */
+export const ScreenScroll = createContext<{ reveal: (node: ComponentRef<typeof View> | null) => void } | null>(null);
 
 /**
  * Standard tab screen: serif title with a quiet subtitle, optional round
@@ -39,14 +42,44 @@ export function Screen({
   const { c } = useTheme();
   const tabBottom = useTabBarBottom();
   const top = useTopInset();
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const offset = useRef(0);
+  const { onScroll } = scrollProps;
+  const handleScroll = useCallback(
+    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+      offset.current = e.nativeEvent.contentOffset.y;
+      onScroll?.(e);
+    },
+    [onScroll],
+  );
+  // Bring a row to about a third of the way down the screen.
+  const ctx = useMemo(
+    () => ({
+      reveal: (node: ComponentRef<typeof View> | null) => {
+        const sv = scroll.current;
+        if (!node || !sv) return;
+        node.measureInWindow((_x, y, _w, h) => {
+          sv.measureInWindow((_sx, sy, _sw, sh) => {
+            const into = y - sy;
+            if (into > 60 && into + h < sh * 0.85) return; // already in view
+            scroll.current?.scrollTo({ y: Math.max(0, offset.current + into - sh / 3), animated: true });
+          });
+        });
+      },
+    }),
+    [],
+  );
   return (
     <View style={[styles.root, { backgroundColor: c.bg, paddingTop: top }]}>
       <Glow />
-      <ScrollView keyboardDismissMode="on-drag"
+      <ScreenScroll.Provider value={ctx}>
+      <ScrollView ref={scroll} keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.content, { paddingBottom: TAB_BAR_SPACE + tabBottom + space.lg }, contentStyle]}
-        {...scrollProps}>
+        scrollEventThrottle={16}
+        {...scrollProps}
+        onScroll={handleScroll}>
         {(title || right) && (
           <View style={styles.header}>
             <View style={{ flex: 1, gap: 4 }}>
@@ -70,6 +103,7 @@ export function Screen({
         )}
         {children}
       </ScrollView>
+      </ScreenScroll.Provider>
     </View>
   );
 }

@@ -8,6 +8,7 @@ import type { ReminderItem } from '@/store/types';
 import { space, useTheme } from '@/theme';
 
 import { useNow } from '@/features/nudges/useNow';
+import { Spotlight } from '@/features/spotlight/Spotlight';
 
 import { whenLabel } from './logic';
 import { t } from '@/lib/i18n';
@@ -19,6 +20,7 @@ export function ReminderRow({ item, listName, last, onOpen }: { item: ReminderIt
   const late = !item.done && !!item.remindAt && item.remindAt < now;
   const meta = [item.remindAt ? whenLabel(item.snoozedUntil && item.snoozedUntil > now ? item.snoozedUntil : item.remindAt, use24h) : null, listName].filter(Boolean);
   return (
+    <Spotlight target={{ kind: 'reminder', id: item.id }} inset={0} rounded={0}>
     <SwipeToDelete
       borderRadius={0}
       onComplete={() => toggleReminder(item)}
@@ -52,6 +54,7 @@ export function ReminderRow({ item, listName, last, onOpen }: { item: ReminderIt
         </Press>
       </View>
     </SwipeToDelete>
+    </Spotlight>
   );
 }
 

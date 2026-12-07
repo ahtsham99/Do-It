@@ -9,6 +9,7 @@ import { recall, remember } from '@/lib/uiMemory';
 import { space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 import { subscribeTour, tourStep } from '@/features/tour/tour';
+import { getSpotlight, subscribeSpotlight } from '@/features/spotlight/spotlight';
 
 type MainMode = 'plan' | 'stats';
 
@@ -26,6 +27,14 @@ export default function TodayScreen() {
     const unsubscribe = (navigation as unknown as { addListener: (e: string, cb: () => void) => () => void }).addListener('tabPress', () => setMode('plan'));
     return unsubscribe;
   }, [navigation]);
+  // A tapped notification points at a plan, so show the plan.
+  useEffect(() => {
+    const go = () => {
+      if (getSpotlight()?.kind === 'task') setModeState('plan');
+    };
+    go();
+    return subscribeSpotlight(go);
+  }, []);
   // The app tour points at the plan, so show it.
   useEffect(
     () =>

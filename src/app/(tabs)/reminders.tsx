@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { Card, Empty, Fab, Icon, IconButton, Press, Screen, Section, Segmented, Text, showDialog, showToast } from '@/components/ui';
@@ -13,6 +13,8 @@ import { INBOX_LIST, type ReminderItem } from '@/store/types';
 import { font, radius, space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 import { TourSpot } from '@/features/tour/TourSpot';
+import { getSpotlight, subscribeSpotlight } from '@/features/spotlight/spotlight';
+import { getState } from '@/store/store';
 
 type View_ = 'reminders' | 'notes';
 
@@ -49,6 +51,21 @@ export default function RemindersScreen() {
     remember('reminders.list', id);
     setListState(id);
   };
+
+  // A tapped notification points at a reminder: show its list (the row then lights itself up).
+  useEffect(() => {
+    const go = () => {
+      const s = getSpotlight();
+      if (s?.kind !== 'reminder') return;
+      const item = getState().reminders.find((r) => r.id === s.id);
+      if (!item) return;
+      setViewState('reminders');
+      setListState(item.listId);
+      if (item.done) setShowDone(true);
+    };
+    go();
+    return subscribeSpotlight(go);
+  }, [items]);
 
   const current = lists.find((l) => l.id === listId);
   // Reminders is the main list; fall back to it if a list was deleted.

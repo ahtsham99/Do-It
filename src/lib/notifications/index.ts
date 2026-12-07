@@ -2,6 +2,7 @@ import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { Platform } from 'react-native';
 
+import { spotlight } from '@/features/spotlight/spotlight';
 import { isDone } from '@/features/tasks/logic';
 import { t } from '@/lib/i18n';
 import { snoozeReminder, toggleReminder } from '@/store/actions/reminders';
@@ -46,6 +47,8 @@ export function configureNotifications() {
       whenLoaded(() => act(action, data.target as NotificationTarget | undefined));
       return;
     }
+    const target = data.target as NotificationTarget | undefined;
+    if (target) return show(target);
     const url = data.url;
     if (typeof url === 'string') router.push(url as never);
   };
@@ -64,6 +67,20 @@ export function configureNotifications() {
     clearTimeout(launch);
     sub.remove();
   };
+}
+
+/**
+ * A tap on a plan or reminder notification: go to its tab (and day), scroll to
+ * it and light it up for a few seconds, so it's the first thing you see.
+ */
+function show(target: NotificationTarget) {
+  try {
+    if (router.canDismiss()) router.dismissAll();
+  } catch {
+    // Nothing open over the tabs.
+  }
+  router.navigate((target.kind === 'task' ? '/' : '/reminders') as never);
+  whenLoaded(() => spotlight(target));
 }
 
 /** Run once saved data has loaded (a button can launch the app from closed). */
