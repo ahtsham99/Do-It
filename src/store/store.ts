@@ -1,8 +1,9 @@
 import { useSyncExternalStore } from 'react';
 
-import { storage } from '@/lib/storage';
+import { reportWriteError, storage, storageKey } from '@/lib/storage';
 
-import { DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, type AppState } from './types';
+import { clearSnapshots, dailySnapshotDue, dropOldestSnapshot, saveSnapshot, type SnapshotReason } from './snapshots';
+import { DEFAULT_GOAL_FOLDERS, DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, MAIN_GOAL_FOLDER, type AppState, type GoalFolder } from './types';
 
 /**
  * Tiny local-first store. State lives in memory, every slice is persisted to
@@ -10,9 +11,9 @@ import { DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, type App
  * write through the action modules in `src/store/actions/*`.
  */
 
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 8;
 type Slice = Exclude<keyof AppState, 'hydrated'>;
-const SLICES: Slice[] = ['tasks', 'habits', 'countdowns', 'settings', 'stats', 'timer', 'sessions', 'goals', 'lists', 'reminders', 'notes'];
+const SLICES: Slice[] = ['tasks', 'habits', 'countdowns', 'settings', 'stats', 'timer', 'sessions', 'goals', 'goalFolders', 'lists', 'reminders', 'notes'];
 
 function initialState(hydrated: boolean): AppState {
   return {
@@ -25,6 +26,7 @@ function initialState(hydrated: boolean): AppState {
     timer: DEFAULT_TIMER,
     sessions: [],
     goals: [],
+    goalFolders: DEFAULT_GOAL_FOLDERS,
     lists: DEFAULT_LISTS,
     reminders: [],
     notes: [],
@@ -35,7 +37,27 @@ let state: AppState = initialState(false);
 
 const listeners = new Set<() => void>();
 const dirty = new Set<Slice>();
+/**
+ * Slices whose saved copy couldn't be read (storage failed even after retries).
+ * They are never written until a read succeeds, so a hiccup at launch can't
+ * replace someone's saved progress with an empty list.
+ */
+const blocked = new Set<Slice>();
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
+let retryDelay = 0;
+let flushing: Promise<void> | null = null;
+
+const problemListeners = new Set<(problem: 'unreadable') => void>();
+
+/** Hear about saved data that couldn't be loaded (the app says so instead of looking empty). */
+export function onLoadProblem(fn: (problem: 'unreadable') => void) {
+  problemListeners.add(fn);
+  // Loading happens before the screens (and their listeners) appear.
+  if (state.hydrated && blocked.size) setTimeout(() => fn('unreadable'), 0);
+  return () => {
+    problemListeners.delete(fn);
+  };
+}
 
 export function getState() {
   return state;
@@ -56,40 +78,191 @@ export function setState(updater: (s: AppState) => Partial<AppState>) {
   scheduleFlush();
 }
 
-function scheduleFlush() {
+function scheduleFlush(delay = 250) {
   if (!state.hydrated) return;
   if (flushTimer) clearTimeout(flushTimer);
-  flushTimer = setTimeout(flush, 250);
+  flushTimer = setTimeout(() => {
+    flush().catch(() => {});
+  }, delay);
 }
 
-/** Save pending changes now. Called when the app goes to the background or the page is hidden. */
-export async function flush() {
+/**
+ * Save pending changes now. Called a moment after each change, and right away
+ * when the app goes to the background or the page is hidden.
+ *
+ * A slice stays "unsaved" until its write succeeds: failed saves are retried
+ * (sooner at first, then every 30 seconds) instead of being forgotten.
+ */
+export async function flush(): Promise<void> {
   if (flushTimer) clearTimeout(flushTimer);
   flushTimer = null;
-  const slices = [...dirty];
-  dirty.clear();
-  await Promise.all(slices.map((s) => storage.write(s, state[s])));
+  if (!state.hydrated) return;
+  // One save at a time, so an older copy can never land after a newer one.
+  while (flushing) await flushing;
+  if (!dirty.size && !blocked.size) return;
+  flushing = (async () => {
+    if (blocked.size) await retryBlocked();
+    const slices = [...dirty].filter((s) => !blocked.has(s));
+    slices.forEach((s) => dirty.delete(s));
+    const write = async (s: Slice) => (await storage.write(s, state[s], { quiet: true })) || ((await dropOldestSnapshot()) && (await storage.write(s, state[s], { quiet: true })));
+    const results = await Promise.all(slices.map(write));
+    const failed = slices.filter((_, i) => !results[i]);
+    // Only now, with restore points out of the way and still no room, say so.
+    failed.forEach((s) => reportWriteError(s));
+    failed.forEach((s) => dirty.add(s));
+    if (failed.length || blocked.size) {
+      retryDelay = Math.min(30_000, retryDelay ? retryDelay * 2 : 2_000);
+      scheduleFlush(retryDelay);
+    } else {
+      retryDelay = 0;
+    }
+  })();
+  try {
+    await flushing;
+  } finally {
+    flushing = null;
+  }
 }
 
-export async function hydrate() {
-  if (state.hydrated) return;
-  const version = await storage.read<number>('schemaVersion', SCHEMA_VERSION);
-  const base = initialState(true);
-  const [tasks, habits, countdowns, settings, stats, timer, sessions, goals, lists, reminders, notes] = await Promise.all([
-    storage.read('tasks', base.tasks),
-    storage.read('habits', base.habits),
-    storage.read('countdowns', base.countdowns),
-    storage.read('settings', base.settings),
-    storage.read('stats', base.stats),
-    storage.read('timer', base.timer),
-    storage.read('sessions', base.sessions),
-    storage.read('goals', base.goals),
-    storage.read('lists', base.lists),
-    storage.read('reminders', base.reminders),
-    storage.read('notes', base.notes),
-  ]);
-  state = fromSaved(version, { tasks, habits, countdowns, settings, stats, timer, sessions, goals, lists, reminders, notes });
-  await storage.write('schemaVersion', SCHEMA_VERSION);
+/** Try reading slices that failed at launch again; once one loads, merge in anything added meanwhile. */
+async function retryBlocked() {
+  for (const slice of [...blocked]) {
+    const r = await storage.readSafely<unknown>(slice, 1);
+    if (r.status === 'unavailable') continue;
+    blocked.delete(slice);
+    if (r.status === 'ok') {
+      const saved = clean(slice, r.value);
+      state = { ...state, [slice]: Array.isArray(saved) ? mergeRecords(saved as unknown as Rec[], state[slice] as unknown as Rec[]) : dirty.has(slice) ? state[slice] : saved };
+      dirty.add(slice);
+      listeners.forEach((l) => l());
+    }
+  }
+}
+
+let hydrating: Promise<void> | null = null;
+
+/** Load saved data. Safe to call more than once. */
+export function hydrate(): Promise<void> {
+  if (state.hydrated) return Promise.resolve();
+  hydrating ??= load().finally(() => {
+    hydrating = null;
+  });
+  return hydrating;
+}
+
+async function load() {
+  const v = await storage.readSafely<number>('schemaVersion');
+  const savedVersion = v.status === 'ok' && typeof v.value === 'number' ? v.value : SCHEMA_VERSION;
+  const reads = await Promise.all(SLICES.map((s) => storage.readSafely<unknown>(s)));
+  const saved: Partial<Record<Slice, unknown>> = {};
+  SLICES.forEach((s, i) => {
+    const r = reads[i];
+    if (r.status === 'ok') saved[s] = r.value;
+    if (r.status === 'unavailable') blocked.add(s);
+  });
+
+  // An update is about to change how data is stored: keep a copy of it as it was.
+  if (savedVersion < SCHEMA_VERSION && hasProgress(saved)) {
+    await snapshot('before-update', backupJson(saved, savedVersion), saved);
+  }
+
+  let next: AppState;
+  try {
+    next = fromSaved(savedVersion, saved);
+  } catch (e) {
+    // Should never happen (fromSaved tolerates any shape), but if it does, show
+    // an empty app without saving anything over the data that's there.
+    console.warn('[store] could not load saved data', e);
+    SLICES.forEach((s) => blocked.add(s));
+    next = initialState(true);
+  }
+  state = next;
+  // v6 added `order` to habits and goals: save it (blocked slices are still never written).
+  if (savedVersion < 6) (['habits', 'goals'] as const).forEach((sl) => !blocked.has(sl) && dirty.add(sl));
+  // v7 gave countdowns an explicit repeat and alert: save that too.
+  if (savedVersion < 7 && !blocked.has('countdowns')) dirty.add('countdowns');
+  // v8 put every goal in a folder: save that, and the folder list.
+  if (savedVersion < 8) (['goals', 'goalFolders'] as const).forEach((sl) => !blocked.has(sl) && dirty.add(sl));
+  // Never lower the version: an older build (e.g. a rolled-back update) mustn't
+  // mark newer data as old.
+  if ((savedVersion < SCHEMA_VERSION || v.status === 'missing') && !blocked.size) await storage.write('schemaVersion', SCHEMA_VERSION, { quiet: true });
+  listeners.forEach((l) => l());
+  if (blocked.size) {
+    problemListeners.forEach((fn) => fn('unreadable'));
+    scheduleFlush(2_000);
+  }
+  // Changes made before loading finished (rare) are saved now.
+  if (dirty.size) scheduleFlush();
+  await takeDailySnapshot();
+}
+
+/** Something worth protecting: any record the person made (settings alone don't count). */
+function hasProgress(saved: Partial<Record<Slice, unknown>>) {
+  return (['tasks', 'habits', 'countdowns', 'sessions', 'goals', 'reminders', 'notes'] as const).some((s) => Array.isArray(saved[s]) && (saved[s] as unknown[]).length > 0);
+}
+
+function backupJson(data: Partial<Record<Slice, unknown>>, schemaVersion = SCHEMA_VERSION) {
+  return JSON.stringify({ app: BACKUP_APP, schemaVersion, exportedAt: new Date().toISOString(), data });
+}
+
+const live = (v: unknown) => (Array.isArray(v) ? v.filter((r) => isRec(r) && !r.deletedAt).length : 0);
+
+function snapshot(reason: SnapshotReason, json: string, data: Partial<Record<Slice, unknown>>) {
+  return saveSnapshot(json, { reason, tasks: live(data.tasks), habits: live(data.habits) });
+}
+
+/**
+ * Keep a daily restore point. Skipped while there's nothing to protect, so a
+ * problem that empties the app can't push out the good copies.
+ */
+export async function takeDailySnapshot() {
+  if (!state.hydrated || blocked.size) return;
+  const data = currentData();
+  if (!hasProgress(data) || !(await dailySnapshotDue())) return;
+  await snapshot('daily', backupJson(data), data);
+}
+
+function currentData() {
+  const data: Partial<Record<Slice, unknown>> = {};
+  for (const s of SLICES) data[s] = state[s];
+  return data;
+}
+
+/** Same record (by id) in two copies: keep whichever was changed last. */
+function mergeRecords(a: Rec[], b: Rec[]): Rec[] {
+  const byId = new Map<string, Rec>();
+  for (const r of [...a, ...b]) {
+    const id = r.id as string;
+    const prev = byId.get(id);
+    if (!prev || (Number(r.updatedAt) || 0) >= (Number(prev.updatedAt) || 0)) byId.set(id, r);
+  }
+  return [...byId.values()];
+}
+
+/** One saved slice, checked the same way as at launch. */
+function clean(slice: Slice, value: unknown): AppState[Slice] {
+  return fromSaved(SCHEMA_VERSION, { [slice]: value })[slice];
+}
+
+/**
+ * Web: another tab or window of the app saved a change. Take it in, so this
+ * tab's next save doesn't write its older copy over it. Edits made here that
+ * aren't saved yet are kept: records are merged, newest change wins.
+ */
+export function receiveExternalChange(key: string | null, newValue: string | null) {
+  if (!state.hydrated || !key) return;
+  const slice = SLICES.find((s) => storageKey(s) === key);
+  if (!slice || newValue == null) return;
+  let value: unknown;
+  try {
+    value = JSON.parse(newValue);
+  } catch {
+    return;
+  }
+  const incoming = clean(slice, value);
+  const mine = state[slice];
+  const next = Array.isArray(incoming) && Array.isArray(mine) ? (dirty.has(slice) ? mergeRecords(incoming as unknown as Rec[], mine as unknown as Rec[]) : incoming) : dirty.has(slice) ? mine : incoming;
+  state = { ...state, [slice]: next };
   listeners.forEach((l) => l());
 }
 
@@ -118,10 +291,23 @@ function records<T>(v: unknown, fill: (r: Rec) => Rec = (r) => r, now = Date.now
 }
 const text = (v: unknown, d = '') => (typeof v === 'string' ? v : d);
 
+/**
+ * The profile picture is shown as an image, so only accept what the app itself
+ * makes (a small photo kept as a data URI, a local file, or an emoji). A backup
+ * file can't point it at a web address that would be fetched (and could track)
+ * every time the app opens.
+ */
+function safeSettings(s: AppState['settings']): AppState['settings'] {
+  const a = typeof s.avatar === 'string' ? s.avatar : '';
+  const ok = a === '' || /^data:image\/(png|jpe?g|webp|gif);base64,/.test(a) || a.startsWith('file:') || (a.length <= 16 && !/[:/]/.test(a));
+  return ok ? s : { ...s, avatar: '' };
+}
+
 /** Saved slices → full state, merged with defaults so newly added fields get sensible values. */
 function fromSaved(version: number, saved: Partial<Record<Slice, unknown>>): AppState {
   const obj = <T,>(v: unknown) => (isRec(v) ? (v as Partial<T>) : {});
   const lists = records<AppState['lists'][number]>(saved.lists, (r) => ({ ...r, name: text(r.name), icon: text(r.icon) }));
+  const goalFolders = withMainFolder(records<AppState['goalFolders'][number]>(saved.goalFolders, (r) => ({ ...r, name: text(r.name) })));
   return migrate(version, {
     hydrated: true,
     tasks: records(saved.tasks, (r) => ({
@@ -143,12 +329,20 @@ function fromSaved(version: number, saved: Partial<Record<Slice, unknown>>): App
       history: strings(r.history),
       ...(r.counts !== undefined ? { counts: isRec(r.counts) ? r.counts : {} } : {}),
     })),
-    countdowns: records(saved.countdowns, (r) => ({ ...r, title: text(r.title), date: text(r.date), category: text(r.category), icon: text(r.icon), color: text(r.color) })),
-    settings: { ...DEFAULT_SETTINGS, ...obj<AppState['settings']>(saved.settings) },
+    countdowns: records(saved.countdowns, (r) => safeCountdown({ ...r, title: text(r.title), date: text(r.date), category: text(r.category), icon: text(r.icon), color: text(r.color) })),
+    settings: safeSettings({ ...DEFAULT_SETTINGS, ...obj<AppState['settings']>(saved.settings) }),
     stats: { ...DEFAULT_STATS, ...obj<AppState['stats']>(saved.stats) },
     timer: { ...DEFAULT_TIMER, ...obj<AppState['timer']>(saved.timer) },
     sessions: records(saved.sessions, (r) => ({ ...r, minutes: typeof r.minutes === 'number' ? r.minutes : 0, day: text(r.day) })),
-    goals: records(saved.goals, (r) => ({ ...r, title: text(r.title), icon: text(r.icon), color: text(r.color), steps: Array.isArray(r.steps) ? r.steps.filter(isRec) : [] })),
+    goals: records(saved.goals, (r) => ({
+      ...r,
+      title: text(r.title),
+      icon: text(r.icon),
+      color: text(r.color),
+      steps: Array.isArray(r.steps) ? r.steps.filter(isRec) : [],
+      ...(r.folderId !== undefined ? { folderId: typeof r.folderId === 'string' && r.folderId ? r.folderId : MAIN_GOAL_FOLDER } : {}),
+    })),
+    goalFolders,
     lists: lists.length ? lists : DEFAULT_LISTS,
     reminders: records(saved.reminders, (r) => ({ ...r, title: text(r.title), listId: text(r.listId), done: !!r.done })),
     notes: records(saved.notes, (r) => ({
@@ -172,10 +366,11 @@ export class NotABackupError extends Error {
 
 /** Everything, as a backup file's contents. */
 export function exportAll(): string {
-  const data: Partial<Record<Slice, unknown>> = {};
-  for (const s of SLICES) data[s] = state[s];
-  return JSON.stringify({ app: BACKUP_APP, schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), data });
+  return backupJson(currentData());
 }
+
+/** Larger than any real backup; refuse instead of freezing the app on a wrong file. */
+const MAX_BACKUP_CHARS = 25_000_000;
 
 /**
  * Replace everything with a backup. Throws if the file isn't a Do It backup.
@@ -183,32 +378,92 @@ export function exportAll(): string {
  */
 export async function restoreAll(json: string) {
   let parsed: { app?: string; schemaVersion?: number; data?: Partial<Record<Slice, unknown>> };
+  if (typeof json !== 'string' || json.length > MAX_BACKUP_CHARS) throw new NotABackupError();
   try {
     parsed = JSON.parse(json);
   } catch {
     throw new NotABackupError();
   }
   if (parsed?.app !== BACKUP_APP || !isRec(parsed.data)) throw new NotABackupError();
-  state = fromSaved(parsed.schemaVersion ?? SCHEMA_VERSION, parsed.data);
-  if (flushTimer) clearTimeout(flushTimer);
-  dirty.clear();
-  await Promise.all(SLICES.map((s) => storage.write(s, state[s])));
-  await storage.write('schemaVersion', SCHEMA_VERSION);
+  const next = fromSaved(typeof parsed.schemaVersion === 'number' ? parsed.schemaVersion : SCHEMA_VERSION, parsed.data);
+  // Keep what's here now as a restore point, so restoring the wrong file can be undone.
+  const before = currentData();
+  if (state.hydrated && !blocked.size && hasProgress(before)) await snapshot('before-restore', backupJson(before), before);
+  state = next;
+  blocked.clear();
+  SLICES.forEach((s) => dirty.add(s));
+  await flush();
+  await storage.write('schemaVersion', SCHEMA_VERSION, { quiet: true });
   listeners.forEach((l) => l());
   return { tasks: state.tasks.filter((t) => !t.deletedAt).length, habits: state.habits.filter((h) => !h.deletedAt).length };
 }
 
-/** Hook for future data shape changes. v2–v5 only added slices with defaults. */
-function migrate(_from: number, s: AppState): AppState {
-  return s;
+/**
+ * Data shape changes, oldest first. v2–v5 only added slices with defaults.
+ * v6: habits and goals get an `order` (for long-press reordering), taken from
+ * the order they were already shown in. Nothing else changes.
+ * v7: countdowns can have a subtitle, time, end date, repeat and alert (all
+ * optional). Existing ones are set to "doesn't repeat" and "no alert", so
+ * nothing about them changes and they don't start sending notifications.
+ * v8: goals live in folders (e.g. "2027", "Gym"). Every existing goal goes into
+ * the main "Goals" folder, which is always there; nothing else changes.
+ */
+function migrate(from: number, s: AppState): AppState {
+  let next = s;
+  if (from < 6) next = { ...next, habits: withOrder(next.habits), goals: withOrder(next.goals) };
+  if (from < 7) next = { ...next, countdowns: next.countdowns.map((c) => ({ ...c, repeat: c.repeat ?? 'none', alert: c.alert ?? null })) };
+  if (from < 8) next = { ...next, goals: next.goals.map((g) => (g.folderId ? g : { ...g, folderId: MAIN_GOAL_FOLDER })) };
+  return next;
 }
 
-/** Danger zone: wipe everything (used by Settings → Erase everything). */
+/**
+ * The main folder is always there and never deleted, so every goal has a home.
+ * If it's missing (older data, a damaged file) or was deleted, it comes back.
+ */
+function withMainFolder(folders: GoalFolder[]): GoalFolder[] {
+  const main = folders.find((f) => f.id === MAIN_GOAL_FOLDER);
+  if (!main) return [...DEFAULT_GOAL_FOLDERS, ...folders];
+  if (main.deletedAt) return folders.map((f) => (f.id === MAIN_GOAL_FOLDER ? { ...f, deletedAt: null } : f));
+  return folders;
+}
+
+const REPEATS = ['none', 'weekly', 'monthly', 'yearly'] as const;
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_RE = /^\d{2}:\d{2}$/;
+
+/** Drops any new countdown field that isn't valid, keeping the countdown itself. */
+export function safeCountdown<T extends Record<string, unknown> & { date: string }>(r: T): T {
+  const out: Record<string, unknown> = { ...r };
+  if (out.subtitle !== undefined && typeof out.subtitle !== 'string') delete out.subtitle;
+  if (out.time != null && !(typeof out.time === 'string' && TIME_RE.test(out.time))) delete out.time;
+  if (out.endDate != null && !(typeof out.endDate === 'string' && DAY_RE.test(out.endDate) && out.endDate > r.date)) delete out.endDate;
+  if (out.repeat !== undefined && !REPEATS.includes(out.repeat as never)) out.repeat = 'none';
+  if (out.alert != null && !(typeof out.alert === 'number' && Number.isFinite(out.alert) && out.alert >= 0)) out.alert = null;
+  return out as T;
+}
+
+/** Give records without an `order` one after the others, keeping their current order. */
+export function withOrder<T extends { order?: number }>(items: T[]): T[] {
+  let top = Math.max(-1, ...items.map((r) => (typeof r.order === 'number' && Number.isFinite(r.order) ? r.order : -1)));
+  if (items.every((r) => typeof r.order === 'number')) return items;
+  return items.map((r) => (typeof r.order === 'number' && Number.isFinite(r.order) ? r : { ...r, order: ++top }));
+}
+
+/**
+ * Danger zone: wipe everything, restore points included (Settings → Erase
+ * everything, after the person confirms it). The only path that removes saved
+ * progress on purpose.
+ */
 export async function resetAll() {
   if (flushTimer) clearTimeout(flushTimer);
   flushTimer = null;
+  if (flushing) await flushing.catch(() => {});
   dirty.clear();
+  blocked.clear();
   await Promise.all(SLICES.map((s) => storage.remove(s)));
+  await clearSnapshots();
+  await storage.remove('schemaVersion').catch(() => {});
+  await storage.removeAll().catch(() => {});
   state = initialState(true);
   listeners.forEach((l) => l());
 }

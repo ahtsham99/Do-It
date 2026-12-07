@@ -66,7 +66,9 @@ export function IconButton({
   bg,
   label,
   diameter = 46,
+  keepKeyboard,
 }: {
+  keepKeyboard?: boolean;
   icon: IconName;
   onPress?: () => void;
   size?: number;
@@ -79,6 +81,7 @@ export function IconButton({
   return (
     <Press
       onPress={onPress}
+      keepKeyboard={keepKeyboard}
       accessibilityLabel={t(label)}
       accessibilityRole="button"
       hitSlop={8}
@@ -100,7 +103,7 @@ export function IconButton({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 54,
+    minHeight: 50,
     paddingHorizontal: space.xl,
     borderRadius: radius.pill,
     alignItems: 'center',

@@ -1,9 +1,15 @@
 import { tk } from '@/lib/i18n';
 
-/** Swatches users can pick for countdowns and habits (muted, to suit the palette). */
+/**
+ * Swatches users can pick for countdowns, habits, goals, plans and notes:
+ * calm shades first, then bright ones. A picked colour never changes with the
+ * app colour. Only append here: saved items keep the exact hex they picked.
+ */
 export const SWATCHES = [
   '#2F4F40', '#4A6B8A', '#8A5A44', '#B5873A', '#7A5C8E',
   '#A8554B', '#3F7C7A', '#5F6B4E', '#6B6660', '#22201D',
+  '#E5484D', '#F76B15', '#F5B82E', '#30A46C', '#12A594',
+  '#0090FF', '#3E63DD', '#8E4EC6', '#D6409F', '#E8577E',
 ];
 
 export interface ThemeColors {
@@ -275,12 +281,19 @@ export function textOn(hex: string) {
   return lum > 0.45 ? '#1E1C19' : '#FFFFFF';
 }
 
-/** The default item colour; at night it follows the chosen night colour. */
+/** The first swatch (Forest green). */
 export const DEFAULT_ITEM_COLOR = '#2F4F40';
 
-/** Item colours keep their own colour; the default one follows the app colour. */
-export function itemColor(hex: string, accent: string) {
-  return hex.toLowerCase() === DEFAULT_ITEM_COLOR.toLowerCase() ? accent : hex;
+/**
+ * An item colour as shown. Every picked colour stays fixed when the app colour
+ * changes. The Forest swatch is the one stored colour that differs by day and
+ * night (deep by day, brighter at night), exactly as it looked under the Forest
+ * app colour, so existing items keep their look. Items with no colour use the
+ * app colour; callers handle that case themselves.
+ */
+export function itemColor(hex: string, dark: boolean) {
+  if (hex.toLowerCase() !== DEFAULT_ITEM_COLOR.toLowerCase()) return hex;
+  return dark ? NIGHT_COLORS.forest.accent : NIGHT_COLORS.forest.day.accent;
 }
 
 /** A soft wash of `tint` over `base` (both '#RRGGBB'), as a solid colour. */

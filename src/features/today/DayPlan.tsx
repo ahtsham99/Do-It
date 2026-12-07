@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Card, Icon, Press, SwipeToDelete, Text } from '@/components/ui';
 import { deleteTaskWithUndo } from '@/features/delete/deleteWithUndo';
 import { completeTask } from '@/features/nudges/celebrate';
 import type { Occurrence } from '@/features/tasks/logic';
-import { setDisplay, useDisplay } from '@/features/today/display';
+import { Spotlight } from '@/features/spotlight/Spotlight';
+import { useDisplay } from '@/features/today/display';
 import { addMinutesToTime, formatDuration, formatTime, minutesBetween, nowTime, todayKey, type DayKey } from '@/lib/dates';
 import { useSettings } from '@/store/hooks';
 import { hexAlpha, radius, space, textOn, useTheme } from '@/theme';
@@ -17,13 +18,27 @@ const TIME_W = 54;
 /**
  * The day as a simple timeline: "Anytime" first, then everything with a time
  * in order, with a "Now" line on today. Tap the circle to tick, tap the row to
- * edit, swipe left to delete.
+ * edit, swipe right to tick, swipe left to delete.
+ *
+ * With "Show completed plans" off, done plans hide behind a tap. That tap only
+ * peeks for now (the setting stays as it is) and a second tap hides them again.
  */
 export function DayPlan({ day, items: all, compact }: { day: DayKey; items: Occurrence[]; compact?: boolean }) {
   const { c } = useTheme();
   const display = useDisplay();
-  const items = display.showCompleted ? all : all.filter((o) => !o.done);
+  // Peeking at done plans while the setting hides them. Resets on another day or a setting change.
+  const [peek, setPeek] = useState<DayKey | null>(null);
+  const [seenSetting, setSeenSetting] = useState(display.showCompleted);
+  if (seenSetting !== display.showCompleted) {
+    setSeenSetting(display.showCompleted);
+    setPeek(null);
+  }
+  const peeking = !display.showCompleted && peek === day;
+  const showDone = display.showCompleted || peeking;
+  const items = showDone ? all : all.filter((o) => !o.done);
   const hiddenDone = all.length - items.length;
+  const doneCount = all.filter((o) => o.done).length;
+  const togglePeek = () => setPeek(peeking ? null : day);
   const { use24h } = useSettings();
   const today = todayKey();
   const now = nowTime();
@@ -35,7 +50,7 @@ export function DayPlan({ day, items: all, compact }: { day: DayKey; items: Occu
   // Everything's done and completed plans are hidden.
   if (items.length === 0 && hiddenDone > 0) {
     return (
-      <Press onPress={() => setDisplay({ showCompleted: true })} accessibilityRole="button" accessibilityLabel={t('Show completed plans')}>
+      <Press onPress={togglePeek} accessibilityRole="button" accessibilityLabel={t('Show completed plans')}>
         {compact ? (
           <Text variant="small" tone="faint" style={{ paddingHorizontal: 4 }}>
             All {hiddenDone} done ✓
@@ -95,6 +110,20 @@ export function DayPlan({ day, items: all, compact }: { day: DayKey; items: Occu
         );
       })}
       {showNowAtEnd && <NowLine now={now} use24h={use24h} />}
+      {/* Setting off: a small switch to show or hide the done ones, so a peek can be undone. */}
+      {!display.showCompleted && doneCount > 0 && (
+        <Press
+          onPress={togglePeek}
+          accessibilityRole="button"
+          accessibilityLabel={peeking ? t('Hide completed plans') : t('Show completed plans')}
+          style={styles.peekRow}>
+          <View style={{ width: TIME_W }} />
+          <Icon name={peeking ? 'eye-off-outline' : 'checkmark-done-outline'} size={15} color={c.textFaint} />
+          <Text variant="small" tone="faint" style={{ fontSize: 13 }}>
+            {peeking ? t('Hide completed plans') : `${t('Show completed plans')} (${doneCount})`}
+          </Text>
+        </Press>
+      )}
     </View>
   );
 }
@@ -140,7 +169,8 @@ function Row({ occ, label, last }: { occ: Occurrence; label: string; last: boole
   const solid = !!task.color && !done;
   const ink = solid ? textOn(tint) : undefined;
   return (
-    <SwipeToDelete onDelete={() => deleteTaskWithUndo(task, day)} borderRadius={radius.md}>
+    <Spotlight target={{ kind: 'task', id: task.id, day }} inset={-3}>
+    <SwipeToDelete onDelete={() => deleteTaskWithUndo(task, day)} onComplete={() => completeTask(task, day)} done={done} borderRadius={radius.md}>
       <View style={[styles.row, { minHeight: blockH }]}>
         <View style={{ width: TIME_W }}>
           <Text variant="small" tone={late ? 'danger' : 'muted'} style={{ fontSize: 13, fontWeight: '500' }} numberOfLines={1}>
@@ -191,6 +221,7 @@ function Row({ occ, label, last }: { occ: Occurrence; label: string; last: boole
         </Press>
       </View>
     </SwipeToDelete>
+    </Spotlight>
   );
 }
 
@@ -203,6 +234,7 @@ const styles = StyleSheet.create({
   block: { borderRadius: radius.md, borderLeftWidth: 3, paddingLeft: 10, paddingTop: 6, marginBottom: 6, marginRight: 2 },
   freeRow: { flexDirection: 'row', alignItems: 'center', height: 26 },
   freeLine: { position: 'absolute', top: 0, bottom: 0, borderLeftWidth: 2, borderStyle: 'dashed' },
+  peekRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8 },
   nowRow: { flexDirection: 'row', alignItems: 'center', height: 18 },
   nowDot: { width: 8, height: 8, borderRadius: 4, marginLeft: 13, marginRight: -2 },
   nowLine: { flex: 1, height: 2, borderRadius: 1 },

@@ -22,9 +22,9 @@ export const SERIF = '$display';
 export const LOGO = '$logo';
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
-export const radius = { sm: 10, md: 16, lg: 22, xl: 28, pill: 999 } as const;
+export const radius = { sm: 10, md: 14, lg: 18, xl: 22, pill: 999 } as const;
 export const font = {
-  display: { fontFamily: SERIF, fontSize: 42, fontWeight: '400' as const, letterSpacing: -0.6, lineHeight: 48 },
+  display: { fontFamily: SERIF, fontSize: 34, fontWeight: '400' as const, letterSpacing: -0.5, lineHeight: 40 },
   title: { fontFamily: SERIF, fontSize: 30, fontWeight: '400' as const, letterSpacing: -0.3, lineHeight: 36 },
   heading: { fontSize: 18, fontWeight: '500' as const, letterSpacing: -0.1 },
   body: { fontSize: 16, fontWeight: '400' as const },
@@ -35,11 +35,13 @@ export const font = {
 
 /** Soft card shadow, same on web and native. */
 export function cardShadow(c: ThemeColors) {
-  return { boxShadow: `0px 6px 22px ${c.shadow}` } as const;
+  return { boxShadow: `0px 3px 10px ${c.shadow}` } as const;
 }
 
 /** Height reserved at the bottom of screens for the floating tab bar. */
 export const TAB_BAR_SPACE = 104;
+/** Extra bottom room on screens with a floating add button, so the last card can scroll clear of it. */
+export const FAB_CLEARANCE = 72;
 
 export interface ResolvedFonts {
   /** Family for headings, or undefined for the system font. */
@@ -52,7 +54,7 @@ export interface ResolvedFonts {
 interface Theme {
   dark: boolean;
   c: ThemeColors;
-  /** An item colour as shown: its own colour, or the app colour for the default one. */
+  /** An item colour as shown. Picked colours never follow the app colour. */
   paint: (color: string, mode?: 'line' | 'fill') => string;
   fonts: ResolvedFonts;
   fontsReady: boolean;
@@ -105,7 +107,7 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => {
       const c = isDark ? darkFor(night, custom, nightBg as NightBackground) : lightFor(night, custom, dayBg as DayBackground);
-      const paint = (color: string) => itemColor(color, c.accent);
+      const paint = (color: string) => itemColor(color, isDark);
       return { dark: isDark, c, paint, fonts: applied ? resolve(applied) : SYSTEM, fontsReady: !!applied };
     },
     [isDark, applied, night, custom, dayBg, nightBg],

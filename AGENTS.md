@@ -44,6 +44,7 @@ Docs: https://docs.expo.dev/eas/index.md
 
 - Routes in `src/app`, domain code in `src/features/*`, state in `src/store` (write only via `src/store/actions`).
 - Persist only through `src/lib/storage` (StorageDriver) so sync can be added later.
+- Never lose saved progress: a slice that fails to load is never written over (see `blocked` in `src/store/store.ts`), failed saves are retried, and restore points (`src/store/snapshots.ts`) are taken daily, before a schema change and before a restore. Bump `SCHEMA_VERSION` and add a step to `migrate()` for any shape change; only `resetAll()` removes data.
 - Platform splits use `.web.ts(x)` files (see `src/lib/notifications`, `src/components/pickers`).
 - `useStore` selectors must return stable references; derive lists with `useMemo`.
 - Web is a single-page PWA export: `public/index.html` is the HTML template; `npm run build:web` → `dist/`.

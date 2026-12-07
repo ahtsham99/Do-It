@@ -8,15 +8,17 @@ import { pick } from '@/features/nudges/messages';
 import { PERSONAS } from '@/features/onboarding/suggestions';
 import { Avatar } from '@/features/profile/Avatar';
 import { APP_VERSION } from '@/lib/appInfo';
+import { saveBackup } from '@/lib/backup';
 import { t, deviceVariant, variantName, tk } from '@/lib/i18n';
 import { requestNotificationPermission, supportsLocalNotifications } from '@/lib/notifications';
-import { PREMIUM_AVAILABLE, useEntitlements } from '@/lib/premium';
+import { PREMIUM_AVAILABLE, showLockedPremium, useEntitlements } from '@/lib/premium';
 import { updateSettings } from '@/store/actions/settings';
 import { useSettings } from '@/store/hooks';
 import { resetAll } from '@/store/store';
 import type { ThemePreference, Tone } from '@/store/types';
 import { DAY_BACKGROUNDS, FREE_COLORS, NIGHT_BACKGROUNDS, NIGHT_COLORS, customColor, radius, setColorPreview, space, useTheme, type DayBackground, type NightBackground } from '@/theme';
 import { styleFor } from '@/theme/fonts';
+import { startTour } from '@/features/tour/tour';
 
 import { PremiumPalettes } from './PremiumPalettes';
 
@@ -35,7 +37,8 @@ const THEMES: { value: ThemePreference; label: string; icon?: 'sunny-outline' | 
 export function SettingsBody() {
   const { c } = useTheme();
   const s = useSettings();
-  const { isPremium } = useEntitlements();
+  const entitlements = useEntitlements();
+  const { isPremium } = entitlements;
 
   const toggleNotifications = async (on: boolean) => {
     if (!on) return updateSettings({ notificationsEnabled: false });
@@ -107,7 +110,7 @@ export function SettingsBody() {
             </Press>
           </View>
         </View>
-        <PremiumPalettes />
+        {showLockedPremium(entitlements.has('themes')) && <PremiumPalettes />}
         <View style={{ gap: space.sm }}>
           <Text variant="small" tone="muted">
             {t('Day background')}
@@ -242,6 +245,19 @@ export function SettingsBody() {
         </Card>
       )}
 
+      <Card padded={false} style={styles.group}>
+        <ListRow
+          icon="compass-outline"
+          label={t('Take the app tour')}
+          detail={t('A quick look at where everything is')}
+          last
+          onPress={() => {
+            router.navigate('/');
+            startTour();
+          }}
+        />
+      </Card>
+
       {/* Privacy & data: at the very bottom, like most apps. */}
       <Text variant="caption" tone="muted" style={styles.groupLabel}>
         {t('Privacy & data')}
@@ -262,7 +278,24 @@ export function SettingsBody() {
             showDialog({
               title: t('Erase everything?'),
               message: t('All reminders, habits, countdowns, focus history and streaks will be deleted. This can’t be undone.'),
-              actions: [{ label: t('Erase all data'), destructive: true, onPress: () => resetAll() }],
+              actions: [
+                { label: t('Back up first'), onPress: () => saveBackup().catch(() => showToast(t('Couldn’t save the backup'), 'alert-circle-outline')) },
+                {
+                  label: t('Erase all data'),
+                  destructive: true,
+                  // A second, separate tap: erasing is the one thing that can't be brought back.
+                  onPress: () =>
+                    setTimeout(
+                      () =>
+                        showDialog({
+                          title: t('Last check'),
+                          message: t('Your data and its automatic copies will be gone for good.'),
+                          actions: [{ label: t('Yes, erase everything'), destructive: true, onPress: () => resetAll() }],
+                        }),
+                      250,
+                    ),
+                },
+              ],
             })
           }
         />

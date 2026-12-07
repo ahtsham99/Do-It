@@ -8,13 +8,17 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DialogHost, ToastHost, showDialog } from '@/components/ui';
 import { DayDoneHost } from '@/features/today/DayDoneHost';
 import { SaveWatcher } from '@/features/data/SaveWatcher';
+import { AllSetHost } from '@/features/intro/AllSetHost';
+import { OpeningIntro } from '@/features/intro/OpeningIntro';
 import { FocusMode } from '@/features/focus/FocusMode';
 import { TimerWatcher } from '@/features/focus/TimerWatcher';
 import { NotificationSync } from '@/features/nudges/NotificationSync';
+import { WidgetSync } from '@/features/widget/WidgetSync';
 import { applyLanguage, isLanguageLoaded, loadLanguage, resolveVariant, t } from '@/lib/i18n';
 import { start as fitViewport } from '@/lib/viewport';
 import { hydrate, useStore } from '@/store/store';
 import { AppThemeProvider, useTheme } from '@/theme';
+import { TourHost } from '@/features/tour/TourHost';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -110,11 +114,15 @@ function Navigator() {
       </Stack>
       <SaveWatcher />
       <NotificationSync />
+      <WidgetSync />
       <TimerWatcher />
       <FocusMode />
       <ToastHost />
       <DialogHost />
       <DayDoneHost />
+      <AllSetHost />
+      <TourHost />
+      <OpeningIntro />
     </ThemeProvider>
   );
 }

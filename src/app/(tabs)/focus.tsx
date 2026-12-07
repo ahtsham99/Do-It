@@ -1,51 +1,71 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 
-import { Button, Card, Chip, Field, Glyph, Label, Press, Screen, Text, showDialog } from '@/components/ui';
-import { SOUNDS, playSound, soundsSupported, stopSound, type SoundId } from '@/features/focus/sounds';
+import { Glyph, Icon, IconButton, Press, Screen, Segmented, Text, showDialog, type IconName } from '@/components/ui';
 import { DurationSheet, nativeDurationWheel } from '@/features/focus/DurationSheet';
+import { HistorySheet, SettingsSheet, TagSheet, type FocusKind, type Target } from '@/features/focus/FocusSheets';
 import { setFocusExpanded } from '@/features/focus/focusMode';
 import { parseLength } from '@/features/focus/parseLength';
+import { savedToast } from '@/features/focus/savedToast';
+import { playSound, stopSound, type SoundId } from '@/features/focus/sounds';
 import { TimerRing } from '@/features/focus/TimerRing';
 import { formatClock, useTick } from '@/features/focus/useTick';
 import { isDueToday } from '@/features/habits/logic';
 import { occurrencesOn } from '@/features/tasks/logic';
-import { addDays, formatDuration, todayKey } from '@/lib/dates';
+import { todayKey } from '@/lib/dates';
+import { t } from '@/lib/i18n';
 import { recall, remember } from '@/lib/uiMemory';
 import { updateSettings } from '@/store/actions/settings';
-import { addMinutes, pauseTimer, remainingSec, resumeTimer, startTimer, stopTimer } from '@/store/actions/timer';
+import { STOPWATCH_CAP_MIN, finishStopwatch, pauseTimer, remainingSec, resumeTimer, shownSec, startTimer, stopTimer } from '@/store/actions/timer';
 import { useHabits, useSettings, useTasks } from '@/store/hooks';
 import { getState, useStore } from '@/store/store';
-import { SERIF, radius, space, useTheme } from '@/theme';
-import { t, tn } from '@/lib/i18n';
+import { SERIF, cardShadow, radius, space, useTheme } from '@/theme';
+import { TourSpot } from '@/features/tour/TourSpot';
 
-const PRESETS = [5, 15, 25, 45];
-const ROUNDS = [1, 2, 3, 4];
+const KINDS: { value: FocusKind; label: string }[] = [
+  { value: 'pomo', label: 'Pomo' },
+  { value: 'stopwatch', label: 'Stopwatch' },
+  { value: 'timer', label: 'Timer' },
+];
 
-type Target = { kind: 'task' | 'habit' | 'none'; id: string | null; label: string; icon?: string };
+type Sheet = 'settings' | 'tag' | 'history' | null;
 
+/**
+ * Focus: one switch (Pomo · Stopwatch · Timer), one tag, one big clock and
+ * three buttons. Everything else lives in the sheets behind those buttons.
+ */
 export default function FocusScreen() {
   const { c, fonts } = useTheme();
+  const { width, height } = useWindowDimensions();
   const timer = useStore((s) => s.timer);
-  const sessions = useStore((s) => s.sessions);
   const settings = useSettings();
   const tasks = useTasks();
   const habits = useHabits();
   const today = todayKey();
   const now = useTick(timer.status === 'running');
 
-  const [minutes, setMinutes] = useState(settings.focusMinutes);
-  const [rounds, setRoundsState] = useState(() => recall('focus.rounds', 1));
-  const setRounds = (n: number) => (remember('focus.rounds', n), setRoundsState(n));
+  const [kind, setKindState] = useState<FocusKind>(() => recall('focus.kind', 'pomo'));
+  const setKind = (k: FocusKind) => (remember('focus.kind', k), setKindState(k));
+  const [pomoMin, setPomoMin] = useState(settings.focusMinutes);
+  const [timerMin, setTimerMinState] = useState(() => recall('focus.timerMin', settings.focusMinutes));
+  const setTimerMin = (m: number) => (remember('focus.timerMin', m), setTimerMinState(m));
+  const [rounds, setRoundsState] = useState(() => recall('focus.pomoRounds', 4));
+  const setRounds = (n: number) => (remember('focus.pomoRounds', n), setRoundsState(n));
   const [target, setTarget] = useState<Target>({ kind: 'none', id: null, label: '' });
   const [custom, setCustom] = useState('');
-  // iPhone app: the system timer wheel. Web and Android: type the length.
-  const [editing, setEditing] = useState(false);
+  const [sheet, setSheet] = useState<Sheet>(null);
+
+  const minutes = kind === 'pomo' ? pomoMin : timerMin;
+  const setMinutes = kind === 'pomo' ? setPomoMin : setTimerMin;
+
+  // Changing the length: iPhone gets the system timer wheel; web and Android type it.
+  const [wheel, setWheel] = useState(false);
   const [typing, setTyping] = useState(false);
   const [typed, setTyped] = useState('');
   const openLength = () => {
-    if (nativeDurationWheel) setEditing(true);
+    setSheet(null);
+    if (nativeDurationWheel) setWheel(true);
     else {
       setTyped('');
       setTyping(true);
@@ -56,27 +76,24 @@ export default function FocusScreen() {
     if (m) setMinutes(m);
     setTyping(false);
   };
-  const params = useLocalSearchParams<{ taskId?: string; habitId?: string }>();
 
   // Opened from a reminder or habit: preselect it (once per link).
+  const params = useLocalSearchParams<{ taskId?: string; habitId?: string }>();
   const paramKey = params.taskId ? `t:${params.taskId}` : params.habitId ? `h:${params.habitId}` : '';
   const [seenKey, setSeenKey] = useState('');
   if (paramKey && paramKey !== seenKey) {
     setSeenKey(paramKey);
-    const t = params.taskId ? tasks.find((x) => x.id === params.taskId) : null;
-    const h = params.habitId ? habits.find((x) => x.id === params.habitId) : null;
-    if (t) {
-      setTarget({ kind: 'task', id: t.id, label: t.title });
-      setMinutes(5);
-    } else if (h) {
-      setTarget({ kind: 'habit', id: h.id, label: h.name, icon: h.icon });
+    const task = params.taskId ? tasks.find((x) => x.id === params.taskId) : null;
+    const habit = params.habitId ? habits.find((x) => x.id === params.habitId) : null;
+    if (task) {
+      // "Just five minutes" on a reminder you've been putting off.
+      setTarget({ kind: 'task', id: task.id, label: task.title });
+      setKind('timer');
+      setTimerMin(5);
+    } else if (habit) {
+      setTarget({ kind: 'habit', id: habit.id, label: habit.name, icon: habit.icon });
     }
   }
-
-  const idle = timer.status === 'idle';
-  const left = idle ? minutes * 60 : remainingSec(timer, now);
-  const total = idle ? minutes * 60 : timer.durationSec;
-  const isBreak = !idle && timer.mode === 'break';
 
   const options = useMemo<Target[]>(() => {
     const open = occurrencesOn(tasks, today)
@@ -85,244 +102,182 @@ export default function FocusScreen() {
     const due = habits
       .filter((h) => isDueToday(h, today, settings.weekStartsOn))
       .map((h) => ({ kind: 'habit' as const, id: h.id, label: h.name, icon: h.icon }));
-    const list: Target[] = [...open, ...due].slice(0, 8);
-    // Keep a preselected target visible even if it isn't due today.
+    const list: Target[] = [...open, ...due].slice(0, 20);
     if (target.id && !list.some((o) => o.id === target.id)) list.unshift(target);
     return list;
   }, [tasks, habits, today, settings.weekStartsOn, target]);
 
-  const stats = useMemo(() => {
-    const focus = sessions.filter((x) => x.mode === 'focus' && !x.deletedAt);
-    const todays = focus.filter((x) => x.day === today);
-    const weekStart = addDays(today, -6);
-    const week = focus.filter((x) => x.day >= weekStart);
-    return {
-      todayCount: todays.filter((x) => x.completed).length,
-      todayMin: todays.reduce((n, x) => n + x.minutes, 0),
-      weekMin: week.reduce((n, x) => n + x.minutes, 0),
-    };
-  }, [sessions, today]);
+  const idle = timer.status === 'idle';
+  const paused = timer.status === 'paused';
+  const isBreak = !idle && timer.mode === 'break';
+  // While a session runs the switch shows what's running.
+  const shownKind: FocusKind = idle ? kind : timer.countUp ? 'stopwatch' : (timer.rounds ?? 1) > 1 ? 'pomo' : kind === 'stopwatch' ? 'timer' : kind;
+  const stopwatch = shownKind === 'stopwatch';
+
+  const sec = idle ? (stopwatch ? 0 : minutes * 60) : shownSec(timer, now);
+  const progress = idle
+    ? stopwatch ? 0 : 1
+    : timer.countUp
+      ? ((timer.durationSec - remainingSec(timer, now)) % 3600) / 3600
+      : timer.durationSec ? remainingSec(timer, now) / timer.durationSec : 0;
 
   const sound = settings.focusSound as SoundId;
   const chooseSound = (id: SoundId) => {
     updateSettings({ focusSound: id });
-    // Preview right away (and keep playing if a session is running).
-    if (timer.status === 'running' || id === 'off') playSound(id);
-    else {
-      playSound(id);
-      setTimeout(() => getState().timer.status !== 'running' && stopSound(), 2500);
-    }
+    playSound(id);
+    // Just a preview unless a session is running.
+    if (id !== 'off') setTimeout(() => getState().timer.status !== 'running' && stopSound(), 2500);
   };
 
   const start = () => {
     playSound(sound);
     const label = target.kind === 'none' ? custom.trim() : target.label;
-    startTimer({
-      minutes,
-      label,
-      taskId: target.kind === 'task' ? target.id : null,
-      habitId: target.kind === 'habit' ? target.id : null,
-      rounds,
-      round: 1,
-      roundMinutes: minutes,
-    });
+    const link = { label, taskId: target.kind === 'task' ? target.id : null, habitId: target.kind === 'habit' ? target.id : null };
+    if (kind === 'stopwatch') startTimer({ ...link, minutes: STOPWATCH_CAP_MIN, countUp: true });
+    else if (kind === 'pomo') startTimer({ ...link, minutes: pomoMin, rounds, round: 1, roundMinutes: pomoMin });
+    else startTimer({ ...link, minutes: timerMin });
     setFocusExpanded(true);
   };
-
-  const stop = () =>
+  const pauseOrResume = () => {
+    if (!paused) return (stopSound(), pauseTimer());
+    if (!isBreak) playSound(sound);
+    resumeTimer();
+  };
+  const stop = () => {
+    if (timer.countUp) {
+      stopSound();
+      savedToast(finishStopwatch());
+      return;
+    }
     showDialog({
-      title: t('End this session?'),
-      message: t('The minutes you’ve already done still count.'),
-      actions: [{ label: t('End session'), destructive: true, onPress: () => (stopSound(), stopTimer()) }],
+      title: isBreak ? t('End the break?') : t('End this session?'),
+      message: isBreak ? t('You can start the next round from the Focus tab.') : t('The minutes you’ve already done still count.'),
+      actions: [{ label: isBreak ? t('End break') : t('End session'), destructive: true, onPress: () => (stopSound(), stopTimer()) }],
     });
+  };
 
-  // Fit the clock inside the ring whatever its length (25:00 … 10:00:00) and font.
-  const clockText = formatClock(left);
-  const clockSize = Math.round(Math.min(58, 158 / (clockText.length * 0.64)));
-
-  const status = idle ? t('Ready') : timer.status === 'paused' ? t('Paused') : isBreak ? t('Break') : t('Focusing');
-  const roundOf = !idle && (timer.rounds ?? 1) > 1 ? t('Round {round} of {rounds}', { round: timer.round ?? 1, rounds: timer.rounds }) : '';
-  const fmt = (m: number) => (m >= 60 ? formatDuration(m) : t('{m} min', { m }));
-  const plan = rounds > 1 ? t('{rounds} × {length} with {breakMinutes}-min breaks', { rounds, length: fmt(minutes), breakMinutes: settings.breakMinutes }) : minutes === 5 ? t('Just five minutes. You can keep going after.') : t('{length} of focus', { length: fmt(minutes) });
-  const totalMin = rounds * minutes + (rounds - 1) * settings.breakMinutes;
+  // As big as fits: leave room for the switch, tag, buttons and tab bar on short phones.
+  const ring = Math.round(Math.max(180, Math.min(300, width - space.lg * 2 - 40, height - 430)));
+  const clockText = formatClock(sec);
+  const clockSize = Math.round(Math.min(72, (ring * 0.7) / (clockText.length * 0.62)));
+  const status = idle ? '' : paused ? t('Paused') : isBreak ? t('Break') : t('Focusing');
+  const roundOf = !idle && (timer.rounds ?? 1) > 1 ? t('Round {round} of {rounds}', { round: timer.round ?? 1, rounds: timer.rounds }) : idle && kind === 'pomo' && rounds > 1 ? t('{rounds} rounds', { rounds }) : '';
+  const tagLabel = idle ? (target.kind !== 'none' ? target.label : custom.trim()) : timer.label;
+  const canEditLength = idle && !stopwatch;
 
   return (
     <>
-    {editing && <DurationSheet visible minutes={minutes} onClose={() => setEditing(false)} onSet={setMinutes} />}
-    <Screen title={t('Focus')} subtitle={t('Can’t get started? Just do five minutes.')}>
-      {idle && (
-        <View style={{ gap: space.md }}>
-          <Label>{t('What will you work on?')}</Label>
-          {options.length > 0 && (
-            <View style={[styles.row, { justifyContent: 'flex-start' }]}>
-              {options.map((o) => {
-                const sel = target.id === o.id;
-                return (
-                  <Press
-                    key={`${o.kind}:${o.id}`}
-                    onPress={() => setTarget(sel ? { kind: 'none', id: null, label: '' } : o)}
-                    accessibilityState={{ selected: sel }}
-                    style={[styles.option, { backgroundColor: sel ? c.accent : c.surface, borderColor: sel ? c.accent : c.border }]}>
-                    {o.icon ? <Glyph value={o.icon} size={15} color={sel ? c.accentText : c.textMuted} /> : null}
-                    <Text variant="small" numberOfLines={1} color={sel ? c.accentText : c.text} style={{ fontWeight: '500', maxWidth: 220 }}>
-                      {o.label}
-                    </Text>
-                  </Press>
-                );
-              })}
-            </View>
-          )}
-          {target.kind === 'none' && <Field placeholder={options.length ? t('Or type something else (optional)') : t('Type it here (optional)')} value={custom} onChangeText={setCustom} returnKeyType="go" onSubmitEditing={start} />}
-          {target.kind === 'habit' && (
-            <Text variant="small" tone="muted">
-              {t('Finishing the session ticks this habit for today.')}
-            </Text>
-          )}
-        </View>
+      {wheel && <DurationSheet visible minutes={minutes} onClose={() => setWheel(false)} onSet={setMinutes} />}
+      {sheet === 'settings' && (
+        <SettingsSheet
+          kind={kind}
+          minutes={minutes}
+          onMinutes={setMinutes}
+          rounds={rounds}
+          onRounds={setRounds}
+          onCustom={openLength}
+          sound={sound}
+          onSound={chooseSound}
+          onClose={() => setSheet(null)}
+        />
       )}
+      {sheet === 'tag' && <TagSheet options={options} value={target} custom={custom} onPick={setTarget} onCustom={setCustom} onClose={() => setSheet(null)} />}
+      {sheet === 'history' && <HistorySheet onClose={() => setSheet(null)} />}
 
-      <Card style={{ alignItems: 'center', gap: space.md, paddingVertical: space.xl }}>
-        <TimerRing size={212} stroke={9} progress={total ? left / total : 0} color={isBreak ? c.warning : c.accent}>
-          <Text variant="caption" tone="muted" style={{ textTransform: 'uppercase' }}>
-            {status}
-          </Text>
-          {typing ? (
-            <TextInput
-              autoFocus
-              value={typed}
-              onChangeText={setTyped}
-              onSubmitEditing={applyTyped}
-              onBlur={applyTyped}
-              placeholder={t('e.g. 90 or 1:30')}
-              placeholderTextColor={c.textFaint}
-              keyboardType="numbers-and-punctuation"
-              returnKeyType="done"
-              accessibilityLabel={t('Type a length')}
-              style={{ fontFamily: fonts.display, fontSize: 32, textAlign: 'center', color: c.text, width: 170, paddingVertical: 6, borderBottomWidth: 2, borderBottomColor: c.accent, outlineStyle: 'none' } as object}
-            />
-          ) : (
-            <Press haptic={false} disabled={!idle} onPress={openLength} accessibilityRole="button" accessibilityLabel={t('Tap to change the length')}>
-              <Text accessibilityRole="timer" numberOfLines={1} style={{ fontFamily: SERIF, fontSize: clockSize, lineHeight: clockSize + 8, fontVariant: ['tabular-nums'] }}>
-                {formatClock(left)}
+      <Screen title={t('Focus')} contentStyle={{ flexGrow: 1 }}>
+        <View style={styles.body}>
+          <View style={{ alignItems: 'center', gap: space.md, alignSelf: 'stretch' }}>
+            <View pointerEvents={idle ? 'auto' : 'none'} style={{ opacity: idle ? 1 : 0.5, width: '100%', maxWidth: 360 }}>
+              <Segmented options={KINDS} value={shownKind} onChange={setKind} tone="ink" />
+            </View>
+            <Press
+              disabled={!idle}
+              onPress={() => setSheet('tag')}
+              accessibilityRole="button"
+              accessibilityLabel={tagLabel ? t('Working on {label}', { label: tagLabel }) : t('What will you work on?')}
+              style={[styles.tag, { backgroundColor: tagLabel ? c.accent : c.surfaceAlt }]}>
+              {target.icon && idle ? <Glyph value={target.icon} size={15} /> : <Icon name="pricetag" size={14} color={tagLabel ? c.accentText : c.textMuted} />}
+              <Text variant="small" numberOfLines={1} color={tagLabel ? c.accentText : c.textMuted} style={{ fontWeight: '600', maxWidth: 220 }}>
+                {tagLabel || t('Select tag')}
               </Text>
+              {idle && <Icon name="chevron-down" size={14} color={tagLabel ? c.accentText : c.textMuted} />}
             </Press>
-          )}
-          {idle && !typing && (
-            <Text variant="small" tone="faint" style={{ fontSize: 11 }}>
-              {nativeDurationWheel ? t('Tap to change') : t('Tap to type')}
-            </Text>
-          )}
-          {roundOf ? (
-            <Text variant="small" tone="muted" style={{ fontSize: 12 }}>
-              {roundOf}
-            </Text>
-          ) : null}
-          {!idle && timer.label ? (
-            <Text variant="small" tone="muted" numberOfLines={1} style={{ maxWidth: 190 }}>
-              {timer.label}
-            </Text>
-          ) : null}
-        </TimerRing>
+          </View>
 
-        {idle ? (
-          <>
-            <Button label={t('Start focus')} icon="play" onPress={start} style={styles.start} />
-            <Text variant="small" tone="muted" style={{ textAlign: 'center', marginTop: -4 }}>
-              {plan}
-              {rounds > 1 ? t(' · {total} total', { total: fmt(totalMin) }) : ''}
-            </Text>
-            <View style={[styles.divider, { backgroundColor: c.border }]} />
-            <View style={styles.setting}>
-              <Text variant="caption" tone="muted" style={styles.settingLabel}>
-                {t('Length')}
-              </Text>
-              <View style={[styles.row, { flexWrap: 'nowrap', justifyContent: 'space-between' }]}>
-                {PRESETS.map((m) => (
-                  <Chip key={m} label={`${m}m`} selected={minutes === m} onPress={() => setMinutes(m)} />
-                ))}
-              </View>
-            </View>
-            <View style={styles.setting}>
-              <Text variant="caption" tone="muted" style={styles.settingLabel}>
-                {t('Rounds')}
-              </Text>
-              <View style={[styles.row, { flexWrap: 'nowrap', justifyContent: 'space-between' }]}>
-                {ROUNDS.map((n) => (
-                  <Chip key={n} label={n === 1 ? t('Once') : `${n}×`} selected={rounds === n} onPress={() => setRounds(n)} />
-                ))}
-              </View>
-            </View>
-            {minutes !== settings.focusMinutes && (
-              <Press onPress={() => updateSettings({ focusMinutes: minutes })} style={{ alignSelf: 'center', padding: space.sm }}>
-                <Text variant="small" tone="muted" style={{ textDecorationLine: 'underline' }}>
-                  Make {minutes} minutes my default
+          <Press
+            haptic={false}
+            disabled={!canEditLength && idle}
+            onPress={idle ? openLength : () => setFocusExpanded(true)}
+            accessibilityRole="button"
+            accessibilityLabel={idle ? t('Tap to change the length') : t('Full screen')}>
+            <TimerRing size={ring} stroke={14} progress={progress} color={isBreak ? c.warning : c.accent}>
+              {status ? (
+                <Text variant="caption" tone="muted" style={{ textTransform: 'uppercase', letterSpacing: 1 }}>
+                  {status}
                 </Text>
-              </Press>
-            )}
-          </>
-        ) : (
-          <View style={{ alignSelf: 'stretch', gap: space.sm }}>
-          <View style={[styles.row, { flexWrap: 'nowrap' }]}>
-            {timer.status === 'running' ? (
-              <Button label={t('Pause')} icon="pause" onPress={() => (stopSound(), pauseTimer())} />
-            ) : (
-              <Button label={t('Resume')} icon="play" onPress={() => (playSound(sound), resumeTimer())} />
-            )}
-            <Button kind="secondary" label={t('+5 min')} onPress={() => addMinutes(5)} />
-            <Button kind="ghost" label={t('End')} onPress={stop} />
-          </View>
-            <Button kind="ghost" label={t('Full screen')} icon="expand" onPress={() => setFocusExpanded(true)} />
-          </View>
-        )}
-        {soundsSupported && (
-          <View style={{ alignSelf: 'stretch', gap: space.sm }}>
-            <Text variant="caption" tone="muted" style={styles.settingLabel}>
-              {t('Sound')}
-            </Text>
-            <View style={styles.sounds}>
-              {SOUNDS.map((x) => {
-                const on = sound === x.id;
-                return (
-                  <Press
-                    key={x.id}
-                    onPress={() => chooseSound(x.id)}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: on }}
-                    style={[styles.sound, { backgroundColor: on ? c.accentSoft : c.surfaceAlt, borderColor: on ? c.accent : 'transparent' }]}>
-                    <Text style={{ fontSize: 16 }}>{x.icon}</Text>
-                    <Text variant="small" color={on ? c.accent : c.textMuted} style={{ fontSize: 11, fontWeight: '600' }}>
-                      {t(x.label)}
-                    </Text>
-                  </Press>
-                );
-              })}
-            </View>
-          </View>
-        )}
-      </Card>
+              ) : null}
+              {typing ? (
+                <TextInput
+                  autoFocus
+                  value={typed}
+                  onChangeText={setTyped}
+                  onSubmitEditing={applyTyped}
+                  onBlur={applyTyped}
+                  placeholder={t('e.g. 90 or 1:30')}
+                  placeholderTextColor={c.textFaint}
+                  keyboardType="numbers-and-punctuation"
+                  returnKeyType="done"
+                  accessibilityLabel={t('Type a length')}
+                  style={{ fontFamily: fonts.display, fontSize: 32, textAlign: 'center', color: c.text, width: 170, paddingVertical: 6, borderBottomWidth: 2, borderBottomColor: c.accent, outlineStyle: 'none' } as object}
+                />
+              ) : (
+                <Text accessibilityRole="timer" numberOfLines={1} style={{ fontFamily: SERIF, fontSize: clockSize, lineHeight: clockSize + 10, fontVariant: ['tabular-nums'] }}>
+                  {clockText}
+                </Text>
+              )}
+              {roundOf ? (
+                <Text variant="small" tone="muted">
+                  {roundOf}
+                </Text>
+              ) : null}
+            </TimerRing>
+          </Press>
 
-      <Text variant="small" tone="muted" style={{ textAlign: 'center' }}>
-        {tn(stats.todayCount, 'Today: {n} session · {min} min', 'Today: {n} sessions · {min} min', { min: stats.todayMin })} · {t('Last 7 days: {min} min', { min: stats.weekMin })}
-      </Text>
-    </Screen>
+          <View style={styles.controls}>
+            {idle ? (
+              <Small icon="options-outline" label={t('Settings')} onPress={() => setSheet('settings')} />
+            ) : (
+              <Small icon="expand-outline" label={t('Full screen')} onPress={() => setFocusExpanded(true)} />
+            )}
+            <TourSpot id="focus.start">
+            <Press
+              onPress={idle ? start : pauseOrResume}
+              accessibilityRole="button"
+              accessibilityLabel={idle ? t('Start focus') : paused ? t('Resume') : t('Pause')}
+              style={[styles.play, { backgroundColor: isBreak ? c.warning : c.accent }, cardShadow(c)]}>
+              <Icon name={idle || paused ? 'play' : 'pause'} size={34} color={c.accentText} />
+            </Press>
+            </TourSpot>
+            {idle ? (
+              <Small icon="time-outline" label={t('History')} onPress={() => setSheet('history')} />
+            ) : (
+              <Small icon="stop" label={timer.countUp ? t('Finish') : t('End')} onPress={stop} />
+            )}
+          </View>
+        </View>
+      </Screen>
     </>
   );
 }
 
+function Small({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  const { c } = useTheme();
+  return <IconButton icon={icon} label={label} onPress={onPress} diameter={60} size={24} bg={c.surface} />;
+}
+
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, justifyContent: 'center' },
-  option: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: space.lg,
-    height: 40,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-  },
-  sounds: { flexDirection: 'row', justifyContent: 'space-between', gap: 6 },
-  sound: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 8, borderRadius: radius.md, borderWidth: 1.5 },
-  start: { alignSelf: 'stretch', height: 60, borderRadius: radius.pill },
-  divider: { alignSelf: 'stretch', height: 1, marginVertical: 2 },
-  setting: { alignSelf: 'stretch', gap: space.sm },
-  settingLabel: { textTransform: 'uppercase', fontSize: 11 },});
+  body: { flex: 1, justifyContent: 'space-between', alignItems: 'center', gap: space.lg, paddingTop: space.sm },
+  tag: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.md, height: 34, borderRadius: radius.pill },
+  controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 36 },
+  play: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center' },
+});

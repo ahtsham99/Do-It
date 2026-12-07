@@ -9,6 +9,7 @@ import type { ReminderItem } from '@/store/types';
 import { space, useTheme } from '@/theme';
 
 import { useNow } from '@/features/nudges/useNow';
+import { Spotlight } from '@/features/spotlight/Spotlight';
 
 import { whenLabel } from './logic';
 import { t } from '@/lib/i18n';
@@ -35,8 +36,10 @@ export function ReminderRow({
   const late = !item.done && !!item.remindAt && item.remindAt < now;
   const meta = [item.remindAt ? whenLabel(item.snoozedUntil && item.snoozedUntil > now ? item.snoozedUntil : item.remindAt, use24h) : null, listName].filter(Boolean);
   return (
+    <Spotlight target={{ kind: 'reminder', id: item.id }} inset={0} rounded={0}>
     <SwipeToDelete
       borderRadius={0}
+      onComplete={() => toggleReminder(item)}
       actions={
         shopping || item.done
           ? undefined
@@ -53,6 +56,7 @@ export function ReminderRow({
               },
             ]
       }
+      done={item.done}
       onDelete={() => {
         deleteReminder(item.id);
         showToast(t('Deleted “{title}”', { title: item.title.length > 28 ? `${item.title.slice(0, 27)}…` : item.title }), 'trash-outline', {
@@ -83,6 +87,7 @@ export function ReminderRow({
         {item.flagged && !item.done ? <Icon name="flag" size={14} color={FLAG} /> : null}
       </View>
     </SwipeToDelete>
+    </Spotlight>
   );
 }
 
@@ -90,5 +95,5 @@ export function ReminderRow({
 export const FLAG = '#D9822B';
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, minHeight: 56 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm + 2, minHeight: 48 },
 });

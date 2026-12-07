@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Empty, Icon, IconButton, Press, Section, Text, showDialog, showToast } from '@/components/ui';
@@ -25,6 +25,7 @@ import { NudgeStrip, type Nudge } from '@/features/today/NudgeStrip';
 import { StatCard } from '@/features/today/StatCard';
 import { BrandRow } from '@/features/today/BrandRow';
 import { addDays, addMonths, diffDays, formatDay, fromKey, monthName, range, startOfWeek, type DayKey } from '@/lib/dates';
+import { isUpcoming, sortCountdowns } from '@/features/countdowns/logic';
 import { useCountdowns, useGoals, useHabits, useSettings, useTasks } from '@/store/hooks';
 import { moveToDay, restoreDates } from '@/store/actions/tasks';
 import { useStore } from '@/store/store';
@@ -32,6 +33,8 @@ import { SERIF, space, useTheme } from '@/theme';
 
 import { dismissed } from './dismissed';
 import { t, locale, tn } from '@/lib/i18n';
+import { TourSpot } from '@/features/tour/TourSpot';
+import { getSpotlight, subscribeSpotlight } from '@/features/spotlight/spotlight';
 
 /** Big day title: Today / Tomorrow / Yesterday, or the weekday. */
 function dayTitle(day: DayKey, today: DayKey) {
@@ -65,14 +68,31 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
   const display = useDisplay();
   const [sheet, setSheet] = useState(false);
   const layout = display.layout;
-  const span = layout === 'week' ? 'week' : 'day';
-  const setSpan = (v: 'day' | 'week') => layout !== 'month' && setDisplay({ layout: v });
+  // A tapped notification shows its plan's day for a moment, even in the week view (without changing the setting).
+  const [peek, setPeek] = useState<string | null>(null);
+  const span = layout === 'week' && peek !== layout ? 'week' : 'day';
+  const setSpan = (v: 'day' | 'week') => {
+    setPeek(null);
+    if (layout !== 'month') setDisplay({ layout: v });
+  };
+  // Jump to the day of the plan a tapped notification is about (the row then lights itself up).
+  useEffect(() => {
+    const go = () => {
+      const s = getSpotlight();
+      if (s?.kind !== 'task') return;
+      setDay(s.day);
+      setMonthOpen(false);
+      setPeek(layout);
+    };
+    go();
+    return subscribeSpotlight(go);
+  }, [layout]);
   const showMonth = layout === 'month' || monthOpen;
   const isToday = day === n.today;
   const items = occurrencesOn(tasks, day);
   const done = items.filter((o) => o.done).length;
 
-  const upcoming = countdowns.filter((x) => x.date >= n.today).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const upcoming = sortCountdowns(countdowns.filter((x) => isUpcoming(x, n.today)), n.today);
   const focusToday = sessions.filter((x) => x.mode === 'focus' && x.day === n.today && !x.deletedAt).reduce((m, x) => m + x.minutes, 0);
   const overdueIds = new Set(n.overdue.map((o) => o.task.id));
   const reminders = n.dueReminders.filter((o) => !overdueIds.has(o.task.id) && !dismissed.has(`${o.task.id}:${n.today}`));
@@ -183,6 +203,7 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
           </>
         )}
         {count && count.total > 0 && (
+          <TourSpot id="today.count">
           <Press onPress={onStats} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('{done} of {n} done', { done: count.done, n: count.total }) + ', ' + t('Your progress')} style={styles.count}>
             <Text style={{ fontFamily: SERIF, fontSize: 44, lineHeight: 48, letterSpacing: -0.5 }}>
               {count.done}
@@ -194,6 +215,7 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
               {t('done')} ›
             </Text>
           </Press>
+          </TourSpot>
         )}
       </View>
 
@@ -201,7 +223,9 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
       {showMonth ? (
         <MonthGrid month={day} selected={day} onSelect={pickFromStrip} tasks={tasks} weekStartsOn={weekStartsOn} />
       ) : span === 'week' ? null : (
-        <WeekStrip selected={day} onSelect={pickFromStrip} onSwipe={swipeWeek} tasks={tasks} weekStartsOn={weekStartsOn} />
+        <TourSpot id="today.week">
+          <WeekStrip selected={day} onSelect={pickFromStrip} onSwipe={swipeWeek} tasks={tasks} weekStartsOn={weekStartsOn} />
+        </TourSpot>
       )}
 
       {isToday && (!timerIdle ? <FocusNowCard compact /> : nudges[0] ? <NudgeStrip nudge={nudges[0]} more={nudges.length - 1} onMore={() => showDialog({ title: t('Also waiting'), actions: nudges.slice(1).map((x) => ({ label: x.title, onPress: () => x.onPress?.() })) })} /> : null)}
@@ -218,11 +242,13 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
           title={isToday ? t('Your day') : t('Plan for {day}', { day: formatDay(day) })}
           right={
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
-              <Press onPress={() => router.push({ pathname: '/task', params: { date: day } })} hitSlop={10} accessibilityLabel={t('Add a plan')}>
-                <Text variant="small" color={c.accent} style={{ fontWeight: '600' }}>
-                  {t('+ Add')}
-                </Text>
-              </Press>
+              <TourSpot id="today.add">
+                <Press onPress={() => router.push({ pathname: '/task', params: { date: day } })} hitSlop={10} accessibilityLabel={t('Add a plan')}>
+                  <Text variant="small" color={c.accent} style={{ fontWeight: '600' }}>
+                    {t('+ Add')}
+                  </Text>
+                </Press>
+              </TourSpot>
             </View>
           }>
           <DayPlan day={day} items={items} />
@@ -284,8 +310,8 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
             {habits.map((h) => {
               const streak = habitStreak(h, n.today, weekStartsOn);
               return (
-                <View key={h.id} style={{ alignItems: 'center', gap: 4, width: 72 }}>
-                  <HabitRing habit={h} size={58} onPress={() => tickHabit(h, n.today, tone, weekStartsOn)} />
+                <View key={h.id} style={{ alignItems: 'center', gap: 2, width: 64 }}>
+                  <HabitRing habit={h} size={48} onPress={() => tickHabit(h, n.today, tone, weekStartsOn)} />
                   <Text variant="small" tone="muted" numberOfLines={1} style={{ marginTop: 2, fontSize: 12 }}>
                     {h.name}
                   </Text>
@@ -316,7 +342,7 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
         <Section
           title={t('Goals')}
           right={
-            <Press onPress={() => router.push({ pathname: '/habits', params: { view: 'goals' } })} hitSlop={10}>
+            <Press onPress={() => router.push('/goals')} hitSlop={10}>
               <Text variant="small" tone="muted">
                 {t('All')}
               </Text>

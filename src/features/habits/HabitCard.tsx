@@ -13,6 +13,7 @@ import { space, useTheme } from '@/theme';
 
 import { bestHabitStreak, habitStreak, streakLabel, weekCount } from './logic';
 import { t } from '@/lib/i18n';
+import { TourSpot } from '@/features/tour/TourSpot';
 
 /** Tick a habit for a day, with a cheer when it's today. */
 export function tickHabit(habit: Habit, day: string, tone: Parameters<typeof randomLine>[1], weekStartsOn: 0 | 1) {
@@ -55,7 +56,8 @@ export function HabitRing({ habit, size = 64, onPress }: { habit: Habit; size?: 
   );
 }
 
-export function HabitCard({ habit }: { habit: Habit }) {
+/** `tour`: this is the habit the app tour points at (the first one). */
+export function HabitCard({ habit, tour }: { habit: Habit; tour?: boolean }) {
   const { c } = useTheme();
   const { weekStartsOn, tone } = useSettings();
   const today = todayKey();
@@ -66,14 +68,20 @@ export function HabitCard({ habit }: { habit: Habit }) {
 
   return (
     <SwipeToDelete onDelete={() => deleteHabitWithUndo(habit)}>
-    <Card style={{ gap: space.md, paddingVertical: space.lg }}>
+    <Card style={{ gap: space.sm, paddingVertical: space.sm + 2 }}>
       <View style={styles.top}>
-        <HabitRing habit={habit} size={54} onPress={() => tickHabit(habit, today, tone, weekStartsOn)} />
+        {tour ? (
+          <TourSpot id="habits.tick">
+            <HabitRing habit={habit} size={40} onPress={() => tickHabit(habit, today, tone, weekStartsOn)} />
+          </TourSpot>
+        ) : (
+          <HabitRing habit={habit} size={40} onPress={() => tickHabit(habit, today, tone, weekStartsOn)} />
+        )}
         <Press haptic={false} onPress={open} style={{ flex: 1, gap: 3 }}>
-          <Text variant="heading" numberOfLines={1} style={{ fontSize: 18 }}>
+          <Text variant="heading" numberOfLines={1} style={{ fontSize: 16 }}>
             {habit.name}
           </Text>
-          <Text variant="small" tone="muted">
+          <Text variant="small" tone="muted" numberOfLines={1} style={{ fontSize: 13 }}>
             {(habit.perDay ?? 1) > 1 ? t('{count}/{perDay} today · ', { count: countFor(habit, today), perDay: habit.perDay }) : ''}
             {streak > 0 ? t('{length} streak', { length: streakLabel(habit, streak) }) : t('No streak yet')} · {t('best {n}', { n: best })}
             {habit.frequency === 'weekly' ? ` · ${t('{count}/{target} this week', { count: weekCount(habit, today, weekStartsOn), target: habit.timesPerWeek })}` : ''}
@@ -116,9 +124,9 @@ export function HabitCard({ habit }: { habit: Habit }) {
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
+  top: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   week: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 4 },
-  day: { width: 32, height: 32, borderRadius: 16, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  day: { width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   badge: {
     position: 'absolute',
     right: -2,

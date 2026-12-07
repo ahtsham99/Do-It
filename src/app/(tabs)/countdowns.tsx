@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { Empty, Fab, Field, Icon, IconButton, Press, Screen, Section, Segmented, Text, showDialog } from '@/components/ui';
 import { useTabBarBottom } from '@/hooks/useTopInset';
 import { CountdownCard } from '@/features/countdowns/CountdownCard';
-import { groupCountdowns } from '@/features/countdowns/logic';
+import { groupCountdowns, isUpcoming } from '@/features/countdowns/logic';
 import { todayKey } from '@/lib/dates';
 import { useCountdowns } from '@/store/hooks';
 import { TAB_BAR_SPACE, cardShadow, radius, space, useTheme } from '@/theme';
@@ -23,14 +23,14 @@ export default function CountdownsScreen() {
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
 
-  const futureCount = items.filter((x) => x.date >= today).length;
+  const futureCount = items.filter((x) => isUpcoming(x, today)).length;
   const categories = useMemo(() => [...new Set(items.map((x) => x.category))].sort(), [items]);
 
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
     const visible = items.filter(
       (x) =>
-        (when === 'future' ? x.date >= today : x.date < today) &&
+        (when === 'future') === isUpcoming(x, today) &&
         (!category || x.category === category) &&
         (!q || x.title.toLowerCase().includes(q)),
     );
@@ -64,14 +64,14 @@ export default function CountdownsScreen() {
                 setQuery('');
               }}
             />
-            <IconButton icon="close" label={t('Close')} size={20} onPress={() => (router.canGoBack() ? router.back() : router.replace({ pathname: '/habits', params: { view: 'goals' } }))} />
+            <IconButton icon="close" label={t('Close')} size={20} onPress={() => (router.canGoBack() ? router.back() : router.replace('/goals'))} />
           </>
         }>
         {searching && <Field placeholder={t('Search countdowns…')} value={query} onChangeText={setQuery} autoFocus />}
 
         {items.length > 0 && (
           <Press onPress={chooseCategory} style={[styles.filter, { backgroundColor: c.surface, borderColor: c.border, ...cardShadow(c) }]}>
-            <Text style={{ fontSize: 17 }}>{category ?? t('All events')}</Text>
+            <Text style={{ fontSize: 16 }}>{category ?? t('All events')}</Text>
             <Icon name="chevron-down" size={18} color={c.textMuted} />
           </Press>
         )}
@@ -91,7 +91,7 @@ export default function CountdownsScreen() {
         ) : (
           groups.map((g) => (
             <Section key={g.category} title={category ? undefined : g.category}>
-              <View style={{ gap: space.md }}>
+              <View style={{ gap: 6 }}>
                 {g.items.map((x) => (
                   <CountdownCard key={x.id} item={x} />
                 ))}
@@ -110,8 +110,9 @@ export default function CountdownsScreen() {
               value={when}
               onChange={setWhen}
               options={[
-                { value: 'future', label: t('Future'), badge: futureCount },
+                // Past on the left, Future on the right (time runs left to right).
                 { value: 'past', label: t('Past'), badge: items.length - futureCount },
+                { value: 'future', label: t('Future'), badge: futureCount },
               ]}
             />
           </View>
@@ -126,8 +127,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 58,
-    paddingHorizontal: space.xl - 4,
+    height: 46,
+    paddingHorizontal: space.lg,
     borderRadius: radius.pill,
     borderWidth: 1,
   },

@@ -2,8 +2,10 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Glyph, Icon, Press, Text, showDialog } from '@/components/ui';
-import { useEntitlements } from '@/lib/premium';
-import { radius, space, useTheme } from '@/theme';
+import { showLockedPremium, useEntitlements } from '@/lib/premium';
+import { NIGHT_COLORS, PREMIUM_COLORS, radius, space, useTheme } from '@/theme';
+
+import { AnyColorInput, hasSystemColorPicker } from './AnyColorInput';
 import { t } from '@/lib/i18n';
 
 export function IconPicker({
@@ -37,6 +39,8 @@ export function IconPicker({
         );
       })}
     </View>
+    {showLockedPremium(unlocked) && (
+    <>
     {/* Premium set: shown locked on the free plan. */}
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
       <Icon name="diamond-outline" size={14} color={c.flame} />
@@ -72,6 +76,8 @@ export function IconPicker({
         );
       })}
     </View>
+    </>
+    )}
     </View>
   );
 }
@@ -79,28 +85,44 @@ export function IconPicker({
 /** Extra icons for the paid tier. */
 export const PREMIUM_ICONS = ['🕌', '🌙', '🕯️', '🎄', '🎃', '🏛️', '👶', '💒', '🏝️', '🗼', '🎡', '🎤', '🎨', '🧳', '🏁', '💎', '🌸', '🦋', '🐶', '🐱', '⚡', '🔥', '🌍', '👑'];
 
-export function ColorPicker({ colors, value, onChange, children }: { colors: string[]; value: string; onChange: (c: string) => void; children?: ReactNode }) {
+/**
+ * Colour swatches, plus "Pick any colour…" (the system colour picker) under
+ * them. A colour from the system picker shows as its own swatch at the end.
+ */
+export function ColorPicker({ colors, value, onChange, children, anyColor = true }: { colors: string[]; value: string; onChange: (c: string) => void; children?: ReactNode; anyColor?: boolean }) {
   const { c, paint } = useTheme();
+  const isCustom = /^#[0-9a-f]{6}$/i.test(value) && !colors.some((col) => col.toLowerCase() === value.toLowerCase()) && !PREMIUM_SHADES.has(value.toLowerCase());
   return (
-    <View style={styles.grid}>
-      {colors.map((col) => (
-        <Press
-          key={col}
-          onPress={() => onChange(col)}
-          accessibilityLabel={t('Colour {color}', { color: col })}
-          style={[styles.swatch, { borderColor: col === value ? c.text : 'transparent' }]}>
-          <View style={[styles.swatchInner, { backgroundColor: paint(col) }]} />
-        </Press>
-      ))}
-      {children}
+    <View style={{ gap: space.md }}>
+      <View style={styles.grid}>
+        {colors.map((col) => (
+          <Press
+            key={col}
+            onPress={() => onChange(col)}
+            accessibilityLabel={t('Colour {color}', { color: col })}
+            accessibilityState={{ selected: col.toLowerCase() === value.toLowerCase() }}
+            style={[styles.swatch, { borderColor: col.toLowerCase() === value.toLowerCase() ? c.text : 'transparent' }]}>
+            <View style={[styles.swatchInner, { backgroundColor: paint(col) }]} />
+          </Press>
+        ))}
+        {children}
+        {isCustom && (
+          <View accessibilityLabel={t('Colour {color}', { color: value })} accessibilityState={{ selected: true }} style={[styles.swatch, { borderColor: c.text }]}>
+            <View style={[styles.swatchInner, { backgroundColor: value }]} />
+          </View>
+        )}
+      </View>
+      {anyColor && hasSystemColorPicker && <AnyColorInput value={/^#[0-9a-f]{6}$/i.test(value) ? value : colors[0]} onChange={onChange} />}
     </View>
   );
 }
+
+const PREMIUM_SHADES = new Set(PREMIUM_COLORS.map((k) => NIGHT_COLORS[k].shades![2].toLowerCase()));
 
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   cell: { width: 48, height: 48, borderRadius: radius.md, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   lock: { position: 'absolute', right: -3, top: -3, width: 16, height: 16, borderRadius: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  swatch: { width: 44, height: 44, borderRadius: 22, borderWidth: 2.5, padding: 3 },
-  swatchInner: { flex: 1, borderRadius: 20 },
+  swatch: { width: 38, height: 38, borderRadius: 19, borderWidth: 2.5, padding: 3 },
+  swatchInner: { flex: 1, borderRadius: 17 },
 });

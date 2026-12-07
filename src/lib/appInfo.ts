@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 
-/** TODO: set your support email before submitting (also in public/privacy.html). */
-export const SUPPORT_EMAIL = 'YOUR-EMAIL@example.com';
+/** Support email (also in public/privacy.html). */
+export const SUPPORT_EMAIL = 'ahtsham.azam@gmail.com';
 
 /** Public privacy policy (needed for App Store Connect). */
 export const PRIVACY_URL_PATH = '/privacy';
