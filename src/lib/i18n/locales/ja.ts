@@ -425,6 +425,7 @@ const d: Dictionary = {
   "Helps with a goal": "目標の助けになる",
   "Here it is again, as you asked.": "ご希望どおり、もう一度お知らせします。",
   "Hide": "非表示",
+  "Hide completed plans": "完了したプランを隠す",
   "Hide controls": "操作を隠す",
   "Hide month": "月を隠す",
   "High contrast": "ハイコントラスト",

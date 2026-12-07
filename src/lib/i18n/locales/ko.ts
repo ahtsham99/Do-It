@@ -425,6 +425,7 @@ const d: Dictionary = {
   "Helps with a goal": "목표에 도움이 돼요",
   "Here it is again, as you asked.": "요청하신 대로 다시 알려 드려요.",
   "Hide": "숨기기",
+  "Hide completed plans": "완료한 계획 숨기기",
   "Hide controls": "컨트롤 숨기기",
   "Hide month": "달력 숨기기",
   "High contrast": "고대비",

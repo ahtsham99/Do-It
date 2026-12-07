@@ -21,6 +21,8 @@ export function ReminderRow({ item, listName, last, onOpen }: { item: ReminderIt
   return (
     <SwipeToDelete
       borderRadius={0}
+      onComplete={() => toggleReminder(item)}
+      done={item.done}
       onDelete={() => {
         deleteReminder(item.id);
         showToast(t('Deleted “{title}”', { title: item.title.length > 28 ? `${item.title.slice(0, 27)}…` : item.title }), 'trash-outline', {

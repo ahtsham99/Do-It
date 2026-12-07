@@ -425,6 +425,7 @@ const d: Dictionary = {
   "Helps with a goal": "Hilft bei einem Ziel",
   "Here it is again, as you asked.": "Da ist es wieder, wie gewünscht.",
   "Hide": "Ausblenden",
+  "Hide completed plans": "Erledigte Pläne ausblenden",
   "Hide controls": "Steuerung ausblenden",
   "Hide month": "Monat ausblenden",
   "High contrast": "Hoher Kontrast",

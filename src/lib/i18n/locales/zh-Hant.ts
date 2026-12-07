@@ -425,6 +425,7 @@ const d: Dictionary = {
   "Helps with a goal": "有助於一個目標",
   "Here it is again, as you asked.": "按你的要求，再提醒一次。",
   "Hide": "隱藏",
+  "Hide completed plans": "隱藏已完成計劃",
   "Hide controls": "隱藏控制",
   "Hide month": "隱藏月份",
   "High contrast": "高對比度",
