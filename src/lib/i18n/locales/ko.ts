@@ -1120,6 +1120,8 @@ const d: Dictionary = {
   "Save it to Photos or send it from the share sheet.": "사진에 저장하거나 공유 메뉴에서 보내세요.",
   "Share": "공유",
   "Share your day": "오늘 하루 공유",
+  "With names": "이름 포함",
+  "Colours only": "색상만",
   "focused": "집중",
   "plans": { other: "계획" },
   "{n} from earlier": "이전 항목 {n}개",

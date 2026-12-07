@@ -1120,6 +1120,8 @@ const d: Dictionary = {
   "Save it to Photos or send it from the share sheet.": "保存到照片，或通过分享菜单发送。",
   "Share": "分享",
   "Share your day": "分享我的一天",
+  "With names": "显示名称",
+  "Colours only": "仅颜色",
   "focused": "专注",
   "plans": { other: "项计划" },
   "{n} from earlier": "之前的 {n} 项",

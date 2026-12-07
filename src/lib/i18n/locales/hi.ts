@@ -1120,6 +1120,8 @@ const d: Dictionary = {
   "Save it to Photos or send it from the share sheet.": "फ़ोटो में सेव करें या शेयर मेन्यू से भेजें।",
   "Share": "शेयर करें",
   "Share your day": "अपना दिन शेयर करें",
+  "With names": "नामों के साथ",
+  "Colours only": "सिर्फ़ रंग",
   "focused": "फ़ोकस",
   "plans": { one: "प्लान", other: "प्लान" },
   "{n} from earlier": "पहले के {n}",

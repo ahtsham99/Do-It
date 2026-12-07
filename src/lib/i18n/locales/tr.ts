@@ -1120,6 +1120,8 @@ const d: Dictionary = {
   "Save it to Photos or send it from the share sheet.": "Fotoğraflar’a kaydet ya da paylaşım menüsünden gönder.",
   "Share": "Paylaş",
   "Share your day": "Günümü paylaş",
+  "With names": "İsimlerle",
+  "Colours only": "Sadece renkler",
   "focused": "odak",
   "plans": { one: "plan", other: "plan" },
   "{n} from earlier": "önceden {n} tane",
