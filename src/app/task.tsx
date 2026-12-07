@@ -1,11 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Platform, ScrollView, View } from 'react-native';
+import { Platform, ScrollView, TextInput, View } from 'react-native';
 
 import { ColorPicker, DateTimeField, PremiumColorDots } from '@/components/pickers';
 import { Button, Card, Chip, Field, Icon, Label, Press, SheetHeader, Text, Toggle, showDialog, SheetScreen } from '@/components/ui';
 import { REMINDER_OPTIONS, REPEAT_LABELS } from '@/features/tasks/logic';
-import { addDays, addMinutesToTime, formatDay, formatDuration, formatTime, minutesBetween, todayKey, type DayKey } from '@/lib/dates';
+import { addDays, addMinutesToTime, formatDay, formatDuration, minutesBetween, todayKey, type DayKey } from '@/lib/dates';
 import { formatTimeRange } from '@/lib/timeRange';
 import { addTask, deleteTask, skipOccurrence, updateTask } from '@/store/actions/tasks';
 import { useSettings } from '@/store/hooks';
@@ -15,6 +15,8 @@ import { SWATCHES, space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 
 const REPEATS = Object.keys(REPEAT_LABELS) as Repeat[];
+/** Quick lengths in minutes; Custom covers anything else (e.g. 7 min). Tap a picked chip again for no end. */
+const LENGTHS = [30, 60, 90, 120];
 
 export default function TaskEditor() {
   const { c } = useTheme();
@@ -26,21 +28,36 @@ export default function TaskEditor() {
   const [notes, setNotes] = useState(existing?.notes ?? '');
   const [date, setDate] = useState<DayKey>(existing?.date ?? params.date ?? todayKey());
   const [time, setTime] = useState<string | null>(existing?.time ?? params.time ?? null);
-  // The plan's length is stored as minutes; here it's picked as a free end time (e.g. 09:00 to 10:55).
+  // The plan's length is stored as minutes: a quick chip, or Custom for any length (typed minutes or an end time).
   const startDuration = existing?.duration ?? (params.duration ? Number(params.duration) : null);
-  const [end, setEnd] = useState<string | null>(time && startDuration ? addMinutesToTime(time, startDuration) : null);
+  const [length, setLength] = useState<number | null>(startDuration && startDuration > 0 ? startDuration : null);
+  const [custom, setCustom] = useState(length != null && !LENGTHS.includes(length));
+  const [hoursText, setHoursText] = useState(length && length >= 60 ? String(Math.floor(length / 60)) : '');
+  const [minutesText, setMinutesText] = useState(length ? String(length % 60) : '');
   const [reminder, setReminder] = useState<number | null>(existing?.reminder ?? (params.time ? 0 : null));
   const [repeat, setRepeat] = useState<Repeat>(existing?.repeat ?? 'none');
   const [color, setColor] = useState<string | null>(existing?.color ?? null);
 
-  const duration = time && end ? minutesBetween(time, end) : null;
-  const endInvalid = duration != null && duration <= 0;
-  const canSave = title.trim().length > 0 && !endInvalid;
+  // No overnight plans: a length that runs past 23:59 is cut to end at 23:59.
+  const duration = time && length && length > 0 ? Math.min(length, minutesBetween(time, '23:59')) : null;
+  const end = time && duration ? addMinutesToTime(time, duration) : null;
+  const lengthInvalid = time != null && custom && (length == null || length <= 0 || duration == null || duration <= 0);
+  const canSave = title.trim().length > 0 && !lengthInvalid;
 
-  // Moving the start keeps the plan's length, like a calendar.
-  const changeStart = (next: string) => {
-    if (time && end && duration && duration > 0) setEnd(addMinutesToTime(next, duration));
-    setTime(next);
+  const pickLength = (m: number) => {
+    setCustom(false);
+    const next = length === m && !custom ? null : m;
+    setLength(next);
+    setHoursText(next && next >= 60 ? String(Math.floor(next / 60)) : '');
+    setMinutesText(next ? String(next % 60) : '');
+  };
+  const typeLength = (h: string, m: string) => {
+    const hh = h.replace(/[^0-9]/g, '').slice(0, 2);
+    const mm = m.replace(/[^0-9]/g, '').slice(0, 3);
+    setHoursText(hh);
+    setMinutesText(mm);
+    const total = Number(hh || 0) * 60 + Number(mm || 0);
+    setLength(total > 0 ? total : null);
   };
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -104,14 +121,13 @@ export default function TaskEditor() {
             <Row label={t('Date')}>
               <DateTimeField mode="date" value={date} onChange={setDate} />
             </Row>
-            <Row label={time && end ? t('Starts') : t('Time')}>
+            <Row label={t('Time')}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-                {time && <DateTimeField mode="time" value={time} onChange={changeStart} use24h={use24h} />}
+                {time && <DateTimeField mode="time" value={time} onChange={setTime} use24h={use24h} />}
                 <Toggle
                   value={time != null}
                   onValueChange={(v) => {
                     setTime(v ? '09:00' : null);
-                    if (!v) setEnd(null);
                     // Forgetful by default: a timed reminder pings you at that time.
                     if (v && reminder == null && !existing) setReminder(0);
                   }}
@@ -119,19 +135,55 @@ export default function TaskEditor() {
               </View>
             </Row>
             {time && (
-              <Row label={t('Ends')}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-                  {end && <DateTimeField mode="time" value={end} onChange={setEnd} use24h={use24h} />}
-                  <Toggle value={end != null} onValueChange={(v) => setEnd(v ? addMinutesToTime(time, 60) : null)} />
+              <View style={{ gap: space.sm }}>
+                <Text variant="small" tone="muted">{t('How long?')}</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+                  {LENGTHS.map((m) => (
+                    <Chip key={m} label={formatDuration(m)} selected={!custom && length === m} onPress={() => pickLength(m)} />
+                  ))}
                 </View>
-              </Row>
-            )}
-            {time && end && (
-              <Text variant="small" tone={endInvalid ? 'danger' : 'muted'} style={{ marginTop: -space.sm }}>
-                {endInvalid
-                  ? t('Pick an end time after {time}.', { time: formatTime(time, use24h) })
-                  : `${formatTimeRange(time, duration, use24h)} · ${formatDuration(duration!)}`}
-              </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+                  <Chip label={t('Custom')} icon="create-outline" selected={custom} onPress={() => setCustom(!custom)} />
+                  {custom && (
+                    <>
+                    <TextInput
+                      value={hoursText}
+                      onChangeText={(h) => typeLength(h, minutesText)}
+                      keyboardType="number-pad"
+                      returnKeyType="done"
+                      maxLength={2}
+                      placeholder="0"
+                      placeholderTextColor={c.textFaint}
+                      selectTextOnFocus
+                      accessibilityLabel={t('Hours')}
+                      style={{ width: 56, height: 40, paddingHorizontal: space.sm, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, color: c.text, fontSize: 17, fontWeight: '600', textAlign: 'center' }}
+                    />
+                    <Text tone="muted">{t('h')}</Text>
+                    <TextInput
+                      value={minutesText}
+                      onChangeText={(m) => typeLength(hoursText, m)}
+                      keyboardType="number-pad"
+                      returnKeyType="done"
+                      maxLength={3}
+                      autoFocus={!length}
+                      placeholder="0"
+                      placeholderTextColor={c.textFaint}
+                      selectTextOnFocus
+                      accessibilityLabel={t('Minutes')}
+                      style={{ width: 56, height: 40, paddingHorizontal: space.sm, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, color: c.text, fontSize: 17, fontWeight: '600', textAlign: 'center' }}
+                    />
+                    <Text tone="muted">{t('min')}</Text>
+                    </>
+                  )}
+                </View>
+                {(duration != null || lengthInvalid) && (
+                  <Text variant="small" tone={lengthInvalid ? 'danger' : 'muted'}>
+                    {lengthInvalid
+                      ? t('Type how long it takes.')
+                      : `${formatTimeRange(time, duration, use24h)} · ${formatDuration(duration!)}`}
+                  </Text>
+                )}
+              </View>
             )}
           </Card>
         </View>
