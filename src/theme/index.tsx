@@ -40,6 +40,8 @@ export function cardShadow(c: ThemeColors) {
 
 /** Height reserved at the bottom of screens for the floating tab bar. */
 export const TAB_BAR_SPACE = 104;
+/** Extra bottom room on screens with a floating add button, so the last card can scroll clear of it. */
+export const FAB_CLEARANCE = 72;
 
 export interface ResolvedFonts {
   /** Family for headings, or undefined for the system font. */

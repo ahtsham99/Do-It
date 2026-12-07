@@ -84,7 +84,8 @@ export function TourHost() {
   const next = () => goToStep(last ? -1 : current + 1);
   const back = () => current > 0 && goToStep(current - 1);
 
-  const r = hole ? Math.min(radius.lg, hole.h / 2) : 0;
+  // Round controls (the + button, the habit ring) get a round spotlight.
+  const r = hole ? (Math.abs(hole.w - hole.h) < 4 ? hole.h / 2 : Math.min(radius.lg, hole.h / 2)) : 0;
   const below = hole ? hole.y + hole.h / 2 < height * 0.55 : true;
   const cardW = Math.min(width - space.lg * 2, 380);
   const cardLeft = hole ? Math.max(space.lg, Math.min(width - space.lg - cardW, hole.x + hole.w / 2 - cardW / 2)) : (width - cardW) / 2;
