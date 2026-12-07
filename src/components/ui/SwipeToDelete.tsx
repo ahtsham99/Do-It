@@ -3,7 +3,7 @@ import { Animated, PanResponder, Platform, StyleSheet, View, type StyleProp, typ
 
 import { radius, useTheme } from '@/theme';
 
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
 import { Press, tap } from './Pressable';
 import { isRTL, t } from '@/lib/i18n';
 
@@ -16,8 +16,16 @@ const FULL_SWIPE = 200;
 // Only one row stays open at a time.
 let closeOpen: (() => void) | null = null;
 
+export interface SwipeAction {
+  label: string;
+  icon: IconName;
+  color: string;
+  onPress: () => void;
+}
+const ROUND = 52;
+
 /**
- * Swipe left to reveal Delete; swipe far left to delete straight away.
+ * Swipe left to reveal Delete (and any extra `actions`, shown as round buttons before it); swipe far left to delete straight away.
  * Vertical scrolling and taps on the content keep working.
  */
 export function SwipeToDelete({
@@ -26,7 +34,9 @@ export function SwipeToDelete({
   borderRadius = radius.xl,
   style,
   label = t('Delete'),
+  actions,
 }: {
+  actions?: SwipeAction[];
   children: ReactNode;
   onDelete: () => void;
   borderRadius?: number;
@@ -37,6 +47,8 @@ export function SwipeToDelete({
   const [x] = useState(() => new Animated.Value(0));
   const offset = useRef(0);
   const [open, setOpen] = useState(false);
+  // With extra actions, every action is a round button; on its own, Delete is a wide pill.
+  const width = actions?.length ? (actions.length + 1) * (ROUND + 8) + GAP : ACTION_W;
 
   const snap = (to: number) => {
     offset.current = to;
@@ -61,9 +73,9 @@ export function SwipeToDelete({
 
   // The gesture handler is created once; it reads the latest snap/remove from here
   // so it never acts on an out-of-date item.
-  const latest = useRef({ snap, remove });
+  const latest = useRef({ snap, remove, width });
   useEffect(() => {
-    latest.current = { snap, remove };
+    latest.current = { snap, remove, width };
   });
 
   // Refs are only read inside the gesture callbacks below, never during render.
@@ -75,12 +87,15 @@ export function SwipeToDelete({
       onPanResponderTerminationRequest: () => false,
       onPanResponderMove: (_, g) => {
         const next = Math.min(0, offset.current + g.dx);
-        x.setValue(next < -FULL_SWIPE ? -FULL_SWIPE + (next + FULL_SWIPE) * 0.3 : next);
+        const stop = Math.max(FULL_SWIPE, latest.current.width + 20);
+        x.setValue(next < -stop ? -stop + (next + stop) * 0.3 : next);
       },
       onPanResponderRelease: (_, g) => {
         const end = offset.current + g.dx;
-        if (end < -FULL_SWIPE || (g.vx < -1.6 && end < -ACTION_W)) latest.current.remove();
-        else if (end < -ACTION_W / 2 || g.vx < -0.6) latest.current.snap(-ACTION_W);
+        const w = latest.current.width;
+        // A long swipe deletes only when Delete is the sole action.
+        if (w === ACTION_W && (end < -FULL_SWIPE || (g.vx < -1.6 && end < -w))) latest.current.remove();
+        else if (end < -w / 2 || g.vx < -0.6) latest.current.snap(-w);
         else latest.current.snap(0);
       },
       onPanResponderTerminate: () => latest.current.snap(offset.current),
@@ -89,18 +104,39 @@ export function SwipeToDelete({
 
   // The red pill sits apart from the row and grows in as you swipe.
   const actionOpacity = x.interpolate({ inputRange: [-50, -12, 0], outputRange: [1, 0, 0], extrapolate: 'clamp' });
-  const actionScale = x.interpolate({ inputRange: [-ACTION_W, -20, 0], outputRange: [1, 0.6, 0.6], extrapolate: 'clamp' });
+  const actionScale = x.interpolate({ inputRange: [-width, -20, 0], outputRange: [1, 0.6, 0.6], extrapolate: 'clamp' });
 
   return (
     <View style={style}>
-      <Animated.View pointerEvents={open ? 'box-none' : 'none'} style={[styles.under, pinRight(), { opacity: actionOpacity, transform: [{ scale: actionScale }] }]}>
-        <Press
-          onPress={remove}
-          accessibilityRole="button"
-          accessibilityLabel={label}
-          style={[styles.action, { backgroundColor: dark ? SYSTEM_RED.dark : SYSTEM_RED.light, borderRadius: 999 }]}>
-          <Icon name="trash" size={22} color="#fff" />
-        </Press>
+      <Animated.View pointerEvents={open ? 'box-none' : 'none'} style={[styles.under, { width: width - GAP }, pinRight(), { opacity: actionOpacity, transform: [{ scale: actionScale }] }]}>
+        {actions?.length ? (
+          <View style={styles.rounds}>
+            {actions.map((a) => (
+              <Press
+                key={a.label}
+                onPress={() => {
+                  close();
+                  a.onPress();
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={a.label}
+                style={[styles.round, { backgroundColor: a.color }]}>
+                <Icon name={a.icon} size={20} color="#fff" />
+              </Press>
+            ))}
+            <Press onPress={remove} accessibilityRole="button" accessibilityLabel={label} style={[styles.round, { backgroundColor: dark ? SYSTEM_RED.dark : SYSTEM_RED.light }]}>
+              <Icon name="trash" size={20} color="#fff" />
+            </Press>
+          </View>
+        ) : (
+          <Press
+            onPress={remove}
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            style={[styles.action, { backgroundColor: dark ? SYSTEM_RED.dark : SYSTEM_RED.light, borderRadius: 999 }]}>
+            <Icon name="trash" size={22} color="#fff" />
+          </Press>
+        )}
       </Animated.View>
       <Animated.View {...responder.panHandlers} style={{ transform: [{ translateX: x }] }}>
         {children}
@@ -117,5 +153,7 @@ const pinRight = () => (Platform.OS !== 'web' && isRTL() ? { right: undefined, l
 
 const styles = StyleSheet.create({
   under: { position: 'absolute', top: 0, bottom: 0, right: 0, width: ACTION_W - GAP, alignItems: 'flex-end', justifyContent: 'center', transformOrigin: 'right' },
+  rounds: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  round: { width: ROUND, height: ROUND, borderRadius: ROUND / 2, alignItems: 'center', justifyContent: 'center' },
   action: { width: ACTION_W - GAP, height: '100%', maxHeight: 64, alignItems: 'center', justifyContent: 'center' },
 });

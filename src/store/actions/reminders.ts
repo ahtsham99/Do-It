@@ -5,7 +5,7 @@ import { markActive } from './stats';
 import { getState, setState } from '../store';
 import { INBOX_LIST, type ReminderItem, type ReminderList } from '../types';
 
-export function addReminder(input: { title: string; listId?: string; remindAt?: number | null; notes?: string }): ReminderItem {
+export function addReminder(input: { title: string; listId?: string; remindAt?: number | null; notes?: string; flagged?: boolean }): ReminderItem {
   const now = Date.now();
   const item: ReminderItem = {
     id: uid('r_'),
@@ -16,6 +16,7 @@ export function addReminder(input: { title: string; listId?: string; remindAt?: 
     notes: input.notes,
     done: false,
     remindAt: input.remindAt ?? null,
+    ...(input.flagged ? { flagged: true } : null),
   };
   setState((s) => ({ reminders: [...s.reminders, item] }));
   return item;
@@ -30,6 +31,13 @@ export function toggleReminder(item: ReminderItem) {
   updateReminder(item.id, { done, doneAt: done ? Date.now() : null, snoozedUntil: null });
   if (done) markActive(todayKey());
   return done;
+}
+
+/** Put a grocery item in another aisle, and remember it for that item next time. */
+export function setAisle(item: ReminderItem, aisle: string) {
+  updateReminder(item.id, { aisle });
+  const key = item.title.trim().toLowerCase();
+  setState((s) => ({ settings: { ...s.settings, aisleMemory: { ...s.settings.aisleMemory, [key]: aisle } } }));
 }
 
 export function deleteReminder(id: string) {

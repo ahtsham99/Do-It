@@ -1,14 +1,18 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { Card, Empty, Fab, Icon, Press, Screen, Section, Text, showDialog, showToast } from '@/components/ui';
+import { AISLES, aisleFor } from '@/features/reminders/aisles';
+import { InlineAdd, type InlineAddHandle } from '@/features/reminders/InlineAdd';
+import { isShopping as isShoppingListOf } from '@/features/reminders/ReminderForm';
 import { ReminderSheet } from '@/features/reminders/ReminderSheet';
 import { ReminderRow } from '@/features/reminders/ReminderRow';
-import { addList, clearDone, deleteList, restoreReminders } from '@/store/actions/reminders';
-import { useLists, useReminders } from '@/store/hooks';
+import { addList, clearDone, deleteList, restoreReminders, setAisle } from '@/store/actions/reminders';
+import { useLists, useReminders, useSettings } from '@/store/hooks';
 import { recall, remember } from '@/lib/uiMemory';
 import { INBOX_LIST, type ReminderItem } from '@/store/types';
 import { font, radius, space, useTheme } from '@/theme';
+import { combine, todayKey } from '@/lib/dates';
 import { t } from '@/lib/i18n';
 
 
@@ -20,7 +24,10 @@ export default function RemindersScreen() {
   const [listId, setListState] = useState(() => recall('reminders.list', INBOX_LIST));
   const [showDone, setShowDone] = useState(false);
   const [newList, setNewList] = useState<string | null>(null);
-  const [sheet, setSheet] = useState<{ open: boolean; item?: ReminderItem }>({ open: false });
+  const [sheet, setSheet] = useState<{ open: boolean; item?: ReminderItem; draft?: string }>({ open: false });
+  const [filter, setFilter] = useState<Filter | null>(null);
+  const inline = useRef<InlineAddHandle>(null);
+  const { aisleMemory } = useSettings();
   const setList = (id: string) => {
     remember('reminders.list', id);
     setListState(id);
@@ -31,9 +38,22 @@ export default function RemindersScreen() {
   const activeId = current ? current.id : INBOX_LIST;
   const inList = items.filter((r) => r.listId === activeId);
   // Alerts first (soonest first), then the rest in the order added.
-  const open = inList
+  // Flagged first, then alerts (soonest first), then the rest in the order added.
+  const allOpen = inList
     .filter((r) => !r.done)
-    .sort((a, b) => (a.remindAt && b.remindAt ? a.remindAt - b.remindAt : a.remindAt ? -1 : b.remindAt ? 1 : a.createdAt - b.createdAt));
+    .sort(
+      (a, b) =>
+        Number(!!b.flagged) - Number(!!a.flagged) ||
+        (a.remindAt && b.remindAt ? a.remindAt - b.remindAt : a.remindAt ? -1 : b.remindAt ? 1 : a.createdAt - b.createdAt),
+    );
+  // The quiet summary: tap a count to show just those.
+  const endOfToday = combine(todayKey(), '23:59').getTime();
+  const FILTERS: Record<Filter, (r: ReminderItem) => boolean> = {
+    today: (r) => !!r.remindAt && r.remindAt <= endOfToday,
+    scheduled: (r) => !!r.remindAt,
+    flagged: (r) => !!r.flagged,
+  };
+  const open = filter ? allOpen.filter(FILTERS[filter]) : allOpen;
   const done = inList.filter((r) => r.done).sort((a, b) => (b.doneAt ?? 0) - (a.doneAt ?? 0));
   const counts = (id: string) => items.filter((r) => !r.done && r.listId === id).length;
 
@@ -70,11 +90,20 @@ export default function RemindersScreen() {
   };
 
   const addTo = activeId;
-  const isShopping = /grocer|shop|food|market/i.test(current?.name ?? '');
+  const isShopping = isShoppingListOf(current ?? lists.find((l) => l.id === INBOX_LIST));
+  // Shopping lists: grouped by aisle, ticked items at the bottom of their aisle.
+  const aisles = isShopping
+    ? AISLES.map((a) => ({ ...a, items: [...allOpen, ...done].filter((r) => aisleFor(r, aisleMemory) === a.id) })).filter((a) => a.items.length)
+    : [];
+  const moveAisle = (item: ReminderItem) =>
+    showDialog({
+      title: t('Move “{title}” to', { title: item.title }),
+      actions: AISLES.map((a) => ({ label: `${a.icon}  ${t(a.label)}`, onPress: () => setAisle(item, a.id) })),
+    });
 
   return (
     <>
-    <ReminderSheet visible={sheet.open} existing={sheet.item} defaultListId={addTo} onClose={() => setSheet({ open: false })} />
+    <ReminderSheet visible={sheet.open} existing={sheet.item} draft={sheet.draft} defaultListId={addTo} onClose={() => setSheet({ open: false })} />
     <Screen
       title={t('Reminders')}
       subtitle={open.length ? t('{n} to remember', { n: open.length }) : t('Nothing to remember')}
@@ -126,13 +155,30 @@ export default function RemindersScreen() {
         )}
       </ScrollView>
 
-      {/* Tap to open the add sheet: type and set everything in one go. */}
-      <Press onPress={() => setSheet({ open: true })} accessibilityRole="button" accessibilityLabel={isShopping ? t('Add an item') : t('Add a reminder')} style={[styles.addField, { backgroundColor: c.surface, borderColor: c.border }]}>
-        <Icon name="add" size={22} color={c.textFaint} />
-        <Text tone="faint" style={{ fontSize: 16 }}>
-          {isShopping ? t('Add an item') : t('Add a reminder')}
-        </Text>
-      </Press>
+      {/* Type straight into the list; Details opens the full form. */}
+      <InlineAdd ref={inline} listId={addTo} shopping={isShopping} onDetails={(draft) => setSheet({ open: true, draft })} />
+
+      {!isShopping && allOpen.length > 0 && (
+        <View style={styles.summary} accessibilityRole="tablist">
+          {(
+            [
+              ['today', t('{n} today', { n: allOpen.filter(FILTERS.today).length })],
+              ['scheduled', t('{n} scheduled', { n: allOpen.filter(FILTERS.scheduled).length })],
+              ['flagged', t('{n} flagged', { n: allOpen.filter(FILTERS.flagged).length })],
+              [null, t('{n} all', { n: allOpen.length })],
+            ] as [Filter | null, string][]
+          ).map(([f, label]) => {
+            const on = filter === f;
+            return (
+              <Press key={f ?? 'all'} haptic={false} onPress={() => setFilter(on ? null : f)} hitSlop={8} accessibilityRole="tab" accessibilityState={{ selected: on }}>
+                <Text variant="small" color={on ? c.accent : c.textMuted} style={{ fontWeight: on ? '700' : '500' }}>
+                  {label}
+                </Text>
+              </Press>
+            );
+          })}
+        </View>
+      )}
 
       {open.length === 0 && done.length === 0 ? (
         <Empty
@@ -141,12 +187,29 @@ export default function RemindersScreen() {
           body={isShopping ? t('Add items as you think of them. Tick them off in the shop.') : t('Add anything you don’t want to forget. Add a day or time to get an alert.')}
         />
       ) : (
-        open.length > 0 && (
+        isShopping ? (
+          aisles.map((a) => (
+            <View key={a.id} style={{ gap: space.xs }}>
+              <Text variant="caption" tone="muted" style={styles.aisle}>
+                {a.icon} {t(a.label).toUpperCase()} <Text variant="caption" tone="faint">{a.items.filter((r) => !r.done).length || ''}</Text>
+              </Text>
+              <Card padded={false} style={{ paddingHorizontal: space.lg, overflow: 'hidden' }}>
+                {a.items.map((r, i) => (
+                  <ReminderRow key={r.id} item={r} shopping last={i === a.items.length - 1} onOpen={(item) => setSheet({ open: true, item })} onLongPress={moveAisle} />
+                ))}
+              </Card>
+            </View>
+          ))
+        ) : open.length > 0 ? (
           <Card padded={false} style={{ paddingHorizontal: space.lg, overflow: 'hidden' }}>
             {open.map((r, i) => (
               <ReminderRow key={r.id} item={r} last={i === open.length - 1} onOpen={(item) => setSheet({ open: true, item })} />
             ))}
           </Card>
+        ) : (
+          <Text tone="muted" style={{ textAlign: 'center', paddingVertical: space.lg }}>
+            {t('Nothing here.')}
+          </Text>
         )
       )}
 
@@ -155,11 +218,11 @@ export default function RemindersScreen() {
           title={t('Done · {n}', { n: done.length })}
           right={
             <View style={{ flexDirection: 'row', gap: space.lg }}>
-              <Press onPress={() => setShowDone(!showDone)} hitSlop={8}>
+              {!isShopping && <Press onPress={() => setShowDone(!showDone)} hitSlop={8}>
                 <Text variant="small" tone="muted">
                   {showDone ? t('Hide') : t('Show')}
                 </Text>
-              </Press>
+              </Press>}
               <Press onPress={clear} hitSlop={8}>
                 <Text variant="small" color={c.accent} style={{ fontWeight: '600' }}>
                   {t('Clear')}
@@ -167,7 +230,7 @@ export default function RemindersScreen() {
               </Press>
             </View>
           }>
-          {showDone && (
+          {showDone && !isShopping && (
             <Card padded={false} style={{ paddingHorizontal: space.lg, overflow: 'hidden' }}>
               {done.map((r, i) => (
                 <ReminderRow key={r.id} item={r} last={i === done.length - 1} onOpen={(item) => setSheet({ open: true, item })} />
@@ -178,12 +241,16 @@ export default function RemindersScreen() {
       )}
     </Screen>
     {/* Within thumb reach, just above the tab bar. */}
-    <Fab label={isShopping ? t('Add an item') : t('Add a reminder')} onPress={() => setSheet({ open: true })} />
+    <Fab label={isShopping ? t('Add an item') : t('Add a reminder')} onPress={() => inline.current?.focus()} />
     </>
   );
 }
 
+type Filter = 'today' | 'scheduled' | 'flagged';
+
 const styles = StyleSheet.create({
+  summary: { flexDirection: 'row', flexWrap: 'wrap', gap: space.lg, paddingHorizontal: 4 },
+  aisle: { letterSpacing: 1.2, paddingHorizontal: 4, marginTop: space.xs },
   addField: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, height: 52, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth },
   list: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1 },
 });

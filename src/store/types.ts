@@ -46,6 +46,10 @@ export interface ReminderItem extends SyncMeta {
   /** Epoch ms to alert at, or null for no alert. */
   remindAt?: number | null;
   snoozedUntil?: number | null;
+  /** Flagged items stay at the top of the list. */
+  flagged?: boolean;
+  /** Shopping lists: the aisle you chose for it (otherwise it's guessed from the name). */
+  aisle?: string | null;
 }
 
 export type HabitFrequency = 'daily' | 'weekly';
@@ -198,6 +202,8 @@ export interface Settings {
   language: string;
   /** Show the full-screen "Day done" moment when the last plan of the day is ticked. */
   celebrateDay: boolean;
+  /** Aisles you chose for grocery items, by item name, so the next one goes there too. */
+  aisleMemory: Record<string, string>;
 }
 
 export interface PlanDisplay {
@@ -263,6 +269,7 @@ export const DEFAULT_SETTINGS: Settings = {
   display: DEFAULT_DISPLAY,
   language: 'system',
   celebrateDay: true,
+  aisleMemory: {},
   focusSound: 'off',
 };
 

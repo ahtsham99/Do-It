@@ -13,7 +13,7 @@ import { t } from '@/lib/i18n';
  * Slide-up sheet for adding (or editing) a reminder: everything on one card,
  * typing starts straight away. Drag the handle down or tap outside to close.
  */
-export function ReminderSheet({ visible, onClose, defaultListId, existing }: { visible: boolean; onClose: () => void; defaultListId?: string; existing?: ReminderItem }) {
+export function ReminderSheet({ visible, onClose, defaultListId, existing, draft }: { visible: boolean; onClose: () => void; defaultListId?: string; existing?: ReminderItem; draft?: string }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -47,6 +47,7 @@ export function ReminderSheet({ visible, onClose, defaultListId, existing }: { v
             {visible && (
               <ReminderForm
                 existing={existing}
+                draft={draft}
                 defaultListId={defaultListId}
                 onDone={onClose}
                 contentStyle={{ padding: space.lg, paddingTop: space.sm }}

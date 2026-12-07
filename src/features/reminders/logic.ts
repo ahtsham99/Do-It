@@ -1,15 +1,20 @@
 import { parseQuickAdd } from '@/features/tasks/parseQuickAdd';
-import { combine, formatDay, formatTime, toKey, timeFromDate, todayKey } from '@/lib/dates';
+import { formatDay, formatTime, toKey, timeFromDate } from '@/lib/dates';
+import { locale } from '@/lib/i18n';
 import type { ReminderItem } from '@/store/types';
 
-/** "Call dentist tomorrow 9am" → title + alert time. A day without a time alerts at 9am. */
-export function parseReminder(text: string, now = new Date()) {
-  const p = parseQuickAdd(text, toKey(now));
-  if (!p.date && !p.time) return { title: p.title, remindAt: null as number | null };
-  let at = combine(p.date ?? todayKey(), p.time ?? '09:00').getTime();
-  // "6pm" when it's already past 6pm today means tomorrow.
-  if (!p.date && at <= now.getTime()) at += 86_400_000;
-  return { title: p.title, remindAt: at };
+import { alertTime, parseWhen } from './parseWhen';
+
+/**
+ * "Call dentist tomorrow 9am" (in any of the app's languages) → title + alert time.
+ * A day without a time alerts at 9am; a time already past today means tomorrow.
+ */
+export function parseReminder(text: string, now = new Date(), loc = locale()) {
+  const today = toKey(now);
+  const w = parseWhen(text, loc, today);
+  const p = parseQuickAdd(w.title, today);
+  const remindAt = alertTime({ date: w.date ?? p.date, time: w.time ?? p.time, inMinutes: w.inMinutes }, now);
+  return { title: remindAt ? p.title : text.trim(), remindAt };
 }
 
 export function whenLabel(ms: number, use24h: boolean) {

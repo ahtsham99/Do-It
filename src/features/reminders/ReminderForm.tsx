@@ -20,6 +20,8 @@ function laterToday() {
 }
 
 export const isShoppingList = (name: string) => /grocer|shop|food|market/i.test(name);
+/** Groceries (whatever its name has been translated to), or any list whose name sounds like shopping. */
+export const isShopping = (list?: { id: string; name: string; icon?: string }) => !!list && (list.id === 'list_groceries' || list.icon === '🛒' || isShoppingList(list.name));
 
 /**
  * The reminder form (title, list, remind me, notes), used both in the slide-up
@@ -28,12 +30,15 @@ export const isShoppingList = (name: string) => /grocer|shop|food|market/i.test(
  */
 export function ReminderForm({
   existing,
+  draft,
   defaultListId = INBOX_LIST,
   onDone,
   header,
   contentStyle,
 }: {
   existing?: ReminderItem;
+  /** Text already typed in the list, carried over into the form. */
+  draft?: string;
   defaultListId?: string;
   onDone: () => void;
   /** Header above the scrolling form, given the save action (e.g. Cancel · Title · Save). */
@@ -48,7 +53,7 @@ export function ReminderForm({
   // evening); shopping lists start with no alert.
   const later = laterToday();
   const startList = existing?.listId ?? defaultListId;
-  const [title, setTitle] = useState(existing?.title ?? '');
+  const [title, setTitle] = useState(existing?.title ?? draft ?? '');
   const [notes, setNotes] = useState(existing?.notes ?? '');
   const [listId, setListIdState] = useState(startList);
   const [remind, setRemind] = useState(existing ? !!initialAt : !isShoppingList(nameOf(startList)));
