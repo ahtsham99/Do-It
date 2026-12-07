@@ -1115,6 +1115,8 @@ const d: Dictionary = {
   "Save it to Photos or send it from the share sheet.": "Simpan ke Foto atau hantar dari menu kongsi.",
   "Share": "Kongsi",
   "Share your day": "Kongsi hari saya",
+  "With names": "Dengan nama",
+  "Colours only": "Warna sahaja",
   "focused": "fokus",
   "plans": { other: "rancangan" },
   "{n} from earlier": "{n} dari sebelum ini",

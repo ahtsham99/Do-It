@@ -1115,6 +1115,8 @@ const d: Dictionary = {
   "Save it to Photos or send it from the share sheet.": "احفظها في الصور أو أرسلها من قائمة المشاركة.",
   "Share": "مشاركة",
   "Share your day": "شارك يومك",
+  "With names": "مع الأسماء",
+  "Colours only": "الألوان فقط",
   "focused": "تركيز",
   "plans": { zero: "خطة", one: "خطة", two: "خطتان", few: "خطط", many: "خطة", other: "خطة" },
   "{n} from earlier": "{n} من قبل",

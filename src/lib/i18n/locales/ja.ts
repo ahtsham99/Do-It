@@ -1115,6 +1115,8 @@ const d: Dictionary = {
   "Save it to Photos or send it from the share sheet.": "写真に保存するか、共有メニューから送信できます。",
   "Share": "共有",
   "Share your day": "今日を共有",
+  "With names": "名前あり",
+  "Colours only": "色だけ",
   "focused": "集中",
   "plans": { other: "予定" },
   "{n} from earlier": "以前の予定 {n} 件",
