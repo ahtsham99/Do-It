@@ -6,6 +6,7 @@ import { Button, Card, Icon, Press, SwipeToDelete, Text } from '@/components/ui'
 import { deleteTaskWithUndo } from '@/features/delete/deleteWithUndo';
 import { completeTask } from '@/features/nudges/celebrate';
 import type { Occurrence } from '@/features/tasks/logic';
+import { Spotlight } from '@/features/spotlight/Spotlight';
 import { setDisplay, useDisplay } from '@/features/today/display';
 import { addMinutesToTime, formatDuration, formatTime, minutesBetween, nowTime, todayKey, type DayKey } from '@/lib/dates';
 import { useSettings } from '@/store/hooks';
@@ -140,6 +141,7 @@ function Row({ occ, label, last }: { occ: Occurrence; label: string; last: boole
   const solid = !!task.color && !done;
   const ink = solid ? textOn(tint) : undefined;
   return (
+    <Spotlight target={{ kind: 'task', id: task.id, day }} inset={-3}>
     <SwipeToDelete onDelete={() => deleteTaskWithUndo(task, day)} borderRadius={radius.md}>
       <View style={[styles.row, { minHeight: blockH }]}>
         <View style={{ width: TIME_W }}>
@@ -191,6 +193,7 @@ function Row({ occ, label, last }: { occ: Occurrence; label: string; last: boole
         </Press>
       </View>
     </SwipeToDelete>
+    </Spotlight>
   );
 }
 
