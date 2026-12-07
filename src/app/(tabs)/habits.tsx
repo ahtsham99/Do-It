@@ -50,7 +50,7 @@ export default function HabitsScreen() {
           </>
         )}
       </Screen>
-      <Fab side="left" tour="habits.add" label={t('Add habit')} onPress={() => router.push('/habit')} />
+      <Fab tour="habits.add" label={t('Add habit')} onPress={() => router.push('/habit')} />
     </>
   );
 }

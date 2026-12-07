@@ -223,7 +223,7 @@ export default function GoalsScreen() {
           )}
         </Section>
       </Screen>
-      <Fab side="left" tour="goals.add" label={t('Add goal')} onPress={addHere} />
+      <Fab tour="goals.add" label={t('Add goal')} onPress={addHere} />
     </>
   );
 }
