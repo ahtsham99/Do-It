@@ -5,7 +5,7 @@ import { Platform, ScrollView, TextInput, View } from 'react-native';
 import { ColorPicker, DateTimeField, PremiumColorDots } from '@/components/pickers';
 import { Button, Card, Chip, Field, Icon, Label, Press, SheetHeader, Text, Toggle, showDialog, SheetScreen } from '@/components/ui';
 import { REMINDER_OPTIONS, REPEAT_LABELS } from '@/features/tasks/logic';
-import { addDays, addMinutesToTime, formatDay, formatDuration, formatTime, minutesBetween, todayKey, type DayKey } from '@/lib/dates';
+import { addDays, addMinutesToTime, formatDay, formatDuration, minutesBetween, todayKey, type DayKey } from '@/lib/dates';
 import { formatTimeRange } from '@/lib/timeRange';
 import { addTask, deleteTask, skipOccurrence, updateTask } from '@/store/actions/tasks';
 import { useSettings } from '@/store/hooks';
@@ -15,8 +15,8 @@ import { SWATCHES, space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 
 const REPEATS = Object.keys(REPEAT_LABELS) as Repeat[];
-/** Quick lengths in minutes; Custom covers anything else (e.g. 7). */
-const LENGTHS = [15, 30, 45, 60, 90, 120];
+/** Quick lengths in minutes; Custom covers anything else (e.g. 7 min). Tap a picked chip again for no end. */
+const LENGTHS = [30, 60, 90, 120];
 
 export default function TaskEditor() {
   const { c } = useTheme();
@@ -32,7 +32,8 @@ export default function TaskEditor() {
   const startDuration = existing?.duration ?? (params.duration ? Number(params.duration) : null);
   const [length, setLength] = useState<number | null>(startDuration && startDuration > 0 ? startDuration : null);
   const [custom, setCustom] = useState(length != null && !LENGTHS.includes(length));
-  const [minutesText, setMinutesText] = useState(length ? String(length) : '');
+  const [hoursText, setHoursText] = useState(length && length >= 60 ? String(Math.floor(length / 60)) : '');
+  const [minutesText, setMinutesText] = useState(length ? String(length % 60) : '');
   const [reminder, setReminder] = useState<number | null>(existing?.reminder ?? (params.time ? 0 : null));
   const [repeat, setRepeat] = useState<Repeat>(existing?.repeat ?? 'none');
   const [color, setColor] = useState<string | null>(existing?.color ?? null);
@@ -43,21 +44,20 @@ export default function TaskEditor() {
   const lengthInvalid = time != null && custom && (length == null || length <= 0 || duration == null || duration <= 0);
   const canSave = title.trim().length > 0 && !lengthInvalid;
 
-  const pickLength = (m: number | null) => {
+  const pickLength = (m: number) => {
     setCustom(false);
-    setLength(m);
-    setMinutesText(m ? String(m) : '');
+    const next = length === m && !custom ? null : m;
+    setLength(next);
+    setHoursText(next && next >= 60 ? String(Math.floor(next / 60)) : '');
+    setMinutesText(next ? String(next % 60) : '');
   };
-  const typeMinutes = (text: string) => {
-    const digits = text.replace(/[^0-9]/g, '').slice(0, 4);
-    setMinutesText(digits);
-    setLength(digits ? Number(digits) : null);
-  };
-  const pickEnd = (next: string) => {
-    if (!time) return;
-    const m = minutesBetween(time, next);
-    setLength(m);
-    setMinutesText(m > 0 ? String(m) : '');
+  const typeLength = (h: string, m: string) => {
+    const hh = h.replace(/[^0-9]/g, '').slice(0, 2);
+    const mm = m.replace(/[^0-9]/g, '').slice(0, 3);
+    setHoursText(hh);
+    setMinutesText(mm);
+    const total = Number(hh || 0) * 60 + Number(mm || 0);
+    setLength(total > 0 ? total : null);
   };
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -137,41 +137,49 @@ export default function TaskEditor() {
             {time && (
               <View style={{ gap: space.sm }}>
                 <Text variant="small" tone="muted">{t('How long?')}</Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: space.sm }}>
-                  <Chip label={t('No end')} selected={!custom && length == null} onPress={() => pickLength(null)} />
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
                   {LENGTHS.map((m) => (
                     <Chip key={m} label={formatDuration(m)} selected={!custom && length === m} onPress={() => pickLength(m)} />
                   ))}
-                  <Chip label={t('Custom')} icon="create-outline" selected={custom} onPress={() => setCustom(true)} />
-                </ScrollView>
-                {custom && (
-                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-                      <TextInput
-                        value={minutesText}
-                        onChangeText={typeMinutes}
-                        keyboardType="number-pad"
-                        returnKeyType="done"
-                        maxLength={4}
-                        autoFocus={!minutesText}
-                        placeholder="7"
-                        placeholderTextColor={c.textFaint}
-                        selectTextOnFocus
-                        accessibilityLabel={t('Minutes')}
-                        style={{ width: 72, height: 40, paddingHorizontal: space.md, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, color: c.text, fontSize: 17, fontWeight: '600', textAlign: 'center' }}
-                      />
-                      <Text tone="muted">{t('min')}</Text>
-                    </View>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-                      <Text tone="muted">{t('Ends')}</Text>
-                      <DateTimeField mode="time" value={end ?? addMinutesToTime(time, 1)} onChange={pickEnd} use24h={use24h} />
-                    </View>
-                  </View>
-                )}
+                </View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+                  <Chip label={t('Custom')} icon="create-outline" selected={custom} onPress={() => setCustom(!custom)} />
+                  {custom && (
+                    <>
+                    <TextInput
+                      value={hoursText}
+                      onChangeText={(h) => typeLength(h, minutesText)}
+                      keyboardType="number-pad"
+                      returnKeyType="done"
+                      maxLength={2}
+                      placeholder="0"
+                      placeholderTextColor={c.textFaint}
+                      selectTextOnFocus
+                      accessibilityLabel={t('Hours')}
+                      style={{ width: 56, height: 40, paddingHorizontal: space.sm, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, color: c.text, fontSize: 17, fontWeight: '600', textAlign: 'center' }}
+                    />
+                    <Text tone="muted">{t('h')}</Text>
+                    <TextInput
+                      value={minutesText}
+                      onChangeText={(m) => typeLength(hoursText, m)}
+                      keyboardType="number-pad"
+                      returnKeyType="done"
+                      maxLength={3}
+                      autoFocus={!length}
+                      placeholder="0"
+                      placeholderTextColor={c.textFaint}
+                      selectTextOnFocus
+                      accessibilityLabel={t('Minutes')}
+                      style={{ width: 56, height: 40, paddingHorizontal: space.sm, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, color: c.text, fontSize: 17, fontWeight: '600', textAlign: 'center' }}
+                    />
+                    <Text tone="muted">{t('min')}</Text>
+                    </>
+                  )}
+                </View>
                 {(duration != null || lengthInvalid) && (
                   <Text variant="small" tone={lengthInvalid ? 'danger' : 'muted'}>
                     {lengthInvalid
-                      ? t('Type how many minutes, or pick an end time after {time}.', { time: formatTime(time, use24h) })
+                      ? t('Type how long it takes.')
                       : `${formatTimeRange(time, duration, use24h)} · ${formatDuration(duration!)}`}
                   </Text>
                 )}
