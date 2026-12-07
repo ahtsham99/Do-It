@@ -15,9 +15,9 @@ const SPLASH_BG = { light: '#F7F5F0', dark: '#14120F' };
 let played = false;
 
 /**
- * Opening moment, about a second: the splash shows the icon's steps, the
+ * Opening moment, about two and a half seconds: the splash shows the icon's steps, the
  * orange sun rises behind them, the tick draws itself in the sun, the tile
- * pops, then everything fades and grows away to show the app underneath.
+ * pops, it holds on the finished logo, then everything fades and grows away to show the app underneath.
  */
 export function OpeningIntro() {
   const scheme = useColorScheme();
@@ -54,21 +54,23 @@ export function OpeningIntro() {
             ])
           : Animated.sequence([
               // The sun comes up from behind the steps…
-              Animated.timing(rise, { toValue: 1, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: false }),
+              Animated.timing(rise, { toValue: 1, duration: 630, easing: Easing.out(Easing.cubic), useNativeDriver: false }),
               // …the tick draws itself in it and the tile pops…
               Animated.parallel([
-                Animated.timing(draw, { toValue: 1, duration: 280, easing: Easing.inOut(Easing.cubic), useNativeDriver: false }),
-                Animated.timing(scale, { toValue: 1.06, duration: 280, easing: Easing.out(Easing.back(3)), useNativeDriver: true }),
+                Animated.timing(draw, { toValue: 1, duration: 420, easing: Easing.inOut(Easing.cubic), useNativeDriver: false }),
+                Animated.timing(scale, { toValue: 1.06, duration: 420, easing: Easing.out(Easing.back(3)), useNativeDriver: true }),
               ]),
+              // …it holds on the finished logo for a moment…
+              Animated.delay(700),
               // …then everything grows and fades away into the app.
               Animated.parallel([
-                Animated.timing(scale, { toValue: 1.7, duration: 300, delay: 100, easing: Easing.in(Easing.cubic), useNativeDriver: true }),
-                Animated.timing(fade, { toValue: 0, duration: 300, delay: 100, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+                Animated.timing(scale, { toValue: 1.7, duration: 450, easing: Easing.in(Easing.cubic), useNativeDriver: true }),
+                Animated.timing(fade, { toValue: 0, duration: 450, easing: Easing.in(Easing.quad), useNativeDriver: true }),
               ]),
             ]);
         anim = steps;
         // A light tap lands as the tick finishes.
-        if (!reduce) setTimeout(() => live && tap('light'), 700);
+        if (!reduce) setTimeout(() => live && tap('light'), 1050);
         steps.start(() => live && setShow(false));
       });
     return () => {
