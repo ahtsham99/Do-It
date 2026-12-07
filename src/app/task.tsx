@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Platform, ScrollView, View } from 'react-native';
+import { Platform, ScrollView, TextInput, View } from 'react-native';
 
 import { ColorPicker, DateTimeField, PremiumColorDots } from '@/components/pickers';
 import { Button, Card, Chip, Field, Icon, Label, Press, SheetHeader, Text, Toggle, showDialog, SheetScreen } from '@/components/ui';
@@ -15,6 +15,8 @@ import { SWATCHES, space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 
 const REPEATS = Object.keys(REPEAT_LABELS) as Repeat[];
+/** Quick lengths in minutes; Custom covers anything else (e.g. 7). */
+const LENGTHS = [15, 30, 45, 60, 90, 120];
 
 export default function TaskEditor() {
   const { c } = useTheme();
@@ -26,21 +28,36 @@ export default function TaskEditor() {
   const [notes, setNotes] = useState(existing?.notes ?? '');
   const [date, setDate] = useState<DayKey>(existing?.date ?? params.date ?? todayKey());
   const [time, setTime] = useState<string | null>(existing?.time ?? params.time ?? null);
-  // The plan's length is stored as minutes; here it's picked as a free end time (e.g. 09:00 to 10:55).
+  // The plan's length is stored as minutes: a quick chip, or Custom for any length (typed minutes or an end time).
   const startDuration = existing?.duration ?? (params.duration ? Number(params.duration) : null);
-  const [end, setEnd] = useState<string | null>(time && startDuration ? addMinutesToTime(time, startDuration) : null);
+  const [length, setLength] = useState<number | null>(startDuration && startDuration > 0 ? startDuration : null);
+  const [custom, setCustom] = useState(length != null && !LENGTHS.includes(length));
+  const [minutesText, setMinutesText] = useState(length ? String(length) : '');
   const [reminder, setReminder] = useState<number | null>(existing?.reminder ?? (params.time ? 0 : null));
   const [repeat, setRepeat] = useState<Repeat>(existing?.repeat ?? 'none');
   const [color, setColor] = useState<string | null>(existing?.color ?? null);
 
-  const duration = time && end ? minutesBetween(time, end) : null;
-  const endInvalid = duration != null && duration <= 0;
-  const canSave = title.trim().length > 0 && !endInvalid;
+  // No overnight plans: a length that runs past 23:59 is cut to end at 23:59.
+  const duration = time && length && length > 0 ? Math.min(length, minutesBetween(time, '23:59')) : null;
+  const end = time && duration ? addMinutesToTime(time, duration) : null;
+  const lengthInvalid = time != null && custom && (length == null || length <= 0 || duration == null || duration <= 0);
+  const canSave = title.trim().length > 0 && !lengthInvalid;
 
-  // Moving the start keeps the plan's length, like a calendar.
-  const changeStart = (next: string) => {
-    if (time && end && duration && duration > 0) setEnd(addMinutesToTime(next, duration));
-    setTime(next);
+  const pickLength = (m: number | null) => {
+    setCustom(false);
+    setLength(m);
+    setMinutesText(m ? String(m) : '');
+  };
+  const typeMinutes = (text: string) => {
+    const digits = text.replace(/[^0-9]/g, '').slice(0, 4);
+    setMinutesText(digits);
+    setLength(digits ? Number(digits) : null);
+  };
+  const pickEnd = (next: string) => {
+    if (!time) return;
+    const m = minutesBetween(time, next);
+    setLength(m);
+    setMinutesText(m > 0 ? String(m) : '');
   };
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -104,14 +121,13 @@ export default function TaskEditor() {
             <Row label={t('Date')}>
               <DateTimeField mode="date" value={date} onChange={setDate} />
             </Row>
-            <Row label={time && end ? t('Starts') : t('Time')}>
+            <Row label={t('Time')}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-                {time && <DateTimeField mode="time" value={time} onChange={changeStart} use24h={use24h} />}
+                {time && <DateTimeField mode="time" value={time} onChange={setTime} use24h={use24h} />}
                 <Toggle
                   value={time != null}
                   onValueChange={(v) => {
                     setTime(v ? '09:00' : null);
-                    if (!v) setEnd(null);
                     // Forgetful by default: a timed reminder pings you at that time.
                     if (v && reminder == null && !existing) setReminder(0);
                   }}
@@ -119,19 +135,47 @@ export default function TaskEditor() {
               </View>
             </Row>
             {time && (
-              <Row label={t('Ends')}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-                  {end && <DateTimeField mode="time" value={end} onChange={setEnd} use24h={use24h} />}
-                  <Toggle value={end != null} onValueChange={(v) => setEnd(v ? addMinutesToTime(time, 60) : null)} />
-                </View>
-              </Row>
-            )}
-            {time && end && (
-              <Text variant="small" tone={endInvalid ? 'danger' : 'muted'} style={{ marginTop: -space.sm }}>
-                {endInvalid
-                  ? t('Pick an end time after {time}.', { time: formatTime(time, use24h) })
-                  : `${formatTimeRange(time, duration, use24h)} · ${formatDuration(duration!)}`}
-              </Text>
+              <View style={{ gap: space.sm }}>
+                <Text variant="small" tone="muted">{t('How long?')}</Text>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: space.sm }}>
+                  <Chip label={t('No end')} selected={!custom && length == null} onPress={() => pickLength(null)} />
+                  {LENGTHS.map((m) => (
+                    <Chip key={m} label={formatDuration(m)} selected={!custom && length === m} onPress={() => pickLength(m)} />
+                  ))}
+                  <Chip label={t('Custom')} icon="create-outline" selected={custom} onPress={() => setCustom(true)} />
+                </ScrollView>
+                {custom && (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+                      <TextInput
+                        value={minutesText}
+                        onChangeText={typeMinutes}
+                        keyboardType="number-pad"
+                        returnKeyType="done"
+                        maxLength={4}
+                        autoFocus={!minutesText}
+                        placeholder="7"
+                        placeholderTextColor={c.textFaint}
+                        selectTextOnFocus
+                        accessibilityLabel={t('Minutes')}
+                        style={{ width: 72, height: 40, paddingHorizontal: space.md, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, color: c.text, fontSize: 17, fontWeight: '600', textAlign: 'center' }}
+                      />
+                      <Text tone="muted">{t('min')}</Text>
+                    </View>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+                      <Text tone="muted">{t('Ends')}</Text>
+                      <DateTimeField mode="time" value={end ?? addMinutesToTime(time, 1)} onChange={pickEnd} use24h={use24h} />
+                    </View>
+                  </View>
+                )}
+                {(duration != null || lengthInvalid) && (
+                  <Text variant="small" tone={lengthInvalid ? 'danger' : 'muted'}>
+                    {lengthInvalid
+                      ? t('Type how many minutes, or pick an end time after {time}.', { time: formatTime(time, use24h) })
+                      : `${formatTimeRange(time, duration, use24h)} · ${formatDuration(duration!)}`}
+                  </Text>
+                )}
+              </View>
             )}
           </Card>
         </View>
