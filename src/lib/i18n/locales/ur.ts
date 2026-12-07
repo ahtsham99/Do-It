@@ -420,6 +420,7 @@ const d: Dictionary = {
   "Helps with a goal": "ایک ہدف میں مدد",
   "Here it is again, as you asked.": "یہ پھر سے، جیسا آپ نے کہا تھا۔",
   "Hide": "چھپائیں",
+  "Hide completed plans": "مکمل منصوبے چھپائیں",
   "Hide controls": "کنٹرول چھپائیں",
   "Hide month": "مہینہ چھپائیں",
   "High contrast": "زیادہ کنٹراسٹ",

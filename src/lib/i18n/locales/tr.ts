@@ -420,6 +420,7 @@ const d: Dictionary = {
   "Helps with a goal": "Bir hedefe katkı sağlar",
   "Here it is again, as you asked.": "İşte yine burada, istediğin gibi.",
   "Hide": "Gizle",
+  "Hide completed plans": "Tamamlanan planları gizle",
   "Hide controls": "Kontrolleri gizle",
   "Hide month": "Ayı gizle",
   "High contrast": "Yüksek kontrast",

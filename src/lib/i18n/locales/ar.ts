@@ -420,6 +420,7 @@ const d: Dictionary = {
   "Helps with a goal": "يساعد هدفًا",
   "Here it is again, as you asked.": "ها هو مجددًا، كما طلبت.",
   "Hide": "إخفاء",
+  "Hide completed plans": "إخفاء الخطط المنجزة",
   "Hide controls": "إخفاء عناصر التحكم",
   "Hide month": "إخفاء الشهر",
   "High contrast": "تباين عالٍ",

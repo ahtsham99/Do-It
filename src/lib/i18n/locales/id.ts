@@ -420,6 +420,7 @@ const d: Dictionary = {
   "Helps with a goal": "Membantu sebuah tujuan",
   "Here it is again, as you asked.": "Ini dia lagi, sesuai permintaanmu.",
   "Hide": "Sembunyikan",
+  "Hide completed plans": "Sembunyikan rencana selesai",
   "Hide controls": "Sembunyikan kontrol",
   "Hide month": "Sembunyikan bulan",
   "High contrast": "Kontras tinggi",
