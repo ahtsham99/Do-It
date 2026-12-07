@@ -20,6 +20,11 @@ const d: Dictionary = {
   "Working on {label}": "В работе: {label}",
   "{rounds} rounds": "Раундов: {rounds}",
   " · ended early": " · завершено раньше",
+  "Hours": "Часы",
+  "h": "ч",
+  "Type how long it takes.": "Укажите, сколько это займёт.",
+  "How long?": "Сколько длится?",
+  "Minutes": "Минуты",
   "Ends": "Конец",
   "Pick an end time after {time}.": "Выберите время окончания после {time}.",
   "Starts": "Начало",
@@ -420,6 +425,7 @@ const d: Dictionary = {
   "Helps with a goal": "Помогает цели",
   "Here it is again, as you asked.": "Снова напоминаем, как ты просил.",
   "Hide": "Скрыть",
+  "Hide completed plans": "Скрыть выполненные планы",
   "Hide controls": "Скрыть управление",
   "Hide month": "Скрыть месяц",
   "High contrast": "Высокий контраст",
@@ -1115,6 +1121,8 @@ const d: Dictionary = {
   "Save it to Photos or send it from the share sheet.": "Сохраните в Фото или отправьте через меню «Поделиться».",
   "Share": "Поделиться",
   "Share your day": "Поделиться днём",
+  "With names": "С названиями",
+  "Colours only": "Только цвета",
   "focused": "фокуса",
   "plans": { one: "план", few: "плана", many: "планов", other: "плана" },
   "{n} from earlier": "{n} с прошлых дней",
@@ -1207,6 +1215,8 @@ const d: Dictionary = {
   "You and your settings": "Ты и настройки",
   "Your profile, look and backups. You can take this tour again from here.": "Профиль, оформление и резервные копии. Отсюда можно снова пройти этот тур.",
   "Your score": "Твой счёт",
+  "New idea": "Новая идея",
+  "Tap and start typing": "Нажмите и сразу пишите",
 };
 
 export default d;

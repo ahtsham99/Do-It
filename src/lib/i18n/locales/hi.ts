@@ -20,6 +20,11 @@ const d: Dictionary = {
   "Working on {label}": "{label} पर काम",
   "{rounds} rounds": "{rounds} राउंड",
   " · ended early": " · जल्दी खत्म",
+  "Hours": "घंटे",
+  "h": "घं",
+  "Type how long it takes.": "लिखें कि कितना समय लगेगा।",
+  "How long?": "कितनी देर?",
+  "Minutes": "मिनट",
   "Ends": "खत्म",
   "Pick an end time after {time}.": "{time} के बाद का समय चुनें।",
   "Starts": "शुरू",
@@ -420,6 +425,7 @@ const d: Dictionary = {
   "Helps with a goal": "एक लक्ष्य में मदद करती है",
   "Here it is again, as you asked.": "यह फिर से, जैसा आपने कहा था।",
   "Hide": "छिपाएँ",
+  "Hide completed plans": "पूरे प्लान छिपाएँ",
   "Hide controls": "कंट्रोल छिपाएँ",
   "Hide month": "महीना छिपाएँ",
   "High contrast": "हाई कंट्रास्ट",
@@ -1115,6 +1121,8 @@ const d: Dictionary = {
   "Save it to Photos or send it from the share sheet.": "फ़ोटो में सेव करें या शेयर मेन्यू से भेजें।",
   "Share": "शेयर करें",
   "Share your day": "अपना दिन शेयर करें",
+  "With names": "नामों के साथ",
+  "Colours only": "सिर्फ़ रंग",
   "focused": "फ़ोकस",
   "plans": { one: "प्लान", other: "प्लान" },
   "{n} from earlier": "पहले के {n}",
@@ -1207,6 +1215,8 @@ const d: Dictionary = {
   "You and your settings": "आप और आपकी सेटिंग्स",
   "Your profile, look and backups. You can take this tour again from here.": "आपकी प्रोफ़ाइल, रूप और बैकअप। यह टूर यहीं से दोबारा ले सकते हैं।",
   "Your score": "आपका स्कोर",
+  "New idea": "नया विचार",
+  "Tap and start typing": "टैप करें और लिखना शुरू करें",
 };
 
 export default d;

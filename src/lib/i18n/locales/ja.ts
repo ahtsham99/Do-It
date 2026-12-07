@@ -20,6 +20,11 @@ const d: Dictionary = {
   "Working on {label}": "{label}に取り組み中",
   "{rounds} rounds": "{rounds}ラウンド",
   " · ended early": " · 早めに終了",
+  "Hours": "時間",
+  "h": "時間",
+  "Type how long it takes.": "かかる時間を入力してください。",
+  "How long?": "どのくらい？",
+  "Minutes": "分",
   "Ends": "終了",
   "Pick an end time after {time}.": "{time}より後の終了時刻を選んでください。",
   "Starts": "開始",
@@ -420,6 +425,7 @@ const d: Dictionary = {
   "Helps with a goal": "目標の助けになる",
   "Here it is again, as you asked.": "ご希望どおり、もう一度お知らせします。",
   "Hide": "非表示",
+  "Hide completed plans": "完了したプランを隠す",
   "Hide controls": "操作を隠す",
   "Hide month": "月を隠す",
   "High contrast": "ハイコントラスト",
@@ -1115,6 +1121,8 @@ const d: Dictionary = {
   "Save it to Photos or send it from the share sheet.": "写真に保存するか、共有メニューから送信できます。",
   "Share": "共有",
   "Share your day": "今日を共有",
+  "With names": "名前あり",
+  "Colours only": "色だけ",
   "focused": "集中",
   "plans": { other: "予定" },
   "{n} from earlier": "以前の予定 {n} 件",
@@ -1207,6 +1215,8 @@ const d: Dictionary = {
   "You and your settings": "あなたと設定",
   "Your profile, look and backups. You can take this tour again from here.": "プロフィール、見た目、バックアップ。このツアーもここからもう一度見られます。",
   "Your score": "スコア",
+  "New idea": "新しいアイデア",
+  "Tap and start typing": "タップしてすぐ入力",
 };
 
 export default d;

@@ -20,6 +20,11 @@ const d: Dictionary = {
   "Working on {label}": "{label} پر کام",
   "{rounds} rounds": "{rounds} راؤنڈ",
   " · ended early": " · جلدی ختم",
+  "Hours": "گھنٹے",
+  "h": "گھنٹے",
+  "Type how long it takes.": "لکھیں کہ کتنی دیر لگے گی۔",
+  "How long?": "کتنی دیر؟",
+  "Minutes": "منٹ",
   "Ends": "ختم",
   "Pick an end time after {time}.": "{time} کے بعد کا وقت چنیں۔",
   "Starts": "شروع",
@@ -420,6 +425,7 @@ const d: Dictionary = {
   "Helps with a goal": "ایک ہدف میں مدد",
   "Here it is again, as you asked.": "یہ پھر سے، جیسا آپ نے کہا تھا۔",
   "Hide": "چھپائیں",
+  "Hide completed plans": "مکمل منصوبے چھپائیں",
   "Hide controls": "کنٹرول چھپائیں",
   "Hide month": "مہینہ چھپائیں",
   "High contrast": "زیادہ کنٹراسٹ",
@@ -1115,6 +1121,8 @@ const d: Dictionary = {
   "Save it to Photos or send it from the share sheet.": "فوٹوز میں محفوظ کریں یا شیئر مینو سے بھیجیں۔",
   "Share": "شیئر کریں",
   "Share your day": "اپنا دن شیئر کریں",
+  "With names": "ناموں کے ساتھ",
+  "Colours only": "صرف رنگ",
   "focused": "فوکس",
   "plans": { one: "پلان", other: "پلان" },
   "{n} from earlier": "پہلے کے {n}",
@@ -1207,6 +1215,8 @@ const d: Dictionary = {
   "You and your settings": "آپ اور آپ کی ترتیبات",
   "Your profile, look and backups. You can take this tour again from here.": "آپ کی پروفائل، انداز اور بیک اپ۔ یہ ٹور یہاں سے دوبارہ لے سکتے ہیں۔",
   "Your score": "آپ کا اسکور",
+  "New idea": "نیا خیال",
+  "Tap and start typing": "ٹیپ کریں اور لکھنا شروع کریں",
 };
 
 export default d;

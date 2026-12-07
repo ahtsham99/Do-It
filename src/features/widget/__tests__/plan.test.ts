@@ -3,7 +3,10 @@ import { describe, expect, it } from '@jest/globals';
 import { addDays, todayKey } from '@/lib/dates';
 import { DEFAULT_LISTS, type Habit, type ReminderItem, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, type AppState, type Task } from '@/store/types';
 
-import { collectActions, countdownWidgetProps, focusTimeline, habitsWidgetProps, remindersWidgetProps, streakWidgetProps, widgetPropsFor, widgetTimeline } from '../plan';
+import { isQuickNoteUrl } from '@/features/notes/logic';
+import type { Note } from '@/store/types';
+
+import { collectActions, countdownWidgetProps, focusTimeline, habitsWidgetProps, notesWidgetProps, remindersWidgetProps, streakWidgetProps, widgetPropsFor, widgetTimeline } from '../plan';
 
 const state = (over: Partial<AppState> = {}): AppState => ({
   hydrated: true,
@@ -135,5 +138,31 @@ describe('widget plan', () => {
     const tomorrow = streakWidgetProps(s, addDays(today, 1), false);
     // At midnight the streak is still alive until the new day is missed.
     expect(tomorrow.streak).toBe(2);
+  });
+
+  it('lists notes for the Notes widget: pinned first, then the latest, skipping empty and deleted ones', () => {
+    const note = (id: string, over: Partial<Note> = {}): Note => ({ id, createdAt: 1, updatedAt: 1, editedAt: 1, title: '', lines: [], ...over });
+    const s = state({
+      notes: [
+        note('old', { title: 'Old idea', editedAt: 1 }),
+        note('new', { lines: [{ id: 'l', kind: 'text', text: 'App for plants\nmore' }], editedAt: 5 }),
+        note('pin', { title: 'Shopping', pinned: true, lines: [{ id: 'a', kind: 'check', text: 'Milk', done: true }, { id: 'b', kind: 'check', text: 'Eggs', done: false }] }),
+        note('blank', { editedAt: 9 }),
+        note('gone', { title: 'Gone', deletedAt: 3, editedAt: 9 }),
+      ],
+    });
+    const p = notesWidgetProps(s);
+    expect(p.notes.map((n) => n.title)).toEqual(['Shopping', 'App for plants', 'Old idea']);
+    expect(p.notes[0]).toMatchObject({ id: 'pin', pinned: true, sub: '1/2' });
+    expect(p.count).toBe(3);
+    expect(p.newLabel).toBeTruthy();
+  });
+
+  it('knows the "New idea" link', () => {
+    expect(isQuickNoteUrl('doit:///note?quick=1')).toBe(true);
+    expect(isQuickNoteUrl('exp+doit://expo-development-client/note?quick=1')).toBe(true);
+    expect(isQuickNoteUrl('doit:///note?id=n_1')).toBe(false);
+    expect(isQuickNoteUrl('doit:///reminder?quick=1')).toBe(false);
+    expect(isQuickNoteUrl(null)).toBe(false);
   });
 });

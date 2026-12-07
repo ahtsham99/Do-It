@@ -20,6 +20,11 @@ const d: Dictionary = {
   "Working on {label}": "العمل على {label}",
   "{rounds} rounds": "الجولات: {rounds}",
   " · ended early": " · انتهى مبكرًا",
+  "Hours": "الساعات",
+  "h": "س",
+  "Type how long it takes.": "اكتب المدة.",
+  "How long?": "كم المدة؟",
+  "Minutes": "الدقائق",
   "Ends": "ينتهي",
   "Pick an end time after {time}.": "اختر وقت انتهاء بعد {time}.",
   "Starts": "يبدأ",
@@ -420,6 +425,7 @@ const d: Dictionary = {
   "Helps with a goal": "يساعد هدفًا",
   "Here it is again, as you asked.": "ها هو مجددًا، كما طلبت.",
   "Hide": "إخفاء",
+  "Hide completed plans": "إخفاء الخطط المنجزة",
   "Hide controls": "إخفاء عناصر التحكم",
   "Hide month": "إخفاء الشهر",
   "High contrast": "تباين عالٍ",
@@ -1115,6 +1121,8 @@ const d: Dictionary = {
   "Save it to Photos or send it from the share sheet.": "احفظها في الصور أو أرسلها من قائمة المشاركة.",
   "Share": "مشاركة",
   "Share your day": "شارك يومك",
+  "With names": "مع الأسماء",
+  "Colours only": "الألوان فقط",
   "focused": "تركيز",
   "plans": { zero: "خطة", one: "خطة", two: "خطتان", few: "خطط", many: "خطة", other: "خطة" },
   "{n} from earlier": "{n} من قبل",
@@ -1207,6 +1215,8 @@ const d: Dictionary = {
   "You and your settings": "أنت وإعداداتك",
   "Your profile, look and backups. You can take this tour again from here.": "ملفك والمظهر والنسخ الاحتياطية. يمكنك إعادة هذه الجولة من هنا.",
   "Your score": "نتيجتك",
+  "New idea": "فكرة جديدة",
+  "Tap and start typing": "انقر وابدأ الكتابة",
 };
 
 export default d;

@@ -20,6 +20,11 @@ const d: Dictionary = {
   "Working on {label}": "{label} 작업 중",
   "{rounds} rounds": "{rounds}라운드",
   " · ended early": " · 일찍 종료",
+  "Hours": "시간",
+  "h": "시간",
+  "Type how long it takes.": "걸리는 시간을 입력하세요.",
+  "How long?": "얼마나?",
+  "Minutes": "분",
   "Ends": "종료",
   "Pick an end time after {time}.": "{time} 이후의 종료 시간을 선택하세요.",
   "Starts": "시작",
@@ -420,6 +425,7 @@ const d: Dictionary = {
   "Helps with a goal": "목표에 도움이 돼요",
   "Here it is again, as you asked.": "요청하신 대로 다시 알려 드려요.",
   "Hide": "숨기기",
+  "Hide completed plans": "완료한 계획 숨기기",
   "Hide controls": "컨트롤 숨기기",
   "Hide month": "달력 숨기기",
   "High contrast": "고대비",
@@ -1115,6 +1121,8 @@ const d: Dictionary = {
   "Save it to Photos or send it from the share sheet.": "사진에 저장하거나 공유 메뉴에서 보내세요.",
   "Share": "공유",
   "Share your day": "오늘 하루 공유",
+  "With names": "이름 포함",
+  "Colours only": "색상만",
   "focused": "집중",
   "plans": { other: "계획" },
   "{n} from earlier": "이전 항목 {n}개",
@@ -1207,6 +1215,8 @@ const d: Dictionary = {
   "You and your settings": "나와 설정",
   "Your profile, look and backups. You can take this tour again from here.": "프로필, 모양, 백업. 이 둘러보기도 여기서 다시 볼 수 있어요.",
   "Your score": "내 점수",
+  "New idea": "새 아이디어",
+  "Tap and start typing": "탭하고 바로 입력하세요",
 };
 
 export default d;

@@ -20,6 +20,11 @@ const d: Dictionary = {
   "Working on {label}": "Üzerinde çalışılan: {label}",
   "{rounds} rounds": "{rounds} tur",
   " · ended early": " · erken bitti",
+  "Hours": "Saat",
+  "h": "sa",
+  "Type how long it takes.": "Ne kadar süreceğini yaz.",
+  "How long?": "Ne kadar sürecek?",
+  "Minutes": "Dakika",
   "Ends": "Bitiş",
   "Pick an end time after {time}.": "{time} sonrasında bir bitiş saati seç.",
   "Starts": "Başlangıç",
@@ -420,6 +425,7 @@ const d: Dictionary = {
   "Helps with a goal": "Bir hedefe katkı sağlar",
   "Here it is again, as you asked.": "İşte yine burada, istediğin gibi.",
   "Hide": "Gizle",
+  "Hide completed plans": "Tamamlanan planları gizle",
   "Hide controls": "Kontrolleri gizle",
   "Hide month": "Ayı gizle",
   "High contrast": "Yüksek kontrast",
@@ -1115,6 +1121,8 @@ const d: Dictionary = {
   "Save it to Photos or send it from the share sheet.": "Fotoğraflar’a kaydet ya da paylaşım menüsünden gönder.",
   "Share": "Paylaş",
   "Share your day": "Günümü paylaş",
+  "With names": "İsimlerle",
+  "Colours only": "Sadece renkler",
   "focused": "odak",
   "plans": { one: "plan", other: "plan" },
   "{n} from earlier": "önceden {n} tane",
@@ -1207,6 +1215,8 @@ const d: Dictionary = {
   "You and your settings": "Sen ve ayarların",
   "Your profile, look and backups. You can take this tour again from here.": "Profilin, görünüm ve yedekler. Bu turu buradan yeniden başlatabilirsin.",
   "Your score": "Skorun",
+  "New idea": "Yeni fikir",
+  "Tap and start typing": "Dokun ve yazmaya başla",
 };
 
 export default d;

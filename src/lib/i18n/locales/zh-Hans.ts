@@ -20,6 +20,11 @@ const d: Dictionary = {
   "Working on {label}": "正在做：{label}",
   "{rounds} rounds": "{rounds} 轮",
   " · ended early": " · 提前结束",
+  "Hours": "小时",
+  "h": "小时",
+  "Type how long it takes.": "输入需要多长时间。",
+  "How long?": "多长时间？",
+  "Minutes": "分钟",
   "Ends": "结束",
   "Pick an end time after {time}.": "请选择 {time} 之后的结束时间。",
   "Starts": "开始",
@@ -420,6 +425,7 @@ const d: Dictionary = {
   "Helps with a goal": "有助于一个目标",
   "Here it is again, as you asked.": "按你的要求，再提醒一次。",
   "Hide": "隐藏",
+  "Hide completed plans": "隐藏已完成计划",
   "Hide controls": "隐藏控制",
   "Hide month": "隐藏月份",
   "High contrast": "高对比度",
@@ -1115,6 +1121,8 @@ const d: Dictionary = {
   "Save it to Photos or send it from the share sheet.": "保存到照片，或通过分享菜单发送。",
   "Share": "分享",
   "Share your day": "分享我的一天",
+  "With names": "显示名称",
+  "Colours only": "仅颜色",
   "focused": "专注",
   "plans": { other: "项计划" },
   "{n} from earlier": "之前的 {n} 项",
@@ -1207,6 +1215,8 @@ const d: Dictionary = {
   "You and your settings": "你和你的设置",
   "Your profile, look and backups. You can take this tour again from here.": "你的资料、外观和备份。也可以从这里重新查看导览。",
   "Your score": "你的成绩",
+  "New idea": "新想法",
+  "Tap and start typing": "轻点即可开始输入",
 };
 
 export default d;

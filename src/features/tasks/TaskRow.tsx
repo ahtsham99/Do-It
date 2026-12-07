@@ -33,7 +33,7 @@ export function TaskRow({
   ].filter(Boolean);
 
   return (
-    <SwipeToDelete onDelete={() => deleteTaskWithUndo(task, day)} borderRadius={0}>
+    <SwipeToDelete onDelete={() => deleteTaskWithUndo(task, day)} onComplete={() => completeTask(task, day)} done={done} borderRadius={0}>
     <View style={[styles.row, { borderBottomColor: c.border, backgroundColor: c.surface }]}>
       <Checkbox checked={done} onToggle={() => completeTask(task, day)} label={t('Complete {title}', { title: task.title })} />
       <Press

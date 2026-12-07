@@ -20,6 +20,11 @@ const d: Dictionary = {
   "Working on {label}": "Mengerjakan {label}",
   "{rounds} rounds": "{rounds} ronde",
   " · ended early": " · selesai lebih awal",
+  "Hours": "Jam",
+  "h": "j",
+  "Type how long it takes.": "Ketik berapa lama.",
+  "How long?": "Berapa lama?",
+  "Minutes": "Menit",
   "Ends": "Selesai",
   "Pick an end time after {time}.": "Pilih waktu selesai setelah {time}.",
   "Starts": "Mulai",
@@ -420,6 +425,7 @@ const d: Dictionary = {
   "Helps with a goal": "Membantu sebuah tujuan",
   "Here it is again, as you asked.": "Ini dia lagi, sesuai permintaanmu.",
   "Hide": "Sembunyikan",
+  "Hide completed plans": "Sembunyikan rencana selesai",
   "Hide controls": "Sembunyikan kontrol",
   "Hide month": "Sembunyikan bulan",
   "High contrast": "Kontras tinggi",
@@ -1115,6 +1121,8 @@ const d: Dictionary = {
   "Save it to Photos or send it from the share sheet.": "Simpan ke Foto atau kirim dari menu bagikan.",
   "Share": "Bagikan",
   "Share your day": "Bagikan hariku",
+  "With names": "Dengan nama",
+  "Colours only": "Warna saja",
   "focused": "fokus",
   "plans": { other: "rencana" },
   "{n} from earlier": "{n} dari sebelumnya",
@@ -1207,6 +1215,8 @@ const d: Dictionary = {
   "You and your settings": "Kamu dan pengaturanmu",
   "Your profile, look and backups. You can take this tour again from here.": "Profil, tampilan, dan cadanganmu. Kamu bisa mengulang tur ini dari sini.",
   "Your score": "Skormu",
+  "New idea": "Ide baru",
+  "Tap and start typing": "Ketuk dan mulai mengetik",
 };
 
 export default d;

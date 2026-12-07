@@ -20,6 +20,11 @@ const d: Dictionary = {
   "Working on {label}": "En cours : {label}",
   "{rounds} rounds": "{rounds} tours",
   " · ended early": " · terminée plus tôt",
+  "Hours": "Heures",
+  "h": "h",
+  "Type how long it takes.": "Indique la durée.",
+  "How long?": "Combien de temps ?",
+  "Minutes": "Minutes",
   "Ends": "Fin",
   "Pick an end time after {time}.": "Choisis une heure de fin après {time}.",
   "Starts": "Début",
@@ -420,6 +425,7 @@ const d: Dictionary = {
   "Helps with a goal": "Aide à un objectif",
   "Here it is again, as you asked.": "La revoilà, comme demandé.",
   "Hide": "Masquer",
+  "Hide completed plans": "Masquer les tâches terminées",
   "Hide controls": "Masquer les commandes",
   "Hide month": "Masquer le mois",
   "High contrast": "Contraste élevé",
@@ -1115,6 +1121,8 @@ const d: Dictionary = {
   "Save it to Photos or send it from the share sheet.": "Enregistrez-la dans Photos ou envoyez-la depuis le menu de partage.",
   "Share": "Partager",
   "Share your day": "Partager ma journée",
+  "With names": "Avec les noms",
+  "Colours only": "Couleurs seules",
   "focused": "de concentration",
   "plans": { one: "plan", other: "plans" },
   "{n} from earlier": "{n} en retard",
@@ -1207,6 +1215,8 @@ const d: Dictionary = {
   "You and your settings": "Toi et tes réglages",
   "Your profile, look and backups. You can take this tour again from here.": "Ton profil, l’apparence et les sauvegardes. Tu peux refaire cette visite d’ici.",
   "Your score": "Ton score",
+  "New idea": "Nouvelle idée",
+  "Tap and start typing": "Touchez et commencez à écrire",
 };
 
 export default d;

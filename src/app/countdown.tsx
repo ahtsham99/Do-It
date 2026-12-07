@@ -169,23 +169,23 @@ export default function CountdownEditor() {
 
         {/* When */}
         <Card style={{ paddingVertical: space.xs }}>
-          <Row label={t('Date')} hint={`${preview.big} ${preview.small}`.trim()} last={time != null && endDate != null}>
+          <Row label={t('Date')} hint={`${preview.big} ${preview.small}`.trim()}>
             <DateTimeField mode="date" value={date} onChange={changeDate} />
           </Row>
           {time != null && (
-            <Row label={t('Time')} onRemove={() => setTime(null)} last={endDate != null}>
+            <Row label={t('Time')} onRemove={() => setTime(null)} last={endDate == null}>
               <DateTimeField mode="time" value={time} onChange={setTime} use24h={use24h} />
             </Row>
           )}
           {endDate != null && (
-            <Row label={t('End date')} onRemove={() => setEndDate(null)} last>
+            <Row label={t('End date')} onRemove={() => setEndDate(null)} last={time != null}>
               <DateTimeField mode="date" value={endDate} onChange={changeEnd} />
             </Row>
           )}
-          {(time == null || endDate == null) && (
+          {/* An end date is no longer offered; one saved earlier still shows above so it can be changed or removed. */}
+          {time == null && (
             <View style={{ flexDirection: 'row', gap: space.sm, paddingVertical: space.sm }}>
-              {time == null && <AddPill icon="time-outline" label={t('Add time')} onPress={() => setTime('09:00')} />}
-              {endDate == null && <AddPill icon="calendar-outline" label={t('Add end date')} onPress={() => setEndDate(addDays(date, 1))} />}
+              <AddPill icon="time-outline" label={t('Add time')} onPress={() => setTime('09:00')} />
             </View>
           )}
         </Card>
