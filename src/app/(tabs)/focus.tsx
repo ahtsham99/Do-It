@@ -21,6 +21,7 @@ import { STOPWATCH_CAP_MIN, finishStopwatch, pauseTimer, remainingSec, resumeTim
 import { useHabits, useSettings, useTasks } from '@/store/hooks';
 import { getState, useStore } from '@/store/store';
 import { SERIF, cardShadow, radius, space, useTheme } from '@/theme';
+import { TourSpot } from '@/features/tour/TourSpot';
 
 const KINDS: { value: FocusKind; label: string }[] = [
   { value: 'pomo', label: 'Pomo' },
@@ -248,6 +249,7 @@ export default function FocusScreen() {
             ) : (
               <Small icon="expand-outline" label={t('Full screen')} onPress={() => setFocusExpanded(true)} />
             )}
+            <TourSpot id="focus.start">
             <Press
               onPress={idle ? start : pauseOrResume}
               accessibilityRole="button"
@@ -255,6 +257,7 @@ export default function FocusScreen() {
               style={[styles.play, { backgroundColor: isBreak ? c.warning : c.accent }, cardShadow(c)]}>
               <Icon name={idle || paused ? 'play' : 'pause'} size={34} color={c.accentText} />
             </Press>
+            </TourSpot>
             {idle ? (
               <Small icon="time-outline" label={t('History')} onPress={() => setSheet('history')} />
             ) : (

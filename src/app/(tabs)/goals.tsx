@@ -181,6 +181,7 @@ export default function GoalsScreen() {
         scrollEnabled={!dragging}
         title={current === ALL_FOLDERS ? t('Goals') : folderName(folder)}
         onTitlePress={() => setMenu(true)}
+        titleTour="goals.folders"
         subtitle={subtitle}
         contentStyle={{ paddingBottom: TAB_BAR_SPACE + tabBottom + FAB_CLEARANCE }}
         right={folder ? <IconButton icon="ellipsis-horizontal" label={t('Folder options')} size={20} onPress={folderOptions} /> : undefined}>
@@ -222,7 +223,7 @@ export default function GoalsScreen() {
           )}
         </Section>
       </Screen>
-      <Fab side="left" label={t('Add goal')} onPress={addHere} />
+      <Fab side="left" tour="goals.add" label={t('Add goal')} onPress={addHere} />
     </>
   );
 }

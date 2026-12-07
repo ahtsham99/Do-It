@@ -22,6 +22,7 @@ import { useSettings } from '@/store/hooks';
 import type { Persona, Tone } from '@/store/types';
 import { space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
+import { queueTour } from '@/features/tour/tour';
 
 const STEPS = ['welcome', 'name', 'persona', 'suggest', 'tone', 'finish'] as const;
 type Step = (typeof STEPS)[number];
@@ -73,6 +74,8 @@ export default function Onboarding() {
     if (supportsLocalNotifications) notificationsEnabled = await requestNotificationPermission().catch(() => false);
     updateSettings({ onboarded: true, name: name.trim(), persona, tone, notificationsEnabled });
     showAllSet();
+    // Then a short tour of the app, once the burst is gone.
+    queueTour();
     router.replace('/');
   };
 

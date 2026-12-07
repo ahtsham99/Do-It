@@ -13,6 +13,7 @@ import { space, useTheme } from '@/theme';
 
 import { bestHabitStreak, habitStreak, streakLabel, weekCount } from './logic';
 import { t } from '@/lib/i18n';
+import { TourSpot } from '@/features/tour/TourSpot';
 
 /** Tick a habit for a day, with a cheer when it's today. */
 export function tickHabit(habit: Habit, day: string, tone: Parameters<typeof randomLine>[1], weekStartsOn: 0 | 1) {
@@ -55,7 +56,8 @@ export function HabitRing({ habit, size = 64, onPress }: { habit: Habit; size?: 
   );
 }
 
-export function HabitCard({ habit }: { habit: Habit }) {
+/** `tour`: this is the habit the app tour points at (the first one). */
+export function HabitCard({ habit, tour }: { habit: Habit; tour?: boolean }) {
   const { c } = useTheme();
   const { weekStartsOn, tone } = useSettings();
   const today = todayKey();
@@ -68,7 +70,13 @@ export function HabitCard({ habit }: { habit: Habit }) {
     <SwipeToDelete onDelete={() => deleteHabitWithUndo(habit)}>
     <Card style={{ gap: space.sm, paddingVertical: space.sm + 2 }}>
       <View style={styles.top}>
-        <HabitRing habit={habit} size={40} onPress={() => tickHabit(habit, today, tone, weekStartsOn)} />
+        {tour ? (
+          <TourSpot id="habits.tick">
+            <HabitRing habit={habit} size={40} onPress={() => tickHabit(habit, today, tone, weekStartsOn)} />
+          </TourSpot>
+        ) : (
+          <HabitRing habit={habit} size={40} onPress={() => tickHabit(habit, today, tone, weekStartsOn)} />
+        )}
         <Press haptic={false} onPress={open} style={{ flex: 1, gap: 3 }}>
           <Text variant="heading" numberOfLines={1} style={{ fontSize: 16 }}>
             {habit.name}

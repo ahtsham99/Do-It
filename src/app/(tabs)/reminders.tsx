@@ -12,6 +12,7 @@ import { recall, remember } from '@/lib/uiMemory';
 import { INBOX_LIST, type ReminderItem } from '@/store/types';
 import { font, radius, space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
+import { TourSpot } from '@/features/tour/TourSpot';
 
 type View_ = 'reminders' | 'notes';
 
@@ -115,6 +116,7 @@ export default function RemindersScreen() {
           />
         ) : undefined
       }>
+      <TourSpot id="reminders.switch">
       <Segmented<View_>
         tone="accent"
         value={view}
@@ -124,6 +126,7 @@ export default function RemindersScreen() {
           { value: 'notes', label: t('Notes'), icon: 'document-text-outline', badge: notes.length || undefined },
         ]}
       />
+      </TourSpot>
 
       {view === 'notes' ? (
         <NotesBody notes={notes} searching={searching} query={query} setQuery={setQuery} onAdd={addNote} />

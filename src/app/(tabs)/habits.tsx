@@ -36,12 +36,12 @@ export default function HabitsScreen() {
             <ConsistencyCard habits={habits} />
             {daily.length > 0 && (
               <Section title={weekly.length > 0 ? t('Daily') : undefined}>
-                <ReorderList items={daily} gap={space.sm} onReorder={reorderHabits} onDragging={setDragging} renderItem={(h) => <HabitCard habit={h} />} />
+                <ReorderList items={daily} gap={space.sm} onReorder={reorderHabits} onDragging={setDragging} renderItem={(h) => <HabitCard habit={h} tour={h.id === habits[0]?.id} />} />
               </Section>
             )}
             {weekly.length > 0 && (
               <Section title={t('Weekly')}>
-                <ReorderList items={weekly} gap={space.sm} onReorder={reorderHabits} onDragging={setDragging} renderItem={(h) => <HabitCard habit={h} />} />
+                <ReorderList items={weekly} gap={space.sm} onReorder={reorderHabits} onDragging={setDragging} renderItem={(h) => <HabitCard habit={h} tour={h.id === habits[0]?.id} />} />
               </Section>
             )}
             <Text variant="small" tone="faint" style={{ textAlign: 'center' }}>
@@ -50,7 +50,7 @@ export default function HabitsScreen() {
           </>
         )}
       </Screen>
-      <Fab side="left" label={t('Add habit')} onPress={() => router.push('/habit')} />
+      <Fab side="left" tour="habits.add" label={t('Add habit')} onPress={() => router.push('/habit')} />
     </>
   );
 }

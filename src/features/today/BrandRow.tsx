@@ -8,6 +8,7 @@ import { useNudges } from '@/features/nudges/useNudges';
 import { Avatar } from '@/features/profile/Avatar';
 import { space } from '@/theme';
 import { t } from '@/lib/i18n';
+import { TourSpot } from '@/features/tour/TourSpot';
 
 /** The small row at the very top of Today: a quiet label on the left, then your streak and initials. */
 export function BrandRow({ left, actions }: { left: ReactNode; actions?: ReactNode }) {
@@ -17,9 +18,11 @@ export function BrandRow({ left, actions }: { left: ReactNode; actions?: ReactNo
       <View style={{ flex: 1, minWidth: 0 }}>{left}</View>
       {actions}
       <StreakPill streak={n.streak} activeToday={n.activeToday} />
-      <Press onPress={() => router.push('/settings')} accessibilityLabel={t('Settings and profile')}>
-        <Avatar size={36} small />
-      </Press>
+      <TourSpot id="today.me">
+        <Press onPress={() => router.push('/settings')} accessibilityLabel={t('Settings and profile')}>
+          <Avatar size={36} small />
+        </Press>
+      </TourSpot>
     </View>
   );
 }

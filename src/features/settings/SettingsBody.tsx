@@ -18,6 +18,7 @@ import { resetAll } from '@/store/store';
 import type { ThemePreference, Tone } from '@/store/types';
 import { DAY_BACKGROUNDS, FREE_COLORS, NIGHT_BACKGROUNDS, NIGHT_COLORS, customColor, radius, setColorPreview, space, useTheme, type DayBackground, type NightBackground } from '@/theme';
 import { styleFor } from '@/theme/fonts';
+import { startTour } from '@/features/tour/tour';
 
 import { PremiumPalettes } from './PremiumPalettes';
 
@@ -243,6 +244,19 @@ export function SettingsBody() {
           )}
         </Card>
       )}
+
+      <Card padded={false} style={styles.group}>
+        <ListRow
+          icon="compass-outline"
+          label={t('Take the app tour')}
+          detail={t('A quick look at where everything is')}
+          last
+          onPress={() => {
+            router.navigate('/');
+            startTour();
+          }}
+        />
+      </Card>
 
       {/* Privacy & data: at the very bottom, like most apps. */}
       <Text variant="caption" tone="muted" style={styles.groupLabel}>
