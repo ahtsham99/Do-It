@@ -1243,6 +1243,10 @@ const d: Dictionary = {
   "Your score": "आपका स्कोर",
   "New idea": "नया विचार",
   "Tap and start typing": "टैप करें और लिखना शुरू करें",
+  "Aisle": "सेक्शन",
+  "Make it a grocery list": "इसे किराने की सूची बनाएँ",
+  "Make it a regular list": "इसे सामान्य सूची बनाएँ",
+  "Items are grouped by aisle. Hold an item to move it to another aisle.": "आइटम सेक्शन के हिसाब से बँटे हैं। किसी आइटम को दूसरे सेक्शन में ले जाने के लिए उसे दबाकर रखें।",
 };
 
 export default d;

@@ -1243,6 +1243,10 @@ const d: Dictionary = {
   "Your score": "Skormu",
   "New idea": "Ide baru",
   "Tap and start typing": "Ketuk dan mulai mengetik",
+  "Aisle": "Lorong",
+  "Make it a grocery list": "Jadikan daftar belanja",
+  "Make it a regular list": "Jadikan daftar biasa",
+  "Items are grouped by aisle. Hold an item to move it to another aisle.": "Item dikelompokkan per lorong. Tahan item untuk memindahkannya ke lorong lain.",
 };
 
 export default d;

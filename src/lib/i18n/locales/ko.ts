@@ -1243,6 +1243,10 @@ const d: Dictionary = {
   "Your score": "내 점수",
   "New idea": "새 아이디어",
   "Tap and start typing": "탭하고 바로 입력하세요",
+  "Aisle": "코너",
+  "Make it a grocery list": "장보기 목록으로 만들기",
+  "Make it a regular list": "일반 목록으로 만들기",
+  "Items are grouped by aisle. Hold an item to move it to another aisle.": "항목이 코너별로 묶입니다. 항목을 길게 눌러 다른 코너로 옮기세요.",
 };
 
 export default d;

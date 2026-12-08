@@ -1243,6 +1243,10 @@ const d: Dictionary = {
   "Your score": "你的成绩",
   "New idea": "新想法",
   "Tap and start typing": "轻点即可开始输入",
+  "Aisle": "区域",
+  "Make it a grocery list": "设为购物清单",
+  "Make it a regular list": "设为普通列表",
+  "Items are grouped by aisle. Hold an item to move it to another aisle.": "物品按区域分组。长按物品可移到其他区域。",
 };
 
 export default d;

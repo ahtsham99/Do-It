@@ -1243,6 +1243,10 @@ const d: Dictionary = {
   "Your score": "Skorun",
   "New idea": "Yeni fikir",
   "Tap and start typing": "Dokun ve yazmaya başla",
+  "Aisle": "Reyon",
+  "Make it a grocery list": "Alışveriş listesi yap",
+  "Make it a regular list": "Normal liste yap",
+  "Items are grouped by aisle. Hold an item to move it to another aisle.": "Ürünler reyona göre gruplanır. Başka bir reyona taşımak için ürüne basılı tutun.",
 };
 
 export default d;

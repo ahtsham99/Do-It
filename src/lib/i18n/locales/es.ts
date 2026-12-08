@@ -1243,6 +1243,10 @@ const d: Dictionary = {
   "Your score": "Tu marcador",
   "New idea": "Nueva idea",
   "Tap and start typing": "Toca y empieza a escribir",
+  "Aisle": "Pasillo",
+  "Make it a grocery list": "Convertir en lista de la compra",
+  "Make it a regular list": "Convertir en lista normal",
+  "Items are grouped by aisle. Hold an item to move it to another aisle.": "Los artículos se agrupan por pasillo. Mantén pulsado uno para moverlo a otro pasillo.",
 };
 
 export default d;
