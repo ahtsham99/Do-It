@@ -35,7 +35,7 @@ import { ChargeBar } from './ChargeBar';
 import { dismissed } from './dismissed';
 import { t, locale, tn } from '@/lib/i18n';
 import { TourSpot } from '@/features/tour/TourSpot';
-import { getSpotlight, subscribeSpotlight } from '@/features/spotlight/spotlight';
+import { clearSpotlight, getSpotlight, subscribeSpotlight } from '@/features/spotlight/spotlight';
 
 /** Big day title: Today / Tomorrow / Yesterday, or the weekday. */
 function dayTitle(day: DayKey, today: DayKey) {
@@ -80,10 +80,12 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
   useEffect(() => {
     const go = () => {
       const s = getSpotlight();
-      if (s?.kind !== 'task') return;
+      if (s?.kind !== 'task' && s?.kind !== 'day') return;
       setDay(s.day);
       setMonthOpen(false);
       setPeek(layout);
+      // A day has nothing to light up, so it's done once we're there.
+      if (s.kind === 'day') clearSpotlight(s.seq);
     };
     go();
     return subscribeSpotlight(go);

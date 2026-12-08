@@ -211,6 +211,13 @@ export interface Settings {
   tone: Tone;
   notificationsEnabled: boolean;
   dailyPromptTime: TimeKey;
+  /** The morning "Plan your day" nudge (for today). Off only when set to false. */
+  morningPlanOn?: boolean;
+  /** The night "Plan your day for tomorrow" nudge, at planTomorrowTime. */
+  planTomorrowOn: boolean;
+  planTomorrowTime: TimeKey;
+  /** iOS: the colour "Today" card on the Lock Screen (Live Activity). Off only when false. */
+  todayCardOn?: boolean;
   eveningCheckTime: TimeKey;
   weekStartsOn: 0 | 1;
   use24h: boolean;
@@ -289,6 +296,8 @@ export const DEFAULT_SETTINGS: Settings = {
   tone: 'balanced',
   notificationsEnabled: false,
   dailyPromptTime: '08:00',
+  planTomorrowOn: true,
+  planTomorrowTime: '21:30',
   eveningCheckTime: '20:00',
   weekStartsOn: 1,
   use24h: false,

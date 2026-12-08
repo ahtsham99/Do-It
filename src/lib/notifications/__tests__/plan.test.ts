@@ -3,7 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import { toKey } from '@/lib/dates';
 import { DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, type AppState, type ReminderItem, type Task } from '@/store/types';
 
-import { CHASE_STEPS, planNotifications, WAKE_STEPS } from '../plan';
+import { CHASE_STEPS, planNotifications, planTomorrowFor, WAKE_STEPS } from '../plan';
 
 const state = (over: Partial<AppState> = {}): AppState => ({
   hydrated: true,
@@ -121,5 +121,76 @@ describe('planNotifications', () => {
       .map((n) => n.date.getDay());
     expect(days.length).toBe(4); // two a week over the next 14 days
     for (const d of days) expect(picked).toContain(d);
+  });
+
+  describe('plan your day for tomorrow', () => {
+    const morningOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 9, 0);
+    const now = morningOf(new Date());
+    const today = toKey(now);
+
+    it('nudges each night at the chosen time, about the next day, with a picture', () => {
+      const plan = planNotifications(state({ settings: { ...DEFAULT_SETTINGS, onboarded: true, planTomorrowTime: '22:15' } }), now);
+      const nightly = plan.filter((n) => n.id.startsWith('plan-tomorrow-'));
+      expect(nightly.length).toBe(7);
+      const first = nightly[0];
+      expect(first.date.getHours()).toBe(22);
+      expect(first.date.getMinutes()).toBe(15);
+      expect(toKey(first.date)).toBe(today);
+      expect(first.day).toBe(planTomorrowFor(today, '22:15'));
+      expect(first.day).not.toBe(today);
+      expect(first.image).toBe('planTomorrow');
+      expect(first.title).toMatch(/tomorrow/i);
+    });
+
+    it('after midnight still means the day that is starting', () => {
+      expect(planTomorrowFor('2026-12-08', '00:30')).toBe('2026-12-08');
+      expect(planTomorrowFor('2026-12-08', '23:00')).toBe('2026-12-09');
+    });
+
+    it('can be turned off, and so can the morning prompt', () => {
+      const plan = planNotifications(state({ settings: { ...DEFAULT_SETTINGS, onboarded: true, planTomorrowOn: false, morningPlanOn: false } }), now);
+      expect(plan.some((n) => n.id.startsWith('plan-tomorrow-'))).toBe(false);
+      expect(plan.some((n) => /^plan-\d/.test(n.id))).toBe(false);
+    });
+
+    it('replaces the quiet evening review so the night is not double-nudged', () => {
+      const on = planNotifications(state(), now);
+      expect(on.some((n) => n.id.startsWith('evening-'))).toBe(false);
+      const off = planNotifications(state({ settings: { ...DEFAULT_SETTINGS, onboarded: true, planTomorrowOn: false } }), now);
+      expect(off.some((n) => n.id.startsWith('evening-'))).toBe(true);
+    });
+  });
+
+  describe('morning briefing', () => {
+    const at = new Date();
+    const now = new Date(at.getFullYear(), at.getMonth(), at.getDate(), 6, 0);
+    const today = toKey(now);
+    const task = (id: string, title: string, time?: string): Task =>
+      ({ id, title, date: today, time, repeat: 'none', completedDates: [], reminder: null, createdAt: 0, updatedAt: 0 }) as unknown as Task;
+
+    it('greets by name and lists today’s plans, with a picture, opening Today', () => {
+      const plan = planNotifications(
+        state({ tasks: [task('a', 'Gym', '07:00'), task('b', 'Read')], settings: { ...DEFAULT_SETTINGS, onboarded: true, name: 'Sham', dailyPromptTime: '08:00' } }),
+        now,
+      );
+      const brief = plan.find((n) => n.id === `plan-${today}`)!;
+      expect(brief.title).toContain('Good morning, Sham');
+      expect(brief.body).toContain('Gym');
+      expect(brief.body).toContain('Read');
+      expect(brief.image).toBe('planToday');
+      expect(brief.day).toBe(today);
+    });
+
+    it('sends reminders due today as their own smaller note', () => {
+      const remindAt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 15, 0).getTime();
+      const plan = planNotifications(
+        state({ reminders: [{ id: 'r', createdAt: 0, updatedAt: 0, listId: DEFAULT_LISTS[0].id, title: 'Call mum', done: false, remindAt }] }),
+        now,
+      );
+      const rem = plan.find((n) => n.id === `reminders-${today}`)!;
+      expect(rem.body).toContain('Call mum');
+      expect(rem.image).toBeUndefined();
+      expect(plan.find((n) => n.id === `plan-${today}`)?.body ?? '').not.toContain('Call mum');
+    });
   });
 });

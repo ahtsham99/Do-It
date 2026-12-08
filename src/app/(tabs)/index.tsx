@@ -30,7 +30,8 @@ export default function TodayScreen() {
   // A tapped notification points at a plan, so show the plan.
   useEffect(() => {
     const go = () => {
-      if (getSpotlight()?.kind === 'task') setModeState('plan');
+      const k = getSpotlight()?.kind;
+      if (k === 'task' || k === 'day') setModeState('plan');
     };
     go();
     return subscribeSpotlight(go);

@@ -21,7 +21,7 @@ describe('spotlight', () => {
     const first = getSpotlight()!.seq;
     spotlight({ kind: 'reminder', id: 'r2' });
     clearSpotlight(first);
-    expect(getSpotlight()?.id).toBe('r2');
+    expect(getSpotlight()).toMatchObject({ id: 'r2' });
     expect(seen).toHaveBeenCalledTimes(2);
     off();
   });

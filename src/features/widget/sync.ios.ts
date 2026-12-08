@@ -4,12 +4,14 @@ import { todayKey } from '@/lib/dates';
 import { applyWidgetTaps } from '@/store/actions/widget';
 import type { AppState } from '@/store/types';
 
+import { activityStaleDate, todayActivityProps } from './activity';
 import CountdownWidget from './CountdownWidget';
 import FocusWidget from './FocusWidget';
 import HabitsWidget from './HabitsWidget';
 import NotesWidget from './NotesWidget';
 import RemindersWidget from './RemindersWidget';
 import StreakWidget from './StreakWidget';
+import TodayActivity from './TodayActivity';
 import TodayWidget from './TodayWidget';
 import { collectActions, countdownTimeline, focusTimeline, habitsTimeline, notesTimeline, remindersTimeline, streakTimeline, widgetTimeline } from './plan';
 
@@ -59,6 +61,7 @@ export function syncWidget(getState: () => AppState): Promise<void> {
     push('StreakWidget', StreakWidget as unknown as AnyWidget, streakTimeline(state, today), false);
     push('NotesWidget', NotesWidget as unknown as AnyWidget, notesTimeline(state), false);
     push('FocusWidget', FocusWidget as unknown as AnyWidget, focusTimeline(state), false);
+    await syncTodayActivity(state, today);
   };
   const next = chain.then(run, run);
   chain = next.catch(() => {});
@@ -69,4 +72,42 @@ export function syncWidget(getState: () => AppState): Promise<void> {
 export function onWidgetTap(fn: () => void) {
   const sub = addUserInteractionListener(() => fn());
   return () => sub.remove();
+}
+
+let lastActivity = '';
+
+/**
+ * The full-colour "Today" card on the Lock Screen (Live Activity). iOS only
+ * lets the app start one while it's open, so it appears the first time the app
+ * is opened in the day (a tap on the morning briefing does it) and then keeps
+ * up as plans are ticked. It's shown from the morning until the night
+ * plan-tomorrow time, and goes away once everything's done.
+ */
+async function syncTodayActivity(state: AppState, today: string) {
+  try {
+    const { settings } = state;
+    const now = new Date();
+    const hm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const until = settings.planTomorrowOn ? settings.planTomorrowTime : '22:00';
+    const inWindow = hm >= '04:00' && (until < '05:00' || hm < until);
+    const props = settings.todayCardOn !== false && settings.notificationsEnabled && inWindow ? todayActivityProps(state, today) : null;
+    const key = JSON.stringify(props);
+    if (key === lastActivity) return;
+    const running = TodayActivity.getInstances();
+    if (!props) {
+      await Promise.all(running.map((a) => a.end('immediate')));
+    } else if (props.allDone) {
+      // Leave the finished card up for a moment of pride, then let iOS clear it.
+      await Promise.all(running.map((a) => a.end('default', props)));
+    } else if (running.length) {
+      await running[0].update(props, activityStaleDate(props.day));
+      await Promise.all(running.slice(1).map((a) => a.end('immediate')));
+    } else {
+      TodayActivity.start(props, 'doit:///', activityStaleDate(props.day));
+    }
+    lastActivity = key;
+  } catch (e) {
+    // Live Activities switched off in iOS Settings, or an older iOS.
+    console.warn('[live activity]', e);
+  }
 }

@@ -183,9 +183,35 @@ export function SettingsBody() {
           right={supportsLocalNotifications ? <Toggle value={s.notificationsEnabled} onValueChange={toggleNotifications} /> : undefined}
         />
         <ListRow
-          label={t('Plan-your-day prompt')}
-          right={<DateTimeField mode="time" value={s.dailyPromptTime} onChange={(dailyPromptTime) => updateSettings({ dailyPromptTime })} use24h={s.use24h} />}
+          label={t('Plan your day for tomorrow')}
+          detail={t('A big nudge at night to set up tomorrow')}
+          right={<Toggle value={s.planTomorrowOn} onValueChange={(planTomorrowOn) => updateSettings({ planTomorrowOn })} />}
         />
+        {s.planTomorrowOn && (
+          <ListRow
+            label={t('Remind me at')}
+            right={<DateTimeField mode="time" value={s.planTomorrowTime} onChange={(planTomorrowTime) => updateSettings({ planTomorrowTime })} use24h={s.use24h} />}
+          />
+        )}
+        <ListRow
+          label={t('Morning briefing')}
+          detail={t('Good morning, with today’s plans, then your reminders')}
+          right={
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+              {s.morningPlanOn !== false && (
+                <DateTimeField mode="time" value={s.dailyPromptTime} onChange={(dailyPromptTime) => updateSettings({ dailyPromptTime })} use24h={s.use24h} />
+              )}
+              <Toggle value={s.morningPlanOn !== false} onValueChange={(morningPlanOn) => updateSettings({ morningPlanOn })} />
+            </View>
+          }
+        />
+        {Platform.OS === 'ios' && supportsLocalNotifications && (
+          <ListRow
+            label={t('Today card on Lock Screen')}
+            detail={t('Your plans and progress in colour, from the morning')}
+            right={<Toggle value={s.todayCardOn !== false} onValueChange={(todayCardOn) => updateSettings({ todayCardOn })} />}
+          />
+        )}
         <ListRow
           label={t('Evening check-in')}
           detail={t('When we check in on what’s left')}

@@ -1,0 +1,75 @@
+import { Gauge, HStack, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
+import { activityBackgroundTint, font, foregroundStyle, frame, gaugeStyle, lineLimit, opacity, padding, strikethrough, tint } from '@expo/ui/swift-ui/modifiers';
+import { createLiveActivity, type LiveActivityEnvironment } from 'expo-widgets';
+
+import type { TodayActivityProps } from './activity';
+
+/**
+ * The full-colour "Good morning" card on the Lock Screen and in the Dynamic
+ * Island: today's progress ring, the next few plans and today's reminders.
+ * Tapping it opens Today.
+ */
+const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) => {
+  'widget';
+  const fg = props.fg;
+  const soft = props.fg === '#FFFFFF' ? '#FFFFFFCC' : '#0B0B0BB3';
+  const faint = props.fg === '#FFFFFF' ? '#FFFFFF80' : '#0B0B0B80';
+  const ratio = props.total ? props.done / props.total : 0;
+  const dim = env.isStale ? 0.6 : 1;
+  const rows = props.rows ?? [];
+
+  const ring = (size: number, label: boolean) => (
+    <ZStack modifiers={[frame({ width: size, height: size })]}>
+      <Gauge value={ratio} modifiers={[gaugeStyle('circularCapacity'), tint(props.ring)]} />
+      {label ? <Text modifiers={[font({ size: size * 0.26, weight: 'bold' }), foregroundStyle(fg)]}>{props.allDone ? '✓' : `${props.done}/${props.total}`}</Text> : null}
+    </ZStack>
+  );
+
+  const row = (r: TodayActivityProps['rows'][number], i: number) => (
+    <HStack key={`r${i}`} spacing={8}>
+      <Text modifiers={[font({ size: 14, weight: 'bold' }), foregroundStyle(r.done ? faint : props.ring)]}>{r.done ? '✓' : '○'}</Text>
+      {r.time ? <Text modifiers={[font({ size: 13, weight: 'semibold', design: 'rounded' }), foregroundStyle(soft), lineLimit(1)]}>{r.time}</Text> : null}
+      <Text modifiers={[font({ size: 15, weight: r.done ? 'regular' : 'semibold' }), foregroundStyle(r.done ? faint : fg), strikethrough({ isActive: r.done, pattern: 'solid' }), lineLimit(1)]}>{r.title}</Text>
+      <Spacer />
+    </HStack>
+  );
+
+  const banner = (
+    <VStack alignment="leading" spacing={10} modifiers={[padding({ all: 16 }), activityBackgroundTint(props.bg), opacity(dim)]}>
+      <HStack alignment="top" spacing={12}>
+        <VStack alignment="leading" spacing={3}>
+          <Text modifiers={[font({ size: 19, weight: 'bold' }), foregroundStyle(fg), lineLimit(1)]}>{props.greeting}</Text>
+          <Text modifiers={[font({ size: 13 }), foregroundStyle(soft), lineLimit(2)]}>{props.line}</Text>
+        </VStack>
+        <Spacer />
+        {props.total ? ring(52, true) : null}
+      </HStack>
+      {rows.length ? <VStack alignment="leading" spacing={6}>{rows.map(row)}</VStack> : null}
+      {props.more || props.reminders ? (
+        <HStack spacing={8}>
+          {props.reminders ? <Text modifiers={[font({ size: 13, weight: 'medium' }), foregroundStyle(soft), lineLimit(1)]}>{props.reminders}</Text> : null}
+          <Spacer />
+          {props.more ? <Text modifiers={[font({ size: 12 }), foregroundStyle(faint)]}>{props.more}</Text> : null}
+        </HStack>
+      ) : null}
+    </VStack>
+  );
+
+  const next = rows.find((r) => !r.done);
+  return {
+    banner,
+    compactLeading: <Text modifiers={[font({ size: 14 })]}>☀️</Text>,
+    compactTrailing: <Text modifiers={[font({ size: 14, weight: 'bold' }), foregroundStyle(props.ring)]}>{props.total ? `${props.done}/${props.total}` : '🔔'}</Text>,
+    minimal: props.total ? ring(22, false) : <Text>☀️</Text>,
+    expandedLeading: <Text modifiers={[font({ size: 15, weight: 'bold' }), lineLimit(1)]}>{props.greeting}</Text>,
+    expandedTrailing: props.total ? ring(40, true) : null,
+    expandedBottom: (
+      <VStack alignment="leading" spacing={4}>
+        {next ? <Text modifiers={[font({ size: 15, weight: 'semibold' }), lineLimit(1)]}>{next.time ? `${next.time}  ${next.title}` : next.title}</Text> : null}
+        <Text modifiers={[font({ size: 13 }), foregroundStyle('#FFFFFFB3'), lineLimit(1)]}>{props.reminders || props.line}</Text>
+      </VStack>
+    ),
+  };
+};
+
+export default createLiveActivity('TodayActivity', TodayActivity);
