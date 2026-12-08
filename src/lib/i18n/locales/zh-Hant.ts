@@ -1267,7 +1267,6 @@ const d: Dictionary = {
   "You said you’d do this. Keep your word to yourself.": "你說過你會做這件事。對自己說話算話。",
   "You’re {n} tasks from a perfect day.": "距離完美的一天只差 {n} 項任務。",
   "{n} days in a row. That’s discipline. Don’t break it today.": "連續 {n} 天。這就是自律。今天別中斷。",
-  "Good morning, with today’s plans and reminders": "早安，附上今天的計劃和提醒",
   "Morning briefing": "早晨簡報",
   "No snoozing on your goals. Start now!": "目標不准「稍後提醒」。現在開始！",
   "Small steps today, a better you tomorrow.": "今天的小步，成就明天更好的你。",
@@ -1281,6 +1280,8 @@ const d: Dictionary = {
   "You planned it. Now keep your word to yourself.": "這是你計劃的。對自己說話算話。",
   "{n} reminders": "{n} 個提醒",
   "…and {n} more": "…還有 {n} 項",
+  "Good morning, with today’s plans, then your reminders": "早安：先看今天的計劃，再看提醒",
+  "Today’s reminders": "今天的提醒",
 };
 
 export default d;

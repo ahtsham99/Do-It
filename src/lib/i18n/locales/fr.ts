@@ -1267,7 +1267,6 @@ const d: Dictionary = {
   "You said you’d do this. Keep your word to yourself.": "Tu as dit que tu le ferais. Tiens parole envers toi-même.",
   "You’re {n} tasks from a perfect day.": { one: "Plus que {n} tâche avant une journée parfaite.", other: "Plus que {n} tâches avant une journée parfaite." },
   "{n} days in a row. That’s discipline. Don’t break it today.": { one: "{n} jour d’affilée. C’est ça, la discipline. Ne la brise pas aujourd’hui.", other: "{n} jours d’affilée. C’est ça, la discipline. Ne la brise pas aujourd’hui." },
-  "Good morning, with today’s plans and reminders": "Bonjour, avec les plans et rappels du jour",
   "Morning briefing": "Briefing du matin",
   "No snoozing on your goals. Start now!": "Pas de « snooze » pour tes objectifs. Commence maintenant !",
   "Small steps today, a better you tomorrow.": "De petits pas aujourd’hui, un meilleur toi demain.",
@@ -1281,6 +1280,8 @@ const d: Dictionary = {
   "You planned it. Now keep your word to yourself.": "Tu l’as prévu. Maintenant, tiens parole envers toi-même.",
   "{n} reminders": { one: "{n} rappel", other: "{n} rappels" },
   "…and {n} more": "…et {n} de plus",
+  "Good morning, with today’s plans, then your reminders": "Bonjour avec les plans du jour, puis tes rappels",
+  "Today’s reminders": "Rappels du jour",
 };
 
 export default d;

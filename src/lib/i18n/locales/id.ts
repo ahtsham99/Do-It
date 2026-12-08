@@ -1267,7 +1267,6 @@ const d: Dictionary = {
   "You said you’d do this. Keep your word to yourself.": "Kamu bilang akan melakukannya. Tepati janji pada dirimu sendiri.",
   "You’re {n} tasks from a perfect day.": { one: "Tinggal {n} tugas lagi menuju hari yang sempurna.", other: "Tinggal {n} tugas lagi menuju hari yang sempurna." },
   "{n} days in a row. That’s discipline. Don’t break it today.": { one: "{n} hari berturut-turut. Itulah disiplin. Jangan putuskan hari ini.", other: "{n} hari berturut-turut. Itulah disiplin. Jangan putuskan hari ini." },
-  "Good morning, with today’s plans and reminders": "Selamat pagi, dengan rencana dan pengingat hari ini",
   "Morning briefing": "Ringkasan pagi",
   "No snoozing on your goals. Start now!": "Jangan tunda tujuanmu. Mulai sekarang!",
   "Small steps today, a better you tomorrow.": "Langkah kecil hari ini, dirimu yang lebih baik besok.",
@@ -1281,6 +1280,8 @@ const d: Dictionary = {
   "You planned it. Now keep your word to yourself.": "Kamu sudah merencanakannya. Sekarang tepati janji pada dirimu.",
   "{n} reminders": { one: "{n} pengingat", other: "{n} pengingat" },
   "…and {n} more": "…dan {n} lagi",
+  "Good morning, with today’s plans, then your reminders": "Selamat pagi dengan rencana hari ini, lalu pengingatmu",
+  "Today’s reminders": "Pengingat hari ini",
 };
 
 export default d;

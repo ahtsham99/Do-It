@@ -1267,7 +1267,6 @@ const d: Dictionary = {
   "You said you’d do this. Keep your word to yourself.": "قلتَ إنك ستفعل هذا. أوفِ بوعدك لنفسك.",
   "You’re {n} tasks from a perfect day.": { zero: "لم يتبقَّ شيء ليوم مثالي.", one: "مهمة واحدة تفصلك عن يوم مثالي.", two: "مهمتان تفصلانك عن يوم مثالي.", few: "{n} مهام تفصلك عن يوم مثالي.", many: "{n} مهمة تفصلك عن يوم مثالي.", other: "{n} مهمة تفصلك عن يوم مثالي." },
   "{n} days in a row. That’s discipline. Don’t break it today.": { zero: "{n} يوم متتالٍ. هذا هو الانضباط. لا تقطعه اليوم.", one: "يوم واحد متتالٍ. هذا هو الانضباط. لا تقطعه اليوم.", two: "يومان متتاليان. هذا هو الانضباط. لا تقطعه اليوم.", few: "{n} أيام متتالية. هذا هو الانضباط. لا تقطعه اليوم.", many: "{n} يومًا متتاليًا. هذا هو الانضباط. لا تقطعه اليوم.", other: "{n} يوم متتالٍ. هذا هو الانضباط. لا تقطعه اليوم." },
-  "Good morning, with today’s plans and reminders": "صباح الخير، مع خطط اليوم وتذكيراته",
   "Morning briefing": "موجز الصباح",
   "No snoozing on your goals. Start now!": "لا تأجيل لأهدافك. ابدأ الآن!",
   "Small steps today, a better you tomorrow.": "خطوات صغيرة اليوم، ونسخة أفضل منك غدًا.",
@@ -1281,6 +1280,8 @@ const d: Dictionary = {
   "You planned it. Now keep your word to yourself.": "خطّطت له. الآن أوفِ بوعدك لنفسك.",
   "{n} reminders": { zero: "لا تذكيرات", one: "تذكير واحد", two: "تذكيران", few: "{n} تذكيرات", many: "{n} تذكيرًا", other: "{n} تذكير" },
   "…and {n} more": "…و{n} أخرى",
+  "Good morning, with today’s plans, then your reminders": "صباح الخير مع خطط اليوم، ثم تذكيراتك",
+  "Today’s reminders": "تذكيرات اليوم",
 };
 
 export default d;

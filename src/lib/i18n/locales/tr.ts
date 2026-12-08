@@ -1267,7 +1267,6 @@ const d: Dictionary = {
   "You said you’d do this. Keep your word to yourself.": "Bunu yapacağını söyledin. Kendine verdiğin sözü tut.",
   "You’re {n} tasks from a perfect day.": { one: "Mükemmel bir güne {n} görev kaldı.", other: "Mükemmel bir güne {n} görev kaldı." },
   "{n} days in a row. That’s discipline. Don’t break it today.": { one: "{n} gün üst üste. İşte disiplin. Bugün bozma.", other: "{n} gün üst üste. İşte disiplin. Bugün bozma." },
-  "Good morning, with today’s plans and reminders": "Günaydın, bugünün planları ve hatırlatmalarıyla",
   "Morning briefing": "Sabah özeti",
   "No snoozing on your goals. Start now!": "Hedeflerini erteleme. Şimdi başla!",
   "Small steps today, a better you tomorrow.": "Bugün küçük adımlar, yarın daha iyi bir sen.",
@@ -1281,6 +1280,8 @@ const d: Dictionary = {
   "You planned it. Now keep your word to yourself.": "Bunu sen planladın. Şimdi kendine verdiğin sözü tut.",
   "{n} reminders": { one: "{n} hatırlatma", other: "{n} hatırlatma" },
   "…and {n} more": "…ve {n} tane daha",
+  "Good morning, with today’s plans, then your reminders": "Günaydın: bugünün planları, ardından hatırlatmaların",
+  "Today’s reminders": "Bugünün hatırlatmaları",
 };
 
 export default d;

@@ -1267,7 +1267,6 @@ const d: Dictionary = {
   "You said you’d do this. Keep your word to yourself.": "आपने कहा था कि आप यह करेंगे। खुद से किया वादा निभाइए।",
   "You’re {n} tasks from a perfect day.": { one: "परफ़ेक्ट दिन से बस {n} काम दूर।", other: "परफ़ेक्ट दिन से बस {n} काम दूर।" },
   "{n} days in a row. That’s discipline. Don’t break it today.": { one: "लगातार {n} दिन। यही अनुशासन है। आज इसे मत तोड़िए।", other: "लगातार {n} दिन। यही अनुशासन है। आज इसे मत तोड़िए।" },
-  "Good morning, with today’s plans and reminders": "सुप्रभात, आज के प्लान और रिमाइंडर के साथ",
   "Morning briefing": "सुबह की झलक",
   "No snoozing on your goals. Start now!": "अपने लक्ष्यों को स्नूज़ मत कीजिए। अभी शुरू कीजिए!",
   "Small steps today, a better you tomorrow.": "आज छोटे कदम, कल एक बेहतर आप।",
@@ -1281,6 +1280,8 @@ const d: Dictionary = {
   "You planned it. Now keep your word to yourself.": "आपने प्लान किया था। अब खुद से किया वादा निभाइए।",
   "{n} reminders": { one: "{n} रिमाइंडर", other: "{n} रिमाइंडर" },
   "…and {n} more": "…और {n} और",
+  "Good morning, with today’s plans, then your reminders": "सुप्रभात, आज के प्लान के साथ, फिर आपके रिमाइंडर",
+  "Today’s reminders": "आज के रिमाइंडर",
 };
 
 export default d;

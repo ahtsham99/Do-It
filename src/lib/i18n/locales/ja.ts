@@ -1267,7 +1267,6 @@ const d: Dictionary = {
   "You said you’d do this. Keep your word to yourself.": "やると言ったはず。自分との約束を守ろう。",
   "You’re {n} tasks from a perfect day.": "完璧な一日まで、あと{n}件。",
   "{n} days in a row. That’s discipline. Don’t break it today.": "{n}日連続。これが規律です。今日も途切れさせないで。",
-  "Good morning, with today’s plans and reminders": "おはようございます。今日の予定とリマインダー付き",
   "Morning briefing": "朝のブリーフィング",
   "No snoozing on your goals. Start now!": "目標にスヌーズはなし。今すぐ始めよう！",
   "Small steps today, a better you tomorrow.": "今日の小さな一歩が、明日のより良い自分に。",
@@ -1281,6 +1280,8 @@ const d: Dictionary = {
   "You planned it. Now keep your word to yourself.": "計画したのはあなた。自分との約束を守ろう。",
   "{n} reminders": "リマインダー{n}件",
   "…and {n} more": "…ほか{n}件",
+  "Good morning, with today’s plans, then your reminders": "おはよう：今日の予定、続いてリマインダー",
+  "Today’s reminders": "今日のリマインダー",
 };
 
 export default d;

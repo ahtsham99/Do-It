@@ -1267,7 +1267,6 @@ const d: Dictionary = {
   "You said you’d do this. Keep your word to yourself.": "Ты сказал, что сделаешь это. Сдержи слово перед собой.",
   "You’re {n} tasks from a perfect day.": { one: "До идеального дня осталась {n} задача.", few: "До идеального дня осталось {n} задачи.", many: "До идеального дня осталось {n} задач.", other: "До идеального дня осталось {n} задачи." },
   "{n} days in a row. That’s discipline. Don’t break it today.": { one: "{n} день подряд. Это дисциплина. Не прерывай её сегодня.", few: "{n} дня подряд. Это дисциплина. Не прерывай её сегодня.", many: "{n} дней подряд. Это дисциплина. Не прерывай её сегодня.", other: "{n} дня подряд. Это дисциплина. Не прерывай её сегодня." },
-  "Good morning, with today’s plans and reminders": "Доброе утро: планы и напоминания на сегодня",
   "Morning briefing": "Утренняя сводка",
   "No snoozing on your goals. Start now!": "Никаких «отложить» для твоих целей. Начинай сейчас!",
   "Small steps today, a better you tomorrow.": "Маленькие шаги сегодня — лучший ты завтра.",
@@ -1281,6 +1280,8 @@ const d: Dictionary = {
   "You planned it. Now keep your word to yourself.": "Ты это запланировал. Теперь сдержи слово перед собой.",
   "{n} reminders": { one: "{n} напоминание", few: "{n} напоминания", many: "{n} напоминаний", other: "{n} напоминания" },
   "…and {n} more": "…и ещё {n}",
+  "Good morning, with today’s plans, then your reminders": "Доброе утро: планы на сегодня, затем напоминания",
+  "Today’s reminders": "Напоминания на сегодня",
 };
 
 export default d;

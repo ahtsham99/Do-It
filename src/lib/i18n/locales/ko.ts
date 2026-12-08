@@ -1267,7 +1267,6 @@ const d: Dictionary = {
   "You said you’d do this. Keep your word to yourself.": "하겠다고 했잖아요. 자신과의 약속을 지키세요.",
   "You’re {n} tasks from a perfect day.": "완벽한 하루까지 {n}개 남았어요.",
   "{n} days in a row. That’s discipline. Don’t break it today.": "{n}일 연속. 이게 바로 규율이에요. 오늘 끊지 마세요.",
-  "Good morning, with today’s plans and reminders": "좋은 아침, 오늘의 계획과 리마인더와 함께",
   "Morning briefing": "아침 브리핑",
   "No snoozing on your goals. Start now!": "목표에는 다시 알림이 없어요. 지금 시작하세요!",
   "Small steps today, a better you tomorrow.": "오늘의 작은 걸음, 내일의 더 나은 나.",
@@ -1281,6 +1280,8 @@ const d: Dictionary = {
   "You planned it. Now keep your word to yourself.": "직접 계획했잖아요. 이제 자신과의 약속을 지키세요.",
   "{n} reminders": "리마인더 {n}개",
   "…and {n} more": "…외 {n}개",
+  "Good morning, with today’s plans, then your reminders": "좋은 아침: 오늘의 계획, 이어서 리마인더",
+  "Today’s reminders": "오늘의 리마인더",
 };
 
 export default d;
