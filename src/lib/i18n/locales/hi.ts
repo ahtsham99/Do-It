@@ -2,6 +2,7 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Slide to erase everything": "सब कुछ मिटाने के लिए स्लाइड करें",
   "Chosen days": "चुने हुए दिन",
   "On day {n} of each month, from {day}.": "हर महीने की {n} तारीख को, {day} से।",
   "Starts {day}. Tick it off each day on its own.": "{day} से शुरू। हर दिन अलग से पूरा करें।",

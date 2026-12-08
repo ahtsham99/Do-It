@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { Checkbox, Icon, Press, SwipeToDelete, Text, showToast } from '@/components/ui';
+import { Checkbox, Icon, SqueezePress, SwipeToDelete, Text, showToast } from '@/components/ui';
 import { addDays, combine, todayKey } from '@/lib/dates';
 import { deleteReminder, toggleReminder, updateReminder } from '@/store/actions/reminders';
 import { useSettings } from '@/store/hooks';
@@ -66,7 +66,7 @@ export function ReminderRow({
       }}>
       <View style={[styles.row, { backgroundColor: c.surface }, !last && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border }]}>
         <Checkbox checked={item.done} onToggle={() => toggleReminder(item)} label={t('Done: {title}', { title: item.title })} />
-        <Press haptic={false} style={{ flex: 1, gap: 2 }} onLongPress={onLongPress ? () => onLongPress(item) : undefined} onPress={() => (onOpen ? onOpen(item) : router.push({ pathname: '/reminder', params: { id: item.id } }))}>
+        <SqueezePress haptic={false} outerStyle={{ flex: 1 }} style={{ flex: 1, gap: 2 }} onLongPress={onLongPress ? () => onLongPress(item) : undefined} onPress={() => (onOpen ? onOpen(item) : router.push({ pathname: '/reminder', params: { id: item.id } }))}>
           <Text numberOfLines={2} tone={item.done ? 'faint' : 'default'} style={[{ fontWeight: '500' }, item.done && { textDecorationLine: 'line-through' }]}>
             {item.title}
           </Text>
@@ -83,7 +83,7 @@ export function ReminderRow({
               {item.notes}
             </Text>
           ) : null}
-        </Press>
+        </SqueezePress>
         {item.flagged && !item.done ? <Icon name="flag" size={14} color={FLAG} /> : null}
       </View>
     </SwipeToDelete>

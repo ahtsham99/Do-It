@@ -2,6 +2,7 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Slide to erase everything": "밀어서 모두 지우기",
   "Chosen days": "선택한 요일",
   "On day {n} of each month, from {day}.": "매월 {n}일, {day}부터.",
   "Starts {day}. Tick it off each day on its own.": "{day}부터 시작. 날마다 따로 체크해요.",

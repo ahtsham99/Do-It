@@ -1,7 +1,7 @@
 import { BlurView } from 'expo-blur';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Platform, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 
 import { Icon, Press, Text, type IconName } from '@/components/ui';
 import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
@@ -42,6 +42,44 @@ function FitLabel({ text, color, bold }: { text: string; color: string; bold: bo
         {text}
       </Text>
     </View>
+  );
+}
+
+/**
+ * A tab's icon. When the tab is picked it moves once: the Reminders bell swings
+ * like it's ringing, the others give a small hop. Never on first show.
+ */
+function TabIcon({ name, icon, focused, color }: { name: string; icon: IconName; focused: boolean; color: string }) {
+  const [v] = useState(() => new Animated.Value(0));
+  const was = useRef(focused);
+  const ring = name === 'reminders';
+  useEffect(() => {
+    const before = was.current;
+    was.current = focused;
+    if (!focused || before) return;
+    v.setValue(0);
+    Animated.timing(v, { toValue: 1, duration: ring ? 700 : 380, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+  }, [focused, ring, v]);
+  const transform = ring
+    ? [
+        // Swing from the top, like a bell on its hook.
+        { translateY: -8 },
+        {
+          rotate: v.interpolate({
+            inputRange: [0, 0.15, 0.3, 0.45, 0.6, 0.75, 1],
+            outputRange: ['0deg', '22deg', '-18deg', '12deg', '-8deg', '4deg', '0deg'],
+          }),
+        },
+        { translateY: 8 },
+      ]
+    : [
+        { translateY: v.interpolate({ inputRange: [0, 0.35, 0.7, 1], outputRange: [0, -5, 1, 0] }) },
+        { scale: v.interpolate({ inputRange: [0, 0.35, 0.7, 1], outputRange: [1, 1.12, 0.96, 1] }) },
+      ];
+  return (
+    <Animated.View style={{ transform }}>
+      <Icon name={icon} size={22} color={color} />
+    </Animated.View>
   );
 }
 
@@ -127,7 +165,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
               accessibilityLabel={t(meta.title)}
               style={styles.item}>
               <View style={styles.iconPill} onLayout={i === visible[0]?.i ? (e) => setPillY(e.nativeEvent.layout.y) : undefined}>
-                <Icon name={meta.icon} size={22} color={focused ? active : c.textMuted} />
+                <TabIcon name={route.name} icon={meta.icon} focused={focused} color={focused ? active : c.textMuted} />
               </View>
               <FitLabel text={t(meta.title)} color={focused ? active : c.textMuted} bold={focused} />
             </Press>
