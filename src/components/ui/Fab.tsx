@@ -1,13 +1,14 @@
 import { StyleSheet } from 'react-native';
 
 import { TourSpot } from '@/features/tour/TourSpot';
+import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
 import { useTabBarBottom } from '@/hooks/useTopInset';
 import { TAB_BAR_SPACE, useTheme } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
 import { Press } from './Pressable';
 
-/** Round add button above the tab bar, bottom right unless `side` says left. `lift` raises it over other bottom controls. */
+/** Round add button above the tab bar, bottom right unless `side` says left. `lift` raises it over other bottom controls. Hidden while the keyboard is up. */
 export function Fab({
   onPress,
   icon = 'add',
@@ -26,6 +27,9 @@ export function Fab({
 }) {
   const { c } = useTheme();
   const tabBottom = useTabBarBottom();
+  // Stays behind the keyboard while typing, like the tab bar, instead of riding up with it.
+  const typing = useKeyboardVisible();
+  if (typing) return null;
   return (
     // The outer box holds the position, so the tour can measure it.
     <TourSpot id={tour} style={[styles.spot, side === 'left' ? styles.left : styles.right, { bottom: TAB_BAR_SPACE + tabBottom - 4 + lift }]}>

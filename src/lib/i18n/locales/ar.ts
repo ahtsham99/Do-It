@@ -1242,6 +1242,10 @@ const d: Dictionary = {
   "Your score": "نتيجتك",
   "New idea": "فكرة جديدة",
   "Tap and start typing": "انقر وابدأ الكتابة",
+  "Aisle": "الممر",
+  "Make it a grocery list": "اجعلها قائمة بقالة",
+  "Make it a regular list": "اجعلها قائمة عادية",
+  "Items are grouped by aisle. Hold an item to move it to another aisle.": "تُجمَّع العناصر حسب الممر. اضغط مطولًا على عنصر لنقله إلى ممر آخر.",
 };
 
 export default d;

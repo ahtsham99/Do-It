@@ -5,11 +5,12 @@ import { DateTimeField } from '@/components/pickers';
 import { Button, Card, Chip, Field, Label, Text, showDialog, showToast } from '@/components/ui';
 import { addDays, combine, timeFromDate, toKey, todayKey } from '@/lib/dates';
 import { to24hText } from '@/lib/to24hText';
-import { addReminder, deleteReminder, updateReminder } from '@/store/actions/reminders';
+import { addReminder, deleteReminder, setAisle, updateReminder } from '@/store/actions/reminders';
 import { useLists, useSettings } from '@/store/hooks';
 import { INBOX_LIST, type ReminderItem } from '@/store/types';
 import { space } from '@/theme';
 
+import { AISLES, aisleFor, type AisleId } from './aisles';
 import { parseReminder } from './logic';
 import { t } from '@/lib/i18n';
 
@@ -21,7 +22,8 @@ function laterToday() {
 
 export const isShoppingList = (name: string) => /grocer|shop|food|market/i.test(name);
 /** Groceries (whatever its name has been translated to), or any list whose name sounds like shopping. */
-export const isShopping = (list?: { id: string; name: string; icon?: string }) => !!list && (list.id === 'list_groceries' || list.icon === '🛒' || isShoppingList(list.name));
+export const isShopping = (list?: { id: string; name: string; icon?: string; type?: string }) =>
+  !!list && (list.type ? list.type === 'groceries' : list.id === 'list_groceries' || list.icon === '🛒' || isShoppingList(list.name));
 
 /**
  * The reminder form (title, list, remind me, notes), used both in the slide-up
@@ -49,9 +51,9 @@ export function ReminderForm({
   autoFocus?: boolean;
 }) {
   const lists = useLists();
-  const { use24h } = useSettings();
+  const { use24h, aisleMemory } = useSettings();
   const initialAt = existing?.remindAt ? new Date(existing.remindAt) : null;
-  const nameOf = (id: string) => lists.find((l) => l.id === id)?.name ?? '';
+  const shoppingId = (id: string) => isShopping(lists.find((l) => l.id === id));
   // New reminders start with an alert "later today" (or tomorrow morning in the
   // evening); shopping lists start with no alert.
   const later = laterToday();
@@ -59,7 +61,7 @@ export function ReminderForm({
   const [title, setTitle] = useState(existing?.title ?? draft ?? '');
   const [notes, setNotes] = useState(existing?.notes ?? '');
   const [listId, setListIdState] = useState(startList);
-  const [remind, setRemind] = useState(existing ? !!initialAt : !isShoppingList(nameOf(startList)));
+  const [remind, setRemind] = useState(existing ? !!initialAt : !shoppingId(startList));
   const [date, setDate] = useState(initialAt ? toKey(initialAt) : later.date);
   const [time, setTime] = useState(initialAt ? timeFromDate(initialAt) : later.time);
   // Once you pick a time yourself, typed times in the title no longer override it.
@@ -72,11 +74,12 @@ export function ReminderForm({
   };
   const setListId = (id: string) => {
     setListIdState(id);
-    if (!touched && !existing) setRemind(!isShoppingList(nameOf(id)));
+    if (!touched && !existing) setRemind(!shoppingId(id));
   };
 
-  const listName = nameOf(listId);
-  const shopping = isShoppingList(listName);
+  const shopping = shoppingId(listId);
+  // Grocery items: which aisle it's under (picked by hand, remembered, or guessed).
+  const [aisle, setAisleState] = useState<AisleId | null>(existing ? aisleFor(existing, aisleMemory) : null);
   const canSave = title.trim().length > 0;
 
   const save = (keepOpen = false) => {
@@ -85,7 +88,10 @@ export function ReminderForm({
     const parsed = !touched && !existing ? parseReminder(title) : null;
     const remindAt = parsed?.remindAt ?? (remind ? combine(date, time).getTime() : null);
     const data = { title: (parsed?.remindAt ? parsed.title : title).trim(), notes: notes.trim() || undefined, listId, remindAt };
-    if (existing) updateReminder(existing.id, { ...data, snoozedUntil: null });
+    if (existing) {
+      updateReminder(existing.id, { ...data, snoozedUntil: null });
+      if (shopping && aisle && aisle !== aisleFor(existing, aisleMemory)) setAisle({ ...existing, ...data }, aisle);
+    }
     else addReminder(data);
     if (keepOpen) {
       // Shopping lists: add the next item straight away.
@@ -119,6 +125,17 @@ export function ReminderForm({
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
             {lists.map((l) => (
               <Chip key={l.id} label={`${l.icon}  ${t(l.name)}`} selected={listId === l.id} onPress={() => setListId(l.id)} />
+            ))}
+          </View>
+        </View>
+      )}
+
+      {shopping && existing && (
+        <View style={{ gap: space.sm }}>
+          <Label>{t('Aisle')}</Label>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+            {AISLES.map((a) => (
+              <Chip key={a.id} label={`${a.icon}  ${t(a.label)}`} selected={aisle === a.id} onPress={() => setAisleState(a.id)} />
             ))}
           </View>
         </View>

@@ -1242,6 +1242,10 @@ const d: Dictionary = {
   "Your score": "スコア",
   "New idea": "新しいアイデア",
   "Tap and start typing": "タップしてすぐ入力",
+  "Aisle": "売り場",
+  "Make it a grocery list": "買い物リストにする",
+  "Make it a regular list": "通常のリストにする",
+  "Items are grouped by aisle. Hold an item to move it to another aisle.": "項目は売り場ごとにまとめられます。長押しすると別の売り場に移動できます。",
 };
 
 export default d;

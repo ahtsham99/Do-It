@@ -306,7 +306,7 @@ function safeSettings(s: AppState['settings']): AppState['settings'] {
 /** Saved slices → full state, merged with defaults so newly added fields get sensible values. */
 function fromSaved(version: number, saved: Partial<Record<Slice, unknown>>): AppState {
   const obj = <T,>(v: unknown) => (isRec(v) ? (v as Partial<T>) : {});
-  const lists = records<AppState['lists'][number]>(saved.lists, (r) => ({ ...r, name: text(r.name), icon: text(r.icon) }));
+  const lists = records<AppState['lists'][number]>(saved.lists, (r) => ({ ...r, name: text(r.name), icon: text(r.icon), type: r.type === 'groceries' || r.type === 'standard' ? r.type : undefined }));
   const goalFolders = withMainFolder(records<AppState['goalFolders'][number]>(saved.goalFolders, (r) => ({ ...r, name: text(r.name) })));
   return migrate(version, {
     hydrated: true,

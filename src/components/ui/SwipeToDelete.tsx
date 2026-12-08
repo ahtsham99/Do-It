@@ -61,8 +61,12 @@ export function SwipeToDelete({
   const [x] = useState(() => new Animated.Value(0));
   const offset = useRef(0);
   const [open, setOpen] = useState(false);
+  // Round buttons fit inside the row with a little room above and below, so a
+  // short row never clips them once they've grown to full size.
+  const [rowH, setRowH] = useState(0);
+  const round = rowH ? Math.max(32, Math.min(ROUND, rowH - 8)) : ROUND;
   // With extra actions, every action is a round button; on its own, Delete is a wide pill.
-  const width = actions?.length ? (actions.length + 1) * (ROUND + 8) + GAP : ACTION_W;
+  const width = actions?.length ? (actions.length + 1) * (round + 8) + GAP : ACTION_W;
 
   const snap = (to: number) => {
     offset.current = to;
@@ -152,7 +156,7 @@ export function SwipeToDelete({
   const doneScale = x.interpolate({ inputRange: [0, COMPLETE_AT - 1, COMPLETE_AT], outputRange: [0.6, 0.85, 1], extrapolate: 'clamp' });
 
   return (
-    <View style={style}>
+    <View style={style} onLayout={(e) => setRowH(Math.round(e.nativeEvent.layout.height))}>
       {onComplete && (
         <Animated.View
           pointerEvents="none"
@@ -174,12 +178,12 @@ export function SwipeToDelete({
                 }}
                 accessibilityRole="button"
                 accessibilityLabel={a.label}
-                style={[styles.round, { backgroundColor: a.color }]}>
-                <Icon name={a.icon} size={20} color="#fff" />
+                style={[styles.round, { width: round, height: round, backgroundColor: a.color }]}>
+                <Icon name={a.icon} size={round < 44 ? 18 : 20} color="#fff" />
               </Press>
             ))}
-            <Press onPress={remove} accessibilityRole="button" accessibilityLabel={label} style={[styles.round, { backgroundColor: dark ? SYSTEM_RED.dark : SYSTEM_RED.light }]}>
-              <Icon name="trash" size={20} color="#fff" />
+            <Press onPress={remove} accessibilityRole="button" accessibilityLabel={label} style={[styles.round, { width: round, height: round, backgroundColor: dark ? SYSTEM_RED.dark : SYSTEM_RED.light }]}>
+              <Icon name="trash" size={round < 44 ? 18 : 20} color="#fff" />
             </Press>
           </View>
         ) : (
@@ -210,6 +214,6 @@ const styles = StyleSheet.create({
   under: { position: 'absolute', top: 0, bottom: 0, right: 0, width: ACTION_W - GAP, alignItems: 'flex-end', justifyContent: 'center', transformOrigin: 'right' },
   left: { right: undefined, left: 0, width: COMPLETE_AT - GAP, alignItems: 'flex-start', transformOrigin: 'left' },
   rounds: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  round: { width: ROUND, height: ROUND, borderRadius: ROUND / 2, alignItems: 'center', justifyContent: 'center' },
+  round: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   action: { width: ACTION_W - GAP, height: '100%', maxHeight: 64, alignItems: 'center', justifyContent: 'center' },
 });
