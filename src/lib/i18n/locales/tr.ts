@@ -2,6 +2,10 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Chosen days": "Seçilen günler",
+  "On day {n} of each month, from {day}.": "Her ayın {n}. günü, {day} itibarıyla.",
+  "Starts {day}. Tick it off each day on its own.": "{day} başlar. Her gün ayrı işaretlenir.",
+  "Weekends": "Hafta sonları",
   "Counts up until you press stop, then saves the time. It stops on its own after {length}.": "Durdur’a basana kadar ileri sayar, sonra süreyi kaydeder. {length} sonra kendiliğinden durur.",
   "Finish": "Bitir",
   "History": "Geçmiş",

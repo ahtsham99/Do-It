@@ -4,17 +4,15 @@ import { Platform, ScrollView, TextInput, View } from 'react-native';
 
 import { ColorPicker, DateTimeField, PremiumColorDots } from '@/components/pickers';
 import { Button, Card, Chip, Field, Icon, Label, Press, SheetHeader, Text, Toggle, showDialog, SheetScreen } from '@/components/ui';
-import { REMINDER_OPTIONS, REPEAT_LABELS } from '@/features/tasks/logic';
-import { addDays, addMinutesToTime, formatDay, formatDuration, minutesBetween, todayKey, type DayKey } from '@/lib/dates';
+import { REMINDER_OPTIONS, repeatFromDays, repeatSummary, repeatWeekdays } from '@/features/tasks/logic';
+import { addDays, addMinutesToTime, formatDay, formatDuration, minutesBetween, todayKey, weekdayLetters, weekdayLong, type DayKey } from '@/lib/dates';
 import { formatTimeRange } from '@/lib/timeRange';
 import { addTask, deleteTask, skipOccurrence, updateTask } from '@/store/actions/tasks';
 import { useSettings } from '@/store/hooks';
 import { useStore } from '@/store/store';
-import type { Repeat } from '@/store/types';
 import { SWATCHES, space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 
-const REPEATS = Object.keys(REPEAT_LABELS) as Repeat[];
 /** Quick lengths in minutes; Custom covers anything else (e.g. 7 min). Tap a picked chip again for no end. */
 const LENGTHS = [30, 60, 90, 120];
 
@@ -22,7 +20,7 @@ export default function TaskEditor() {
   const { c } = useTheme();
   const params = useLocalSearchParams<{ id?: string; date?: string; day?: string; title?: string; time?: string; duration?: string }>();
   const existing = useStore((s) => s.tasks.find((t) => t.id === params.id));
-  const { use24h, notificationsEnabled } = useSettings();
+  const { use24h, notificationsEnabled, weekStartsOn } = useSettings();
 
   const [title, setTitle] = useState(existing?.title ?? params.title ?? '');
   const [notes, setNotes] = useState(existing?.notes ?? '');
@@ -35,7 +33,9 @@ export default function TaskEditor() {
   const [hoursText, setHoursText] = useState(length && length >= 60 ? String(Math.floor(length / 60)) : '');
   const [minutesText, setMinutesText] = useState(length ? String(length % 60) : '');
   const [reminder, setReminder] = useState<number | null>(existing?.reminder ?? (params.time ? 0 : null));
-  const [repeat, setRepeat] = useState<Repeat>(existing?.repeat ?? 'none');
+  // Repeat: the weekdays it comes back on (0 = Sunday), or every month on the same date.
+  const [days, setDays] = useState<number[]>(() => (existing ? repeatWeekdays(existing) ?? [] : []));
+  const [monthly, setMonthly] = useState(existing?.repeat === 'monthly');
   const [color, setColor] = useState<string | null>(existing?.color ?? null);
 
   // No overnight plans: a length that runs past 23:59 is cut to end at 23:59.
@@ -59,11 +59,34 @@ export default function TaskEditor() {
     const total = Number(hh || 0) * 60 + Number(mm || 0);
     setLength(total > 0 ? total : null);
   };
+  const toggleDay = (d: number) => {
+    setMonthly(false);
+    setDays((cur) => (cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d]));
+  };
+  const presetDays = (next: number[], month = false) => (setDays(next), setMonthly(month));
+  const chooseRepeat = () =>
+    showDialog({
+      title: t('Repeat'),
+      actions: [
+        { label: t('Never'), onPress: () => presetDays([]) },
+        { label: t('Every day'), onPress: () => presetDays([0, 1, 2, 3, 4, 5, 6]) },
+        { label: t('Weekdays'), onPress: () => presetDays([1, 2, 3, 4, 5]) },
+        { label: t('Weekends'), onPress: () => presetDays([0, 6]) },
+        { label: t('Every month'), onPress: () => presetDays([], true) },
+      ],
+    });
+  const repeatText = monthly ? t('Every month') : repeatSummary({ ...repeatFromDays(days), date }, weekStartsOn);
+  // Week order follows the "week starts on" setting; letters come from the app language.
+  const letters = weekdayLetters(weekStartsOn);
+  const order = weekStartsOn === 1 ? [1, 2, 3, 4, 5, 6, 0] : [0, 1, 2, 3, 4, 5, 6];
+  const repeating = monthly || days.length > 0;
+
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   const save = () => {
     if (!canSave) return;
-    const data = { title: title.trim(), notes: notes.trim() || undefined, date, time, duration: duration && duration > 0 ? duration : null, reminder, repeat, color };
+    const repeat = monthly ? { repeat: 'monthly' as const, repeatDays: undefined } : { repeatDays: undefined, ...repeatFromDays(days) };
+    const data = { title: title.trim(), notes: notes.trim() || undefined, date, time, duration: duration && duration > 0 ? duration : null, reminder, ...repeat, color };
     if (existing) updateTask(existing.id, data);
     else addTask(data);
     close();
@@ -214,12 +237,54 @@ export default function TaskEditor() {
         </View>
 
         <View style={{ gap: space.sm }}>
-          <Label>{t('Repeat')}</Label>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-            {REPEATS.map((r) => (
-              <Chip key={r} label={REPEAT_LABELS[r]} selected={repeat === r} onPress={() => setRepeat(r)} />
-            ))}
-          </View>
+          <Card style={{ gap: space.md }}>
+            <Press
+              onPress={chooseRepeat}
+              accessibilityRole="button"
+              accessibilityLabel={`${t('Repeat')}: ${repeatText}`}
+              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40 }}>
+              <Text>{t('Repeat')}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1, marginLeft: space.md }}>
+                <Text tone={repeating ? undefined : 'muted'} numberOfLines={1} style={{ flexShrink: 1, fontWeight: repeating ? '600' : '400' }}>
+                  {repeatText}
+                </Text>
+                <Icon name="chevron-forward" size={16} color={c.textFaint} />
+              </View>
+            </Press>
+            <View style={{ height: 1, backgroundColor: c.border }} />
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              {order.map((d, i) => {
+                const on = !monthly && days.includes(d);
+                return (
+                  <Press
+                    key={d}
+                    onPress={() => toggleDay(d)}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: on }}
+                    accessibilityLabel={weekdayLong(addDays('2024-01-07', d))}
+                    style={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: 20,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: on ? c.accent : c.surfaceAlt,
+                    }}>
+                    <Text style={{ fontWeight: '700', fontSize: 16 }} color={on ? c.accentText : c.text}>
+                      {letters[i]}
+                    </Text>
+                  </Press>
+                );
+              })}
+            </View>
+            {repeating && (
+              <Text variant="small" tone="muted">
+                {monthly
+                  ? t('On day {n} of each month, from {day}.', { n: Number(date.slice(8)), day: formatDay(date, { relative: false }) })
+                  : t('Starts {day}. Tick it off each day on its own.', { day: formatDay(date, { relative: false }) })}
+              </Text>
+            )}
+          </Card>
         </View>
 
         <View style={{ gap: space.sm }}>

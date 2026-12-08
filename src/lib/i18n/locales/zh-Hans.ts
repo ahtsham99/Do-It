@@ -2,6 +2,10 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Chosen days": "选定的日子",
+  "On day {n} of each month, from {day}.": "每月 {n} 日，从{day}开始。",
+  "Starts {day}. Tick it off each day on its own.": "{day}开始。每天单独打勾。",
+  "Weekends": "周末",
   "Counts up until you press stop, then saves the time. It stops on its own after {length}.": "正计时直到你按停止，然后保存时间。{length}后会自动停止。",
   "Finish": "完成",
   "History": "历史",

@@ -6,6 +6,7 @@ import {
   nowTime,
   todayKey,
   weekday,
+  weekdayShort,
   type DayKey,
 } from '@/lib/dates';
 import type { Repeat, Task } from '@/store/types';
@@ -17,7 +18,58 @@ export const REPEAT_LABELS: Record<Repeat, string> = {
   weekdays: tk('Weekdays'),
   weekly: tk('Every week'),
   monthly: tk('Every month'),
+  days: tk('Chosen days'),
 };
+
+const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
+const WEEKDAYS = [1, 2, 3, 4, 5];
+const WEEKEND = [0, 6];
+const same = (a: number[], b: number[]) => a.length === b.length && a.every((d) => b.includes(d));
+
+/** Clean list of weekdays (0 = Sunday … 6 = Saturday), sorted, no repeats. */
+export function cleanDays(v: unknown): number[] {
+  if (!Array.isArray(v)) return [];
+  return [...new Set(v.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b);
+}
+
+/** The weekdays a task repeats on, or null when it doesn't repeat by weekday (none, monthly). */
+export function repeatWeekdays(task: Pick<Task, 'repeat' | 'repeatDays' | 'date'>): number[] | null {
+  switch (task.repeat) {
+    case 'daily':
+      return ALL_DAYS;
+    case 'weekdays':
+      return WEEKDAYS;
+    case 'weekly':
+      return [weekday(task.date)];
+    case 'days':
+      return cleanDays(task.repeatDays);
+    default:
+      return null;
+  }
+}
+
+/** Picked weekdays → how the task is stored. No days means it doesn't repeat. */
+export function repeatFromDays(days: number[]): { repeat: Repeat; repeatDays?: number[] } {
+  const d = cleanDays(days);
+  if (!d.length) return { repeat: 'none' };
+  if (d.length === 7) return { repeat: 'daily' };
+  if (same(d, WEEKDAYS)) return { repeat: 'weekdays' };
+  return { repeat: 'days', repeatDays: d };
+}
+
+/** "Never", "Every day", "Weekdays", "Weekends", "Every month", or "Mon, Wed" (in week order). */
+export function repeatSummary(task: Pick<Task, 'repeat' | 'repeatDays' | 'date'>, weekStartsOn: 0 | 1 = 1): string {
+  if (task.repeat === 'none') return t('Never');
+  if (task.repeat === 'monthly') return t('Every month');
+  const d = repeatWeekdays(task) ?? [];
+  if (!d.length) return t('Never');
+  if (d.length === 7) return t('Every day');
+  if (same(d, WEEKDAYS)) return t('Weekdays');
+  if (same(d, WEEKEND)) return t('Weekends');
+  const ordered = [...d].sort((a, b) => ((a - weekStartsOn + 7) % 7) - ((b - weekStartsOn + 7) % 7));
+  // 2024-01-07 was a Sunday.
+  return ordered.map((n) => weekdayShort(addDays('2024-01-07', n))).join(', ');
+}
 
 export const REMINDER_OPTIONS: { value: number | null; label: string }[] = [
   { value: null, label: 'None' },
@@ -56,6 +108,10 @@ export function occursOn(task: Task, day: DayKey): boolean {
       const d = fromKey(day).getDate();
       return d === Math.min(want, daysInMonth(day));
     }
+    case 'days':
+      return cleanDays(task.repeatDays).includes(weekday(day));
+    default:
+      return false;
   }
 }
 

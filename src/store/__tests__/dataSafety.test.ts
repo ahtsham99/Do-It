@@ -134,7 +134,7 @@ describe('never losing saved progress', () => {
     const pre = list.find((s) => s.reason === 'before-update');
     expect(pre).toMatchObject({ habits: 1 });
     expect(JSON.parse((await snaps.readSnapshot(pre!.key))!).schemaVersion).toBe(2);
-    expect(saved(env.mem, 'schemaVersion')).toBe(8);
+    expect(saved(env.mem, 'schemaVersion')).toBe(9);
   });
 
   it('never marks newer data as older (e.g. after an update is rolled back)', async () => {
@@ -236,7 +236,7 @@ describe('v6: order for habits and goals', () => {
     const s = store.getState();
     expect(s.habits.map((h) => [h.id, h.order, h.history])).toEqual([['h1', 0, ['2026-12-01']], ['h2', 1, []]]);
     expect(s.goals[0]).toMatchObject({ id: 'g1', order: 0, steps: [{ id: 's', doneAt: 5 }] });
-    expect(saved(env.mem, 'schemaVersion')).toBe(8);
+    expect(saved(env.mem, 'schemaVersion')).toBe(9);
   });
 });
 
@@ -251,7 +251,7 @@ describe('v7: countdown subtitle, time, end date, repeat and alert', () => {
     expect(store.getState().countdowns).toEqual([{ ...cd, repeat: 'none', alert: null }]);
     await store.flush();
     expect(saved(env.mem, 'countdowns')).toEqual([{ ...cd, repeat: 'none', alert: null }]);
-    expect(saved(env.mem, 'schemaVersion')).toBe(8);
+    expect(saved(env.mem, 'schemaVersion')).toBe(9);
   });
 
   it('drops broken new fields but keeps the countdown', async () => {
@@ -268,6 +268,33 @@ describe('v7: countdown subtitle, time, end date, repeat and alert', () => {
     expect(c.subtitle).toBeUndefined();
     expect(c.time).toBeUndefined();
     expect(c.endDate).toBeUndefined();
+  });
+});
+
+describe('v9: tasks that repeat on chosen days', () => {
+  it('upgrading keeps every task and its ticks exactly as they were', async () => {
+    const env = makeDriver();
+    env.mem.set('doit:schemaVersion', '8');
+    const old = [task('a', { repeat: 'weekly', completedDates: ['2026-12-01'] }), task('b', { repeat: 'weekdays' }), task('c')];
+    env.mem.set('doit:tasks', JSON.stringify(old));
+    const { store } = launch(env.driver);
+    await store.hydrate();
+    expect(store.getState().tasks).toEqual(old);
+    expect(saved(env.mem, 'schemaVersion')).toBe(9);
+  });
+
+  it('keeps chosen days, and a task whose days are damaged still repeats weekly', async () => {
+    const env = makeDriver();
+    env.mem.set('doit:schemaVersion', '9');
+    env.mem.set('doit:tasks', JSON.stringify([
+      task('a', { repeat: 'days', repeatDays: [3, 1, 1, 9], completedDates: ['2026-12-02'] }),
+      task('b', { repeat: 'days', repeatDays: 'oops' }),
+    ]));
+    const { store } = launch(env.driver);
+    await store.hydrate();
+    const [a, b] = store.getState().tasks;
+    expect(a).toMatchObject({ repeat: 'days', repeatDays: [1, 3], completedDates: ['2026-12-02'] });
+    expect(b.repeat).toBe('weekly');
   });
 });
 
@@ -292,7 +319,7 @@ describe('v8: goal folders', () => {
       { ...g2, folderId: 'gf_main' },
     ]);
     expect(saved(env.mem, 'goalFolders').map((f: { id: string }) => f.id)).toEqual(['gf_main']);
-    expect(saved(env.mem, 'schemaVersion')).toBe(8);
+    expect(saved(env.mem, 'schemaVersion')).toBe(9);
   });
 
   it('an old backup (no folders) restores with every goal in the main folder', async () => {
@@ -351,3 +378,4 @@ describe('v8: goal folders', () => {
     expect(folderIdOf({}, fs)).toBe('gf_main');
   });
 });
+

@@ -108,4 +108,18 @@ describe('planNotifications', () => {
       expect(calm.some((n) => n.urgent)).toBe(false);
     });
   });
+
+  it('reminds a task that repeats on chosen days only on those days', () => {
+    const now = new Date();
+    now.setHours(0, 1, 0, 0);
+    const today = toKey(now);
+    const wd = now.getDay();
+    const picked = [wd, (wd + 2) % 7];
+    const task: Task = { id: 'gym', title: 'Gym', date: today, time: '18:00', reminder: 0, repeat: 'days', repeatDays: picked, completedDates: [], createdAt: 0, updatedAt: 0 };
+    const days = planNotifications(state({ tasks: [task] }), now)
+      .filter((n) => n.id.startsWith('task-gym-') && !n.id.includes('chase'))
+      .map((n) => n.date.getDay());
+    expect(days.length).toBe(4); // two a week over the next 14 days
+    for (const d of days) expect(picked).toContain(d);
+  });
 });
