@@ -41,7 +41,7 @@ export default function ColorScreen() {
         {/* Preview: day and night side by side */}
         <View style={{ flexDirection: 'row', gap: space.md }}>
           <Preview night={false} glow={[preview.day.glow[0], preview.day.glow[1]]} accent={preview.day.accent} />
-          <Preview night glow={[preview.glow[0], preview.glow[1]]} accent={preview.accent} />
+          <Preview night glow={[preview.glow[0], preview.glow[1]]} accent={preview.accent} text={preview.accentText} />
         </View>
 
         <AnyColorInput value={valid ? hex : '#2F8A5F'} onChange={choose} />
@@ -84,7 +84,7 @@ function Dot({ color, on, onPress }: { color: string; on: boolean; onPress: () =
   );
 }
 
-function Preview({ night, glow, accent }: { night: boolean; glow: [string, string]; accent: string }) {
+function Preview({ night, glow, accent, text = '#fff' }: { night: boolean; glow: [string, string]; accent: string; text?: string }) {
   const id = night ? 'pn' : 'pd';
   const bg = night ? '#050505' : '#F8F7F3';
   return (
@@ -107,7 +107,7 @@ function Preview({ night, glow, accent }: { night: boolean; glow: [string, strin
         {night ? t('Night') : t('Day')}
       </Text>
       <View style={[styles.pill, { backgroundColor: accent }]}>
-        <Text variant="small" color="#fff" style={{ fontWeight: '600' }}>
+        <Text variant="small" color={text} style={{ fontWeight: '600' }}>
           {t('Start focus')}
         </Text>
       </View>

@@ -2,6 +2,7 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Slide to erase everything": "اسحب لمسح كل شيء",
   "Chosen days": "أيام محددة",
   "On day {n} of each month, from {day}.": "في اليوم {n} من كل شهر، بدءًا من {day}.",
   "Starts {day}. Tick it off each day on its own.": "يبدأ {day}. أنجِزه كل يوم على حدة.",
@@ -1284,6 +1285,10 @@ const d: Dictionary = {
   "Today’s reminders": "تذكيرات اليوم",
   "Today card on Lock Screen": "بطاقة اليوم على شاشة القفل",
   "Your plans and progress in colour, from the morning": "خططك وتقدّمك بالألوان، من الصباح",
+  "Aisle": "الممر",
+  "Make it a grocery list": "اجعلها قائمة بقالة",
+  "Make it a regular list": "اجعلها قائمة عادية",
+  "Items are grouped by aisle. Hold an item to move it to another aisle.": "تُجمَّع العناصر حسب الممر. اضغط مطولًا على عنصر لنقله إلى ممر آخر.",
 };
 
 export default d;

@@ -31,6 +31,7 @@ import { moveToDay, restoreDates } from '@/store/actions/tasks';
 import { useStore } from '@/store/store';
 import { SERIF, space, useTheme } from '@/theme';
 
+import { ChargeBar } from './ChargeBar';
 import { dismissed } from './dismissed';
 import { t, locale, tn } from '@/lib/i18n';
 import { TourSpot } from '@/features/tour/TourSpot';
@@ -213,9 +214,12 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
                 /{count.total}
               </Text>
             </Text>
-            <Text variant="small" tone="muted" style={{ fontSize: 12, marginTop: -2 }}>
-              {t('done')} ›
-            </Text>
+            <View style={styles.charge}>
+              <ChargeBar done={count.done} total={count.total} />
+              <Text variant="small" tone="muted" style={{ fontSize: 12 }}>
+                {t('done')} ›
+              </Text>
+            </View>
           </Press>
           </TourSpot>
         )}
@@ -375,4 +379,5 @@ const styles = StyleSheet.create({
   todayPill: { height: 34, paddingHorizontal: 12, borderRadius: 17, justifyContent: 'center' },
   carry: { flexDirection: 'row', alignItems: 'center', gap: space.sm, height: 46, paddingHorizontal: space.lg, borderRadius: 999, borderWidth: 1 },
   count: { alignItems: 'flex-end', marginLeft: 'auto', paddingLeft: space.sm },
+  charge: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: -2 },
 });

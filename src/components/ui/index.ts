@@ -8,6 +8,8 @@ export { Fab } from './Fab';
 export { Field, Label } from './Field';
 export { Icon, type IconName } from './Icon';
 export { KeepKeyboard, Press, tap } from './Pressable';
+export { SqueezePress } from './SqueezePress';
+export { SlideToConfirm } from './SlideToConfirm';
 export { Screen, MAX_WIDTH } from './Screen';
 export { Section } from './Section';
 export { Segmented } from './Segmented';

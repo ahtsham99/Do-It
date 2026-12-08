@@ -1,9 +1,10 @@
+import { useState } from 'react';
 import { router } from 'expo-router';
 import { Platform, StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { DateTimeField } from '@/components/pickers';
-import { Button, Card, Icon, IconButton, ListRow, Press, Segmented, Text, Toggle, showDialog, showToast } from '@/components/ui';
+import { Button, Card, Icon, IconButton, ListRow, Press, Segmented, SlideToConfirm, Text, Toggle, showDialog, showToast } from '@/components/ui';
 import { pick } from '@/features/nudges/messages';
 import { PERSONAS } from '@/features/onboarding/suggestions';
 import { Avatar } from '@/features/profile/Avatar';
@@ -37,6 +38,8 @@ const THEMES: { value: ThemePreference; label: string; icon?: 'sunny-outline' | 
 export function SettingsBody() {
   const { c } = useTheme();
   const s = useSettings();
+  // After "Erase all data", the last step is a slide rather than another tap.
+  const [eraseArmed, setEraseArmed] = useState(false);
   const entitlements = useEntitlements();
   const { isPremium } = entitlements;
 
@@ -309,22 +312,26 @@ export function SettingsBody() {
                 {
                   label: t('Erase all data'),
                   destructive: true,
-                  // A second, separate tap: erasing is the one thing that can't be brought back.
-                  onPress: () =>
-                    setTimeout(
-                      () =>
-                        showDialog({
-                          title: t('Last check'),
-                          message: t('Your data and its automatic copies will be gone for good.'),
-                          actions: [{ label: t('Yes, erase everything'), destructive: true, onPress: () => resetAll() }],
-                        }),
-                      250,
-                    ),
+                  // A second, separate step: erasing is the one thing that can't be brought back.
+                  onPress: () => setEraseArmed(true),
                 },
               ],
             })
           }
         />
+        {eraseArmed && (
+          <View style={styles.erase}>
+            <Text variant="small" tone="muted">
+              {t('Your data and its automatic copies will be gone for good.')}
+            </Text>
+            <SlideToConfirm label={t('Slide to erase everything')} onConfirm={() => resetAll()} />
+            <Press onPress={() => setEraseArmed(false)} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'center' }}>
+              <Text variant="bodyStrong" tone="muted">
+                {t('Cancel')}
+              </Text>
+            </Press>
+          </View>
+        )}
       </Card>
 
       <Text variant="small" tone="faint" style={{ textAlign: 'center' }}>
@@ -392,6 +399,7 @@ function Stepper({ value, min, max, step, onChange }: { value: number; min: numb
 }
 
 const styles = StyleSheet.create({
+  erase: { padding: space.md, gap: space.md },
   groupLabel: { textTransform: 'uppercase', fontSize: 11, marginBottom: -space.sm, marginLeft: space.xs },
   group: { paddingHorizontal: space.xl - 4 },
   avatar: { width: 52, height: 52, borderRadius: 26, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },

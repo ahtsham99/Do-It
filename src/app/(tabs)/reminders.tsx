@@ -9,7 +9,7 @@ import { InlineAdd, type InlineAddHandle } from '@/features/reminders/InlineAdd'
 import { isShopping as isShoppingListOf } from '@/features/reminders/ReminderForm';
 import { ReminderSheet } from '@/features/reminders/ReminderSheet';
 import { ReminderRow } from '@/features/reminders/ReminderRow';
-import { addList, clearDone, deleteList, restoreReminders, setAisle } from '@/store/actions/reminders';
+import { addList, clearDone, deleteList, restoreReminders, setAisle, setListType } from '@/store/actions/reminders';
 import { useLists, useNotes, useReminders, useSettings } from '@/store/hooks';
 import { recall, remember } from '@/lib/uiMemory';
 import { INBOX_LIST, type ReminderItem } from '@/store/types';
@@ -106,10 +106,19 @@ export default function RemindersScreen() {
   };
 
   const listOptions = () => {
-    if (!current || current.id === INBOX_LIST) return;
+    if (!current) return;
+    const grocery = isShoppingListOf(current);
     showDialog({
-      title: current.name,
+      title: t(current.name),
+      message: grocery ? t('Items are grouped by aisle. Hold an item to move it to another aisle.') : undefined,
       actions: [
+        {
+          label: grocery ? t('Make it a regular list') : t('Make it a grocery list'),
+          onPress: () => setListType(current.id, grocery ? 'standard' : 'groceries'),
+        },
+        ...(current.id === INBOX_LIST
+          ? []
+          : [
         {
           label: t('Delete this list'),
           destructive: true,
@@ -120,6 +129,7 @@ export default function RemindersScreen() {
               actions: [{ label: t('Delete list'), destructive: true, onPress: () => (deleteList(current.id), setList(INBOX_LIST)) }],
             }),
         },
+            ]),
       ],
     });
   };
@@ -185,7 +195,7 @@ export default function RemindersScreen() {
           return (
             <Press
               key={l.id}
-              onPress={() => (on && l.id !== INBOX_LIST ? listOptions() : setList(l.id))}
+              onPress={() => (on ? listOptions() : setList(l.id))}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
               style={[styles.list, { backgroundColor: on ? c.accent : c.surface, borderColor: on ? c.accent : c.border }]}>

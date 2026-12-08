@@ -2,6 +2,7 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Slide to erase everything": "Glissez pour tout effacer",
   "Chosen days": "Jours choisis",
   "On day {n} of each month, from {day}.": "Le {n} de chaque mois, à partir de {day}.",
   "Starts {day}. Tick it off each day on its own.": "Commence {day}. Chaque jour se coche séparément.",
@@ -1284,6 +1285,10 @@ const d: Dictionary = {
   "Today’s reminders": "Rappels du jour",
   "Today card on Lock Screen": "Carte du jour sur l’écran verrouillé",
   "Your plans and progress in colour, from the morning": "Tes plans et ta progression en couleur, dès le matin",
+  "Aisle": "Rayon",
+  "Make it a grocery list": "En faire une liste de courses",
+  "Make it a regular list": "En faire une liste normale",
+  "Items are grouped by aisle. Hold an item to move it to another aisle.": "Les articles sont regroupés par rayon. Maintiens un article appuyé pour le déplacer vers un autre rayon.",
 };
 
 export default d;

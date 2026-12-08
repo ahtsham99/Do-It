@@ -2,6 +2,7 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Slide to erase everything": "滑動以清除全部",
   "Chosen days": "選定的日子",
   "On day {n} of each month, from {day}.": "每月 {n} 日，從{day}開始。",
   "Starts {day}. Tick it off each day on its own.": "{day}開始。每天分別打勾。",
@@ -1284,6 +1285,10 @@ const d: Dictionary = {
   "Today’s reminders": "今天的提醒",
   "Today card on Lock Screen": "鎖定畫面上的「今天」卡片",
   "Your plans and progress in colour, from the morning": "從早上開始，用彩色顯示你的計劃和進度",
+  "Aisle": "區域",
+  "Make it a grocery list": "設為購物清單",
+  "Make it a regular list": "設為一般列表",
+  "Items are grouped by aisle. Hold an item to move it to another aisle.": "物品依區域分組。長按物品可移到其他區域。",
 };
 
 export default d;

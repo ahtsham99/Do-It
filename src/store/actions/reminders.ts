@@ -71,6 +71,12 @@ export function addList(name: string, icon = '📝'): ReminderList {
   return list;
 }
 
+/** Make a list a grocery list (grouped by aisle) or a regular one. */
+export function setListType(id: string, type: 'groceries' | 'standard') {
+  const now = Date.now();
+  setState((s) => ({ lists: s.lists.map((l) => (l.id === id ? { ...l, type, updatedAt: now } : l)) }));
+}
+
 /** Delete a list and its items (the main Reminders list can't be deleted). */
 export function deleteList(id: string) {
   if (id === INBOX_LIST) return;

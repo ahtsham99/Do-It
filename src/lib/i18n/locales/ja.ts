@@ -2,6 +2,7 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Slide to erase everything": "スライドしてすべて消去",
   "Chosen days": "選んだ曜日",
   "On day {n} of each month, from {day}.": "毎月{n}日、{day}から。",
   "Starts {day}. Tick it off each day on its own.": "{day}から開始。日ごとにチェックできます。",
@@ -1284,6 +1285,10 @@ const d: Dictionary = {
   "Today’s reminders": "今日のリマインダー",
   "Today card on Lock Screen": "ロック画面の「今日」カード",
   "Your plans and progress in colour, from the morning": "今日の予定と進み具合をカラーで、朝から",
+  "Aisle": "売り場",
+  "Make it a grocery list": "買い物リストにする",
+  "Make it a regular list": "通常のリストにする",
+  "Items are grouped by aisle. Hold an item to move it to another aisle.": "項目は売り場ごとにまとめられます。長押しすると別の売り場に移動できます。",
 };
 
 export default d;

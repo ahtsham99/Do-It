@@ -184,19 +184,62 @@ export function hslToHex(h: number, s: number, l: number) {
   return '#' + [f(0), f(8), f(4)].map((x) => Math.round(Math.max(0, Math.min(1, x)) * 255).toString(16).padStart(2, '0')).join('');
 }
 
-/** Build a full app colour (glow, accents, day tint) from any colour. */
+/** WCAG relative luminance of a #RRGGBB colour. */
+function luminance(hex: string) {
+  const h = hex.replace('#', '');
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const v = parseInt(h.slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** WCAG contrast ratio between two #RRGGBB colours (1 to 21). */
+function contrast(a: string, b: string) {
+  const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+}
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/** Button text for an accent: white unless the accent is too light for it. */
+function accentTextOn(bg: string) {
+  return contrast(bg, '#FFFFFF') >= 3 ? '#FFFFFF' : '#0B0B0B';
+}
+
+/**
+ * Build a full app colour (glow, accents, day tint) from any colour.
+ * The picked lightness is kept, so deep, mid and light shades of one hue
+ * look clearly different. Text on buttons switches to dark on light shades,
+ * and day mode darkens the accent only as far as it needs to stay readable
+ * on a light background, keeping the shades in the same order.
+ */
 export function customColor(hex: string): AppColor {
-  const [h, s] = hexToHsl(/^#[0-9a-f]{6}$/i.test(hex) ? hex : '#2F8A5F');
+  const [h, s, l] = hexToHsl(/^#[0-9a-f]{6}$/i.test(hex) ? hex : '#2F8A5F');
   const grey = s < 0.1;
   const sat = grey ? 0 : Math.max(0.45, s);
-  const nightAccentL = grey ? 0.78 : 0.48;
+  // How light the pick is, from 0 (deepest) to 1 (lightest).
+  const shade = grey ? clamp((l - 0.08) / 0.6, 0, 1) : clamp((l - 0.3) / 0.4, 0, 1);
+
+  // Night: the accent is the picked shade itself, kept off pure black and white.
+  const nightL = grey ? 0.45 + 0.4 * shade : clamp(l, 0.3, 0.7);
+  const accent = hslToHex(h, sat, nightL);
+  const glowTop = grey ? 0.3 + 0.35 * shade : clamp(l, 0.32, 0.68);
+
+  // Day: find the lightest version of this hue that white text and the page can
+  // still read (contrast 4.5), then go deeper for deeper picks.
+  let maxDayL = grey ? 0.45 : 0.6;
+  while (maxDayL > 0.15 && contrast(hslToHex(h, sat, maxDayL), '#FFFFFF') < 4.5) maxDayL -= 0.01;
+  const dayL = maxDayL * (0.5 + 0.5 * shade);
+  const dayTint = 0.74 + 0.12 * shade;
+
   return {
     label: 'Custom',
-    glow: [hslToHex(h, sat, 0.5), hslToHex(h, sat, 0.32), hslToHex(h, sat, 0.09)] as [string, string, string],
-    accent: hslToHex(h, sat, nightAccentL),
-    accentText: grey ? '#0B0B0B' : '#FFFFFF',
-    swatch: [hslToHex(h, sat, 0.5), hslToHex(h, sat, 0.1)] as [string, string],
-    day: { accent: hslToHex(h, sat, grey ? 0.12 : 0.36), glow: [hslToHex(h, sat * 0.6, 0.82), hslToHex(h, sat * 0.5, 0.91)] as [string, string] },
+    glow: [hslToHex(h, sat, glowTop), hslToHex(h, sat, glowTop * 0.62), hslToHex(h, sat, 0.09)] as [string, string, string],
+    accent,
+    accentText: accentTextOn(accent),
+    swatch: [hslToHex(h, sat, glowTop), hslToHex(h, sat, 0.1)] as [string, string],
+    day: { accent: hslToHex(h, sat, dayL), glow: [hslToHex(h, sat * 0.6, dayTint), hslToHex(h, sat * 0.5, (dayTint + 1) / 2 - 0.02)] as [string, string] },
   };
 }
 

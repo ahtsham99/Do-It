@@ -2,6 +2,7 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Slide to erase everything": "밀어서 모두 지우기",
   "Chosen days": "선택한 요일",
   "On day {n} of each month, from {day}.": "매월 {n}일, {day}부터.",
   "Starts {day}. Tick it off each day on its own.": "{day}부터 시작. 날마다 따로 체크해요.",
@@ -1284,6 +1285,10 @@ const d: Dictionary = {
   "Today’s reminders": "오늘의 리마인더",
   "Today card on Lock Screen": "잠금 화면의 오늘 카드",
   "Your plans and progress in colour, from the morning": "계획과 진행 상황을 컬러로, 아침부터",
+  "Aisle": "코너",
+  "Make it a grocery list": "장보기 목록으로 만들기",
+  "Make it a regular list": "일반 목록으로 만들기",
+  "Items are grouped by aisle. Hold an item to move it to another aisle.": "항목이 코너별로 묶입니다. 항목을 길게 눌러 다른 코너로 옮기세요.",
 };
 
 export default d;

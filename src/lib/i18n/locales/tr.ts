@@ -2,6 +2,7 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Slide to erase everything": "Her şeyi silmek için kaydırın",
   "Chosen days": "Seçilen günler",
   "On day {n} of each month, from {day}.": "Her ayın {n}. günü, {day} itibarıyla.",
   "Starts {day}. Tick it off each day on its own.": "{day} başlar. Her gün ayrı işaretlenir.",
@@ -1284,6 +1285,10 @@ const d: Dictionary = {
   "Today’s reminders": "Bugünün hatırlatmaları",
   "Today card on Lock Screen": "Kilit Ekranında bugün kartı",
   "Your plans and progress in colour, from the morning": "Planların ve ilerlemen renkli, sabahtan itibaren",
+  "Aisle": "Reyon",
+  "Make it a grocery list": "Alışveriş listesi yap",
+  "Make it a regular list": "Normal liste yap",
+  "Items are grouped by aisle. Hold an item to move it to another aisle.": "Ürünler reyona göre gruplanır. Başka bir reyona taşımak için ürüne basılı tutun.",
 };
 
 export default d;

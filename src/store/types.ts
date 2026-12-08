@@ -34,6 +34,8 @@ export interface Task extends SyncMeta {
 export interface ReminderList extends SyncMeta {
   name: string;
   icon: string;
+  /** Grocery lists group items by aisle. Unset: guessed from the name and icon. */
+  type?: 'groceries' | 'standard';
 }
 
 /**

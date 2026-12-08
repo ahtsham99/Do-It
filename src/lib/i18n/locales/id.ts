@@ -2,6 +2,7 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Slide to erase everything": "Geser untuk menghapus semuanya",
   "Chosen days": "Hari pilihan",
   "On day {n} of each month, from {day}.": "Setiap tanggal {n} tiap bulan, mulai {day}.",
   "Starts {day}. Tick it off each day on its own.": "Mulai {day}. Setiap hari dicentang terpisah.",
@@ -1284,6 +1285,10 @@ const d: Dictionary = {
   "Today’s reminders": "Pengingat hari ini",
   "Today card on Lock Screen": "Kartu hari ini di Layar Terkunci",
   "Your plans and progress in colour, from the morning": "Rencana dan kemajuanmu berwarna, sejak pagi",
+  "Aisle": "Lorong",
+  "Make it a grocery list": "Jadikan daftar belanja",
+  "Make it a regular list": "Jadikan daftar biasa",
+  "Items are grouped by aisle. Hold an item to move it to another aisle.": "Item dikelompokkan per lorong. Tahan item untuk memindahkannya ke lorong lain.",
 };
 
 export default d;
