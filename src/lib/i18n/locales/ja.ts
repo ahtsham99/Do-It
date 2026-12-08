@@ -1282,6 +1282,8 @@ const d: Dictionary = {
   "…and {n} more": "…ほか{n}件",
   "Good morning, with today’s plans, then your reminders": "おはよう：今日の予定、続いてリマインダー",
   "Today’s reminders": "今日のリマインダー",
+  "Today card on Lock Screen": "ロック画面の「今日」カード",
+  "Your plans and progress in colour, from the morning": "今日の予定と進み具合をカラーで、朝から",
 };
 
 export default d;

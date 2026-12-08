@@ -202,6 +202,13 @@ export function SettingsBody() {
             </View>
           }
         />
+        {Platform.OS === 'ios' && supportsLocalNotifications && (
+          <ListRow
+            label={t('Today card on Lock Screen')}
+            detail={t('Your plans and progress in colour, from the morning')}
+            right={<Toggle value={s.todayCardOn !== false} onValueChange={(todayCardOn) => updateSettings({ todayCardOn })} />}
+          />
+        )}
         <ListRow
           label={t('Evening check-in')}
           detail={t('When we check in on what’s left')}

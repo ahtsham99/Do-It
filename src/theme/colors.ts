@@ -200,7 +200,7 @@ export function customColor(hex: string): AppColor {
   };
 }
 
-function colorFor(choice: string, custom?: string) {
+export function colorFor(choice: string, custom?: string) {
   if (choice === 'custom') return customColor(custom ?? '#2F8A5F');
   return NIGHT_COLORS[choice as NightColor] ?? NIGHT_COLORS.forest;
 }

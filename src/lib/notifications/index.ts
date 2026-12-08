@@ -97,7 +97,11 @@ function showDay(day: string) {
   whenLoaded(() => spotlight({ kind: 'day', day }));
 }
 
-const IMAGES = { planTomorrow: require('../../../assets/images/plan-tomorrow.png'), planToday: require('../../../assets/images/plan-today.png') } as const;
+const IMAGES = {
+  planTomorrow: require('../../../assets/images/plan-tomorrow.png'),
+  planToday: require('../../../assets/images/plan-today.png'),
+  nudge: require('../../../assets/images/nudge.png'),
+} as const;
 
 /**
  * A fresh copy of a bundled picture for one notification. iOS moves the file

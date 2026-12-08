@@ -1282,6 +1282,8 @@ const d: Dictionary = {
   "…and {n} more": "…還有 {n} 項",
   "Good morning, with today’s plans, then your reminders": "早安：先看今天的計劃，再看提醒",
   "Today’s reminders": "今天的提醒",
+  "Today card on Lock Screen": "鎖定畫面上的「今天」卡片",
+  "Your plans and progress in colour, from the morning": "從早上開始，用彩色顯示你的計劃和進度",
 };
 
 export default d;

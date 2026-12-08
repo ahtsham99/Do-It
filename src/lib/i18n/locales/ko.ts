@@ -1282,6 +1282,8 @@ const d: Dictionary = {
   "…and {n} more": "…외 {n}개",
   "Good morning, with today’s plans, then your reminders": "좋은 아침: 오늘의 계획, 이어서 리마인더",
   "Today’s reminders": "오늘의 리마인더",
+  "Today card on Lock Screen": "잠금 화면의 오늘 카드",
+  "Your plans and progress in colour, from the morning": "계획과 진행 상황을 컬러로, 아침부터",
 };
 
 export default d;

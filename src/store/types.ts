@@ -214,6 +214,8 @@ export interface Settings {
   /** The night "Plan your day for tomorrow" nudge, at planTomorrowTime. */
   planTomorrowOn: boolean;
   planTomorrowTime: TimeKey;
+  /** iOS: the colour "Today" card on the Lock Screen (Live Activity). Off only when false. */
+  todayCardOn?: boolean;
   eveningCheckTime: TimeKey;
   weekStartsOn: 0 | 1;
   use24h: boolean;

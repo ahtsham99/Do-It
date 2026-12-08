@@ -19,7 +19,7 @@ export interface PlannedNotification {
   /** Relentless: breaks through Focus (time sensitive) and plays the loud sound. */
   urgent?: boolean;
   /** A big picture shown with the notification (iOS), from assets/images. */
-  image?: 'planTomorrow' | 'planToday';
+  image?: 'planTomorrow' | 'planToday' | 'nudge';
   /** Accent colour of the notification (Android). */
   color?: string;
   /** Small line under the title (iOS). */
@@ -286,7 +286,7 @@ export function planNotifications(state: AppState, now = new Date()): PlannedNot
     const url = `/reminder?id=${r.id}`;
     chase(`rem-${r.id}`, new Date(at), r.title, target, url);
     if (at <= now.getTime()) continue;
-    out.push({ id: `rem-${r.id}`, date: new Date(at), title: r.title, body: stake(pick('remindAsked', settings.tone, r.id)), url, target, urgent: relentless });
+    out.push({ id: `rem-${r.id}`, date: new Date(at), title: r.title, body: stake(pick('remindAsked', settings.tone, r.id)), url, target, urgent: relentless, image: 'nudge' });
   }
 
   // Snoozed plan items.
@@ -294,7 +294,7 @@ export function planNotifications(state: AppState, now = new Date()): PlannedNot
     if (task.snoozedUntil && task.snoozedUntil > now.getTime()) {
       const target: NotificationTarget = { kind: 'task', id: task.id, day: today };
       const url = `/task?id=${task.id}`;
-      out.push({ id: `snooze-${task.id}`, date: new Date(task.snoozedUntil), title: task.title, body: pick('remindAgain', settings.tone, task.id), url, target, urgent: relentless });
+      out.push({ id: `snooze-${task.id}`, date: new Date(task.snoozedUntil), title: task.title, body: pick('remindAgain', settings.tone, task.id), url, target, urgent: relentless, image: 'nudge' });
       chase(`snooze-${task.id}`, new Date(task.snoozedUntil), task.title, target, url);
     }
   }
@@ -325,6 +325,7 @@ export function planNotifications(state: AppState, now = new Date()): PlannedNot
         url,
         target,
         urgent: relentless,
+        image: 'nudge',
       });
       if (out.length >= MAX) break;
     }

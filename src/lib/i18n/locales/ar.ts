@@ -1282,6 +1282,8 @@ const d: Dictionary = {
   "…and {n} more": "…و{n} أخرى",
   "Good morning, with today’s plans, then your reminders": "صباح الخير مع خطط اليوم، ثم تذكيراتك",
   "Today’s reminders": "تذكيرات اليوم",
+  "Today card on Lock Screen": "بطاقة اليوم على شاشة القفل",
+  "Your plans and progress in colour, from the morning": "خططك وتقدّمك بالألوان، من الصباح",
 };
 
 export default d;

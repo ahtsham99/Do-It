@@ -1282,6 +1282,8 @@ const d: Dictionary = {
   "…and {n} more": "…и ещё {n}",
   "Good morning, with today’s plans, then your reminders": "Доброе утро: планы на сегодня, затем напоминания",
   "Today’s reminders": "Напоминания на сегодня",
+  "Today card on Lock Screen": "Карточка «Сегодня» на экране блокировки",
+  "Your plans and progress in colour, from the morning": "Твои планы и прогресс в цвете, с утра",
 };
 
 export default d;
