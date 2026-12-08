@@ -8,6 +8,8 @@ import type { DayKey } from '@/lib/dates';
  * so opening the app from a reminder lands you on the thing to do.
  */
 export type SpotlightTarget = { kind: 'task'; id: string; day: DayKey } | { kind: 'reminder'; id: string };
+/** Also "look at this day" (the plan-tomorrow nudge): Today switches to it, nothing glows. */
+export type SpotlightRequest = SpotlightTarget | { kind: 'day'; day: DayKey };
 
 /** How long the glow stays on the row. */
 export const SPOTLIGHT_MS = 3200;
@@ -17,13 +19,13 @@ export const SPOTLIGHT_MS = 3200;
  */
 const STALE_MS = 15_000;
 
-let current: (SpotlightTarget & { at: number; seq: number }) | null = null;
+let current: (SpotlightRequest & { at: number; seq: number }) | null = null;
 let seq = 0;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
 /** Point at something. Replaces any earlier spotlight. */
-export function spotlight(target: SpotlightTarget) {
+export function spotlight(target: SpotlightRequest) {
   current = { ...target, at: Date.now(), seq: ++seq };
   emit();
 }
@@ -56,6 +58,6 @@ export function useSpotlight() {
 }
 
 export function isSpotlit(s: ReturnType<typeof getSpotlight>, target: SpotlightTarget) {
-  if (!s || s.kind !== target.kind || s.id !== target.id) return false;
+  if (!s || s.kind === 'day' || s.kind !== target.kind || s.id !== target.id) return false;
   return s.kind === 'reminder' || (target.kind === 'task' && s.day === target.day);
 }

@@ -1,3 +1,5 @@
+import { Asset } from 'expo-asset';
+import { File, Paths } from 'expo-file-system';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { Platform } from 'react-native';
@@ -49,6 +51,7 @@ export function configureNotifications() {
     }
     const target = data.target as NotificationTarget | undefined;
     if (target) return show(target);
+    if (typeof data.day === 'string') return showDay(data.day);
     const url = data.url;
     if (typeof url === 'string') router.push(url as never);
   };
@@ -81,6 +84,41 @@ function show(target: NotificationTarget) {
   }
   router.navigate((target.kind === 'task' ? '/' : '/reminders') as never);
   whenLoaded(() => spotlight(target));
+}
+
+/** "Plan your day for tomorrow": open Today on that day. */
+function showDay(day: string) {
+  try {
+    if (router.canDismiss()) router.dismissAll();
+  } catch {
+    // Nothing open over the tabs.
+  }
+  router.navigate('/' as never);
+  whenLoaded(() => spotlight({ kind: 'day', day }));
+}
+
+const IMAGES = { planTomorrow: require('../../../assets/images/plan-tomorrow.png'), planToday: require('../../../assets/images/plan-today.png') } as const;
+
+/**
+ * A fresh copy of a bundled picture for one notification. iOS moves the file
+ * into its own store when the notification is scheduled, so each one needs its
+ * own copy. Returns nothing (and the notification goes without a picture) if
+ * anything fails.
+ */
+async function attachment(name: keyof typeof IMAGES, id: string): Promise<Notifications.NotificationContentAttachmentIos[] | undefined> {
+  if (Platform.OS !== 'ios') return undefined;
+  try {
+    const asset = Asset.fromModule(IMAGES[name]);
+    if (!asset.localUri) await asset.downloadAsync();
+    if (!asset.localUri) return undefined;
+    const copy = new File(Paths.cache, `notif-${id}.png`);
+    if (copy.exists) copy.delete();
+    new File(asset.localUri).copy(copy);
+    return [{ identifier: name, url: copy.uri, type: 'image/png', typeHint: 'public.png' }];
+  } catch (e) {
+    console.warn('[notifications] picture', e);
+    return undefined;
+  }
 }
 
 /** Run once saved data has loaded (a button can launch the app from closed). */
@@ -177,7 +215,7 @@ export async function rescheduleAll(state: AppState) {
   const perm = state.settings.notificationsEnabled ? await Notifications.getPermissionsAsync() : null;
   const plan = perm?.granted ? planNotifications(state) : [];
   if (perm?.granted) await clearFinished(state).catch((e) => console.warn('[notifications] clear', e));
-  const key = JSON.stringify(plan.map((n) => [n.id, n.date.getTime(), n.title, n.body, n.url, n.urgent]));
+  const key = JSON.stringify(plan.map((n) => [n.id, n.date.getTime(), n.title, n.subtitle, n.body, n.url, n.urgent, n.day, n.color]));
   if (key === lastScheduled) return;
   lastScheduled = '';
   await Notifications.cancelAllScheduledNotificationsAsync();
@@ -186,8 +224,11 @@ export async function rescheduleAll(state: AppState) {
       identifier: n.id,
       content: {
         title: n.title,
+        subtitle: n.subtitle,
         body: n.body,
-        data: { url: n.url, target: n.target },
+        attachments: n.image ? await attachment(n.image, n.id) : undefined,
+        color: n.color,
+        data: { url: n.url, target: n.target, day: n.day },
         sound: n.target ? SOUND : true,
         categoryIdentifier: n.target ? TODO : undefined,
         interruptionLevel: n.urgent ? 'timeSensitive' : 'active',

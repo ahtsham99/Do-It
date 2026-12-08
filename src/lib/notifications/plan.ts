@@ -3,7 +3,7 @@ import { isDueToday } from '@/features/habits/logic';
 import { chaseLine, pick, titleFor } from '@/features/nudges/messages';
 import { t, tn } from '@/lib/i18n';
 import { isDone, occurrencesOn, occursOn } from '@/features/tasks/logic';
-import { addDays, combine, diffDays, formatTime, fromKey, todayKey, type DayKey } from '@/lib/dates';
+import { addDays, combine, diffDays, formatTime, fromKey, todayKey, toKey, type DayKey } from '@/lib/dates';
 import { currentStreak } from '@/store/actions/stats';
 import { formatTimeRange } from '@/lib/timeRange';
 import type { AppState } from '@/store/types';
@@ -18,6 +18,14 @@ export interface PlannedNotification {
   target?: NotificationTarget;
   /** Relentless: breaks through Focus (time sensitive) and plays the loud sound. */
   urgent?: boolean;
+  /** A big picture shown with the notification (iOS), from assets/images. */
+  image?: 'planTomorrow' | 'planToday';
+  /** Accent colour of the notification (Android). */
+  color?: string;
+  /** Small line under the title (iOS). */
+  subtitle?: string;
+  /** Tapping it opens Today on this day. */
+  day?: DayKey;
 }
 
 export type NotificationTarget = { kind: 'task'; id: string; day: DayKey } | { kind: 'reminder'; id: string };
@@ -36,6 +44,87 @@ function summary(planned: number, overdue: number) {
   if (planned) return tn(planned, '{n} plan today.', '{n} plans today.');
   if (overdue) return t('{n} overdue.', { n: overdue });
   return '';
+}
+
+/**
+ * Which day a "plan tomorrow" nudge at `time` on `day` is about. Late-night
+ * times after midnight (before 5 AM) are still "tonight", so they're about the
+ * day that's just starting.
+ */
+export function planTomorrowFor(day: DayKey, time: string): DayKey {
+  return time < '05:00' ? day : addDays(day, 1);
+}
+
+function planTomorrowNudge(state: AppState, at: Date, target: DayKey, tasks: AppState['tasks'], stake: (body: string) => string): PlannedNotification {
+  const { tone, name } = state.settings;
+  const n = occurrencesOn(tasks, target).length;
+  const who = name?.trim();
+  const title =
+    tone === 'savage'
+      ? `🌙 ${who ? t('{name}, plan tomorrow now!', { name: who }) : t('Plan tomorrow now!')}`
+      : `🌙 ${who ? t('{name}, plan your day for tomorrow', { name: who }) : t('Plan your day for tomorrow')}`;
+  const count = n ? tn(n, '{n} plan set for tomorrow so far.', '{n} plans set for tomorrow so far.') : t('Nothing planned for tomorrow yet.');
+  return {
+    id: `plan-tomorrow-${target}`,
+    date: at,
+    title,
+    subtitle: count,
+    body: stake(pick('planTomorrow', tone, target)),
+    url: '/',
+    day: target,
+    image: 'planTomorrow',
+  };
+}
+
+/** How many items the morning notifications list by name. */
+export const BRIEF_ITEMS = 4;
+
+/** "• first", "• second", "…and 2 more". */
+function bullets(lines: string[]) {
+  const shown = lines.slice(0, BRIEF_ITEMS).map((l) => `• ${l}`);
+  if (lines.length > BRIEF_ITEMS) shown.push(t('…and {n} more', { n: lines.length - BRIEF_ITEMS }));
+  return shown;
+}
+
+/**
+ * "☀️ Good morning, Sham": the day's open plans, by name, so the day starts
+ * with the app. Null when nothing is planned (the plan-your-day nudge goes instead).
+ */
+export function morningBriefing(state: AppState, at: Date, day: DayKey, planned: ReturnType<typeof occurrencesOn>): PlannedNotification | null {
+  const { tone, name, use24h } = state.settings;
+  const open = planned.filter((o) => !o.done);
+  if (!open.length) return null;
+  const who = name?.trim();
+  const lines = open.map((o) => (o.task.time ? `${formatTime(o.task.time, use24h)}  ${o.task.title}` : o.task.title));
+  return {
+    id: `plan-${day}`,
+    date: at,
+    title: `☀️ ${who ? t('Good morning, {name}', { name: who }) : t('Good morning')}`,
+    subtitle: t('Today: {things}', { things: tn(open.length, '{n} plan', '{n} plans') }),
+    body: [...bullets(lines), pick('morningBrief', tone, day)].join('\n'),
+    url: '/',
+    day,
+    image: 'planToday',
+  };
+}
+
+/**
+ * A smaller, separate note a minute after the briefing: the things to remember
+ * (Reminders tab) that are due that day. Null when there are none.
+ */
+export function morningReminders(state: AppState, at: Date, day: DayKey): PlannedNotification | null {
+  const due = state.reminders
+    .filter((r) => !r.deletedAt && !r.done && r.remindAt && toKey(new Date(r.remindAt)) === day)
+    .sort((a, b) => (a.remindAt ?? 0) - (b.remindAt ?? 0));
+  if (!due.length) return null;
+  return {
+    id: `reminders-${day}`,
+    date: new Date(at.getTime() + 60_000),
+    title: `📝 ${t('Today’s reminders')}`,
+    body: bullets(due.map((r) => r.title)).join('\n'),
+    url: '/reminders',
+    color: '#EF8A38',
+  };
 }
 
 const MAX = 60; // timer and snoozes are added first so they always fit // iOS keeps at most 64 pending local notifications.
@@ -91,9 +180,14 @@ export function planNotifications(state: AppState, now = new Date()): PlannedNot
     const day = addDays(today, i);
     const planned = occurrencesOn(tasks, day);
 
-    // Morning: plan your day.
+    // Morning: a big "Good morning" briefing with the day's plans and reminders,
+    // or, when nothing's planned yet, a nudge to plan the day.
     const morning = combine(day, settings.dailyPromptTime);
-    if (morning > now && !(i === 0 && stats.plannedDays.includes(day))) {
+    const brief = settings.morningPlanOn !== false && morning > now ? morningBriefing(state, morning, day, planned) : null;
+    if (brief) out.push(brief);
+    const rems = settings.morningPlanOn !== false && morning > now ? morningReminders(state, morning, day) : null;
+    if (rems) out.push(rems);
+    else if (settings.morningPlanOn !== false && morning > now && !(i === 0 && stats.plannedDays.includes(day))) {
       out.push({
         id: `plan-${day}`,
         date: morning,
@@ -109,11 +203,18 @@ export function planNotifications(state: AppState, now = new Date()): PlannedNot
       const openPlans = planned.filter((o) => !o.done).length;
       const openHabits = i === 0 ? habits.filter((h) => isDueToday(h, day, settings.weekStartsOn)).length : 0;
       const left = openPlans + openHabits;
-      out.push(
-        i === 0 && left > 0
-          ? { id: `evening-${day}`, date: evening, title: titleFor('evening', tone, { n: left }), body: pick('unfinished', tone, day), url: '/' }
-          : { id: `evening-${day}`, date: evening, title: titleFor('review', tone, { name }), body: pick('eveningReview', tone, day), url: '/' },
-      );
+      if (i === 0 && left > 0) {
+        const body = left <= 3 ? tn(left, 'You’re {n} task from a perfect day.', 'You’re {n} tasks from a perfect day.') : pick('unfinished', tone, day);
+        out.push({ id: `evening-${day}`, date: evening, title: titleFor('evening', tone, { n: left }), body, url: '/' });
+      }
+      // The night "plan tomorrow" nudge already covers the quiet-evening review.
+      else if (!settings.planTomorrowOn) out.push({ id: `evening-${day}`, date: evening, title: titleFor('review', tone, { name }), body: pick('eveningReview', tone, day), url: '/' });
+    }
+
+    // Night: plan your day for tomorrow (big, with a picture).
+    if (settings.planTomorrowOn) {
+      const at = combine(day, settings.planTomorrowTime);
+      if (at > now) out.push(planTomorrowNudge(state, at, planTomorrowFor(day, settings.planTomorrowTime), tasks, stake));
     }
   }
 
@@ -121,7 +222,12 @@ export function planNotifications(state: AppState, now = new Date()): PlannedNot
   const streak = streakNow;
   if (streak >= 2 && !stats.activeDays.includes(today)) {
     const at = combine(today, '21:30');
-    if (at > now) out.push({ id: `streak-${today}`, date: at, title: titleFor('streak', tone, { streak }), body: pick('streakRisk', tone, today), url: '/' });
+    // Changes day by day: the count line, or one of the streak lines.
+    const body =
+      fromKey(today).getDate() % 2
+        ? tn(streak, '{n} day in a row. That’s discipline. Don’t break it today.', '{n} days in a row. That’s discipline. Don’t break it today.')
+        : pick('streakRisk', tone, today);
+    if (at > now) out.push({ id: `streak-${today}`, date: at, title: titleFor('streak', tone, { streak }), body, url: '/' });
   }
 
   // The focus timer, if one is running.
