@@ -58,6 +58,8 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const [barW, setBarW] = useState(0);
   const [pillY, setPillY] = useState(12);
   const [x] = useState(() => new Animated.Value(0));
+  // 1 at rest; goes up while the highlight travels, so it stretches like a drop of liquid.
+  const [stretch] = useState(() => new Animated.Value(1));
   const itemW = barW ? (barW - 2 - 8) / visible.length : 0;
   // Right-to-left: the tabs run the other way. Web keeps `left` as is, so count from the
   // other end; native swaps `left` for `right` but not translateX, so slide the other way.
@@ -73,8 +75,14 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
       placed.current = true;
       return;
     }
-    Animated.spring(x, { toValue: target, useNativeDriver: true, friction: 9, tension: 90 }).start();
-  }, [target, itemW, x]);
+    Animated.parallel([
+      Animated.spring(x, { toValue: target, useNativeDriver: true, friction: 9, tension: 90 }),
+      Animated.sequence([
+        Animated.timing(stretch, { toValue: 1.6, duration: 110, useNativeDriver: true }),
+        Animated.spring(stretch, { toValue: 1, useNativeDriver: true, friction: 5, tension: 120 }),
+      ]),
+    ]).start();
+  }, [target, itemW, x, stretch]);
 
   // Out of the way while typing, so the field you're in stays in view.
   const typing = useKeyboardVisible();
@@ -86,7 +94,21 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
         {/* Frosted glass: blurred content behind a translucent tint. */}
         <BlurView intensity={60} tint={dark ? 'dark' : 'light'} style={[StyleSheet.absoluteFill, styles.glass, { backgroundColor: c.tabBar }]} />
         {itemW > 0 && at >= 0 && (
-          <Animated.View pointerEvents="none" style={[styles.slider, { top: pillY, backgroundColor: c.accentSoft, transform: [{ translateX: x }] }]} />
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.slider,
+              {
+                top: pillY,
+                backgroundColor: c.accentSoft,
+                transform: [
+                  { translateX: x },
+                  { scaleX: stretch },
+                  { scaleY: stretch.interpolate({ inputRange: [1, 1.6], outputRange: [1, 0.82] }) },
+                ],
+              },
+            ]}
+          />
         )}
         {state.routes.map((route, i) => {
           const meta = TAB_META[route.name];
