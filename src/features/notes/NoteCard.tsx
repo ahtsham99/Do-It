@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { Icon, Press, Text } from '@/components/ui';
+import { Icon, Press, SqueezePress, Text } from '@/components/ui';
 import { toggleNoteLine } from '@/store/actions/notes';
 import type { Note } from '@/store/types';
 import { cardShadow, hexAlpha, radius, space, useTheme, wash } from '@/theme';
@@ -24,7 +24,7 @@ export function NoteCard({ note, onMenu }: { note: Note; onMenu: () => void }) {
   const prog = checkProgress(note);
 
   return (
-    <Press
+    <SqueezePress
       onPress={() => router.push({ pathname: '/note', params: { id: note.id } })}
       onLongPress={onMenu}
       accessibilityRole="button"
@@ -93,7 +93,7 @@ export function NoteCard({ note, onMenu }: { note: Note; onMenu: () => void }) {
           )}
         </View>
       )}
-    </Press>
+    </SqueezePress>
   );
 }
 

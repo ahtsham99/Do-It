@@ -2,6 +2,7 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Slide to erase everything": "Desliza para borrarlo todo",
   "Chosen days": "Días elegidos",
   "On day {n} of each month, from {day}.": "El día {n} de cada mes, desde {day}.",
   "Starts {day}. Tick it off each day on its own.": "Empieza {day}. Cada día se marca por separado.",

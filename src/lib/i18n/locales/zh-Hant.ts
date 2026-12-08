@@ -2,6 +2,7 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Slide to erase everything": "滑動以清除全部",
   "Chosen days": "選定的日子",
   "On day {n} of each month, from {day}.": "每月 {n} 日，從{day}開始。",
   "Starts {day}. Tick it off each day on its own.": "{day}開始。每天分別打勾。",
