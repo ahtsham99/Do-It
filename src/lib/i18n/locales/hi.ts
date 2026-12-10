@@ -2,6 +2,13 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Want a quick tour?": "एक छोटा टूर चाहिए?",
+  "30 seconds to see where everything is, so you can get straight to work.": "30 सेकंड में देखें कि सब कुछ कहाँ है, ताकि आप सीधे काम शुरू कर सकें।",
+  "Yes, show me": "हाँ, दिखाओ",
+  "Not now": "अभी नहीं",
+  "You can take it any time from Settings.": "आप इसे कभी भी सेटिंग्स से ले सकते हैं।",
+  "Add your name and a picture. Both are optional.": "अपना नाम और एक तस्वीर जोड़ें। दोनों वैकल्पिक हैं।",
+  "Or pick an emoji": "या एक इमोजी चुनें",
   "Slide to erase everything": "सब कुछ मिटाने के लिए स्लाइड करें",
   "Chosen days": "चुने हुए दिन",
   "On day {n} of each month, from {day}.": "हर महीने की {n} तारीख को, {day} से।",

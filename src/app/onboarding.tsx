@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTopInset } from '@/hooks/useTopInset';
@@ -23,6 +23,8 @@ import type { Persona, Tone } from '@/store/types';
 import { space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 import { queueTour } from '@/features/tour/tour';
+import { AVATAR_EMOJIS, AvatarView, isPhoto } from '@/features/profile/Avatar';
+import { pickProfilePhoto } from '@/features/profile/pickPhoto';
 
 const STEPS = ['welcome', 'name', 'persona', 'suggest', 'tone', 'finish'] as const;
 type Step = (typeof STEPS)[number];
@@ -43,6 +45,8 @@ export default function Onboarding() {
   const settings = useSettings();
   const [step, setStep] = useState<Step>('welcome');
   const [name, setName] = useState(settings.name);
+  const [avatar, setAvatar] = useState(settings.avatar);
+  const [picking, setPicking] = useState(false);
   const [persona, setPersona] = useState<Persona | null>(settings.persona);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [tone, setTone] = useState<Tone>(settings.tone);
@@ -72,11 +76,24 @@ export default function Onboarding() {
     applySuggestions(intent.chosen(persona ? SUGGESTIONS[persona] : []));
     let notificationsEnabled = settings.notificationsEnabled;
     if (supportsLocalNotifications) notificationsEnabled = await requestNotificationPermission().catch(() => false);
-    updateSettings({ onboarded: true, name: name.trim(), persona, tone, notificationsEnabled });
+    updateSettings({ onboarded: true, name: name.trim(), avatar, persona, tone, notificationsEnabled });
     showAllSet();
     // Then a short tour of the app, once the burst is gone.
     queueTour();
     router.replace('/');
+  };
+
+  const choosePhoto = async () => {
+    if (picking) return;
+    setPicking(true);
+    try {
+      const uri = await pickProfilePhoto();
+      if (uri) setAvatar(uri);
+    } catch {
+      showToast(t('Couldn’t open that photo'), 'alert-circle-outline');
+    } finally {
+      setPicking(false);
+    }
   };
 
   /** Coming back to Do It: bring a backup file in and skip setup. */
@@ -109,10 +126,46 @@ export default function Onboarding() {
   switch (step) {
     case 'name':
       title = t('What should we call you?');
-      sub = t('So the app can greet you properly.');
+      sub = t('Add your name and a picture. Both are optional.');
       body = (
         <View style={{ gap: space.lg }}>
+          <View style={{ alignItems: 'center' }}>
+            <Press onPress={choosePhoto} accessibilityRole="button" accessibilityLabel={t('Choose a photo')} style={styles.avatarWrap}>
+              <AvatarView avatar={avatar} name={name} size={112} bg={c.surfaceAlt} />
+              <View style={[styles.camera, { backgroundColor: HEADER_GLOW[1], borderColor: c.bg }]}>
+                {picking ? <ActivityIndicator size="small" color="#fff" /> : <Icon name="camera" size={18} color="#fff" />}
+              </View>
+            </Press>
+            {isPhoto(avatar) && (
+              <Press onPress={() => setAvatar('')} hitSlop={8} accessibilityRole="button" style={{ marginTop: space.sm }}>
+                <Text variant="small" tone="muted" style={{ fontWeight: '600' }}>
+                  {t('Remove photo')}
+                </Text>
+              </Press>
+            )}
+          </View>
           <Field placeholder={t('First name (optional)')} value={name} onChangeText={setName} returnKeyType="next" onSubmitEditing={next} />
+          <View style={{ gap: space.sm }}>
+            <Text variant="caption" tone="muted" style={styles.group}>
+              {t('Or pick an emoji')}
+            </Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 6, paddingTop: space.sm }}>
+              {AVATAR_EMOJIS.map((e) => {
+                const on = avatar === e;
+                return (
+                  <Press
+                    key={e}
+                    onPress={() => setAvatar(on ? '' : e)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: on }}
+                    accessibilityLabel={e}
+                    style={[styles.emoji, { backgroundColor: on ? HEADER_GLOW[1] : c.surface, borderColor: on ? HEADER_GLOW[1] : c.border }]}>
+                    <Text style={{ fontSize: 24, lineHeight: 30 }}>{e}</Text>
+                  </Press>
+                );
+              })}
+            </ScrollView>
+          </View>
         </View>
       );
       break;
@@ -306,5 +359,8 @@ const styles = StyleSheet.create({
   personaWide: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: space.md },
   check: { width: 26, height: 26, borderRadius: 13, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   personaIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  avatarWrap: { width: 112, height: 112 },
+  camera: { position: 'absolute', right: -2, bottom: -2, width: 38, height: 38, borderRadius: 19, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
+  emoji: { width: 50, height: 50, borderRadius: 25, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   cta: { height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
 });

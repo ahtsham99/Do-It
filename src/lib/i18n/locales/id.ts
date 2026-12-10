@@ -2,6 +2,13 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Want a quick tour?": "Mau tur singkat?",
+  "30 seconds to see where everything is, so you can get straight to work.": "30 detik untuk melihat letak semuanya, supaya kamu bisa langsung mulai.",
+  "Yes, show me": "Ya, tunjukkan",
+  "Not now": "Nanti saja",
+  "You can take it any time from Settings.": "Kamu bisa mengikutinya kapan saja dari Pengaturan.",
+  "Add your name and a picture. Both are optional.": "Tambahkan nama dan foto. Keduanya opsional.",
+  "Or pick an emoji": "Atau pilih emoji",
   "Slide to erase everything": "Geser untuk menghapus semuanya",
   "Chosen days": "Hari pilihan",
   "On day {n} of each month, from {day}.": "Setiap tanggal {n} tiap bulan, mulai {day}.",

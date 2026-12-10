@@ -2,6 +2,13 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Want a quick tour?": "簡単なツアーを見ますか？",
+  "30 seconds to see where everything is, so you can get straight to work.": "30秒でどこに何があるかを確認して、すぐに取りかかりましょう。",
+  "Yes, show me": "はい、見せて",
+  "Not now": "今はしない",
+  "You can take it any time from Settings.": "設定からいつでも見られます。",
+  "Add your name and a picture. Both are optional.": "名前と写真を追加しましょう。どちらも任意です。",
+  "Or pick an emoji": "または絵文字を選ぶ",
   "Slide to erase everything": "スライドしてすべて消去",
   "Chosen days": "選んだ曜日",
   "On day {n} of each month, from {day}.": "毎月{n}日、{day}から。",

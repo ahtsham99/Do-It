@@ -2,6 +2,13 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Want a quick tour?": "هل تريد جولة سريعة؟",
+  "30 seconds to see where everything is, so you can get straight to work.": "30 ثانية لترى أين كل شيء، لتبدأ العمل مباشرة.",
+  "Yes, show me": "نعم، أرني",
+  "Not now": "ليس الآن",
+  "You can take it any time from Settings.": "يمكنك القيام بها في أي وقت من الإعدادات.",
+  "Add your name and a picture. Both are optional.": "أضف اسمك وصورة. كلاهما اختياري.",
+  "Or pick an emoji": "أو اختر رمزًا تعبيريًا",
   "Slide to erase everything": "اسحب لمسح كل شيء",
   "Chosen days": "أيام محددة",
   "On day {n} of each month, from {day}.": "في اليوم {n} من كل شهر، بدءًا من {day}.",
