@@ -11,7 +11,6 @@ const d: Dictionary = {
   "I start, then my phone wins.": "Saya mula, kemudian telefon menang.",
   "Morning briefing with today’s plans": "Taklimat pagi dengan rancangan hari ini",
   "Pick when we nudge you. Showing up every day, even a little, is how discipline is built.": "Pilih bila kami ingatkan anda. Hadir setiap hari, walaupun sedikit, itulah yang membina disiplin.",
-  "Plan tomorrow": "Rancang esok",
   "Set up tomorrow before bed": "Sediakan esok sebelum tidur",
   "Stay on me until it’s done.": "Terus desak sampai siap.",
   "Things slip my mind until it’s too late.": "Saya teringat bila dah terlambat.",

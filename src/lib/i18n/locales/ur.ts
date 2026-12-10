@@ -11,7 +11,6 @@ const d: Dictionary = {
   "I start, then my phone wins.": "شروع کرتا ہوں، پھر فون جیت جاتا ہے۔",
   "Morning briefing with today’s plans": "آج کے منصوبوں کے ساتھ صبح کا خلاصہ",
   "Pick when we nudge you. Showing up every day, even a little, is how discipline is built.": "چنیں کہ ہم کب یاد دلائیں۔ ہر دن تھوڑا سا بھی آنا ہی نظم و ضبط بناتا ہے۔",
-  "Plan tomorrow": "کل کی منصوبہ بندی",
   "Set up tomorrow before bed": "سونے سے پہلے کل کی تیاری کریں",
   "Stay on me until it’s done.": "جب تک ہو نہ جائے، پیچھے لگے رہو۔",
   "Things slip my mind until it’s too late.": "چیزیں تب یاد آتی ہیں جب بہت دیر ہو چکی ہو۔",

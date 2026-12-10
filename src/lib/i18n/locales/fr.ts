@@ -11,7 +11,6 @@ const d: Dictionary = {
   "I start, then my phone wins.": "Je commence, puis mon téléphone gagne.",
   "Morning briefing with today’s plans": "Point du matin avec les plans du jour",
   "Pick when we nudge you. Showing up every day, even a little, is how discipline is built.": "Choisis quand on te relance. Être là chaque jour, même un peu, c’est ça qui forge la discipline.",
-  "Plan tomorrow": "Planifier demain",
   "Set up tomorrow before bed": "Prépare demain avant de dormir",
   "Stay on me until it’s done.": "Ne me lâche pas tant que ce n’est pas fait.",
   "Things slip my mind until it’s too late.": "J’oublie les choses jusqu’à ce qu’il soit trop tard.",

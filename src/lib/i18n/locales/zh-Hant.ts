@@ -11,7 +11,6 @@ const d: Dictionary = {
   "I start, then my phone wins.": "一開始做，手機就贏了。",
   "Morning briefing with today’s plans": "晨間簡報，列出今天的計畫",
   "Pick when we nudge you. Showing up every day, even a little, is how discipline is built.": "選擇提醒時間。每天都出現，哪怕一點點，自律就是這樣養成的。",
-  "Plan tomorrow": "計畫明天",
   "Set up tomorrow before bed": "睡前安排好明天",
   "Stay on me until it’s done.": "盯著我直到完成。",
   "Things slip my mind until it’s too late.": "總是等到太晚才想起來。",

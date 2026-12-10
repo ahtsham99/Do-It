@@ -11,7 +11,6 @@ const d: Dictionary = {
   "I start, then my phone wins.": "始めても、スマホに負ける。",
   "Morning briefing with today’s plans": "今日の予定をまとめた朝のお知らせ",
   "Pick when we nudge you. Showing up every day, even a little, is how discipline is built.": "通知の時間を選びましょう。毎日少しでも続けることが、自分を律する力になります。",
-  "Plan tomorrow": "明日の計画",
   "Set up tomorrow before bed": "寝る前に明日を準備",
   "Stay on me until it’s done.": "終わるまで離さないで。",
   "Things slip my mind until it’s too late.": "気づいたときには手遅れになっている。",
