@@ -5,7 +5,7 @@ import { createLiveActivity, type LiveActivityEnvironment } from 'expo-widgets';
 import type { TodayActivityProps } from './activity';
 
 /**
- * The full-colour "Good morning" card on the Lock Screen and in the Dynamic
+ * The full-colour greeting card on the Lock Screen and in the Dynamic
  * Island: today's progress ring, the next few plans and today's reminders.
  * Tapping it opens Today.
  */
@@ -15,7 +15,14 @@ const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) 
   const soft = props.fg === '#FFFFFF' ? '#FFFFFFCC' : '#0B0B0BB3';
   const faint = props.fg === '#FFFFFF' ? '#FFFFFF80' : '#0B0B0B80';
   const ratio = props.total ? props.done / props.total : 0;
-  const dim = env.isStale ? 0.6 : 1;
+  // Pick the greeting for the hour right now. iOS redraws the card when a new
+  // part of the day starts (the app sets that as the card's stale time), so
+  // this runs again then and "Good morning" becomes "Good afternoon".
+  const now = new Date();
+  const hour = now.getHours();
+  let part = { greeting: props.greeting, icon: '☀️' };
+  for (const p of props.parts ?? []) if (p.from <= hour) part = p;
+  const dim = props.endsAt && now.getTime() > props.endsAt ? 0.6 : 1;
   const rows = props.rows ?? [];
 
   const ring = (size: number, label: boolean) => (
@@ -38,7 +45,7 @@ const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) 
     <VStack alignment="leading" spacing={10} modifiers={[padding({ all: 16 }), activityBackgroundTint(props.bg), opacity(dim)]}>
       <HStack alignment="top" spacing={12}>
         <VStack alignment="leading" spacing={3}>
-          <Text modifiers={[font({ size: 19, weight: 'bold' }), foregroundStyle(fg), lineLimit(1)]}>{props.greeting}</Text>
+          <Text modifiers={[font({ size: 19, weight: 'bold' }), foregroundStyle(fg), lineLimit(1)]}>{part.greeting}</Text>
           <Text modifiers={[font({ size: 13 }), foregroundStyle(soft), lineLimit(2)]}>{props.line}</Text>
         </VStack>
         <Spacer />
@@ -58,10 +65,10 @@ const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) 
   const next = rows.find((r) => !r.done);
   return {
     banner,
-    compactLeading: <Text modifiers={[font({ size: 14 })]}>☀️</Text>,
+    compactLeading: <Text modifiers={[font({ size: 14 })]}>{part.icon}</Text>,
     compactTrailing: <Text modifiers={[font({ size: 14, weight: 'bold' }), foregroundStyle(props.ring)]}>{props.total ? `${props.done}/${props.total}` : '🔔'}</Text>,
-    minimal: props.total ? ring(22, false) : <Text>☀️</Text>,
-    expandedLeading: <Text modifiers={[font({ size: 15, weight: 'bold' }), lineLimit(1)]}>{props.greeting}</Text>,
+    minimal: props.total ? ring(22, false) : <Text>{part.icon}</Text>,
+    expandedLeading: <Text modifiers={[font({ size: 15, weight: 'bold' }), lineLimit(1)]}>{part.greeting}</Text>,
     expandedTrailing: props.total ? ring(40, true) : null,
     expandedBottom: (
       <VStack alignment="leading" spacing={4}>
