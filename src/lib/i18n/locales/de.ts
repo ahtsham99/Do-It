@@ -627,6 +627,7 @@ const d: Dictionary = {
   "Pick a length": "Wähle eine Dauer",
   "Pick a quit date": "Einen Aufhörtag festlegen",
   "Pick an emoji": "Emoji auswählen",
+  "View profile picture": "Profilbild ansehen",
   "Pick any colour": "Beliebige Farbe wählen",
   "Pick any colour…": "Beliebige Farbe wählen…",
   "Pick one step for this week and do it.": "Wähl einen Schritt für diese Woche und mach ihn.",

@@ -627,6 +627,7 @@ const d: Dictionary = {
   "Pick a length": "選擇時長",
   "Pick a quit date": "定一個戒掉的日期",
   "Pick an emoji": "選擇表情",
+  "View profile picture": "查看頭像",
   "Pick any colour": "任選顏色",
   "Pick any colour…": "任選顏色…",
   "Pick one step for this week and do it.": "為這周選一步，然後做到。",

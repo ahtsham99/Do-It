@@ -627,6 +627,7 @@ const d: Dictionary = {
   "Pick a length": "시간 선택",
   "Pick a quit date": "끊을 날짜 정하기",
   "Pick an emoji": "이모지 선택",
+  "View profile picture": "프로필 사진 보기",
   "Pick any colour": "원하는 색 선택",
   "Pick any colour…": "원하는 색 선택…",
   "Pick one step for this week and do it.": "이번 주에 할 단계 하나를 골라 실행해요.",
