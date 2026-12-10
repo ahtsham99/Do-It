@@ -137,39 +137,84 @@ function FocusModeView() {
   );
 }
 
-/** The ring, with a soft halo of the theme colour around it and behind it. */
+/**
+ * How far the glow spreads from the arc (in points), and how many layers
+ * build it. Many thin, faint layers stacked together read as one smooth
+ * light, with no visible bands.
+ */
+const GLOW_REACH = 34;
+const GLOW_LAYERS = 26;
+const GLOW_PEAK = 0.42;
+
+/**
+ * Widths and opacities for the stacked glow strokes. The layers are nested
+ * (each wider than the last) so the light they add up to at a distance d
+ * from the arc follows a soft Gaussian falloff: peak * exp(-(d / sigma)^2).
+ */
+function glowLayers(stroke: number) {
+  const sigma = GLOW_REACH / 2.4;
+  const target = (d: number) => GLOW_PEAK * Math.exp(-((d / sigma) ** 2));
+  const layers: { width: number; opacity: number }[] = [];
+  // Widest first, so every narrower layer paints on top of the wider ones.
+  for (let i = GLOW_LAYERS; i >= 1; i--) {
+    const half = stroke / 2 + (GLOW_REACH * i) / GLOW_LAYERS;
+    const outer = stroke / 2 + (GLOW_REACH * (i + 1)) / GLOW_LAYERS;
+    // Light already reached at this band from the wider layers, and the light we want.
+    const have = i === GLOW_LAYERS ? 0 : target(outer - stroke / 2);
+    const want = target(half - stroke / 2 - GLOW_REACH / GLOW_LAYERS / 2);
+    const opacity = have >= 1 ? 0 : Math.max(0, (want - have) / (1 - have));
+    layers.push({ width: half * 2, opacity });
+  }
+  return layers;
+}
+
+/** The ring, with a soft, even glow of the theme colour around the arc. */
 function GlowRing({ size, color, progress, children }: { size: number; color: string; progress: number; children: ReactNode }) {
-  const pad = 40;
+  const pad = GLOW_REACH + 12;
   const full = size + pad * 2;
   const mid = full / 2;
   const stroke = 6;
   const r = (size - stroke) / 2;
   const circ = 2 * Math.PI * r;
   const p = Math.min(1, Math.max(0, progress));
+  const layers = useMemo(() => glowLayers(stroke), []);
+  const halo = useMemo(() => haloStops(r / mid), [r, mid]);
   const arc = { cx: mid, cy: mid, r, fill: 'none', strokeLinecap: 'round' as const, strokeDasharray: `${circ} ${circ}`, strokeDashoffset: circ * (1 - p), transform: `rotate(-90 ${mid} ${mid})` };
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={full} height={full} style={{ position: 'absolute', left: -pad, top: -pad }}>
         <Defs>
+          {/* a faint wash of light inside the ring, eased so it has no edge */}
           <RadialGradient id="halo" cx="50%" cy="50%" r="50%">
-            <Stop offset="0.55" stopColor={color} stopOpacity={0} />
-            <Stop offset="0.8" stopColor={color} stopOpacity={0.1} />
-            <Stop offset="1" stopColor={color} stopOpacity={0} />
+            {halo.map(([o, a]) => (
+              <Stop key={o} offset={o} stopColor={color} stopOpacity={a} />
+            ))}
           </RadialGradient>
         </Defs>
         <Circle cx={mid} cy={mid} r={mid} fill="url(#halo)" />
-        {/* track and a faint inner ring */}
+        {/* the track */}
         <Circle cx={mid} cy={mid} r={r} stroke="rgba(242,239,232,0.06)" strokeWidth={stroke} fill="none" />
-        <Circle cx={mid} cy={mid} r={r - 14} stroke={color} strokeOpacity={0.07} strokeWidth={1.5} fill="none" />
-        {/* the glow: wider, fainter copies of the arc underneath */}
-        <Circle {...arc} stroke={color} strokeOpacity={0.05} strokeWidth={30} />
-        <Circle {...arc} stroke={color} strokeOpacity={0.08} strokeWidth={18} />
-        <Circle {...arc} stroke={color} strokeOpacity={0.16} strokeWidth={11} />
-        <Circle {...arc} stroke={color} strokeOpacity={0.9} strokeWidth={stroke} />
+        {/* the glow: many faint, nested copies of the arc, widest first */}
+        {layers.map((l) => (
+          <Circle key={l.width} {...arc} stroke={color} strokeOpacity={l.opacity} strokeWidth={l.width} />
+        ))}
+        <Circle {...arc} stroke={color} strokeOpacity={0.95} strokeWidth={stroke} />
       </Svg>
       {children}
     </View>
   );
+}
+
+/** Radial halo stops: nothing in the middle, rising smoothly to a soft peak at the ring, then gone. */
+function haloStops(ringAt: number): [number, number][] {
+  const out: [number, number][] = [];
+  const steps = 20;
+  for (let i = 0; i <= steps; i++) {
+    const o = 0.3 + (0.7 * i) / steps;
+    const x = (o - ringAt) / 0.14;
+    out.push([Number(o.toFixed(3)), i === steps ? 0 : Number((0.07 * Math.exp(-x * x)).toFixed(4))]);
+  }
+  return out;
 }
 
 function Round({ icon, label, onPress, big, color }: { icon: IconName; label: string; onPress: () => void; big?: boolean; color?: string }) {
