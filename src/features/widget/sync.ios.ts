@@ -4,7 +4,8 @@ import { todayKey } from '@/lib/dates';
 import { applyWidgetTaps } from '@/store/actions/widget';
 import type { AppState } from '@/store/types';
 
-import { activityStaleDate, todayActivityProps } from './activity';
+import { nextPartChange, todayActivityProps } from './activity';
+import { activityArtDir } from './activityArt.ios';
 import CountdownWidget from './CountdownWidget';
 import FocusWidget from './FocusWidget';
 import HabitsWidget from './HabitsWidget';
@@ -90,8 +91,12 @@ async function syncTodayActivity(state: AppState, today: string) {
     const hm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     const until = settings.planTomorrowOn ? settings.planTomorrowTime : '22:00';
     const inWindow = hm >= '04:00' && (until < '05:00' || hm < until);
-    const props = settings.todayCardOn !== false && settings.notificationsEnabled && inWindow ? todayActivityProps(state, today) : null;
-    const key = JSON.stringify(props);
+    const props = settings.todayCardOn !== false && settings.notificationsEnabled && inWindow ? todayActivityProps(state, today, now) : null;
+    if (props) props.artDir = await activityArtDir();
+    // The stale time is the next change of greeting (afternoon, evening…): iOS
+    // redraws the card then. Keyed in so each app open re-arms it.
+    const staleAt = props ? nextPartChange(props.day, now) : null;
+    const key = JSON.stringify([props, staleAt?.getTime()]);
     if (key === lastActivity) return;
     const running = TodayActivity.getInstances();
     if (!props) {
@@ -100,10 +105,10 @@ async function syncTodayActivity(state: AppState, today: string) {
       // Leave the finished card up for a moment of pride, then let iOS clear it.
       await Promise.all(running.map((a) => a.end('default', props)));
     } else if (running.length) {
-      await running[0].update(props, activityStaleDate(props.day));
+      await running[0].update(props, staleAt ?? undefined);
       await Promise.all(running.slice(1).map((a) => a.end('immediate')));
     } else {
-      TodayActivity.start(props, 'doit:///', activityStaleDate(props.day));
+      TodayActivity.start(props, 'doit:///', staleAt ?? undefined);
     }
     lastActivity = key;
   } catch (e) {
