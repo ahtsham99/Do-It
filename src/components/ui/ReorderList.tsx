@@ -20,6 +20,8 @@ class Drag {
   heights = new Map<string, number>();
   shifts = new Map<string, Animated.Value>();
   lift = new Animated.Value(0);
+  /** 0 resting, 1 picked up: the lifted card grows a little and casts a shadow. */
+  pick = new Animated.Value(0);
   armed: string | null = null;
   from = -1;
   to = -1;
@@ -40,6 +42,7 @@ class Drag {
 
   reset() {
     this.lift.setValue(0);
+    this.pick.setValue(0);
     this.shifts.forEach((v) => v.setValue(0));
     this.armed = null;
     this.from = this.to = -1;
@@ -73,6 +76,7 @@ class Drag {
       blockPresses(true);
       this.props.setActive(id);
       this.props.onDragging?.(true);
+      Animated.spring(this.pick, { toValue: 1, friction: 6, tension: 180, useNativeDriver: false }).start();
     }, HOLD_MS);
   }
 
@@ -115,7 +119,8 @@ class Drag {
     ids.forEach((id, j) => {
       if (j === from) return;
       const target = from < to && j > from && j <= to ? -size : from > to && j >= to && j < from ? size : 0;
-      Animated.timing(this.shiftFor(id), { toValue: target, duration: 140, useNativeDriver: false }).start();
+      // Neighbours glide out of the way with a soft spring, not a snap.
+      Animated.spring(this.shiftFor(id), { toValue: target, friction: 9, tension: 170, useNativeDriver: false }).start();
     });
   }
 
@@ -126,14 +131,16 @@ class Drag {
     blockPresses(false);
     this.props.onDragging?.(false);
     const { ids, gap, onReorder } = this.props;
+    Animated.spring(this.pick, { toValue: 0, friction: 7, tension: 160, useNativeDriver: false }).start();
     if (from < 0 || to < 0 || from === to) {
-      Animated.timing(this.lift, { toValue: 0, duration: 140, useNativeDriver: false }).start(() => this.reset());
+      Animated.spring(this.lift, { toValue: 0, friction: 8, tension: 170, useNativeDriver: false }).start(() => this.reset());
       return;
     }
     // Slide into the gap, then save the new order.
     let dist = 0;
     for (let j = Math.min(from, to); j <= Math.max(from, to); j++) if (j !== from) dist += this.h(ids[j]) + gap;
-    Animated.timing(this.lift, { toValue: to > from ? dist : -dist, duration: 120, useNativeDriver: false }).start(() => {
+    tap('light');
+    Animated.spring(this.lift, { toValue: to > from ? dist : -dist, friction: 9, tension: 200, overshootClamping: true, useNativeDriver: false }).start(() => {
       const next = [...ids];
       const [moved] = next.splice(from, 1);
       next.splice(to, 0, moved);
@@ -211,8 +218,17 @@ function Row({ id, drag, lifted, children }: { id: string; drag: Drag; lifted: b
       onLayout={(e) => drag.heights.set(id, e.nativeEvent.layout.height)}
       style={{
         zIndex: lifted ? 10 : 0,
-        transform: [{ translateY: lifted ? drag.lift : offset }, { scale: lifted ? 1.03 : 1 }],
-        opacity: lifted ? 0.96 : 1,
+        transform: [
+          { translateY: lifted ? drag.lift : offset },
+          { scale: lifted ? drag.pick.interpolate({ inputRange: [0, 1], outputRange: [1, 1.035] }) : 1 },
+        ],
+        opacity: lifted ? 0.97 : 1,
+        // Picked up: a soft shadow under the card (iOS) / elevation (Android).
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 10 },
+        shadowRadius: 18,
+        shadowOpacity: lifted ? drag.pick.interpolate({ inputRange: [0, 1], outputRange: [0, 0.18] }) : 0,
+        elevation: lifted ? 8 : 0,
       }}>
       {children}
     </Animated.View>
