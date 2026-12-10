@@ -596,7 +596,7 @@ const d: Dictionary = {
   "Once is enough": "एक बार काफ़ी है",
   "One 25-minute focus session": "25 मिनट का एक फ़ोकस सेशन",
   "One less thing.": "एक हो गया।",
-  "One reminder, one habit or one focus session keeps it going today.": "एक रिमाइंडर, एक आदत या एक फ़ोकस सेशन आज इसे बनाए रखता है।",
+  "Tick off one thing or plan your day to keep it going.": "इसे जारी रखने के लिए एक काम पूरा करें या अपने दिन का प्लान बनाएँ।",
   "One small step this week keeps it moving.": "इस हफ़्ते एक छोटा कदम इसे चलाता रहता है।",
   "One small thing today keeps your streak going.": "आज एक छोटी चीज़ आपकी लय बनाए रखती है।",
   "One thing at a time": "एक बार में एक काम",
@@ -653,7 +653,7 @@ const d: Dictionary = {
   "Plan tomorrow’s lessons": "कल के पाठ तैयार करें",
   "Plan tomorrow’s study session": "कल की पढ़ाई का सेशन प्लान करें",
   "Plan your day!": "अपने दिन का प्लान बनाएँ!",
-  "Plan your day, tick a habit or finish one reminder to begin a streak.": "लय शुरू करने के लिए दिन का प्लान बनाएँ, किसी आदत पर टिक करें या एक रिमाइंडर पूरा करें।",
+  "Plan your day or tick off one thing to start a streak.": "लय शुरू करने के लिए अपने दिन का प्लान बनाएँ या एक काम पूरा करें।",
   "Plan-your-day prompt": "दिन प्लान करने का न्योता",
   "Planned for today": "आज के लिए तय",
   "Planned for {time}": "{time} के लिए तय",
@@ -1289,6 +1289,7 @@ const d: Dictionary = {
   "Make it a grocery list": "इसे किराने की सूची बनाएँ",
   "Make it a regular list": "इसे सामान्य सूची बनाएँ",
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "आइटम सेक्शन के हिसाब से बँटे हैं। किसी आइटम को दूसरे सेक्शन में ले जाने के लिए उसे दबाकर रखें।",
+  "Plan your day to keep your streak going.": "अपनी लय बनाए रखने के लिए अपने दिन का प्लान बनाएँ।",
 };
 
 export default d;

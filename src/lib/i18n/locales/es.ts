@@ -596,7 +596,7 @@ const d: Dictionary = {
   "Once is enough": "Con una vez basta",
   "One 25-minute focus session": "Una sesión de concentración de 25 minutos",
   "One less thing.": "Una cosa menos.",
-  "One reminder, one habit or one focus session keeps it going today.": "Un recordatorio, un hábito o una sesión de concentración la mantienen hoy.",
+  "Tick off one thing or plan your day to keep it going.": "Completa una cosa o planifica tu día para mantenerla.",
   "One small step this week keeps it moving.": "Un pequeño paso esta semana hace que avance.",
   "One small thing today keeps your streak going.": "Una cosa pequeña hoy mantiene tu racha.",
   "One thing at a time": "Una cosa cada vez",
@@ -653,7 +653,7 @@ const d: Dictionary = {
   "Plan tomorrow’s lessons": "Preparar las clases de mañana",
   "Plan tomorrow’s study session": "Planificar la sesión de estudio de mañana",
   "Plan your day!": "¡Planifica tu día!",
-  "Plan your day, tick a habit or finish one reminder to begin a streak.": "Planifica tu día, marca un hábito o termina un recordatorio para empezar una racha.",
+  "Plan your day or tick off one thing to start a streak.": "Planifica tu día o completa una cosa para empezar una racha.",
   "Plan-your-day prompt": "Aviso para planificar el día",
   "Planned for today": "Previsto para hoy",
   "Planned for {time}": "Previsto para las {time}",
@@ -1289,6 +1289,7 @@ const d: Dictionary = {
   "Make it a grocery list": "Convertir en lista de la compra",
   "Make it a regular list": "Convertir en lista normal",
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "Los artículos se agrupan por pasillo. Mantén pulsado uno para moverlo a otro pasillo.",
+  "Plan your day to keep your streak going.": "Planifica tu día para mantener tu racha.",
 };
 
 export default d;

@@ -20,16 +20,25 @@ export function addTask(input: TaskInput): Task {
     ...input,
   };
   setState((s) => ({ tasks: [...s.tasks, task] }));
-  // Planning today or tomorrow counts as showing up.
-  const t = todayKey();
-  if (task.date === t || task.date === addDays(t, 1)) markPlanned(t);
+  plannedFor(task.date);
   return task;
+}
+
+/**
+ * Streak rule: a day counts once you either finish one thing (any plan, habit,
+ * reminder, goal step or focus session) or plan your day. Planning means adding
+ * or moving a plan onto today, or onto tomorrow the night before.
+ */
+function plannedFor(date: DayKey) {
+  const t = todayKey();
+  if (date === t || date === addDays(t, 1)) markPlanned(t);
 }
 
 export function updateTask(id: string, patch: Partial<Task>) {
   setState((s) => ({
     tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...patch, updatedAt: Date.now() } : t)),
   }));
+  if (patch.date && !patch.deletedAt) plannedFor(patch.date);
 }
 
 /** Soft delete so a future sync layer can propagate it. */
@@ -62,6 +71,7 @@ export function moveToToday(ids: string[]) {
       set.has(x.id) && x.repeat === 'none' ? { ...x, date: t, time: null, updatedAt: Date.now() } : x,
     ),
   }));
+  if (ids.length) plannedFor(t);
 }
 
 /** "Remind me later": hide the reminder now and bring it back after `minutes`. */
@@ -80,6 +90,7 @@ export function moveToDay(ids: string[], date: DayKey): [string, DayKey][] {
       return { ...x, date, snoozedUntil: null, updatedAt: Date.now() };
     }),
   }));
+  if (moved.length) plannedFor(date);
   return moved;
 }
 

@@ -596,7 +596,7 @@ const d: Dictionary = {
   "Once is enough": "ایک بار کافی ہے",
   "One 25-minute focus session": "25 منٹ کا ایک فوکس سیشن",
   "One less thing.": "ایک ہو گیا۔",
-  "One reminder, one habit or one focus session keeps it going today.": "ایک یاد دہانی، ایک عادت یا ایک فوکس سیشن آج اسے برقرار رکھتا ہے۔",
+  "Tick off one thing or plan your day to keep it going.": "ایک کام مکمل کریں یا اپنے دن کا منصوبہ بنائیں تاکہ یہ جاری رہے۔",
   "One small step this week keeps it moving.": "اس ہفتے ایک چھوٹا قدم اسے چلتا رکھتا ہے۔",
   "One small thing today keeps your streak going.": "آج ایک چھوٹی چیز آپ کا سلسلہ برقرار رکھتی ہے۔",
   "One thing at a time": "ایک وقت میں ایک کام",
@@ -653,7 +653,7 @@ const d: Dictionary = {
   "Plan tomorrow’s lessons": "کل کے اسباق تیار کریں",
   "Plan tomorrow’s study session": "کل کا پڑھائی کا سیشن طے کریں",
   "Plan your day!": "اپنے دن کا منصوبہ بنائیں!",
-  "Plan your day, tick a habit or finish one reminder to begin a streak.": "سلسلہ شروع کرنے کے لیے دن کا منصوبہ بنائیں، کسی عادت پر نشان لگائیں یا ایک یاد دہانی مکمل کریں۔",
+  "Plan your day or tick off one thing to start a streak.": "اپنے دن کا منصوبہ بنائیں یا ایک کام مکمل کریں تاکہ سلسلہ شروع ہو۔",
   "Plan-your-day prompt": "دن کی منصوبہ بندی کی دعوت",
   "Planned for today": "آج کے لیے طے شدہ",
   "Planned for {time}": "{time} کے لیے طے شدہ",
@@ -1289,6 +1289,7 @@ const d: Dictionary = {
   "Make it a grocery list": "اسے سودا سلف کی فہرست بنائیں",
   "Make it a regular list": "اسے عام فہرست بنائیں",
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "چیزیں سیکشن کے حساب سے رکھی جاتی ہیں۔ کسی چیز کو دوسرے سیکشن میں لے جانے کے لیے اسے دبائے رکھیں۔",
+  "Plan your day to keep your streak going.": "اپنا سلسلہ جاری رکھنے کے لیے اپنے دن کا منصوبہ بنائیں۔",
 };
 
 export default d;

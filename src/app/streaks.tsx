@@ -1,10 +1,12 @@
-import { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { Animated, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useSheetTopInset } from '@/hooks/useTopInset';
-import { Card, Glyph, Icon, Section, SheetHeader, Text } from '@/components/ui';
+import { Card, Glyph, Press, Section, SheetHeader, Text } from '@/components/ui';
 import { bestHabitStreak, habitStreak, streakLabel } from '@/features/habits/logic';
+import { StreakFlame, landStyle, useStreakFlare } from '@/features/nudges/StreakFlame';
 import { useNudges } from '@/features/nudges/useNudges';
+import { longestStreak } from '@/store/actions/stats';
 import { addDays, diffDays, fromKey, range, startOfWeek, weekdayLetters } from '@/lib/dates';
 import { HistoryGrid } from '@/features/habits/HistoryGrid';
 import { HISTORY_RANGES, type HistoryRange } from '@/features/habits/historyRanges';
@@ -21,6 +23,13 @@ export default function StreaksScreen() {
   const { c, paint } = useTheme();
   const sheetTop = useSheetTopInset();
   const n = useNudges();
+  // Flame flares, day lands: on open, and again on every tap.
+  const { flare, embers, land, play } = useStreakFlare();
+  useEffect(() => {
+    land.setValue(0);
+    const id = setTimeout(() => play(), 260); // once the sheet has slid up
+    return () => clearTimeout(id);
+  }, [land, play]);
   const { weekStartsOn } = useSettings();
   const stats = useStore((s) => s.stats);
   const habits = useHabits();
@@ -35,24 +44,18 @@ export default function StreaksScreen() {
   const inRange = useMemo(() => {
     const days = diffDays(first, n.today) + 1;
     const act = stats.activeDays.filter((d) => d >= first && d <= n.today).sort();
-    let best = 0;
-    let run = 0;
-    let prev = '';
-    for (const d of act) {
-      run = prev && addDays(prev, 1) === d ? run + 1 : 1;
-      best = Math.max(best, run);
-      prev = d;
-    }
-    return { days, active: act.length, best, planned: stats.plannedDays.filter((d) => d >= first && d <= n.today).length };
+    return { days, active: act.length, best: longestStreak(act), planned: stats.plannedDays.filter((d) => d >= first && d <= n.today).length };
   }, [first, n.today, stats.activeDays, stats.plannedDays]);
   // The compact grid draws "a habit"; active days are its history.
   const activeAsHabit = { id: 'active', name: t('Active'), icon: '', color: c.accent, frequency: 'daily', timesPerWeek: 1, history: stats.activeDays, createdAt: 0, updatedAt: 0 } as Habit;
 
   const line = n.activeToday
     ? t('You showed up today. Come back tomorrow to keep it going.')
-    : n.streak > 0
-      ? t('One reminder, one habit or one focus session keeps it going today.')
-      : t('Plan your day, tick a habit or finish one reminder to begin a streak.');
+    : n.streakPaused
+      ? t('Plan your day to keep your streak going.')
+      : n.streak > 0
+      ? t('Tick off one thing or plan your day to keep it going.')
+      : t('Plan your day or tick off one thing to start a streak.');
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
@@ -61,8 +64,14 @@ export default function StreaksScreen() {
       </View>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={{ alignItems: 'center', gap: space.sm, paddingVertical: space.lg }}>
-          <Icon name={n.activeToday ? 'flame' : 'flame-outline'} size={34} color={c.flame} />
-          <Text style={{ fontFamily: SERIF, fontSize: 88, lineHeight: 92 }}>{n.streak}</Text>
+          <Press accessibilityLabel={t('{streak} day streak', { streak: n.streak })} onPress={() => play()} haptic>
+            <View style={{ alignItems: 'center', gap: space.sm }}>
+              <StreakFlame size={56} color={c.flame} lit={n.activeToday} flare={flare} embers={embers} idle />
+              <Animated.View style={landStyle(land, 36)}>
+                <Text style={{ fontFamily: SERIF, fontSize: 88, lineHeight: 92 }}>{n.streak}</Text>
+              </Animated.View>
+            </View>
+          </Press>
           <Text variant="caption" tone="muted" style={{ textTransform: 'uppercase' }}>
             {tn(n.streak, 'day in a row', 'days in a row')}
           </Text>

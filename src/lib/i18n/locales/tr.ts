@@ -596,7 +596,7 @@ const d: Dictionary = {
   "Once is enough": "Bir kez yeter",
   "One 25-minute focus session": "25 dakikalık bir odak oturumu",
   "One less thing.": "Bir eksik.",
-  "One reminder, one habit or one focus session keeps it going today.": "Bir hatırlatıcı, bir alışkanlık ya da bir odak oturumu bugün onu sürdürür.",
+  "Tick off one thing or plan your day to keep it going.": "Devam etmesi için bir şeyi tamamla ya da gününü planla.",
   "One small step this week keeps it moving.": "Bu hafta küçük bir adım onu ilerletir.",
   "One small thing today keeps your streak going.": "Bugün küçük bir şey serini sürdürür.",
   "One thing at a time": "Her seferinde tek şey",
@@ -653,7 +653,7 @@ const d: Dictionary = {
   "Plan tomorrow’s lessons": "Yarınki dersleri hazırla",
   "Plan tomorrow’s study session": "Yarınki çalışma oturumunu planla",
   "Plan your day!": "Gününü planla!",
-  "Plan your day, tick a habit or finish one reminder to begin a streak.": "Bir seri başlatmak için gününü planla, bir alışkanlığı işaretle ya da bir hatırlatıcıyı bitir.",
+  "Plan your day or tick off one thing to start a streak.": "Seri başlatmak için gününü planla ya da bir şeyi tamamla.",
   "Plan-your-day prompt": "Günü planlama daveti",
   "Planned for today": "Bugün için planlandı",
   "Planned for {time}": "{time} için planlandı",
@@ -1289,6 +1289,7 @@ const d: Dictionary = {
   "Make it a grocery list": "Alışveriş listesi yap",
   "Make it a regular list": "Normal liste yap",
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "Ürünler reyona göre gruplanır. Başka bir reyona taşımak için ürüne basılı tutun.",
+  "Plan your day to keep your streak going.": "Serini sürdürmek için gününü planla.",
 };
 
 export default d;
