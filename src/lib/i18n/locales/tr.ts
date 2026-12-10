@@ -2,6 +2,22 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "All of the above": "Hepsi",
+  "Be honest. It sets how hard we push you.": "Dürüst ol. Seni ne kadar zorlayacağımızı bu belirler.",
+  "I forget": "Unutuyorum",
+  "I get distracted": "Dikkatim dağılıyor",
+  "I know what to do. I just don’t start.": "Ne yapacağımı biliyorum. Sadece başlamıyorum.",
+  "I put things off": "Erteliyorum",
+  "I start, then my phone wins.": "Başlıyorum, sonra telefon kazanıyor.",
+  "Morning briefing with today’s plans": "Bugünün planlarıyla sabah özeti",
+  "Pick when we nudge you. Showing up every day, even a little, is how discipline is built.": "Ne zaman hatırlatacağımızı seç. Her gün biraz da olsa ortaya çıkmak disiplini böyle kurar.",
+  "Plan tomorrow": "Yarını planla",
+  "Set up tomorrow before bed": "Yatmadan önce yarını hazırla",
+  "Stay on me until it’s done.": "Bitene kadar peşimi bırakma.",
+  "Things slip my mind until it’s too late.": "Bir şeyleri ancak iş işten geçince hatırlıyorum.",
+  "What usually stops you?": "Seni genelde ne durduruyor?",
+  "What’s still left to do": "Hâlâ yapılacak olanlar",
+  "Your reminders will sound like this": "Hatırlatmaların böyle görünecek",
   "Want a quick tour?": "Kısa bir tur ister misin?",
   "30 seconds to see where everything is, so you can get straight to work.": "Her şeyin nerede olduğunu görmek için 30 saniye, sonra hemen işe koyul.",
   "Yes, show me": "Evet, göster",

@@ -21,16 +21,25 @@ import { NotABackupError, restoreAll } from '@/store/store';
 import { useSettings } from '@/store/hooks';
 import type { Persona, Tone } from '@/store/types';
 import { space, useTheme } from '@/theme';
-import { t } from '@/lib/i18n';
+import { t, tk } from '@/lib/i18n';
+import { DateTimeField } from '@/components/pickers';
 import { queueTour } from '@/features/tour/tour';
 import { AVATAR_EMOJIS, AvatarView, isPhoto } from '@/features/profile/Avatar';
 import { pickProfilePhoto } from '@/features/profile/pickPhoto';
 
-const STEPS = ['welcome', 'name', 'persona', 'suggest', 'tone', 'finish'] as const;
+const STEPS = ['welcome', 'name', 'persona', 'suggest', 'stops', 'finish'] as const;
 type Step = (typeof STEPS)[number];
 
 /** Header colour wash for the setup steps (the first welcome slide's green). */
 const HEADER_GLOW = ['#3FD68A', '#14965A', '#0B3D2A'] as const;
+/** "What usually stops you?" Each answer picks how firm the reminders are (still changeable below it). */
+const BLOCKERS = [
+  { key: 'forget', emoji: '🧠', label: tk('I forget'), blurb: tk('Things slip my mind until it’s too late.'), tone: 'gentle' },
+  { key: 'delay', emoji: '⏳', label: tk('I put things off'), blurb: tk('I know what to do. I just don’t start.'), tone: 'balanced' },
+  { key: 'distracted', emoji: '📱', label: tk('I get distracted'), blurb: tk('I start, then my phone wins.'), tone: 'balanced' },
+  { key: 'all', emoji: '🔥', label: tk('All of the above'), blurb: tk('Stay on me until it’s done.'), tone: 'savage' },
+] as const satisfies readonly { key: string; emoji: string; label: string; blurb: string; tone: Tone }[];
+
 const PERSONA_EMOJI: Record<string, string> = { student: '🎓', professional: '💼', parent: '🏡', athlete: '🏋️', other: '✨' };
 
 function isStandaloneWeb() {
@@ -50,6 +59,10 @@ export default function Onboarding() {
   const [persona, setPersona] = useState<Persona | null>(settings.persona);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [tone, setTone] = useState<Tone>(settings.tone);
+  const [blocker, setBlocker] = useState<string | null>(null);
+  const [morning, setMorning] = useState(settings.dailyPromptTime);
+  const [evening, setEvening] = useState(settings.eveningCheckTime);
+  const [night, setNight] = useState(settings.planTomorrowTime);
   const intent = useIntentPicks(selected, setSelected);
   const fontsReady = useOnboardingFonts();
   const [restoring, setRestoring] = useState(false);
@@ -76,7 +89,17 @@ export default function Onboarding() {
     applySuggestions(intent.chosen(persona ? SUGGESTIONS[persona] : []));
     let notificationsEnabled = settings.notificationsEnabled;
     if (supportsLocalNotifications) notificationsEnabled = await requestNotificationPermission().catch(() => false);
-    updateSettings({ onboarded: true, name: name.trim(), avatar, persona, tone, notificationsEnabled });
+    updateSettings({
+      onboarded: true,
+      name: name.trim(),
+      avatar,
+      persona,
+      tone,
+      notificationsEnabled,
+      dailyPromptTime: morning,
+      eveningCheckTime: evening,
+      planTomorrowTime: night,
+    });
     showAllSet();
     // Then a short tour of the app, once the burst is gone.
     queueTour();
@@ -235,33 +258,58 @@ export default function Onboarding() {
         </View>
       );
       break;
-    case 'tone':
-      title = t('How firmly should we remind you?');
-      sub = t('You can change this in Settings.');
+    case 'stops':
+      canNext = !!blocker;
+      title = t('What usually stops you?');
+      sub = t('Be honest. It sets how hard we push you.');
       body = (
-        <View style={{ gap: space.lg }}>
-          <Segmented
-            tone="accent"
-            options={[
-              { value: 'gentle', label: t('Gentle') },
-              { value: 'balanced', label: t('Firm') },
-              { value: 'savage', label: t('Relentless') },
-            ]}
-            value={tone}
-            onChange={setTone}
-          />
-          <Card style={{ gap: space.sm }}>
-            <Text variant="caption" tone="muted" style={{ textTransform: 'uppercase' }}>
-              {t('When you have overdue tasks')}
-            </Text>
-            <Text variant="heading">“{pick('overdue', tone, 'onboarding')}”</Text>
-          </Card>
-          <Card style={{ gap: space.sm }}>
-            <Text variant="caption" tone="muted" style={{ textTransform: 'uppercase' }}>
-              {t('Every morning')}
-            </Text>
-            <Text variant="heading">“{pick('planPrompt', tone, 'onboarding')}”</Text>
-          </Card>
+        <View style={{ gap: space.md }}>
+          {BLOCKERS.map((b) => {
+            const sel = blocker === b.key;
+            return (
+              <Press
+                key={b.key}
+                onPress={() => (setBlocker(b.key), setTone(b.tone))}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: sel }}
+                style={[styles.persona, styles.personaWide, { paddingVertical: space.md, backgroundColor: sel ? HEADER_GLOW[1] : c.surface, borderColor: sel ? HEADER_GLOW[1] : c.border }]}>
+                <Text style={{ fontSize: 26, lineHeight: 32 }}>{b.emoji}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={[{ fontSize: 18, lineHeight: 22 }, OB_FONTS.display]} color={sel ? '#fff' : c.text}>
+                    {t(b.label)}
+                  </Text>
+                  <Text style={[{ fontSize: 13, lineHeight: 17 }, OB_FONTS.text]} color={sel ? 'rgba(255,255,255,0.85)' : c.textMuted}>
+                    {t(b.blurb)}
+                  </Text>
+                </View>
+                {sel && (
+                  <View style={styles.check}>
+                    <Icon name="checkmark" size={16} color={HEADER_GLOW[1]} />
+                  </View>
+                )}
+              </Press>
+            );
+          })}
+          {blocker && (
+            <Card style={{ gap: space.sm, marginTop: space.sm }}>
+              <Text variant="caption" tone="muted" style={{ textTransform: 'uppercase' }}>
+                {t('Your reminders will sound like this')}
+              </Text>
+              <Text variant="heading">“{pick('overdue', tone, 'onboarding')}”</Text>
+              <View style={{ marginTop: space.xs }}>
+                <Segmented
+                  tone="accent"
+                  options={[
+                    { value: 'gentle', label: t('Gentle') },
+                    { value: 'balanced', label: t('Firm') },
+                    { value: 'savage', label: t('Relentless') },
+                  ]}
+                  value={tone}
+                  onChange={setTone}
+                />
+              </View>
+            </Card>
+          )}
         </View>
       );
       break;
@@ -269,9 +317,14 @@ export default function Onboarding() {
       cta = supportsLocalNotifications ? t('Allow notifications & start') : t('Start planning');
       onCta = finish;
       title = name.trim() ? t('You’re in, {name}.', { name: name.trim() }) : t('You’re in.');
-      sub = t('Each morning we’ll invite you to plan your day, and each evening we’ll check in. Showing up, even a little, grows your streak.');
+      sub = t('Pick when we nudge you. Showing up every day, even a little, is how discipline is built.');
       body = (
         <View style={{ gap: space.lg }}>
+          <Card padded={false}>
+            <TimeRow emoji="☀️" label={t('Plan your day')} detail={t('Morning briefing with today’s plans')} value={morning} onChange={setMorning} use24h={settings.use24h} />
+            <TimeRow emoji="🌆" label={t('Evening check-in')} detail={t('What’s still left to do')} value={evening} onChange={setEvening} use24h={settings.use24h} />
+            <TimeRow emoji="🌙" label={t('Plan tomorrow')} detail={t('Set up tomorrow before bed')} value={night} onChange={setNight} use24h={settings.use24h} last />
+          </Card>
           {supportsLocalNotifications ? (
             <Tip icon="notifications" text={t('Turn on notifications and we’ll remind you at the right moments.')} />
           ) : !isStandaloneWeb() ? (
@@ -332,6 +385,22 @@ export default function Onboarding() {
   );
 }
 
+function TimeRow({ emoji, label, detail, value, onChange, use24h, last }: { emoji: string; label: string; detail: string; value: string; onChange: (v: string) => void; use24h: boolean; last?: boolean }) {
+  const { c } = useTheme();
+  return (
+    <View style={[styles.timeRow, !last && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border }]}>
+      <Text style={{ fontSize: 22 }}>{emoji}</Text>
+      <View style={{ flex: 1 }}>
+        <Text variant="bodyStrong">{label}</Text>
+        <Text variant="small" tone="muted">
+          {detail}
+        </Text>
+      </View>
+      <DateTimeField mode="time" value={value} onChange={onChange} use24h={use24h} />
+    </View>
+  );
+}
+
 function Tip({ icon, text }: { icon: React.ComponentProps<typeof Icon>['name']; text: string }) {
   const { c } = useTheme();
   return (
@@ -362,5 +431,6 @@ const styles = StyleSheet.create({
   avatarWrap: { width: 112, height: 112 },
   camera: { position: 'absolute', right: -2, bottom: -2, width: 38, height: 38, borderRadius: 19, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
   emoji: { width: 50, height: 50, borderRadius: 25, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  timeRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, paddingVertical: 12 },
   cta: { height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
 });

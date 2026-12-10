@@ -2,6 +2,22 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "All of the above": "全部あてはまる",
+  "Be honest. It sets how hard we push you.": "正直に答えてください。どれだけ強く背中を押すかが決まります。",
+  "I forget": "忘れてしまう",
+  "I get distracted": "気が散ってしまう",
+  "I know what to do. I just don’t start.": "やることはわかっている。でも始めない。",
+  "I put things off": "先延ばしにしてしまう",
+  "I start, then my phone wins.": "始めても、スマホに負ける。",
+  "Morning briefing with today’s plans": "今日の予定をまとめた朝のお知らせ",
+  "Pick when we nudge you. Showing up every day, even a little, is how discipline is built.": "通知の時間を選びましょう。毎日少しでも続けることが、自分を律する力になります。",
+  "Plan tomorrow": "明日の計画",
+  "Set up tomorrow before bed": "寝る前に明日を準備",
+  "Stay on me until it’s done.": "終わるまで離さないで。",
+  "Things slip my mind until it’s too late.": "気づいたときには手遅れになっている。",
+  "What usually stops you?": "いつも何があなたを止めますか？",
+  "What’s still left to do": "まだ残っていること",
+  "Your reminders will sound like this": "リマインダーはこんな感じになります",
   "Want a quick tour?": "簡単なツアーを見ますか？",
   "30 seconds to see where everything is, so you can get straight to work.": "30秒でどこに何があるかを確認して、すぐに取りかかりましょう。",
   "Yes, show me": "はい、見せて",

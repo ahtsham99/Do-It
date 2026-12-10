@@ -2,6 +2,22 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "All of the above": "以上皆是",
+  "Be honest. It sets how hard we push you.": "說實話。這決定了我們推你推得多用力。",
+  "I forget": "我會忘記",
+  "I get distracted": "我容易分心",
+  "I know what to do. I just don’t start.": "我知道該做什麼，就是不開始。",
+  "I put things off": "我總是拖延",
+  "I start, then my phone wins.": "一開始做，手機就贏了。",
+  "Morning briefing with today’s plans": "晨間簡報，列出今天的計畫",
+  "Pick when we nudge you. Showing up every day, even a little, is how discipline is built.": "選擇提醒時間。每天都出現，哪怕一點點，自律就是這樣養成的。",
+  "Plan tomorrow": "計畫明天",
+  "Set up tomorrow before bed": "睡前安排好明天",
+  "Stay on me until it’s done.": "盯著我直到完成。",
+  "Things slip my mind until it’s too late.": "總是等到太晚才想起來。",
+  "What usually stops you?": "通常是什麼讓你停下？",
+  "What’s still left to do": "還剩下什麼沒做",
+  "Your reminders will sound like this": "你的提醒會是這樣的",
   "Want a quick tour?": "想快速導覽一下嗎？",
   "30 seconds to see where everything is, so you can get straight to work.": "30 秒了解各功能的位置，馬上開始行動。",
   "Yes, show me": "好，帶我看看",

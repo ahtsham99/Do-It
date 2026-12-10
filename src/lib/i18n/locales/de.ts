@@ -2,6 +2,22 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "All of the above": "Alles davon",
+  "Be honest. It sets how hard we push you.": "Sei ehrlich. Davon hängt ab, wie sehr wir dich antreiben.",
+  "I forget": "Ich vergesse Dinge",
+  "I get distracted": "Ich lasse mich ablenken",
+  "I know what to do. I just don’t start.": "Ich weiß, was zu tun ist. Ich fange nur nicht an.",
+  "I put things off": "Ich schiebe Dinge auf",
+  "I start, then my phone wins.": "Ich fange an, dann gewinnt mein Handy.",
+  "Morning briefing with today’s plans": "Morgen-Briefing mit deinen Plänen für heute",
+  "Pick when we nudge you. Showing up every day, even a little, is how discipline is built.": "Wähle, wann wir dich erinnern. Jeden Tag dranbleiben, auch nur ein bisschen, baut Disziplin auf.",
+  "Plan tomorrow": "Morgen planen",
+  "Set up tomorrow before bed": "Den nächsten Tag vor dem Schlafen planen",
+  "Stay on me until it’s done.": "Bleib dran, bis es erledigt ist.",
+  "Things slip my mind until it’s too late.": "Dinge fallen mir erst ein, wenn es zu spät ist.",
+  "What usually stops you?": "Was hält dich meistens auf?",
+  "What’s still left to do": "Was noch offen ist",
+  "Your reminders will sound like this": "So klingen deine Erinnerungen",
   "Want a quick tour?": "Kurze Tour gefällig?",
   "30 seconds to see where everything is, so you can get straight to work.": "30 Sekunden, um zu sehen, wo alles ist, damit du direkt loslegen kannst.",
   "Yes, show me": "Ja, zeig's mir",

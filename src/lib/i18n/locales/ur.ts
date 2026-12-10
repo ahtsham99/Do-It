@@ -2,6 +2,22 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "All of the above": "سب کچھ",
+  "Be honest. It sets how hard we push you.": "سچ بتائیں۔ اسی سے طے ہوگا کہ ہم آپ پر کتنا زور دیں۔",
+  "I forget": "میں بھول جاتا ہوں",
+  "I get distracted": "میرا دھیان بٹ جاتا ہے",
+  "I know what to do. I just don’t start.": "مجھے پتا ہے کیا کرنا ہے۔ بس شروع نہیں کرتا۔",
+  "I put things off": "میں کام ٹالتا ہوں",
+  "I start, then my phone wins.": "شروع کرتا ہوں، پھر فون جیت جاتا ہے۔",
+  "Morning briefing with today’s plans": "آج کے منصوبوں کے ساتھ صبح کا خلاصہ",
+  "Pick when we nudge you. Showing up every day, even a little, is how discipline is built.": "چنیں کہ ہم کب یاد دلائیں۔ ہر دن تھوڑا سا بھی آنا ہی نظم و ضبط بناتا ہے۔",
+  "Plan tomorrow": "کل کی منصوبہ بندی",
+  "Set up tomorrow before bed": "سونے سے پہلے کل کی تیاری کریں",
+  "Stay on me until it’s done.": "جب تک ہو نہ جائے، پیچھے لگے رہو۔",
+  "Things slip my mind until it’s too late.": "چیزیں تب یاد آتی ہیں جب بہت دیر ہو چکی ہو۔",
+  "What usually stops you?": "آپ کو عام طور پر کیا روکتا ہے؟",
+  "What’s still left to do": "ابھی کیا باقی ہے",
+  "Your reminders will sound like this": "آپ کی یاد دہانیاں ایسی لگیں گی",
   "Want a quick tour?": "کیا آپ ایک مختصر ٹور چاہتے ہیں؟",
   "30 seconds to see where everything is, so you can get straight to work.": "30 سیکنڈ میں دیکھیں کہ ہر چیز کہاں ہے، تاکہ آپ فوراً کام شروع کر سکیں۔",
   "Yes, show me": "ہاں، دکھائیں",

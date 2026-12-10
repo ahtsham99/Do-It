@@ -2,6 +2,22 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "All of the above": "Semua di atas",
+  "Be honest. It sets how hard we push you.": "Jujurlah. Ini menentukan sekuat mana kami mendesak anda.",
+  "I forget": "Saya lupa",
+  "I get distracted": "Saya mudah terganggu",
+  "I know what to do. I just don’t start.": "Saya tahu apa nak buat. Cuma tak mula.",
+  "I put things off": "Saya suka bertangguh",
+  "I start, then my phone wins.": "Saya mula, kemudian telefon menang.",
+  "Morning briefing with today’s plans": "Taklimat pagi dengan rancangan hari ini",
+  "Pick when we nudge you. Showing up every day, even a little, is how discipline is built.": "Pilih bila kami ingatkan anda. Hadir setiap hari, walaupun sedikit, itulah yang membina disiplin.",
+  "Plan tomorrow": "Rancang esok",
+  "Set up tomorrow before bed": "Sediakan esok sebelum tidur",
+  "Stay on me until it’s done.": "Terus desak sampai siap.",
+  "Things slip my mind until it’s too late.": "Saya teringat bila dah terlambat.",
+  "What usually stops you?": "Apa yang biasanya menghalang anda?",
+  "What’s still left to do": "Apa yang masih belum siap",
+  "Your reminders will sound like this": "Peringatan anda akan berbunyi begini",
   "Want a quick tour?": "Mahu lawatan ringkas?",
   "30 seconds to see where everything is, so you can get straight to work.": "30 saat untuk lihat di mana semuanya, supaya anda boleh terus bermula.",
   "Yes, show me": "Ya, tunjukkan",
