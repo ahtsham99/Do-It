@@ -20,6 +20,8 @@ export default function HabitsScreen() {
   const daily = habits.filter((h) => h.frequency === 'daily');
   const weekly = habits.filter((h) => h.frequency === 'weekly');
   const doneToday = habits.filter((h) => h.history.includes(today)).length;
+  // The app tour points at the top habit on screen (Daily comes before Weekly, so not always habits[0]).
+  const tourId = (daily[0] ?? weekly[0])?.id;
   const tabBottom = useTabBarBottom();
 
   return (
@@ -36,12 +38,12 @@ export default function HabitsScreen() {
             <ConsistencyCard habits={habits} />
             {daily.length > 0 && (
               <Section title={weekly.length > 0 ? t('Daily') : undefined}>
-                <ReorderList items={daily} gap={space.sm} onReorder={reorderHabits} onDragging={setDragging} renderItem={(h) => <HabitCard habit={h} tour={h.id === habits[0]?.id} />} />
+                <ReorderList items={daily} gap={space.sm} onReorder={reorderHabits} onDragging={setDragging} renderItem={(h) => <HabitCard habit={h} tour={h.id === tourId} />} />
               </Section>
             )}
             {weekly.length > 0 && (
               <Section title={t('Weekly')}>
-                <ReorderList items={weekly} gap={space.sm} onReorder={reorderHabits} onDragging={setDragging} renderItem={(h) => <HabitCard habit={h} tour={h.id === habits[0]?.id} />} />
+                <ReorderList items={weekly} gap={space.sm} onReorder={reorderHabits} onDragging={setDragging} renderItem={(h) => <HabitCard habit={h} tour={h.id === tourId} />} />
               </Section>
             )}
             <Text variant="small" tone="faint" style={{ textAlign: 'center' }}>
