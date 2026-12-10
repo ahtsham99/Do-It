@@ -25,8 +25,8 @@ export interface TourStep {
 export const TOUR_STEPS: TourStep[] = [
   { spot: 'today.week', route: '/', title: tk('Pick a day'), body: tk('Tap a day to see its plan, or swipe for other weeks. Tap the big title for the whole month.') },
   { spot: 'today.add', route: '/', title: tk('Plan your day'), body: tk('Tap + Add, or type in the box under your plans, like “Gym at 7am”. Tick the circle when it’s done.') },
-  { spot: 'today.count', route: '/', title: tk('Your score'), body: tk('What’s done out of what’s planned. Tap it to see your progress.') },
-  { spot: 'habits.tick', route: '/habits', title: tk('Tick a habit'), body: tk('Tap the ring when you’ve done it today. Tap the habit to change it.') },
+  { spot: 'today.count', route: '/', title: tk('Your score'), body: tk('How many of today’s plans you’ve done. Tap it to see your progress.') },
+  { spot: 'habits.tick', route: '/habits', title: tk('Tick a habit'), body: tk('Done it today? Tap its icon to tick it off. Tap the name to edit it.') },
   { spot: 'habits.add', route: '/habits', title: tk('Add a habit'), body: tk('Start with one small thing. Press and hold a habit to move it.') },
   { spot: 'goals.folders', route: '/goals', title: tk('Goal folders'), body: tk('Tap the title to switch folders or make a new one, like “2027” or “Gym”.') },
   { spot: 'goals.add', route: '/goals', title: tk('Add a goal'), body: tk('Break a goal into steps, or track a number. Your countdowns live here too.') },
