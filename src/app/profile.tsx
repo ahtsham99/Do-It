@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { useMemo, useRef, useState, type ComponentRef } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { Card, Glow, Icon, Label, ListRow, Press, SheetHeader, Text, showDialog, showToast } from '@/components/ui';
 import { useNudges } from '@/features/nudges/useNudges';
@@ -37,7 +37,16 @@ export default function ProfileScreen() {
   const sessions = useStore((x) => x.sessions);
   const activeDays = useStore((x) => x.stats.activeDays);
   const { isPremium } = useEntitlements();
-  const [emojiOpen, setEmojiOpen] = useState(false);
+  // Where the emoji picker sits (just under your picture), or null while it's closed.
+  const [emojiAt, setEmojiAt] = useState<number | null>(null);
+  const emojiOpen = emojiAt !== null;
+  const setEmojiOpen = (open: boolean) => {
+    if (!open) return setEmojiAt(null);
+    // Measure both in window coordinates so the sheet's own offset cancels out.
+    rootRef.current?.measureInWindow((_rx, ry) => avatarRef.current?.measureInWindow((_x, y, _w, h) => setEmojiAt(y - ry + h + space.xs)));
+  };
+  const rootRef = useRef<ComponentRef<typeof View>>(null);
+  const avatarRef = useRef<ComponentRef<typeof View>>(null);
 
   const totals = useMemo(
     () => ({
@@ -83,6 +92,7 @@ export default function ProfileScreen() {
     showDialog({
       title: t('Profile picture'),
       actions: [
+        ...(isPhoto(s.avatar) ? [{ label: t('View profile picture'), onPress: () => router.push('/profile-photo') }] : []),
         { label: t('Choose a photo'), onPress: choosePhoto },
         { label: t('Pick an emoji'), onPress: () => setEmojiOpen(true) },
         ...(s.avatar ? [{ label: isPhoto(s.avatar) ? t('Remove photo') : t('Use my initials'), onPress: () => updateSettings({ avatar: '' }) }] : []),
@@ -148,6 +158,7 @@ export default function ProfileScreen() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <View ref={rootRef} collapsable={false} style={StyleSheet.absoluteFill} pointerEvents="none" />
       <Glow height={420} />
       <View style={{ paddingTop: sheetTop }}>
         <SheetHeader title={t('Profile')} cancelLabel={t('Close')} />
@@ -155,25 +166,14 @@ export default function ProfileScreen() {
       <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         {/* Who you are */}
         <View style={{ alignItems: 'center', gap: space.sm }}>
-          <Press onPress={editAvatar} accessibilityRole="button" accessibilityLabel={t('Change profile picture')}>
-            <Avatar size={108} ring />
-            <View style={[styles.edit, { backgroundColor: c.accent, borderColor: c.bg }]}>
-              <Icon name="camera" size={14} color={c.accentText} />
-            </View>
-          </Press>
-          {emojiOpen && (
-            <Card style={styles.emojis}>
-              {EMOJIS.map((e) => (
-                <Press
-                  key={e}
-                  onPress={() => (updateSettings({ avatar: e }), setEmojiOpen(false))}
-                  accessibilityLabel={e}
-                  style={[styles.emoji, { backgroundColor: s.avatar === e ? c.accentSoft : 'transparent' }]}>
-                  <Text style={{ fontSize: 24 }}>{e}</Text>
-                </Press>
-              ))}
-            </Card>
-          )}
+          <View ref={avatarRef} collapsable={false}>
+            <Press onPress={editAvatar} accessibilityRole="button" accessibilityLabel={t('Change profile picture')}>
+              <Avatar size={108} ring />
+              <View style={[styles.edit, { backgroundColor: c.accent, borderColor: c.bg }]}>
+                <Icon name="camera" size={14} color={c.accentText} />
+              </View>
+            </Press>
+          </View>
           <TextInput
             value={s.name}
             onChangeText={(name) => updateSettings({ name })}
@@ -304,6 +304,25 @@ export default function ProfileScreen() {
           </Text>
         </View>
       </ScrollView>
+      {emojiOpen && (
+        <>
+          {/* Tap anywhere outside the picker to close it. */}
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setEmojiOpen(false)} accessibilityRole="button" accessibilityLabel={t('Close')} />
+          <View style={[styles.emojiPop, { top: emojiAt }]} pointerEvents="box-none">
+            <Card style={[styles.emojis, { boxShadow: `0px 12px 32px ${c.shadow}` }]}>
+              {EMOJIS.map((e) => (
+                <Press
+                  key={e}
+                  onPress={() => (updateSettings({ avatar: e }), setEmojiOpen(false))}
+                  accessibilityLabel={e}
+                  style={[styles.emoji, { backgroundColor: s.avatar === e ? c.accentSoft : 'transparent' }]}>
+                  <Text style={{ fontSize: 24 }}>{e}</Text>
+                </Press>
+              ))}
+            </Card>
+          </View>
+        </>
+      )}
     </KeyboardAvoidingView>
   );
 }
@@ -322,7 +341,8 @@ function Stat({ label, value }: { label: string; value: string }) {
 const styles = StyleSheet.create({
   content: { padding: space.xl - 4, gap: space.xl, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' },
   edit: { position: 'absolute', right: 2, bottom: 2, width: 32, height: 32, borderRadius: 16, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
-  emojis: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4, padding: space.sm, marginTop: space.xs },
+  emojiPop: { position: 'absolute', left: 0, right: 0, paddingHorizontal: space.xl - 4, maxWidth: 640, width: '100%', alignSelf: 'center' },
+  emojis: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4, padding: space.sm },
   emoji: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   name: { fontSize: 40, lineHeight: 48, textAlign: 'center', minWidth: 200, paddingVertical: 0 },
   pill: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: radius.pill },

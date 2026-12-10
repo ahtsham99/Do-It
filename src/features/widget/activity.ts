@@ -16,9 +16,37 @@ export interface TodayActivityRow {
   done: boolean;
 }
 
+/** One part of the day: from this hour on, greet like this. */
+export type ArtPart = 'morning' | 'afternoon' | 'evening' | 'night';
+
+export interface DayPart {
+  /** Hour of the day (0–23) this part starts at. */
+  from: number;
+  /** Which picture to draw behind the card. */
+  art: ArtPart;
+  /** "☀️ Good morning, Sham" */
+  greeting: string;
+  /** Emoji for the small Dynamic Island spot. */
+  icon: string;
+}
+
 export interface TodayActivityProps {
   day: DayKey;
+  /** Greeting when the card was last drawn by the app (fallback). */
   greeting: string;
+  /**
+   * The greetings for every part of the day, earliest first. The card picks
+   * the one for the current hour each time iOS draws it, so it doesn't stay
+   * on "Good morning" in the afternoon.
+   */
+  parts: DayPart[];
+  /** End of the day (ms); after this the card is drawn faded. */
+  endsAt: number;
+  /**
+   * Folder (file:// URL, shared with the widget extension) holding the
+   * time-of-day pictures, or '' to draw the card without them.
+   */
+  artDir: string;
   line: string;
   done: number;
   total: number;
@@ -38,8 +66,55 @@ export interface TodayActivityProps {
 
 export const ACTIVITY_ROWS = 3;
 
+/** Start hours of morning, afternoon, evening and night. */
+export const DAY_PART_HOURS = { morning: 5, afternoon: 12, evening: 17, night: 20 } as const;
+
+export function dayParts(name?: string): DayPart[] {
+  const g = (plain: string, named: string) => (name ? t(named, { name }) : t(plain));
+  const late = { art: 'night' as const, greeting: `🌙 ${g('Up late', 'Up late, {name}')}`, icon: '🌙' };
+  return [
+    { from: 0, ...late },
+    { from: DAY_PART_HOURS.morning, art: 'morning', greeting: `☀️ ${g('Good morning', 'Good morning, {name}')}`, icon: '☀️' },
+    { from: DAY_PART_HOURS.afternoon, art: 'afternoon', greeting: `🌤️ ${g('Good afternoon', 'Good afternoon, {name}')}`, icon: '🌤️' },
+    { from: DAY_PART_HOURS.evening, art: 'evening', greeting: `🌅 ${g('Good evening', 'Good evening, {name}')}`, icon: '🌅' },
+    { from: DAY_PART_HOURS.night, art: 'night', greeting: `🌙 ${g('Good evening', 'Good evening, {name}')}`, icon: '🌙' },
+  ];
+}
+
+/**
+ * How far the sun sits below its highest spot (points), for the hour: it climbs
+ * through the morning and sinks through the evening. iOS slides it to the new
+ * spot each time the card is redrawn.
+ */
+export function sunDrop(art: ArtPart, hour: number, minute = 0): number {
+  const h = hour + minute / 60;
+  const clamp = (x: number) => Math.min(1, Math.max(0, x));
+  if (art === 'morning') return Math.round(50 * (1 - clamp((h - DAY_PART_HOURS.morning) / (DAY_PART_HOURS.afternoon - DAY_PART_HOURS.morning))));
+  if (art === 'evening') return Math.round(30 * clamp((h - DAY_PART_HOURS.evening) / (DAY_PART_HOURS.night - DAY_PART_HOURS.evening)));
+  return 0;
+}
+
+/** The part of the day for an hour (same rule the card itself uses). */
+export function partAt(parts: DayPart[], hour: number): DayPart {
+  let found = parts[0];
+  for (const p of parts) if (p.from <= hour) found = p;
+  return found;
+}
+
+/**
+ * When the greeting next changes (the start of the next part of the day), or
+ * the end of the day. iOS redraws the card at this time, so the greeting moves
+ * on by itself even if the app isn't opened.
+ */
+export function nextPartChange(day: DayKey, now: Date = new Date()): Date {
+  const end = activityStaleDate(day);
+  const starts = Object.values(DAY_PART_HOURS).map((h) => combine(day, `${String(h).padStart(2, '0')}:00`));
+  const next = starts.filter((d) => d.getTime() > now.getTime()).sort((a, b) => a.getTime() - b.getTime())[0];
+  return next && next.getTime() < end.getTime() ? next : end;
+}
+
 /** Open plans first (in time order), then done ones. */
-export function todayActivityProps(state: AppState, day: DayKey): TodayActivityProps | null {
+export function todayActivityProps(state: AppState, day: DayKey, now: Date = new Date()): TodayActivityProps | null {
   const { settings } = state;
   const tasks = state.tasks.filter((x) => !x.deletedAt);
   const all = occurrencesOn(tasks, day);
@@ -53,9 +128,13 @@ export function todayActivityProps(state: AppState, day: DayKey): TodayActivityP
   const name = settings.name?.trim();
   const c = colorFor(settings.nightColor, settings.customColor);
   const allDone = all.length > 0 && done === all.length;
+  const parts = dayParts(name);
   return {
     day,
-    greeting: `☀️ ${name ? t('Good morning, {name}', { name }) : t('Good morning')}`,
+    greeting: partAt(parts, now.getHours()).greeting,
+    parts,
+    endsAt: activityStaleDate(day).getTime(),
+    artDir: '',
     line: allDone ? pick('allDone', settings.tone, day) : pick('morningBrief', settings.tone, day),
     done,
     total: all.length,

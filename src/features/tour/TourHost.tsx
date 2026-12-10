@@ -5,7 +5,8 @@ import Svg, { Path, Rect as SvgRect } from 'react-native-svg';
 
 import { Press, Text } from '@/components/ui';
 import { t } from '@/lib/i18n';
-import { cardShadow, radius, space, useTheme } from '@/theme';
+import { useTabBarBottom } from '@/hooks/useTopInset';
+import { TAB_BAR_SPACE, cardShadow, radius, space, useTheme } from '@/theme';
 
 import { TOUR_STEPS, endTour, goToStep, measureSpot, subscribeTour, tourStep, type Rect } from './tour';
 
@@ -27,6 +28,8 @@ export function TourHost() {
   const step = useSyncExternalStore(subscribeTour, tourStep, tourStep);
   const { c, dark } = useTheme();
   const { width, height } = useWindowDimensions();
+  // Anything lower than this is hidden behind the tab bar. (The + buttons sit just on its edge.)
+  const tabBarTop = height - TAB_BAR_SPACE - useTabBarBottom() + 12;
   const [hole, setHole] = useState<Rect | null>(null);
   const [shown, setShown] = useState(-1);
   const [fade] = useState(() => new Animated.Value(0));
@@ -54,7 +57,8 @@ export function TourHost() {
       // Let the tab switch and settle first.
       const r = Date.now() - began > 260 ? await measureSpot(s.spot) : null;
       if (seq.current !== my) return;
-      const onScreen = r && r.y + r.h > 0 && r.y < height && r.x + r.w > 0 && r.x < width;
+      // Only light up a control that's fully in view: not cut off at the top, the sides, or behind the tab bar.
+      const onScreen = r && r.y >= 0 && r.y + r.h <= tabBarTop && r.x >= 0 && r.x + r.w <= width;
       if (onScreen) {
         setHole({ x: r.x - PAD, y: r.y - PAD, w: r.w + PAD * 2, h: r.h + PAD * 2 });
         setShown(step);
