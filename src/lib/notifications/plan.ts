@@ -55,21 +55,17 @@ export function planTomorrowFor(day: DayKey, time: string): DayKey {
   return time < '05:00' ? day : addDays(day, 1);
 }
 
-function planTomorrowNudge(state: AppState, at: Date, target: DayKey, tasks: AppState['tasks'], stake: (body: string) => string): PlannedNotification {
-  const { tone, name } = state.settings;
-  const n = occurrencesOn(tasks, target).length;
-  const who = name?.trim();
-  const title =
-    tone === 'savage'
-      ? `🌙 ${who ? t('{name}, plan tomorrow now!', { name: who }) : t('Plan tomorrow now!')}`
-      : `🌙 ${who ? t('{name}, plan your day for tomorrow', { name: who }) : t('Plan your day for tomorrow')}`;
-  const count = n ? tn(n, '{n} plan set for tomorrow so far.', '{n} plans set for tomorrow so far.') : t('Nothing planned for tomorrow yet.');
+/**
+ * The night nudge: one plain line, the same every night and in every tone, so
+ * it reads at a glance. (The plan count isn't shown: it's worked out when the
+ * app last ran and would be stale by the evening.)
+ */
+function planTomorrowNudge(at: Date, target: DayKey): PlannedNotification {
   return {
     id: `plan-tomorrow-${target}`,
     date: at,
-    title,
-    subtitle: count,
-    body: stake(pick('planTomorrow', tone, target)),
+    title: `🌙 ${t('Plan tomorrow')}`,
+    body: t('Remember to plan your day for tomorrow.'),
     url: '/',
     day: target,
     image: 'planTomorrow',
@@ -127,7 +123,16 @@ export function morningReminders(state: AppState, at: Date, day: DayKey): Planne
   };
 }
 
-const MAX = 60; // timer and snoozes are added first so they always fit // iOS keeps at most 64 pending local notifications.
+/** iOS keeps at most 64 pending local notifications; a few spare for safety. */
+const MAX = 60;
+
+/**
+ * Always scheduled, whatever else is going on: the nightly "plan tomorrow"
+ * nudge and a running timer. Without this, a busy week of plan reminders and
+ * Relentless follow-ups filled every slot first (they come earlier in time),
+ * and the night nudge silently dropped off.
+ */
+const essential = (n: PlannedNotification) => n.id.startsWith('plan-tomorrow-') || n.id === 'timer';
 
 /**
  * Pure function: decides which local notifications should exist for the next
@@ -214,7 +219,7 @@ export function planNotifications(state: AppState, now = new Date()): PlannedNot
     // Night: plan your day for tomorrow (big, with a picture).
     if (settings.planTomorrowOn) {
       const at = combine(day, settings.planTomorrowTime);
-      if (at > now) out.push(planTomorrowNudge(state, at, planTomorrowFor(day, settings.planTomorrowTime), tasks, stake));
+      if (at > now) out.push(planTomorrowNudge(at, planTomorrowFor(day, settings.planTomorrowTime)));
     }
   }
 
@@ -331,5 +336,9 @@ export function planNotifications(state: AppState, now = new Date()): PlannedNot
     }
   }
 
-  return out.sort((a, b) => a.date.getTime() - b.date.getTime()).slice(0, MAX);
+  const byTime = (a: PlannedNotification, b: PlannedNotification) => a.date.getTime() - b.date.getTime();
+  out.sort(byTime);
+  const must = out.filter(essential).slice(0, MAX);
+  const rest = out.filter((n) => !essential(n)).slice(0, MAX - must.length);
+  return [...must, ...rest].sort(byTime);
 }

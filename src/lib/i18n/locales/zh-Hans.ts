@@ -1289,6 +1289,8 @@ const d: Dictionary = {
   "Make it a grocery list": "设为购物清单",
   "Make it a regular list": "设为普通列表",
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "物品按区域分组。长按物品可移到其他区域。",
+  "Plan tomorrow": "规划明天",
+  "Remember to plan your day for tomorrow.": "记得规划你明天的一天。",
 };
 
 export default d;

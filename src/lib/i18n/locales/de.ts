@@ -1289,6 +1289,8 @@ const d: Dictionary = {
   "Make it a grocery list": "Als Einkaufsliste nutzen",
   "Make it a regular list": "Als normale Liste nutzen",
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "Einträge werden nach Gang gruppiert. Halte einen Eintrag gedrückt, um ihn in einen anderen Gang zu verschieben.",
+  "Plan tomorrow": "Plane morgen",
+  "Remember to plan your day for tomorrow.": "Denk daran, deinen Tag für morgen zu planen.",
 };
 
 export default d;

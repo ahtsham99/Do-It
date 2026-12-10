@@ -1289,6 +1289,8 @@ const d: Dictionary = {
   "Make it a grocery list": "Alışveriş listesi yap",
   "Make it a regular list": "Normal liste yap",
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "Ürünler reyona göre gruplanır. Başka bir reyona taşımak için ürüne basılı tutun.",
+  "Plan tomorrow": "Yarını planla",
+  "Remember to plan your day for tomorrow.": "Yarınki gününü planlamayı unutma.",
 };
 
 export default d;

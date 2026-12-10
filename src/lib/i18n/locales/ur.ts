@@ -1289,6 +1289,8 @@ const d: Dictionary = {
   "Make it a grocery list": "اسے سودا سلف کی فہرست بنائیں",
   "Make it a regular list": "اسے عام فہرست بنائیں",
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "چیزیں سیکشن کے حساب سے رکھی جاتی ہیں۔ کسی چیز کو دوسرے سیکشن میں لے جانے کے لیے اسے دبائے رکھیں۔",
+  "Plan tomorrow": "کل کی منصوبہ بندی کریں",
+  "Remember to plan your day for tomorrow.": "کل کے دن کی منصوبہ بندی کرنا یاد رکھیں۔",
 };
 
 export default d;

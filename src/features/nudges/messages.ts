@@ -40,30 +40,6 @@ export const MESSAGES = {
     balanced: ['This is your day. Make it count.', 'Start with the hardest one. Momentum does the rest.', 'You planned it. Now keep your word to yourself.'],
     savage: ['This is your day. Don’t waste it!', 'No snoozing on your goals. Start now!', 'You planned it. Now go do it!'],
   },
-  // ---- Night: plan your day for tomorrow (notification body) ----
-  planTomorrow: {
-    gentle: [
-      'Tomorrow-you will thank you. Take 2 minutes to plan your day.',
-      'Things left unplanned get forgotten. Two calm minutes sets tomorrow up.',
-      'Each plan you make is a small step toward who you want to be.',
-      'Choose what matters for tomorrow, then rest knowing it’s handled.',
-    ],
-    balanced: [
-      'Tomorrow-you will thank you. Take 2 minutes to plan your day.',
-      'Disciplined people plan the night before. Your turn.',
-      'Don’t leave tomorrow to chance. Plan it now.',
-      'Discipline starts tonight. Choose tomorrow’s top three.',
-      'Don’t leave it for later. Plan tomorrow now and wake up ready.',
-      'Better every day: two minutes tonight beats a slow start tomorrow.',
-    ],
-    savage: [
-      'Disciplined people plan the night before. Your turn.',
-      'Don’t leave tomorrow to chance. Plan it now.',
-      'Putting it off is how things get forgotten. Plan tomorrow now!',
-      'Disciplined people decide tonight. Open the app and plan it!',
-      'No more “later”. Set tomorrow up before you sleep. Go!',
-    ],
-  },
   // ---- Overdue plans (on Today, and added to the morning notification) ----
   overdue: {
     gentle: [

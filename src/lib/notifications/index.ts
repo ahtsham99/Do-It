@@ -12,7 +12,7 @@ import { snoozeTask, toggleTask } from '@/store/actions/tasks';
 import { getState, subscribe } from '@/store/store';
 import type { AppState } from '@/store/types';
 
-import { planNotifications, type NotificationTarget } from './plan';
+import { planNotifications, type NotificationTarget, type PlannedNotification } from './plan';
 
 /** The loud alert sound (assets/sounds, listed in the expo-notifications plugin in app.json). */
 const SOUND = 'doit_alarm.wav';
@@ -214,37 +214,76 @@ export async function requestNotificationPermission(): Promise<boolean> {
 
 let lastScheduled = '';
 
-/** Replace every scheduled notification with the current plan. Skips the work when nothing changed. */
+/** What a notification says and when: if this matches, the pending one can stay as it is. */
+function signature(n: PlannedNotification) {
+  return JSON.stringify([n.date.getTime(), n.title, n.subtitle, n.body, n.url, n.urgent, n.day, n.color, n.image, n.target]);
+}
+
+async function schedule(n: PlannedNotification, sig: string, withPicture = true) {
+  await Notifications.scheduleNotificationAsync({
+    identifier: n.id,
+    content: {
+      title: n.title,
+      subtitle: n.subtitle,
+      body: n.body,
+      attachments: withPicture && n.image ? await attachment(n.image, n.id) : undefined,
+      color: n.color,
+      data: { url: n.url, target: n.target, day: n.day, sig },
+      sound: n.target ? SOUND : true,
+      categoryIdentifier: n.target ? TODO : undefined,
+      interruptionLevel: n.urgent ? 'timeSensitive' : 'active',
+      // Each item's pings stack together on the lock screen.
+      threadIdentifier: n.target ? `${n.target.kind}-${n.target.id}` : undefined,
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DATE,
+      date: n.date,
+      channelId: Platform.OS === 'android' ? (n.urgent ? 'relentless' : 'nudges') : undefined,
+    },
+  });
+}
+
+/** Most important first, so if the app is closed mid-way the ones that matter are already in. */
+const rank = (n: PlannedNotification) => (n.id.startsWith('plan-tomorrow-') || n.id === 'timer' ? 0 : n.id.startsWith('plan-') ? 1 : 2);
+
+/**
+ * Bring the pending notifications in line with the current plan. Only what
+ * changed is touched: the old way cancelled everything and then added ~60 back
+ * one by one, and if the app went to the background part-way (tick something,
+ * swipe away) the later ones, like tonight's "plan tomorrow", were missing
+ * until the app was opened again.
+ */
 export async function rescheduleAll(state: AppState) {
   const perm = state.settings.notificationsEnabled ? await Notifications.getPermissionsAsync() : null;
   const plan = perm?.granted ? planNotifications(state) : [];
   if (perm?.granted) await clearFinished(state).catch((e) => console.warn('[notifications] clear', e));
-  const key = JSON.stringify(plan.map((n) => [n.id, n.date.getTime(), n.title, n.subtitle, n.body, n.url, n.urgent, n.day, n.color]));
+  const wanted = plan.map((n) => ({ n, sig: signature(n) }));
+  const key = wanted.map((w) => `${w.n.id}=${w.sig}`).join('|');
   if (key === lastScheduled) return;
   lastScheduled = '';
-  await Notifications.cancelAllScheduledNotificationsAsync();
-  for (const n of plan) {
-    await Notifications.scheduleNotificationAsync({
-      identifier: n.id,
-      content: {
-        title: n.title,
-        subtitle: n.subtitle,
-        body: n.body,
-        attachments: n.image ? await attachment(n.image, n.id) : undefined,
-        color: n.color,
-        data: { url: n.url, target: n.target, day: n.day },
-        sound: n.target ? SOUND : true,
-        categoryIdentifier: n.target ? TODO : undefined,
-        interruptionLevel: n.urgent ? 'timeSensitive' : 'active',
-        // Each item's pings stack together on the lock screen.
-        threadIdentifier: n.target ? `${n.target.kind}-${n.target.id}` : undefined,
-      },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.DATE,
-        date: n.date,
-        channelId: Platform.OS === 'android' ? (n.urgent ? 'relentless' : 'nudges') : undefined,
-      },
-    });
+
+  const pending = await Notifications.getAllScheduledNotificationsAsync();
+  const have = new Map(pending.map((p) => [p.identifier, p.content.data?.sig]));
+  const keep = new Set(wanted.map((w) => w.n.id));
+  // Drop what's no longer wanted first, so there's room under iOS's limit of 64.
+  for (const p of pending) if (!keep.has(p.identifier)) await Notifications.cancelScheduledNotificationAsync(p.identifier).catch(() => {});
+
+  let failed = false;
+  for (const { n, sig } of [...wanted].sort((a, b) => rank(a.n) - rank(b.n))) {
+    if (have.get(n.id) === sig) continue;
+    try {
+      await schedule(n, sig);
+    } catch (e) {
+      // A picture that won't attach shouldn't cost the notification itself.
+      console.warn('[notifications] schedule', n.id, e);
+      try {
+        await schedule(n, sig, false);
+      } catch (e2) {
+        console.warn('[notifications] schedule without picture', n.id, e2);
+        failed = true;
+      }
+    }
   }
-  lastScheduled = key;
+  // If any failed, try again on the next change or app open.
+  if (!failed) lastScheduled = key;
 }
