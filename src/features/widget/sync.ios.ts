@@ -5,6 +5,7 @@ import { applyWidgetTaps } from '@/store/actions/widget';
 import type { AppState } from '@/store/types';
 
 import { nextPartChange, todayActivityProps } from './activity';
+import { activityArtDir } from './activityArt.ios';
 import CountdownWidget from './CountdownWidget';
 import FocusWidget from './FocusWidget';
 import HabitsWidget from './HabitsWidget';
@@ -91,6 +92,7 @@ async function syncTodayActivity(state: AppState, today: string) {
     const until = settings.planTomorrowOn ? settings.planTomorrowTime : '22:00';
     const inWindow = hm >= '04:00' && (until < '05:00' || hm < until);
     const props = settings.todayCardOn !== false && settings.notificationsEnabled && inWindow ? todayActivityProps(state, today, now) : null;
+    if (props) props.artDir = await activityArtDir();
     // The stale time is the next change of greeting (afternoon, evening…): iOS
     // redraws the card then. Keyed in so each app open re-arms it.
     const staleAt = props ? nextPartChange(props.day, now) : null;

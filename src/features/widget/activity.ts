@@ -17,9 +17,13 @@ export interface TodayActivityRow {
 }
 
 /** One part of the day: from this hour on, greet like this. */
+export type ArtPart = 'morning' | 'afternoon' | 'evening' | 'night';
+
 export interface DayPart {
   /** Hour of the day (0–23) this part starts at. */
   from: number;
+  /** Which picture to draw behind the card. */
+  art: ArtPart;
   /** "☀️ Good morning, Sham" */
   greeting: string;
   /** Emoji for the small Dynamic Island spot. */
@@ -38,6 +42,11 @@ export interface TodayActivityProps {
   parts: DayPart[];
   /** End of the day (ms); after this the card is drawn faded. */
   endsAt: number;
+  /**
+   * Folder (file:// URL, shared with the widget extension) holding the
+   * time-of-day pictures, or '' to draw the card without them.
+   */
+  artDir: string;
   line: string;
   done: number;
   total: number;
@@ -62,14 +71,27 @@ export const DAY_PART_HOURS = { morning: 5, afternoon: 12, evening: 17, night: 2
 
 export function dayParts(name?: string): DayPart[] {
   const g = (plain: string, named: string) => (name ? t(named, { name }) : t(plain));
-  const late = { greeting: `🌙 ${g('Up late', 'Up late, {name}')}`, icon: '🌙' };
+  const late = { art: 'night' as const, greeting: `🌙 ${g('Up late', 'Up late, {name}')}`, icon: '🌙' };
   return [
     { from: 0, ...late },
-    { from: DAY_PART_HOURS.morning, greeting: `☀️ ${g('Good morning', 'Good morning, {name}')}`, icon: '☀️' },
-    { from: DAY_PART_HOURS.afternoon, greeting: `🌤️ ${g('Good afternoon', 'Good afternoon, {name}')}`, icon: '🌤️' },
-    { from: DAY_PART_HOURS.evening, greeting: `🌇 ${g('Good evening', 'Good evening, {name}')}`, icon: '🌇' },
-    { from: DAY_PART_HOURS.night, greeting: `🌙 ${g('Good evening', 'Good evening, {name}')}`, icon: '🌙' },
+    { from: DAY_PART_HOURS.morning, art: 'morning', greeting: `☀️ ${g('Good morning', 'Good morning, {name}')}`, icon: '☀️' },
+    { from: DAY_PART_HOURS.afternoon, art: 'afternoon', greeting: `🌤️ ${g('Good afternoon', 'Good afternoon, {name}')}`, icon: '🌤️' },
+    { from: DAY_PART_HOURS.evening, art: 'evening', greeting: `🌅 ${g('Good evening', 'Good evening, {name}')}`, icon: '🌅' },
+    { from: DAY_PART_HOURS.night, art: 'night', greeting: `🌙 ${g('Good evening', 'Good evening, {name}')}`, icon: '🌙' },
   ];
+}
+
+/**
+ * How far the sun sits below its highest spot (points), for the hour: it climbs
+ * through the morning and sinks through the evening. iOS slides it to the new
+ * spot each time the card is redrawn.
+ */
+export function sunDrop(art: ArtPart, hour: number, minute = 0): number {
+  const h = hour + minute / 60;
+  const clamp = (x: number) => Math.min(1, Math.max(0, x));
+  if (art === 'morning') return Math.round(50 * (1 - clamp((h - DAY_PART_HOURS.morning) / (DAY_PART_HOURS.afternoon - DAY_PART_HOURS.morning))));
+  if (art === 'evening') return Math.round(30 * clamp((h - DAY_PART_HOURS.evening) / (DAY_PART_HOURS.night - DAY_PART_HOURS.evening)));
+  return 0;
 }
 
 /** The part of the day for an hour (same rule the card itself uses). */
@@ -112,6 +134,7 @@ export function todayActivityProps(state: AppState, day: DayKey, now: Date = new
     greeting: partAt(parts, now.getHours()).greeting,
     parts,
     endsAt: activityStaleDate(day).getTime(),
+    artDir: '',
     line: allDone ? pick('allDone', settings.tone, day) : pick('morningBrief', settings.tone, day),
     done,
     total: all.length,

@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, type AppState, type Task } from '@/store/types';
 
-import { ACTIVITY_ROWS, dayParts, nextPartChange, partAt, todayActivityProps } from '../activity';
+import { ACTIVITY_ROWS, dayParts, nextPartChange, partAt, sunDrop, todayActivityProps } from '../activity';
 
 const day = '2026-12-09';
 const task = (id: string, title: string, time?: string, done = false): Task =>
@@ -60,6 +60,19 @@ describe('time of day', () => {
     expect(partAt(parts, 18).greeting).toContain('Good evening, Sham');
     expect(partAt(parts, 21).icon).toBe('🌙');
     expect(partAt(parts, 2).greeting).toContain('Up late');
+  });
+
+  it('picks the picture for each part of the day', () => {
+    expect([5, 13, 18, 22, 2].map((h) => partAt(parts, h).art)).toEqual(['morning', 'afternoon', 'evening', 'night', 'night']);
+  });
+
+  it('raises the sun through the morning and sets it in the evening', () => {
+    expect(sunDrop('morning', 5)).toBe(50);
+    expect(sunDrop('morning', 8, 30)).toBe(25);
+    expect(sunDrop('morning', 12)).toBe(0);
+    expect(sunDrop('evening', 17)).toBe(0);
+    expect(sunDrop('evening', 20)).toBe(30);
+    expect(sunDrop('night', 22)).toBe(0);
   });
 
   it('uses the hour it was drawn at', () => {
