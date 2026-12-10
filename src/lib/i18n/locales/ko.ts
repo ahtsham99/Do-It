@@ -2,6 +2,13 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Want a quick tour?": "간단한 둘러보기를 볼까요?",
+  "30 seconds to see where everything is, so you can get straight to work.": "30초면 모든 것이 어디 있는지 알 수 있어요. 바로 시작하세요.",
+  "Yes, show me": "네, 보여 주세요",
+  "Not now": "나중에",
+  "You can take it any time from Settings.": "설정에서 언제든 다시 볼 수 있어요.",
+  "Add your name and a picture. Both are optional.": "이름과 사진을 추가하세요. 둘 다 선택 사항이에요.",
+  "Or pick an emoji": "또는 이모지 선택",
   "Slide to erase everything": "밀어서 모두 지우기",
   "Chosen days": "선택한 요일",
   "On day {n} of each month, from {day}.": "매월 {n}일, {day}부터.",

@@ -2,6 +2,13 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Want a quick tour?": "Kısa bir tur ister misin?",
+  "30 seconds to see where everything is, so you can get straight to work.": "Her şeyin nerede olduğunu görmek için 30 saniye, sonra hemen işe koyul.",
+  "Yes, show me": "Evet, göster",
+  "Not now": "Şimdi değil",
+  "You can take it any time from Settings.": "İstediğin zaman Ayarlar'dan başlatabilirsin.",
+  "Add your name and a picture. Both are optional.": "Adını ve bir fotoğraf ekle. İkisi de isteğe bağlı.",
+  "Or pick an emoji": "Ya da bir emoji seç",
   "Slide to erase everything": "Her şeyi silmek için kaydırın",
   "Chosen days": "Seçilen günler",
   "On day {n} of each month, from {day}.": "Her ayın {n}. günü, {day} itibarıyla.",

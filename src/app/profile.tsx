@@ -6,7 +6,7 @@ import { Card, Glow, Icon, Label, ListRow, Press, SheetHeader, Text, showDialog,
 import { useNudges } from '@/features/nudges/useNudges';
 import { PERSONAS } from '@/features/onboarding/suggestions';
 import { AboutYou } from '@/features/profile/AboutYou';
-import { Avatar, isPhoto } from '@/features/profile/Avatar';
+import { AVATAR_EMOJIS, Avatar, isPhoto } from '@/features/profile/Avatar';
 import { milestones } from '@/features/profile/milestones';
 import { pickProfilePhoto } from '@/features/profile/pickPhoto';
 import { useSheetTopInset } from '@/hooks/useTopInset';
@@ -18,8 +18,6 @@ import { listSnapshots, readSnapshot } from '@/store/snapshots';
 import { NotABackupError, restoreAll, useStore } from '@/store/store';
 import { SERIF, radius, space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
-
-const EMOJIS = ['🦊', '🐼', '🐨', '🦁', '🐯', '🐸', '🐧', '🦉', '🐙', '🦋', '🌻', '🌙', '⭐', '🔥', '🌊', '🍀', '🎧', '📚', '☕', '🚀', '🎨', '⚽', '🧠', '😊'];
 
 /** Profile: who you are, what you've done, and your data. */
 /** One photo picker at a time (a double tap mustn't open two). */
@@ -310,7 +308,7 @@ export default function ProfileScreen() {
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setEmojiOpen(false)} accessibilityRole="button" accessibilityLabel={t('Close')} />
           <View style={[styles.emojiPop, { top: emojiAt }]} pointerEvents="box-none">
             <Card style={[styles.emojis, { boxShadow: `0px 12px 32px ${c.shadow}` }]}>
-              {EMOJIS.map((e) => (
+              {AVATAR_EMOJIS.map((e) => (
                 <Press
                   key={e}
                   onPress={() => (updateSettings({ avatar: e }), setEmojiOpen(false))}

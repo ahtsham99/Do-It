@@ -3,12 +3,13 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Path, Rect as SvgRect } from 'react-native-svg';
 
-import { Press, Text } from '@/components/ui';
+import { Icon, Press, Text } from '@/components/ui';
+import { TAB_META } from '@/components/TabBar';
 import { t } from '@/lib/i18n';
 import { useTabBarBottom } from '@/hooks/useTopInset';
 import { TAB_BAR_SPACE, cardShadow, radius, space, useTheme } from '@/theme';
 
-import { TOUR_STEPS, endTour, goToStep, measureSpot, subscribeTour, tourStep, type Rect } from './tour';
+import { TOUR_STEPS, declineTour, endTour, goToStep, measureSpot, startTour, subscribeTour, tourOffered, tourStep, type Rect } from './tour';
 
 const PAD = 6;
 const GAP = 12;
@@ -25,6 +26,84 @@ function roundRect({ x, y, w, h }: Rect, r: number) {
  * small card with Skip and Next. Moves between tabs on its own.
  */
 export function TourHost() {
+  const offered = useSyncExternalStore(subscribeTour, tourOffered, tourOffered);
+  return (
+    <>
+      <TourOffer open={offered} />
+      <TourSteps />
+    </>
+  );
+}
+
+/**
+ * Asked once after setup, before any tour: "Want a quick tour?" The tour only
+ * starts on "Yes, show me"; "Not now" leaves it in Settings.
+ */
+function TourOffer({ open }: { open: boolean }) {
+  const { c, dark } = useTheme();
+  const bottom = useTabBarBottom();
+  const [fade] = useState(() => new Animated.Value(0));
+  const [shown, setShown] = useState(false);
+  // Stays drawn while it fades out.
+  if (open && !shown) setShown(true);
+
+  useEffect(() => {
+    if (open) {
+      fade.setValue(0);
+      Animated.spring(fade, { toValue: 1, damping: 16, stiffness: 160, useNativeDriver: true }).start();
+      AccessibilityInfo.announceForAccessibility?.(t('Want a quick tour?'));
+    } else {
+      Animated.timing(fade, { toValue: 0, duration: 160, useNativeDriver: true }).start(() => setShown(false));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  if (!open && !shown) return null;
+  const tabs = Object.values(TAB_META);
+
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, { opacity: fade, zIndex: 1001, elevation: 1001, justifyContent: 'flex-end' }]} accessibilityViewIsModal pointerEvents={open ? 'auto' : 'none'}>
+      <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: dark ? 'rgba(0,0,0,0.6)' : 'rgba(12,14,20,0.5)' }]} onPress={declineTour} accessibilityLabel={t('Not now')} />
+      <View style={{ paddingHorizontal: space.md }} pointerEvents="box-none">
+      <Animated.View
+        style={[
+          styles.offer,
+          { backgroundColor: c.surface, borderColor: c.border, marginBottom: Math.max(bottom, space.md) + space.md },
+          cardShadow(c),
+          { transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }] },
+        ]}>
+        {/* A tiny tab bar with one tab lit up, like the tour will do. */}
+        <View style={[styles.miniBar, { backgroundColor: c.surfaceAlt }]}>
+          {tabs.map((m, i) => (
+            <View key={m.icon} style={[styles.miniTab, i === 0 && { borderColor: c.accent, borderWidth: 2, backgroundColor: c.surface }]}>
+              <Icon name={m.icon} size={20} color={i === 0 ? c.accent : c.textMuted} />
+            </View>
+          ))}
+        </View>
+        <Text style={styles.offerTitle} accessibilityRole="header">
+          {t('Want a quick tour?')}
+        </Text>
+        <Text tone="muted" style={styles.offerBody}>
+          {t('30 seconds to see where everything is, so you can get straight to work.')}
+        </Text>
+        <Press onPress={startTour} accessibilityRole="button" style={[styles.offerBtn, { backgroundColor: c.accent }]}>
+          <Text style={{ fontSize: 17, fontWeight: '700' }} color={c.accentText}>
+            {t('Yes, show me')}
+          </Text>
+        </Press>
+        <Press onPress={declineTour} accessibilityRole="button" style={[styles.offerBtn, { backgroundColor: c.surfaceAlt }]}>
+          <Text style={{ fontSize: 17, fontWeight: '600' }}>{t('Not now')}</Text>
+        </Press>
+        <Text variant="small" tone="muted" style={{ textAlign: 'center' }}>
+          {t('You can take it any time from Settings.')}
+        </Text>
+      </Animated.View>
+      </View>
+    </Animated.View>
+  );
+}
+
+function TourSteps() {
   const step = useSyncExternalStore(subscribeTour, tourStep, tourStep);
   const { c, dark } = useTheme();
   const { width, height } = useWindowDimensions();
@@ -165,5 +244,11 @@ const styles = StyleSheet.create({
   dots: { flexDirection: 'row', gap: 4, marginTop: 4 },
   dot: { height: 5, borderRadius: 3 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: 4 },
+  offer: { borderRadius: 28, borderWidth: StyleSheet.hairlineWidth, padding: space.lg, gap: 10, width: '100%', maxWidth: 440, alignSelf: 'center' },
+  miniBar: { flexDirection: 'row', justifyContent: 'space-between', borderRadius: 18, padding: 6, marginBottom: 6 },
+  miniTab: { width: 44, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center', borderColor: 'transparent', borderWidth: 2 },
+  offerTitle: { fontSize: 26, lineHeight: 30, fontWeight: '800', letterSpacing: -0.6, marginTop: 4 },
+  offerBody: { fontSize: 15, lineHeight: 21, marginBottom: 6 },
+  offerBtn: { height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
   btn: { paddingHorizontal: 14, height: 34, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 });

@@ -4,8 +4,9 @@ import { tk } from '@/lib/i18n';
 
 /**
  * The first-time app tour: dims the screen and lights up one control at a
- * time with a short tip. Shown once, right after the "You're all set" burst,
- * and again whenever it's picked from Settings.
+ * time with a short tip. Right after the "You're all set" burst we first ask
+ * "Want a quick tour?"; it only starts on "Yes, show me". It also starts
+ * whenever it's picked from Settings.
  *
  * Controls take part by wrapping themselves in <TourSpot id="…">. A step whose
  * control isn't on screen (e.g. no habits yet) is skipped.
@@ -70,12 +71,15 @@ export function measureSpot(id: string): Promise<Rect | null> {
 // ---- Open / closed ----
 
 let step = -1;
-/** Set by setup; the tour starts once the "You're all set" burst is gone. */
+/** Set by setup; the tour is offered once the "You're all set" burst is gone. */
 let queued = false;
+/** True while the "Want a quick tour?" card is showing. */
+let offering = false;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
 export const tourStep = () => step;
+export const tourOffered = () => offering;
 
 export function subscribeTour(fn: () => void) {
   listeners.add(fn);
@@ -86,6 +90,7 @@ export function subscribeTour(fn: () => void) {
 
 export function startTour() {
   queued = false;
+  offering = false;
   step = 0;
   emit();
 }
@@ -94,9 +99,18 @@ export function queueTour() {
   queued = true;
 }
 
-/** Called when the "You're all set" burst closes. */
+/** Called when the "You're all set" burst closes: ask before starting. */
 export function startQueuedTour() {
-  if (queued) startTour();
+  if (!queued) return;
+  queued = false;
+  offering = true;
+  emit();
+}
+
+/** "Not now": no tour. It's still in Settings. */
+export function declineTour() {
+  offering = false;
+  emit();
 }
 
 export function goToStep(i: number) {

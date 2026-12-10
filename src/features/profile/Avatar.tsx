@@ -7,10 +7,18 @@ import { t } from '@/lib/i18n';
 
 export const isPhoto = (a: string) => a.startsWith('data:') || a.startsWith('file:') || a.startsWith('http') || a.startsWith('blob:');
 
+/** Emojis you can pick as a profile picture (Profile and first-time setup). */
+export const AVATAR_EMOJIS = ['🦊', '🐼', '🐨', '🦁', '🐯', '🐸', '🐧', '🦉', '🐙', '🦋', '🌻', '🌙', '⭐', '🔥', '🌊', '🍀', '🎧', '📚', '☕', '🚀', '🎨', '⚽', '🧠', '😊'];
+
 /** Your profile picture: photo, emoji or initials. */
 export function Avatar({ size, ring, small }: { size: number; ring?: boolean; small?: boolean }) {
-  const { c } = useTheme();
   const { avatar, name } = useSettings();
+  return <AvatarView avatar={avatar} name={name} size={size} ring={ring} small={small} />;
+}
+
+/** Draws a given picture (for screens that haven't saved it yet, like setup). */
+export function AvatarView({ avatar, name, size, ring, small, bg }: { avatar: string; name: string; size: number; ring?: boolean; small?: boolean; bg?: string }) {
+  const { c } = useTheme();
   const initials = (name.trim() || 'Me').slice(0, 2).toUpperCase();
   const inner = ring ? size - 8 : size;
   const body = (
@@ -22,8 +30,8 @@ export function Avatar({ size, ring, small }: { size: number; ring?: boolean; sm
         overflow: 'hidden',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: c.surfaceAlt,
-        borderWidth: ring ? 0 : 1,
+        backgroundColor: bg ?? c.surfaceAlt,
+        borderWidth: ring || bg ? 0 : 1,
         borderColor: c.border,
       }}>
       {isPhoto(avatar) ? (

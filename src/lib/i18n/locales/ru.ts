@@ -2,6 +2,13 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Want a quick tour?": "Хотите короткую экскурсию?",
+  "30 seconds to see where everything is, so you can get straight to work.": "30 секунд, чтобы увидеть, где что находится, и сразу взяться за дело.",
+  "Yes, show me": "Да, покажите",
+  "Not now": "Не сейчас",
+  "You can take it any time from Settings.": "Её можно пройти в любое время в Настройках.",
+  "Add your name and a picture. Both are optional.": "Добавьте имя и фото. И то и другое необязательно.",
+  "Or pick an emoji": "Или выберите эмодзи",
   "Slide to erase everything": "Проведите, чтобы стереть всё",
   "Chosen days": "Выбранные дни",
   "On day {n} of each month, from {day}.": "{n}-го числа каждого месяца, с {day}.",

@@ -2,6 +2,13 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Want a quick tour?": "想快速導覽一下嗎？",
+  "30 seconds to see where everything is, so you can get straight to work.": "30 秒了解各功能的位置，馬上開始行動。",
+  "Yes, show me": "好，帶我看看",
+  "Not now": "以後再說",
+  "You can take it any time from Settings.": "你可以隨時在設定中重新導覽。",
+  "Add your name and a picture. Both are optional.": "加入你的名字和頭像，都是選填的。",
+  "Or pick an emoji": "或選一個表情",
   "Slide to erase everything": "滑動以清除全部",
   "Chosen days": "選定的日子",
   "On day {n} of each month, from {day}.": "每月 {n} 日，從{day}開始。",
