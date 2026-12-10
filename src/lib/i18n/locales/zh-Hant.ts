@@ -2,6 +2,7 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Plan tomorrow": "規劃明天",
   "All of the above": "以上皆是",
   "Be honest. It sets how hard we push you.": "說實話。這決定了我們推你推得多用力。",
   "I forget": "我會忘記",

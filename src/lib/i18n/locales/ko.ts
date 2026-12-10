@@ -2,6 +2,7 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Plan tomorrow": "내일 계획하기",
   "All of the above": "모두 해당",
   "Be honest. It sets how hard we push you.": "솔직하게 골라 주세요. 얼마나 세게 밀어붙일지 정해져요.",
   "I forget": "자꾸 잊어버려요",

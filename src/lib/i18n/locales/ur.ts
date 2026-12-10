@@ -2,6 +2,7 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Plan tomorrow": "کل کی منصوبہ بندی کریں",
   "All of the above": "سب کچھ",
   "Be honest. It sets how hard we push you.": "سچ بتائیں۔ اسی سے طے ہوگا کہ ہم آپ پر کتنا زور دیں۔",
   "I forget": "میں بھول جاتا ہوں",

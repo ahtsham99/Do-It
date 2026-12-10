@@ -2,6 +2,7 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Plan tomorrow": "Plane morgen",
   "All of the above": "Alles davon",
   "Be honest. It sets how hard we push you.": "Sei ehrlich. Davon hängt ab, wie sehr wir dich antreiben.",
   "I forget": "Ich vergesse Dinge",

@@ -2,6 +2,7 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Plan tomorrow": "Pianifica domani",
   "All of the above": "Tutte queste",
   "Be honest. It sets how hard we push you.": "Sii onesto. Decide quanto ti spingiamo.",
   "I forget": "Mi dimentico",

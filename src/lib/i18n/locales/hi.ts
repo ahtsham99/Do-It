@@ -2,6 +2,7 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Plan tomorrow": "कल की योजना बनाएँ",
   "All of the above": "ऊपर के सभी",
   "Be honest. It sets how hard we push you.": "सच बताएं। इससे तय होगा कि हम आपको कितना ज़ोर दें।",
   "I forget": "मैं भूल जाता हूँ",
