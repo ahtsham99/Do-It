@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Animated, Modal, PanResponder, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Press, Text } from '@/components/ui';
+import { Press, Text, useKeyboardHeight } from '@/components/ui';
 import type { ReminderItem } from '@/store/types';
 import { radius, space, useTheme } from '@/theme';
 
@@ -17,6 +17,8 @@ export function ReminderSheet({ visible, onClose, defaultListId, existing, draft
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
+  // The sheet runs on down behind the keyboard (its own colour shows through), so there's no blank band above the keys.
+  const kb = useKeyboardHeight();
   const [y] = useState(() => new Animated.Value(0));
   const close = useRef(onClose);
   useEffect(() => {
@@ -40,10 +42,10 @@ export function ReminderSheet({ visible, onClose, defaultListId, existing, draft
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <View style={{ flex: 1 }}>
         <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: c.overlay }]} onPress={onClose} accessibilityLabel={t('Close')} />
         <View style={{ flex: 1, justifyContent: 'flex-end' }} pointerEvents="box-none">
-          <Animated.View style={[styles.sheet, { backgroundColor: c.bg, maxHeight: height * 0.88, paddingBottom: insets.bottom + space.md, transform: [{ translateY: y }] }]}>
+          <Animated.View style={[styles.sheet, { backgroundColor: c.bg, maxHeight: kb ? height - insets.top - 10 : height * 0.88, paddingBottom: (kb || insets.bottom) + space.md, transform: [{ translateY: y }] }]}>
             {visible && (
               <ReminderForm
                 existing={existing}
@@ -71,7 +73,7 @@ export function ReminderSheet({ visible, onClose, defaultListId, existing, draft
             )}
           </Animated.View>
         </View>
-      </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
 }

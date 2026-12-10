@@ -128,6 +128,16 @@ export function DayPlan({ day, items: all, compact }: { day: DayKey; items: Occu
   );
 }
 
+/**
+ * Row height for a plan. No range: the standard 50. With a range it grows with
+ * the length (1h 50, 2h 90, 4h 130, 8h+ ~170, capped at 180), so a long block
+ * like a work day looks long without pushing the rest of the day off screen.
+ */
+export function blockHeight(duration?: number | null) {
+  if (!duration || duration <= 60) return 50;
+  return Math.round(Math.min(180, 50 + 40 * Math.log2(duration / 60)));
+}
+
 function FreeGap({ minutes }: { minutes: number }) {
   const { c } = useTheme();
   return (
@@ -162,8 +172,8 @@ function Row({ occ, label, last }: { occ: Occurrence; label: string; last: boole
   const late = !done && (day < todayKey() || (day === todayKey() && !!task.time && task.time < nowTime()));
   const { use24h } = useSettings();
   const end = task.time && task.duration ? addMinutesToTime(task.time, task.duration) : null;
-  // Longer plans get taller blocks, so the day's shape is visible at a glance.
-  const blockH = task.duration ? Math.min(140, Math.max(50, task.duration * 0.8)) : 50;
+  // Plans with a time range get a block as tall as their length, so the day's shape is visible at a glance.
+  const blockH = blockHeight(task.duration);
   const tint = task.color ? paint(task.color) : c.accent;
   // A chosen colour fills the block solidly (like a calendar event); plain timed plans stay soft.
   const solid = !!task.color && !done;
@@ -200,7 +210,7 @@ function Row({ occ, label, last }: { occ: Occurrence; label: string; last: boole
           style={[
             styles.body,
             task.duration || task.color
-              ? [styles.block, { backgroundColor: done ? c.surfaceAlt : solid ? tint : hexAlpha(tint, 0.16), borderLeftColor: done ? c.border : solid ? 'rgba(0,0,0,0.22)' : tint }]
+              ? [styles.block, task.duration ? styles.fill : null, { backgroundColor: done ? c.surfaceAlt : solid ? tint : hexAlpha(tint, 0.16), borderLeftColor: done ? c.border : solid ? 'rgba(0,0,0,0.22)' : tint }]
               : null,
           ]}
           onPress={() => router.push({ pathname: '/task', params: { id: task.id, day } })}>
@@ -231,6 +241,8 @@ const styles = StyleSheet.create({
   line: { position: 'absolute', top: 30, bottom: -8, width: 2, borderRadius: 1 },
   dot: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   body: { flex: 1, paddingLeft: 6, paddingTop: 2, paddingBottom: 8, paddingRight: 4 },
+  // A block with a range fills its row, so there's no empty space under it.
+  fill: { alignSelf: 'stretch' },
   block: { borderRadius: radius.md, borderLeftWidth: 3, paddingLeft: 10, paddingTop: 6, marginBottom: 6, marginRight: 2 },
   freeRow: { flexDirection: 'row', alignItems: 'center', height: 26 },
   freeLine: { position: 'absolute', top: 0, bottom: 0, borderLeftWidth: 2, borderStyle: 'dashed' },
