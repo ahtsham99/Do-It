@@ -627,6 +627,7 @@ const d: Dictionary = {
   "Pick a length": "長さを選ぶ",
   "Pick a quit date": "やめる日を決める",
   "Pick an emoji": "絵文字を選ぶ",
+  "View profile picture": "プロフィール写真を見る",
   "Pick any colour": "好きな色を選ぶ",
   "Pick any colour…": "好きな色を選ぶ…",
   "Pick one step for this week and do it.": "今週のステップを一つ選んで、やりましょう。",

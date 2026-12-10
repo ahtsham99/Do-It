@@ -627,6 +627,7 @@ const d: Dictionary = {
   "Pick a length": "Pilih tempoh",
   "Pick a quit date": "Tetapkan tarikh berhenti",
   "Pick an emoji": "Pilih emoji",
+  "View profile picture": "Lihat gambar profil",
   "Pick any colour": "Pilih apa-apa warna",
   "Pick any colour…": "Pilih apa-apa warna…",
   "Pick one step for this week and do it.": "Pilih satu langkah untuk minggu ini dan lakukannya.",

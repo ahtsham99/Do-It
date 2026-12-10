@@ -627,6 +627,7 @@ const d: Dictionary = {
   "Pick a length": "Bir süre seç",
   "Pick a quit date": "Bırakma tarihi seç",
   "Pick an emoji": "Bir emoji seç",
+  "View profile picture": "Profil fotoğrafını gör",
   "Pick any colour": "Herhangi bir renk seç",
   "Pick any colour…": "Herhangi bir renk seç…",
   "Pick one step for this week and do it.": "Bu hafta için bir adım seç ve yap.",
