@@ -27,7 +27,9 @@ export type Feature =
   | 'themes'
   | 'advancedStats'
   | 'customNudges'
-  | 'premiumIcons';
+  | 'premiumIcons'
+  /** One missed day pauses the streak instead of ending it. */
+  | 'streakGrace';
 
 export interface Limits {
   habits: number;
@@ -41,7 +43,7 @@ const PLANS: Record<Plan, { features: Feature[]; limits: Limits }> = {
     limits: { habits: Infinity, countdowns: Infinity },
   },
   premium: {
-    features: ['unlimitedHabits', 'unlimitedCountdowns', 'cloudSync', 'themes', 'advancedStats', 'customNudges', 'premiumIcons'],
+    features: ['unlimitedHabits', 'unlimitedCountdowns', 'cloudSync', 'themes', 'advancedStats', 'customNudges', 'premiumIcons', 'streakGrace'],
     limits: { habits: Infinity, countdowns: Infinity },
   },
 };

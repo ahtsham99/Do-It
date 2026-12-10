@@ -6,7 +6,7 @@ import { Card, Glyph, Press, Section, SheetHeader, Text } from '@/components/ui'
 import { bestHabitStreak, habitStreak, streakLabel } from '@/features/habits/logic';
 import { StreakFlame, landStyle, useStreakFlare } from '@/features/nudges/StreakFlame';
 import { useNudges } from '@/features/nudges/useNudges';
-import { longestStreak } from '@/store/actions/stats';
+import { hasStreakGrace, longestStreak } from '@/store/actions/stats';
 import { addDays, diffDays, fromKey, range, startOfWeek, weekdayLetters } from '@/lib/dates';
 import { HistoryGrid } from '@/features/habits/HistoryGrid';
 import { HISTORY_RANGES, type HistoryRange } from '@/features/habits/historyRanges';
@@ -30,7 +30,8 @@ export default function StreaksScreen() {
     const id = setTimeout(() => play(), 260); // once the sheet has slid up
     return () => clearTimeout(id);
   }, [land, play]);
-  const { weekStartsOn } = useSettings();
+  const { weekStartsOn, plan } = useSettings();
+  const grace = hasStreakGrace(plan);
   const stats = useStore((s) => s.stats);
   const habits = useHabits();
   const active = new Set(stats.activeDays);
@@ -44,8 +45,8 @@ export default function StreaksScreen() {
   const inRange = useMemo(() => {
     const days = diffDays(first, n.today) + 1;
     const act = stats.activeDays.filter((d) => d >= first && d <= n.today).sort();
-    return { days, active: act.length, best: longestStreak(act), planned: stats.plannedDays.filter((d) => d >= first && d <= n.today).length };
-  }, [first, n.today, stats.activeDays, stats.plannedDays]);
+    return { days, active: act.length, best: longestStreak(act, grace), planned: stats.plannedDays.filter((d) => d >= first && d <= n.today).length };
+  }, [first, n.today, stats.activeDays, stats.plannedDays, grace]);
   // The compact grid draws "a habit"; active days are its history.
   const activeAsHabit = { id: 'active', name: t('Active'), icon: '', color: c.accent, frequency: 'daily', timesPerWeek: 1, history: stats.activeDays, createdAt: 0, updatedAt: 0 } as Habit;
 

@@ -6,7 +6,7 @@ import { addDays, combine, formatDay, formatTime, startOfWeek, weekdayLetters, t
 import { formatTimeRange } from '@/lib/timeRange';
 import { t, tn } from '@/lib/i18n';
 import { countFor } from '@/store/actions/habits';
-import { currentStreak } from '@/store/actions/stats';
+import { currentStreak, hasStreakGrace } from '@/store/actions/stats';
 import type { AppState, Habit } from '@/store/types';
 
 /*
@@ -166,7 +166,7 @@ function headlinesUpTo(max: number) {
 }
 
 function streakLabel(state: AppState, day: DayKey, isToday: boolean) {
-  const streak = currentStreak(state.stats.activeDays, isToday ? day : addDays(day, -1));
+  const streak = currentStreak(state.stats.activeDays, isToday ? day : addDays(day, -1), hasStreakGrace(state.settings.plan));
   return streak >= 2 ? t('{n}-day streak', { n: streak }) : '';
 }
 
@@ -285,7 +285,7 @@ export function countdownWidgetProps(state: AppState, day: DayKey): CountdownWid
 /** Your streak and this week. For tomorrow's entry nothing is done yet, so it counts up to today. */
 export function streakWidgetProps(state: AppState, day: DayKey, isToday: boolean): StreakWidgetProps {
   const { stats, settings } = state;
-  const streak = currentStreak(stats.activeDays, isToday ? day : addDays(day, -1));
+  const streak = currentStreak(stats.activeDays, isToday ? day : addDays(day, -1), hasStreakGrace(settings.plan));
   const bestN = Math.max(stats.bestStreak, streak);
   const active = new Set(stats.activeDays);
   const letters = weekdayLetters(settings.weekStartsOn);
