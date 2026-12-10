@@ -2,6 +2,22 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "All of the above": "Всё сразу",
+  "Be honest. It sets how hard we push you.": "Будьте честны. От этого зависит, насколько настойчиво мы будем вас подгонять.",
+  "I forget": "Я забываю",
+  "I get distracted": "Я отвлекаюсь",
+  "I know what to do. I just don’t start.": "Я знаю, что делать. Просто не начинаю.",
+  "I put things off": "Я откладываю",
+  "I start, then my phone wins.": "Начинаю, а потом побеждает телефон.",
+  "Morning briefing with today’s plans": "Утренняя сводка с планами на сегодня",
+  "Pick when we nudge you. Showing up every day, even a little, is how discipline is built.": "Выберите, когда напоминать. Появляться каждый день, хоть понемногу, и есть путь к дисциплине.",
+  "Plan tomorrow": "Планировать завтра",
+  "Set up tomorrow before bed": "Подготовьте завтрашний день перед сном",
+  "Stay on me until it’s done.": "Не отставайте, пока не будет сделано.",
+  "Things slip my mind until it’s too late.": "Вспоминаю, когда уже поздно.",
+  "What usually stops you?": "Что вам обычно мешает?",
+  "What’s still left to do": "Что ещё осталось",
+  "Your reminders will sound like this": "Так будут звучать напоминания",
   "Want a quick tour?": "Хотите короткую экскурсию?",
   "30 seconds to see where everything is, so you can get straight to work.": "30 секунд, чтобы увидеть, где что находится, и сразу взяться за дело.",
   "Yes, show me": "Да, покажите",

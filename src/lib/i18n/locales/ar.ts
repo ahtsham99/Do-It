@@ -2,6 +2,22 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "All of the above": "كل ما سبق",
+  "Be honest. It sets how hard we push you.": "كن صريحًا. هذا يحدد مدى إلحاحنا عليك.",
+  "I forget": "أنسى",
+  "I get distracted": "أتشتت",
+  "I know what to do. I just don’t start.": "أعرف ما يجب فعله، لكنني لا أبدأ.",
+  "I put things off": "أؤجل الأمور",
+  "I start, then my phone wins.": "أبدأ، ثم يغلبني هاتفي.",
+  "Morning briefing with today’s plans": "ملخص الصباح بخطط اليوم",
+  "Pick when we nudge you. Showing up every day, even a little, is how discipline is built.": "اختر متى نذكّرك. الحضور كل يوم، ولو قليلًا، هو ما يبني الانضباط.",
+  "Plan tomorrow": "خطط للغد",
+  "Set up tomorrow before bed": "جهّز الغد قبل النوم",
+  "Stay on me until it’s done.": "لاحقني حتى أنجزه.",
+  "Things slip my mind until it’s too late.": "تفلت الأشياء من ذهني حتى يفوت الأوان.",
+  "What usually stops you?": "ما الذي يوقفك عادةً؟",
+  "What’s still left to do": "ما الذي تبقى لإنجازه",
+  "Your reminders will sound like this": "ستبدو تذكيراتك هكذا",
   "Want a quick tour?": "هل تريد جولة سريعة؟",
   "30 seconds to see where everything is, so you can get straight to work.": "30 ثانية لترى أين كل شيء، لتبدأ العمل مباشرة.",
   "Yes, show me": "نعم، أرني",

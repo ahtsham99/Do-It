@@ -2,6 +2,22 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "All of the above": "모두 해당",
+  "Be honest. It sets how hard we push you.": "솔직하게 골라 주세요. 얼마나 세게 밀어붙일지 정해져요.",
+  "I forget": "자꾸 잊어버려요",
+  "I get distracted": "쉽게 산만해져요",
+  "I know what to do. I just don’t start.": "할 일은 알아요. 시작을 안 할 뿐이죠.",
+  "I put things off": "자꾸 미뤄요",
+  "I start, then my phone wins.": "시작은 하는데 결국 휴대폰이 이겨요.",
+  "Morning briefing with today’s plans": "오늘 계획을 담은 아침 브리핑",
+  "Pick when we nudge you. Showing up every day, even a little, is how discipline is built.": "알림 시간을 정하세요. 매일 조금이라도 해내는 것이 자기 관리를 만듭니다.",
+  "Plan tomorrow": "내일 계획",
+  "Set up tomorrow before bed": "자기 전에 내일 준비하기",
+  "Stay on me until it’s done.": "끝날 때까지 계속 재촉해 주세요.",
+  "Things slip my mind until it’s too late.": "너무 늦어서야 생각이 나요.",
+  "What usually stops you?": "보통 무엇이 발목을 잡나요?",
+  "What’s still left to do": "아직 남은 일",
+  "Your reminders will sound like this": "알림은 이렇게 보일 거예요",
   "Want a quick tour?": "간단한 둘러보기를 볼까요?",
   "30 seconds to see where everything is, so you can get straight to work.": "30초면 모든 것이 어디 있는지 알 수 있어요. 바로 시작하세요.",
   "Yes, show me": "네, 보여 주세요",
