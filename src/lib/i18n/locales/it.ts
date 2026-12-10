@@ -1316,7 +1316,6 @@ const d: Dictionary = {
   "Make it a grocery list": "Rendila una lista della spesa",
   "Make it a regular list": "Rendila una lista normale",
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "Gli articoli sono raggruppati per reparto. Tieni premuto un articolo per spostarlo in un altro reparto.",
-  "Plan tomorrow": "Pianifica domani",
   "Remember to plan your day for tomorrow.": "Ricordati di pianificare la tua giornata di domani.",
   "Discipline is doing it even when you don’t feel like it.": "Disciplina è farlo anche quando non ne hai voglia.",
   "I’m on it": "Ci sto lavorando",

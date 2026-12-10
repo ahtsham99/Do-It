@@ -1316,7 +1316,6 @@ const d: Dictionary = {
   "Make it a grocery list": "Jadikan daftar belanja",
   "Make it a regular list": "Jadikan daftar biasa",
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "Item dikelompokkan per lorong. Tahan item untuk memindahkannya ke lorong lain.",
-  "Plan tomorrow": "Rencanakan besok",
   "Remember to plan your day for tomorrow.": "Ingat untuk merencanakan harimu besok.",
   "Discipline is doing it even when you don’t feel like it.": "Disiplin berarti tetap melakukannya meski sedang tidak ingin.",
   "I’m on it": "Sedang kukerjakan",

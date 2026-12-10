@@ -1316,7 +1316,6 @@ const d: Dictionary = {
   "Make it a grocery list": "اجعلها قائمة بقالة",
   "Make it a regular list": "اجعلها قائمة عادية",
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "تُجمَّع العناصر حسب الممر. اضغط مطولًا على عنصر لنقله إلى ممر آخر.",
-  "Plan tomorrow": "خطّط للغد",
   "Remember to plan your day for tomorrow.": "تذكّر أن تخطّط ليومك غدًا.",
   "Discipline is doing it even when you don’t feel like it.": "الانضباط هو أن تفعلها حتى عندما لا تشعر بالرغبة.",
   "I’m on it": "أنا عليها",

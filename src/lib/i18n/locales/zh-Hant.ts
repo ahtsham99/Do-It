@@ -1316,7 +1316,6 @@ const d: Dictionary = {
   "Make it a grocery list": "設為購物清單",
   "Make it a regular list": "設為一般列表",
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "物品依區域分組。長按物品可移到其他區域。",
-  "Plan tomorrow": "規劃明天",
   "Remember to plan your day for tomorrow.": "記得規劃你明天的一天。",
   "Discipline is doing it even when you don’t feel like it.": "自律就是不想做的時候也去做。",
   "I’m on it": "我在做了",
