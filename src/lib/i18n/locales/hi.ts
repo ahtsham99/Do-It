@@ -1316,7 +1316,6 @@ const d: Dictionary = {
   "Make it a grocery list": "इसे किराने की सूची बनाएँ",
   "Make it a regular list": "इसे सामान्य सूची बनाएँ",
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "आइटम सेक्शन के हिसाब से बँटे हैं। किसी आइटम को दूसरे सेक्शन में ले जाने के लिए उसे दबाकर रखें।",
-  "Plan tomorrow": "कल की योजना बनाएँ",
   "Remember to plan your day for tomorrow.": "कल के दिन की योजना बनाना याद रखें।",
   "Discipline is doing it even when you don’t feel like it.": "अनुशासन का मतलब है मन न हो तब भी करना।",
   "I’m on it": "मैं कर रहा हूँ",

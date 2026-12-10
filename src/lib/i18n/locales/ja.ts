@@ -1316,7 +1316,6 @@ const d: Dictionary = {
   "Make it a grocery list": "買い物リストにする",
   "Make it a regular list": "通常のリストにする",
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "項目は売り場ごとにまとめられます。長押しすると別の売り場に移動できます。",
-  "Plan tomorrow": "明日の計画を",
   "Remember to plan your day for tomorrow.": "明日の一日を計画するのを忘れずに。",
   "Discipline is doing it even when you don’t feel like it.": "規律とは、気が乗らなくてもやること。",
   "I’m on it": "取りかかってる",
