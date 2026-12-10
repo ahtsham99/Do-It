@@ -11,7 +11,6 @@ const d: Dictionary = {
   "I start, then my phone wins.": "Başlıyorum, sonra telefon kazanıyor.",
   "Morning briefing with today’s plans": "Bugünün planlarıyla sabah özeti",
   "Pick when we nudge you. Showing up every day, even a little, is how discipline is built.": "Ne zaman hatırlatacağımızı seç. Her gün biraz da olsa ortaya çıkmak disiplini böyle kurar.",
-  "Plan tomorrow": "Yarını planla",
   "Set up tomorrow before bed": "Yatmadan önce yarını hazırla",
   "Stay on me until it’s done.": "Bitene kadar peşimi bırakma.",
   "Things slip my mind until it’s too late.": "Bir şeyleri ancak iş işten geçince hatırlıyorum.",

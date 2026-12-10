@@ -11,7 +11,6 @@ const d: Dictionary = {
   "I start, then my phone wins.": "Начинаю, а потом побеждает телефон.",
   "Morning briefing with today’s plans": "Утренняя сводка с планами на сегодня",
   "Pick when we nudge you. Showing up every day, even a little, is how discipline is built.": "Выберите, когда напоминать. Появляться каждый день, хоть понемногу, и есть путь к дисциплине.",
-  "Plan tomorrow": "Планировать завтра",
   "Set up tomorrow before bed": "Подготовьте завтрашний день перед сном",
   "Stay on me until it’s done.": "Не отставайте, пока не будет сделано.",
   "Things slip my mind until it’s too late.": "Вспоминаю, когда уже поздно.",

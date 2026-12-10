@@ -11,7 +11,6 @@ const d: Dictionary = {
   "I start, then my phone wins.": "أبدأ، ثم يغلبني هاتفي.",
   "Morning briefing with today’s plans": "ملخص الصباح بخطط اليوم",
   "Pick when we nudge you. Showing up every day, even a little, is how discipline is built.": "اختر متى نذكّرك. الحضور كل يوم، ولو قليلًا، هو ما يبني الانضباط.",
-  "Plan tomorrow": "خطط للغد",
   "Set up tomorrow before bed": "جهّز الغد قبل النوم",
   "Stay on me until it’s done.": "لاحقني حتى أنجزه.",
   "Things slip my mind until it’s too late.": "تفلت الأشياء من ذهني حتى يفوت الأوان.",

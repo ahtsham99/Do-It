@@ -11,7 +11,6 @@ const d: Dictionary = {
   "I start, then my phone wins.": "시작은 하는데 결국 휴대폰이 이겨요.",
   "Morning briefing with today’s plans": "오늘 계획을 담은 아침 브리핑",
   "Pick when we nudge you. Showing up every day, even a little, is how discipline is built.": "알림 시간을 정하세요. 매일 조금이라도 해내는 것이 자기 관리를 만듭니다.",
-  "Plan tomorrow": "내일 계획",
   "Set up tomorrow before bed": "자기 전에 내일 준비하기",
   "Stay on me until it’s done.": "끝날 때까지 계속 재촉해 주세요.",
   "Things slip my mind until it’s too late.": "너무 늦어서야 생각이 나요.",
