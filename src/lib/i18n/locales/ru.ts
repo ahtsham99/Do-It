@@ -599,7 +599,7 @@ const d: Dictionary = {
   "Once is enough": "Одного раза достаточно",
   "One 25-minute focus session": "Одна 25-минутная сессия фокуса",
   "One less thing.": "Одно готово.",
-  "One reminder, one habit or one focus session keeps it going today.": "Одно напоминание, одна привычка или одна сессия фокуса сохранят её сегодня.",
+  "Tick off one thing or plan your day to keep it going.": "Отметьте одно дело или спланируйте день, чтобы её сохранить.",
   "One small step this week keeps it moving.": "Один маленький шаг на этой неделе не даст остановиться.",
   "One small thing today keeps your streak going.": "Одно маленькое дело сегодня сохранит серию.",
   "One thing at a time": "По одному делу за раз",
@@ -657,7 +657,7 @@ const d: Dictionary = {
   "Plan tomorrow’s lessons": "Подготовить уроки на завтра",
   "Plan tomorrow’s study session": "Спланировать учёбу на завтра",
   "Plan your day!": "Спланируй свой день!",
-  "Plan your day, tick a habit or finish one reminder to begin a streak.": "Спланируй день, отметь привычку или выполни напоминание, чтобы начать серию.",
+  "Plan your day or tick off one thing to start a streak.": "Спланируйте день или отметьте одно дело, чтобы начать серию.",
   "Plan-your-day prompt": "Приглашение спланировать день",
   "Planned for today": "Запланировано на сегодня",
   "Planned for {time}": "Запланировано на {time}",
@@ -1293,6 +1293,7 @@ const d: Dictionary = {
   "Make it a grocery list": "Сделать списком покупок",
   "Make it a regular list": "Сделать обычным списком",
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "Товары сгруппированы по отделам. Удерживайте товар, чтобы перенести его в другой отдел.",
+  "Plan your day to keep your streak going.": "Спланируйте день, чтобы сохранить серию.",
 };
 
 export default d;

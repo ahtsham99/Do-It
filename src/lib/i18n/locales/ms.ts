@@ -599,7 +599,7 @@ const d: Dictionary = {
   "Once is enough": "Sekali sudah memadai",
   "One 25-minute focus session": "Satu sesi fokus 25 minit",
   "One less thing.": "Kurang satu.",
-  "One reminder, one habit or one focus session keeps it going today.": "Satu peringatan, satu tabiat atau satu sesi fokus mengekalkannya hari ini.",
+  "Tick off one thing or plan your day to keep it going.": "Selesaikan satu perkara atau rancang hari anda untuk mengekalkannya.",
   "One small step this week keeps it moving.": "Satu langkah kecil minggu ini membuatkannya terus bergerak.",
   "One small thing today keeps your streak going.": "Satu perkara kecil hari ini mengekalkan rentetan anda.",
   "One thing at a time": "Satu perkara pada satu masa",
@@ -657,7 +657,7 @@ const d: Dictionary = {
   "Plan tomorrow’s lessons": "Sediakan pelajaran esok",
   "Plan tomorrow’s study session": "Rancang sesi belajar esok",
   "Plan your day!": "Rancang hari anda!",
-  "Plan your day, tick a habit or finish one reminder to begin a streak.": "Rancang hari anda, tandakan tabiat atau siapkan satu peringatan untuk memulakan rentetan.",
+  "Plan your day or tick off one thing to start a streak.": "Rancang hari anda atau selesaikan satu perkara untuk memulakan streak.",
   "Plan-your-day prompt": "Jemputan merancang hari",
   "Planned for today": "Dirancang untuk hari ini",
   "Planned for {time}": "Dirancang pukul {time}",
@@ -1293,6 +1293,7 @@ const d: Dictionary = {
   "Make it a grocery list": "Jadikan senarai barang dapur",
   "Make it a regular list": "Jadikan senarai biasa",
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "Item dikumpulkan mengikut lorong. Tekan lama item untuk memindahkannya ke lorong lain.",
+  "Plan your day to keep your streak going.": "Rancang hari anda untuk mengekalkan streak anda.",
 };
 
 export default d;

@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 
 import { isDone, occurrencesOn, overdue, type Occurrence } from '@/features/tasks/logic';
 import { combine, timeFromDate, toKey } from '@/lib/dates';
-import { currentStreak } from '@/store/actions/stats';
+import { streakInfo } from '@/store/actions/stats';
 import { useSettings, useTasks } from '@/store/hooks';
 import { useStore } from '@/store/store';
 
@@ -18,6 +18,8 @@ export interface NudgeState {
   dueReminders: Occurrence[];
   planned: boolean;
   streak: number;
+  /** Yesterday was missed; being active today keeps the streak going. */
+  streakPaused: boolean;
   bestStreak: number;
   activeToday: boolean;
   evening: boolean;
@@ -48,7 +50,7 @@ export function useNudges(): NudgeState {
       return at <= nowMs;
     });
     const activeToday = stats.activeDays.includes(today);
-    const streak = currentStreak(stats.activeDays, today);
+    const { streak, paused: streakPaused } = streakInfo(stats.activeDays, today);
     const evening = time >= eveningCheckTime;
     return {
       today,
@@ -59,6 +61,7 @@ export function useNudges(): NudgeState {
       dueReminders,
       planned: stats.plannedDays.includes(today),
       streak,
+      streakPaused,
       bestStreak: Math.max(stats.bestStreak, streak),
       activeToday,
       evening,

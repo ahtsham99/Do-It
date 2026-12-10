@@ -599,7 +599,7 @@ const d: Dictionary = {
   "Once is enough": "한 번이면 충분",
   "One 25-minute focus session": "25분 집중 세션 한 번",
   "One less thing.": "하나 끝.",
-  "One reminder, one habit or one focus session keeps it going today.": "리마인더, 습관, 집중 세션 중 하나면 오늘도 이어져요.",
+  "Tick off one thing or plan your day to keep it going.": "한 가지를 완료하거나 하루를 계획하면 이어집니다.",
   "One small step this week keeps it moving.": "이번 주의 작은 한 걸음이 계속 나아가게 해요.",
   "One small thing today keeps your streak going.": "오늘의 작은 일 하나가 연속 기록을 지켜요.",
   "One thing at a time": "한 번에 하나씩",
@@ -657,7 +657,7 @@ const d: Dictionary = {
   "Plan tomorrow’s lessons": "내일 수업 준비하기",
   "Plan tomorrow’s study session": "내일 공부 계획 세우기",
   "Plan your day!": "하루를 계획해요!",
-  "Plan your day, tick a habit or finish one reminder to begin a streak.": "하루를 계획하거나, 습관을 체크하거나, 리마인더를 완료하면 연속 기록이 시작돼요.",
+  "Plan your day or tick off one thing to start a streak.": "하루를 계획하거나 한 가지를 완료하면 연속 기록이 시작돼요.",
   "Plan-your-day prompt": "하루 계획 초대",
   "Planned for today": "오늘 예정",
   "Planned for {time}": "{time} 예정",
@@ -1293,6 +1293,7 @@ const d: Dictionary = {
   "Make it a grocery list": "장보기 목록으로 만들기",
   "Make it a regular list": "일반 목록으로 만들기",
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "항목이 코너별로 묶입니다. 항목을 길게 눌러 다른 코너로 옮기세요.",
+  "Plan your day to keep your streak going.": "하루를 계획하고 연속 기록을 이어가세요.",
 };
 
 export default d;

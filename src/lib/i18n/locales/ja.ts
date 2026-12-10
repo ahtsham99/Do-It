@@ -599,7 +599,7 @@ const d: Dictionary = {
   "Once is enough": "1回で十分",
   "One 25-minute focus session": "25分の集中セッションを1回",
   "One less thing.": "一つ完了。",
-  "One reminder, one habit or one focus session keeps it going today.": "リマインダー、習慣、集中セッションのどれか一つで今日も記録がつながります。",
+  "Tick off one thing or plan your day to keep it going.": "1つ完了するか、1日の予定を立てれば続きます。",
   "One small step this week keeps it moving.": "今週の小さな一歩が前進を続けさせます。",
   "One small thing today keeps your streak going.": "今日の小さな一つが連続記録を守ります。",
   "One thing at a time": "一度に一つずつ",
@@ -657,7 +657,7 @@ const d: Dictionary = {
   "Plan tomorrow’s lessons": "明日の授業の準備をする",
   "Plan tomorrow’s study session": "明日の勉強の計画を立てる",
   "Plan your day!": "一日の計画を立てよう！",
-  "Plan your day, tick a habit or finish one reminder to begin a streak.": "一日の計画を立てる、習慣をチェックする、リマインダーを完了する、のどれかで連続記録が始まります。",
+  "Plan your day or tick off one thing to start a streak.": "1日の予定を立てるか、1つ完了すると連続記録が始まります。",
   "Plan-your-day prompt": "一日の計画のお誘い",
   "Planned for today": "今日の予定",
   "Planned for {time}": "{time}に予定",
@@ -1293,6 +1293,7 @@ const d: Dictionary = {
   "Make it a grocery list": "買い物リストにする",
   "Make it a regular list": "通常のリストにする",
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "項目は売り場ごとにまとめられます。長押しすると別の売り場に移動できます。",
+  "Plan your day to keep your streak going.": "1日の予定を立てて、連続記録を続けましょう。",
 };
 
 export default d;

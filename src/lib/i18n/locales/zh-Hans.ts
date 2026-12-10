@@ -599,7 +599,7 @@ const d: Dictionary = {
   "Once is enough": "一次就够",
   "One 25-minute focus session": "一次 25 分钟专注",
   "One less thing.": "又完成一个。",
-  "One reminder, one habit or one focus session keeps it going today.": "一个提醒、一个习惯或一次专注，今天就能保住它。",
+  "Tick off one thing or plan your day to keep it going.": "完成一件事或规划今天，就能继续保持。",
   "One small step this week keeps it moving.": "这周迈出一小步，就能继续前进。",
   "One small thing today keeps your streak going.": "今天做一件小事，就能保住你的连续记录。",
   "One thing at a time": "一次只做一件事",
@@ -657,7 +657,7 @@ const d: Dictionary = {
   "Plan tomorrow’s lessons": "准备明天的课",
   "Plan tomorrow’s study session": "规划明天的学习时间",
   "Plan your day!": "规划你的一天！",
-  "Plan your day, tick a habit or finish one reminder to begin a streak.": "规划一天、打一个习惯卡或完成一个提醒，就能开始连续记录。",
+  "Plan your day or tick off one thing to start a streak.": "规划今天或完成一件事，即可开始连续记录。",
   "Plan-your-day prompt": "规划一天的邀请",
   "Planned for today": "今天的计划",
   "Planned for {time}": "计划在 {time}",
@@ -1293,6 +1293,7 @@ const d: Dictionary = {
   "Make it a grocery list": "设为购物清单",
   "Make it a regular list": "设为普通列表",
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "物品按区域分组。长按物品可移到其他区域。",
+  "Plan your day to keep your streak going.": "规划今天，保持你的连续记录。",
 };
 
 export default d;

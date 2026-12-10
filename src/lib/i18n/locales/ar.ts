@@ -599,7 +599,7 @@ const d: Dictionary = {
   "Once is enough": "مرة واحدة تكفي",
   "One 25-minute focus session": "جلسة تركيز واحدة لمدة 25 دقيقة",
   "One less thing.": "انتهى واحد.",
-  "One reminder, one habit or one focus session keeps it going today.": "تذكير واحد أو عادة واحدة أو جلسة تركيز واحدة تحافظ عليها اليوم.",
+  "Tick off one thing or plan your day to keep it going.": "أنجز شيئًا واحدًا أو خطّط ليومك لتحافظ عليها.",
   "One small step this week keeps it moving.": "خطوة صغيرة واحدة هذا الأسبوع تبقيه مستمرًا.",
   "One small thing today keeps your streak going.": "شيء صغير واحد اليوم يحافظ على سلسلتك.",
   "One thing at a time": "شيء واحد في كل مرة",
@@ -657,7 +657,7 @@ const d: Dictionary = {
   "Plan tomorrow’s lessons": "حضّر دروس الغد",
   "Plan tomorrow’s study session": "خطّط جلسة مذاكرة الغد",
   "Plan your day!": "خطّط ليومك!",
-  "Plan your day, tick a habit or finish one reminder to begin a streak.": "خطّط ليومك، أو ضع علامة على عادة، أو أنجز تذكيرًا لتبدأ سلسلة.",
+  "Plan your day or tick off one thing to start a streak.": "خطّط ليومك أو أنجز شيئًا واحدًا لتبدأ سلسلة.",
   "Plan-your-day prompt": "دعوة لتخطيط اليوم",
   "Planned for today": "مخطط لليوم",
   "Planned for {time}": "مخطط الساعة {time}",
@@ -1293,6 +1293,7 @@ const d: Dictionary = {
   "Make it a grocery list": "اجعلها قائمة بقالة",
   "Make it a regular list": "اجعلها قائمة عادية",
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "تُجمَّع العناصر حسب الممر. اضغط مطولًا على عنصر لنقله إلى ممر آخر.",
+  "Plan your day to keep your streak going.": "خطّط ليومك لتحافظ على سلسلتك.",
 };
 
 export default d;
