@@ -1291,6 +1291,10 @@ const d: Dictionary = {
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "Item dikelompokkan per lorong. Tahan item untuk memindahkannya ke lorong lain.",
   "Plan tomorrow": "Rencanakan besok",
   "Remember to plan your day for tomorrow.": "Ingat untuk merencanakan harimu besok.",
+  "Discipline is doing it even when you don’t feel like it.": "Disiplin berarti tetap melakukannya meski sedang tidak ingin.",
+  "I’m on it": "Sedang kukerjakan",
+  "Start for 2 minutes. That’s all it takes.": "Mulai 2 menit saja. Hanya itu yang dibutuhkan.",
+  "Time’s up. Done? Tick it off.": "Waktunya habis. Sudah? Centang.",
 };
 
 export default d;

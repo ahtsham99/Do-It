@@ -1291,6 +1291,10 @@ const d: Dictionary = {
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "आइटम सेक्शन के हिसाब से बँटे हैं। किसी आइटम को दूसरे सेक्शन में ले जाने के लिए उसे दबाकर रखें।",
   "Plan tomorrow": "कल की योजना बनाएँ",
   "Remember to plan your day for tomorrow.": "कल के दिन की योजना बनाना याद रखें।",
+  "Discipline is doing it even when you don’t feel like it.": "अनुशासन का मतलब है मन न हो तब भी करना।",
+  "I’m on it": "मैं कर रहा हूँ",
+  "Start for 2 minutes. That’s all it takes.": "बस 2 मिनट के लिए शुरू करें। इतना ही काफ़ी है।",
+  "Time’s up. Done? Tick it off.": "समय पूरा। हो गया? टिक कर दें।",
 };
 
 export default d;

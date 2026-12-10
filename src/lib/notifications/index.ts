@@ -7,8 +7,8 @@ import { Platform } from 'react-native';
 import { spotlight } from '@/features/spotlight/spotlight';
 import { isDone } from '@/features/tasks/logic';
 import { t } from '@/lib/i18n';
-import { snoozeReminder, toggleReminder } from '@/store/actions/reminders';
-import { snoozeTask, toggleTask } from '@/store/actions/tasks';
+import { snoozeReminder, startReminder, toggleReminder } from '@/store/actions/reminders';
+import { snoozeTask, startTask, toggleTask } from '@/store/actions/tasks';
 import { getState, subscribe } from '@/store/store';
 import type { AppState } from '@/store/types';
 
@@ -18,6 +18,8 @@ import { planNotifications, type NotificationTarget, type PlannedNotification } 
 const SOUND = 'doit_alarm.wav';
 /** Notifications with Done / Snooze buttons. */
 const TODO = 'todo';
+/** Relentless: Done / I'm on it / Snooze. */
+const TODO_RELENTLESS = 'todo-relentless';
 const SNOOZE_MIN = 10;
 
 /** Native platforms can deliver real local notifications. */
@@ -45,7 +47,7 @@ export function configureNotifications() {
     handled = key;
     const data = res.notification.request.content.data ?? {};
     const action = res.actionIdentifier;
-    if (action === 'done' || action === 'snooze') {
+    if (action === 'done' || action === 'snooze' || action === 'started') {
       whenLoaded(() => act(action, data.target as NotificationTarget | undefined));
       return;
     }
@@ -136,18 +138,20 @@ function whenLoaded(fn: () => void) {
 }
 
 /** Done / Snooze from a notification button. Never un-ticks something already done. */
-function act(action: 'done' | 'snooze', target: NotificationTarget | undefined) {
+function act(action: 'done' | 'snooze' | 'started', target: NotificationTarget | undefined) {
   if (!target) return;
   const s = getState();
   if (target.kind === 'task') {
     const task = s.tasks.find((x) => x.id === target.id && !x.deletedAt);
     if (!task) return;
     if (action === 'snooze') snoozeTask(task.id, SNOOZE_MIN);
+    else if (action === 'started') startTask(task.id);
     else if (!isDone(task, target.day)) toggleTask(task, target.day);
   } else {
     const item = s.reminders.find((x) => x.id === target.id && !x.deletedAt);
     if (!item) return;
     if (action === 'snooze') snoozeReminder(item.id, SNOOZE_MIN);
+    else if (action === 'started') startReminder(item.id);
     else if (!item.done) toggleReminder(item);
   }
 }
@@ -198,11 +202,13 @@ function setUp() {
 
 /** The Done / Snooze buttons (set on every mount, so the labels follow a language change). */
 function setCategory() {
-  Notifications.setNotificationCategoryAsync(TODO, [
-    // Opens the app for a moment so the tick is saved for sure.
-    { identifier: 'done', buttonTitle: t('✓ Done'), options: { opensAppToForeground: true } },
-    { identifier: 'snooze', buttonTitle: t('Snooze {n} min', { n: SNOOZE_MIN }), options: { opensAppToForeground: false } },
-  ]).catch((e) => console.warn('[notifications] category', e));
+  // Opens the app for a moment so the tick is saved for sure.
+  const done = { identifier: 'done', buttonTitle: t('✓ Done'), options: { opensAppToForeground: true } };
+  const snooze = { identifier: 'snooze', buttonTitle: t('Snooze {n} min', { n: SNOOZE_MIN }), options: { opensAppToForeground: false } };
+  // Stops the follow-ups; opens the app so it's saved before the next one is due.
+  const started = { identifier: 'started', buttonTitle: t('I’m on it'), options: { opensAppToForeground: true } };
+  Notifications.setNotificationCategoryAsync(TODO, [done, snooze]).catch((e) => console.warn('[notifications] category', e));
+  Notifications.setNotificationCategoryAsync(TODO_RELENTLESS, [done, started, snooze]).catch((e) => console.warn('[notifications] category', e));
 }
 
 export async function requestNotificationPermission(): Promise<boolean> {
@@ -215,11 +221,11 @@ export async function requestNotificationPermission(): Promise<boolean> {
 let lastScheduled = '';
 
 /** What a notification says and when: if this matches, the pending one can stay as it is. */
-function signature(n: PlannedNotification) {
-  return JSON.stringify([n.date.getTime(), n.title, n.subtitle, n.body, n.url, n.urgent, n.day, n.color, n.image, n.target]);
+function signature(n: PlannedNotification, category: string | undefined) {
+  return JSON.stringify([n.date.getTime(), n.title, n.subtitle, n.body, n.url, n.urgent, n.day, n.color, n.image, n.target, category]);
 }
 
-async function schedule(n: PlannedNotification, sig: string, withPicture = true) {
+async function schedule(n: PlannedNotification, sig: string, category: string | undefined, withPicture = true) {
   await Notifications.scheduleNotificationAsync({
     identifier: n.id,
     content: {
@@ -230,7 +236,7 @@ async function schedule(n: PlannedNotification, sig: string, withPicture = true)
       color: n.color,
       data: { url: n.url, target: n.target, day: n.day, sig },
       sound: n.target ? SOUND : true,
-      categoryIdentifier: n.target ? TODO : undefined,
+      categoryIdentifier: category,
       interruptionLevel: n.urgent ? 'timeSensitive' : 'active',
       // Each item's pings stack together on the lock screen.
       threadIdentifier: n.target ? `${n.target.kind}-${n.target.id}` : undefined,
@@ -257,7 +263,11 @@ export async function rescheduleAll(state: AppState) {
   const perm = state.settings.notificationsEnabled ? await Notifications.getPermissionsAsync() : null;
   const plan = perm?.granted ? planNotifications(state) : [];
   if (perm?.granted) await clearFinished(state).catch((e) => console.warn('[notifications] clear', e));
-  const wanted = plan.map((n) => ({ n, sig: signature(n) }));
+  const relentless = state.settings.tone === 'savage';
+  const wanted = plan.map((n) => {
+    const category = n.target ? (relentless ? TODO_RELENTLESS : TODO) : undefined;
+    return { n, category, sig: signature(n, category) };
+  });
   const key = wanted.map((w) => `${w.n.id}=${w.sig}`).join('|');
   if (key === lastScheduled) return;
   lastScheduled = '';
@@ -269,15 +279,15 @@ export async function rescheduleAll(state: AppState) {
   for (const p of pending) if (!keep.has(p.identifier)) await Notifications.cancelScheduledNotificationAsync(p.identifier).catch(() => {});
 
   let failed = false;
-  for (const { n, sig } of [...wanted].sort((a, b) => rank(a.n) - rank(b.n))) {
+  for (const { n, sig, category } of [...wanted].sort((a, b) => rank(a.n) - rank(b.n))) {
     if (have.get(n.id) === sig) continue;
     try {
-      await schedule(n, sig);
+      await schedule(n, sig, category);
     } catch (e) {
       // A picture that won't attach shouldn't cost the notification itself.
       console.warn('[notifications] schedule', n.id, e);
       try {
-        await schedule(n, sig, false);
+        await schedule(n, sig, category, false);
       } catch (e2) {
         console.warn('[notifications] schedule without picture', n.id, e2);
         failed = true;

@@ -30,13 +30,22 @@ export interface PlannedNotification {
 
 export type NotificationTarget = { kind: 'task'; id: string; day: DayKey } | { kind: 'reminder'; id: string };
 
-/** Relentless follow-ups, in minutes after the reminder, when it's ignored. */
-export const CHASE_STEPS = [5, 10, 20, 40, 60];
-/** Wake-up mode (reminders before WAKE_BEFORE): every 2 minutes, then wider. */
-export const WAKE_STEPS = [2, 4, 6, 8, 10, 15, 20, 30];
+/**
+ * Relentless follow-ups, in minutes after the start, when it's ignored. Two is
+ * enough to be firm without nagging (people switch nagging apps off). "I'm on
+ * it" stops them.
+ */
+export const CHASE_STEPS = [10, 30];
+/** Wake-up mode (reminders before WAKE_BEFORE): three quick ones to get you up. */
+export const WAKE_STEPS = [2, 5, 10];
 export const WAKE_BEFORE = 8; // hour
 /** Follow-ups are only planned this far ahead, so the 64 slots go to what's soon. */
 const CHASE_HORIZON = 36 * 60 * 60_000;
+
+/** Was "I'm on it" tapped for the ping at `base` (from a little before it, up to a day after)? */
+function startedOn(startedAt: number | null | undefined, base: Date) {
+  return !!startedAt && startedAt >= base.getTime() - 3 * 60 * 60_000 && startedAt <= base.getTime() + 24 * 60 * 60_000;
+}
 
 /** "2 plans today, 2 overdue." */
 function summary(planned: number, overdue: number) {
@@ -155,18 +164,23 @@ export function planNotifications(state: AppState, now = new Date()): PlannedNot
    * Relentless: keep coming back after `base` until it's done (rescheduling
    * drops these as soon as it's ticked or snoozed). Early ones use wake-up mode.
    */
-  const chase = (key: string, base: Date, title: string, target: NotificationTarget, url: string) => {
+  const chase = (key: string, base: Date, title: string, target: NotificationTarget, url: string, startedAt?: number | null, endsAt?: Date) => {
     if (!relentless) return;
+    const inHorizon = (at: Date) => at > now && at.getTime() <= now.getTime() + CHASE_HORIZON;
+    if (startedOn(startedAt, base)) {
+      // "I'm on it": no more chasing, just one check when the plan's time is up.
+      if (endsAt && inHorizon(endsAt)) out.push({ id: `${key}-end`, date: endsAt, title: `✅ ${title}`, body: t('Time’s up. Done? Tick it off.'), url, target });
+      return;
+    }
     const wake = base.getHours() < WAKE_BEFORE;
     const steps = wake ? WAKE_STEPS : CHASE_STEPS;
-    steps.forEach((min, i) => {
+    steps.forEach((min, level) => {
       const at = new Date(base.getTime() + min * 60_000);
-      if (at <= now || at.getTime() > now.getTime() + CHASE_HORIZON) return;
-      const level = Math.floor((i * 4) / steps.length);
+      if (!inHorizon(at)) return;
       out.push({
         id: `${key}-chase-${min}`,
         date: at,
-        title: `‼️ ${t('{title} · {n} min late', { title, n: min })}`,
+        title: `${wake ? '⏰' : '⏳'} ${title}`,
         body: chaseLine(wake ? 'wake' : 'chase', level, key),
         url,
         target,
@@ -289,7 +303,7 @@ export function planNotifications(state: AppState, now = new Date()): PlannedNot
     if (!at) continue;
     const target: NotificationTarget = { kind: 'reminder', id: r.id };
     const url = `/reminder?id=${r.id}`;
-    chase(`rem-${r.id}`, new Date(at), r.title, target, url);
+    chase(`rem-${r.id}`, new Date(at), r.title, target, url, r.startedAt);
     if (at <= now.getTime()) continue;
     out.push({ id: `rem-${r.id}`, date: new Date(at), title: r.title, body: stake(pick('remindAsked', settings.tone, r.id)), url, target, urgent: relentless, image: 'nudge' });
   }
@@ -300,7 +314,7 @@ export function planNotifications(state: AppState, now = new Date()): PlannedNot
       const target: NotificationTarget = { kind: 'task', id: task.id, day: today };
       const url = `/task?id=${task.id}`;
       out.push({ id: `snooze-${task.id}`, date: new Date(task.snoozedUntil), title: task.title, body: pick('remindAgain', settings.tone, task.id), url, target, urgent: relentless, image: 'nudge' });
-      chase(`snooze-${task.id}`, new Date(task.snoozedUntil), task.title, target, url);
+      chase(`snooze-${task.id}`, new Date(task.snoozedUntil), task.title, target, url, task.startedAt);
     }
   }
 
@@ -314,7 +328,11 @@ export function planNotifications(state: AppState, now = new Date()): PlannedNot
       const target: NotificationTarget = { kind: 'task', id: task.id, day };
       const url = `/task?id=${task.id}&day=${day}`;
       // Timed plans get chased from their start time (even if the first ping has passed).
-      if (task.time) chase(`task-${task.id}-${day}`, combine(day, task.time), task.title, target, url);
+      if (task.time) {
+        const start = combine(day, task.time);
+        const end = task.duration ? new Date(start.getTime() + task.duration * 60_000) : undefined;
+        chase(`task-${task.id}-${day}`, start, task.title, target, url, task.startedAt, end);
+      }
       if (at <= now) continue;
       out.push({
         id: `task-${task.id}-${day}`,
@@ -329,7 +347,8 @@ export function planNotifications(state: AppState, now = new Date()): PlannedNot
           : pick('remindToday', settings.tone, task.id),
         url,
         target,
-        urgent: relentless,
+        // Breaks through Focus only when it's time to start, not for heads-ups or untimed plans.
+        urgent: relentless && !!task.time && task.reminder === 0,
         image: 'nudge',
       });
       if (out.length >= MAX) break;

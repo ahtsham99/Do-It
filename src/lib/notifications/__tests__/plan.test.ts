@@ -100,6 +100,33 @@ describe('planNotifications', () => {
       expect(chases(plan).length).toBe(WAKE_STEPS.length);
     });
 
+    it('only follows up twice, with firm lines and the plan name as the title', () => {
+      const c = chases(planNotifications(savage([task()]), at(10)));
+      expect(c).toHaveLength(2);
+      expect(c[0].title).toBe('⏳ Gym');
+      for (const n of c) expect(n.body).not.toMatch(/embarrassing|admit/i);
+    });
+
+    it('stops chasing after “I’m on it”, and checks back once when the plan’s time is up', () => {
+      const plan = planNotifications(savage([task({ duration: 60, startedAt: at(10, 31).getTime() })]), at(10, 32));
+      expect(chases(plan)).toHaveLength(0);
+      const end = plan.find((n) => n.id === `task-gym-${toKey(new Date())}-end`);
+      expect(end?.date.getTime()).toBe(at(11, 30).getTime());
+      expect(end?.urgent).toBeFalsy();
+    });
+
+    it('an “I’m on it” from yesterday doesn’t silence today', () => {
+      const plan = planNotifications(savage([task({ repeat: 'daily', startedAt: at(10, 31).getTime() - 86_400_000 })]), at(10));
+      expect(chases(plan).filter((c) => c.id.includes(toKey(new Date())))).toHaveLength(2);
+    });
+
+    it('only breaks through Focus when it’s time to start, not for untimed plans', () => {
+      const plan = planNotifications(savage([task({ time: null })]), at(8));
+      const first = plan.find((n) => n.id === `task-gym-${toKey(new Date())}`);
+      expect(first).toBeDefined();
+      expect(first?.urgent).toBe(false);
+    });
+
     it('stops once done, and never chases in calmer tones', () => {
       const day = toKey(new Date());
       expect(chases(planNotifications(savage([task({ completedDates: [day] })]), at(10)))).toHaveLength(0);

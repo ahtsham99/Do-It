@@ -1291,6 +1291,10 @@ const d: Dictionary = {
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "항목이 코너별로 묶입니다. 항목을 길게 눌러 다른 코너로 옮기세요.",
   "Plan tomorrow": "내일 계획하기",
   "Remember to plan your day for tomorrow.": "내일 하루를 계획하는 걸 잊지 마세요.",
+  "Discipline is doing it even when you don’t feel like it.": "절제란 하기 싫을 때도 하는 것이다.",
+  "I’m on it": "하는 중",
+  "Start for 2 minutes. That’s all it takes.": "2분만 시작해 보세요. 그거면 충분해요.",
+  "Time’s up. Done? Tick it off.": "시간 끝. 다 했나요? 체크하세요.",
 };
 
 export default d;

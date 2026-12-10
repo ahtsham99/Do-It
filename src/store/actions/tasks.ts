@@ -69,6 +69,11 @@ export function snoozeTask(id: string, minutes: number) {
   updateTask(id, { snoozedUntil: Date.now() + minutes * 60_000 });
 }
 
+/** "I'm on it" from a Relentless notification: stop chasing this plan today. */
+export function startTask(id: string) {
+  updateTask(id, { startedAt: Date.now(), snoozedUntil: null });
+}
+
 /** Move one-off plans to another day (keeps their time). Returns [id, oldDate] pairs for undo. */
 export function moveToDay(ids: string[], date: DayKey): [string, DayKey][] {
   const set = new Set(ids);

@@ -1291,6 +1291,10 @@ const d: Dictionary = {
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "Les articles sont regroupés par rayon. Maintiens un article appuyé pour le déplacer vers un autre rayon.",
   "Plan tomorrow": "Planifie demain",
   "Remember to plan your day for tomorrow.": "Pense à planifier ta journée de demain.",
+  "Discipline is doing it even when you don’t feel like it.": "La discipline, c’est le faire même quand on n’en a pas envie.",
+  "I’m on it": "J’y suis",
+  "Start for 2 minutes. That’s all it takes.": "Commence pendant 2 minutes. C’est tout ce qu’il faut.",
+  "Time’s up. Done? Tick it off.": "C’est l’heure. Fini ? Coche-le.",
 };
 
 export default d;
