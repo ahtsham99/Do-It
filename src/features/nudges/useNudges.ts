@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 
 import { isDone, occurrencesOn, overdue, type Occurrence } from '@/features/tasks/logic';
 import { combine, timeFromDate, toKey } from '@/lib/dates';
-import { streakInfo } from '@/store/actions/stats';
+import { hasStreakGrace, streakInfo } from '@/store/actions/stats';
 import { useSettings, useTasks } from '@/store/hooks';
 import { useStore } from '@/store/store';
 
@@ -30,7 +30,7 @@ export function useNudges(): NudgeState {
   const now = useNow();
   const tasks = useTasks();
   const stats = useStore((s) => s.stats);
-  const { eveningCheckTime } = useSettings();
+  const { eveningCheckTime, plan } = useSettings();
 
   return useMemo(() => {
     const today = toKey(now);
@@ -50,7 +50,7 @@ export function useNudges(): NudgeState {
       return at <= nowMs;
     });
     const activeToday = stats.activeDays.includes(today);
-    const { streak, paused: streakPaused } = streakInfo(stats.activeDays, today);
+    const { streak, paused: streakPaused } = streakInfo(stats.activeDays, today, hasStreakGrace(plan));
     const evening = time >= eveningCheckTime;
     return {
       today,
@@ -67,5 +67,5 @@ export function useNudges(): NudgeState {
       evening,
       streakAtRisk: streak > 0 && !activeToday && time >= '18:00',
     };
-  }, [now, tasks, stats, eveningCheckTime]);
+  }, [now, tasks, stats, eveningCheckTime, plan]);
 }

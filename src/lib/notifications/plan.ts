@@ -4,7 +4,7 @@ import { chaseLine, pick, titleFor } from '@/features/nudges/messages';
 import { t, tn } from '@/lib/i18n';
 import { isDone, occurrencesOn, occursOn } from '@/features/tasks/logic';
 import { addDays, combine, diffDays, formatTime, fromKey, todayKey, toKey, type DayKey } from '@/lib/dates';
-import { currentStreak } from '@/store/actions/stats';
+import { currentStreak, hasStreakGrace } from '@/store/actions/stats';
 import { formatTimeRange } from '@/lib/timeRange';
 import type { AppState } from '@/store/types';
 
@@ -142,7 +142,7 @@ export function planNotifications(state: AppState, now = new Date()): PlannedNot
   const name = settings.name;
   const out: PlannedNotification[] = [];
   const relentless = tone === 'savage';
-  const streakNow = currentStreak(stats.activeDays, today);
+  const streakNow = currentStreak(stats.activeDays, today, hasStreakGrace(settings.plan));
   /** Relentless: a line about the streak on the first ping. */
   const stake = (body: string) => (relentless && streakNow >= 2 ? `${body} ${t('🔥 {n}-day streak on the line.', { n: streakNow })}` : body);
 

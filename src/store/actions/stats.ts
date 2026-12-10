@@ -1,12 +1,15 @@
 import { addDays, diffDays, todayKey, type DayKey } from '@/lib/dates';
 
+import { entitlementsFor } from '@/lib/premium';
+
 import { getState, setState } from '../store';
+import type { Plan } from '../types';
 
 export function markActive(day: DayKey = todayKey()) {
-  const { stats } = getState();
+  const { stats, settings } = getState();
   if (stats.activeDays.includes(day)) return;
   const activeDays = [...stats.activeDays, day].sort().slice(-400);
-  const streak = currentStreak(activeDays, day);
+  const streak = currentStreak(activeDays, day, hasStreakGrace(settings.plan));
   setState(() => ({ stats: { ...stats, activeDays, bestStreak: Math.max(stats.bestStreak, streak) } }));
 }
 
@@ -27,12 +30,15 @@ export function markCelebrated(day: DayKey = todayKey()) {
 /**
  * How a streak counts (sham, 2026-12-10):
  * - A day is "active" once you finish one thing or plan your day.
- * - Miss one day and the streak is paused, not lost: be active the next day and
+ * - Premium only: miss one day and the streak is paused, not lost: be active the next day and
  *   it carries on (the missed day doesn't add to the count). This grace isn't
  *   advertised, and it can be used at most once in any 7 days so every-other-day
  *   can't keep a streak alive forever.
  * - Miss two days in a row and it ends; the next active day starts again at 1.
+ * - Free: miss one day and it ends.
  */
+export const hasStreakGrace = (plan: Plan) => entitlementsFor(plan).has('streakGrace');
+
 export const GRACE_EVERY_DAYS = 7;
 
 export interface StreakInfo {
@@ -42,7 +48,7 @@ export interface StreakInfo {
   paused: boolean;
 }
 
-export function streakInfo(activeDays: DayKey[], today: DayKey = todayKey()): StreakInfo {
+export function streakInfo(activeDays: DayKey[], today: DayKey = todayKey(), grace = false): StreakInfo {
   const set = new Set(activeDays);
   const yesterday = addDays(today, -1);
   let d: DayKey;
@@ -50,7 +56,7 @@ export function streakInfo(activeDays: DayKey[], today: DayKey = todayKey()): St
   let paused = false;
   if (set.has(today)) d = today;
   else if (set.has(yesterday)) d = yesterday;
-  else if (set.has(addDays(today, -2))) {
+  else if (grace && set.has(addDays(today, -2))) {
     d = addDays(today, -2);
     lastGrace = yesterday;
     paused = true;
@@ -65,7 +71,7 @@ export function streakInfo(activeDays: DayKey[], today: DayKey = todayKey()): St
     }
     // One missed day, with an active day before it and no other grace within a week.
     const before = addDays(d, -1);
-    if (set.has(before) && (lastGrace === null || diffDays(d, lastGrace) >= GRACE_EVERY_DAYS)) {
+    if (grace && set.has(before) && (lastGrace === null || diffDays(d, lastGrace) >= GRACE_EVERY_DAYS)) {
       lastGrace = d;
       d = before;
       continue;
@@ -76,12 +82,12 @@ export function streakInfo(activeDays: DayKey[], today: DayKey = todayKey()): St
 }
 
 /** The current streak's length (see streakInfo). */
-export function currentStreak(activeDays: DayKey[], today: DayKey = todayKey()): number {
-  return streakInfo(activeDays, today).streak;
+export function currentStreak(activeDays: DayKey[], today: DayKey = todayKey(), grace = false): number {
+  return streakInfo(activeDays, today, grace).streak;
 }
 
 /** The longest run in a sorted list of active days, using the same grace rule. */
-export function longestStreak(sortedDays: DayKey[]): number {
+export function longestStreak(sortedDays: DayKey[], grace = false): number {
   let best = 0;
   let run = 0;
   let prev: DayKey | null = null;
@@ -89,7 +95,7 @@ export function longestStreak(sortedDays: DayKey[]): number {
   for (const d of sortedDays) {
     const gap = prev ? diffDays(prev, d) : 0;
     if (prev && gap === 1) run++;
-    else if (prev && gap === 2 && (lastGrace === null || diffDays(lastGrace, addDays(d, -1)) >= GRACE_EVERY_DAYS)) {
+    else if (grace && prev && gap === 2 && (lastGrace === null || diffDays(lastGrace, addDays(d, -1)) >= GRACE_EVERY_DAYS)) {
       run++;
       lastGrace = addDays(d, -1);
     } else {
