@@ -127,6 +127,16 @@ describe('planNotifications', () => {
       expect(first?.urgent).toBe(false);
     });
 
+    it('every “still to do” ping points at its plan, so a tap lights it up', () => {
+      const day = toKey(new Date());
+      const pings = [
+        ...planNotifications(savage([task()]), at(10)),
+        ...planNotifications(savage([task({ duration: 60, startedAt: at(10, 31).getTime() })]), at(10, 32)),
+      ].filter((n) => n.id.startsWith('task-gym-'));
+      expect(pings.some((n) => n.id.endsWith('-end'))).toBe(true);
+      for (const n of pings) expect(n.target).toEqual({ kind: 'task', id: 'gym', day });
+    });
+
     it('stops once done, and never chases in calmer tones', () => {
       const day = toKey(new Date());
       expect(chases(planNotifications(savage([task({ completedDates: [day] })]), at(10)))).toHaveLength(0);

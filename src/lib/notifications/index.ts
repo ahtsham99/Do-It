@@ -205,8 +205,8 @@ function setCategory() {
   // Opens the app for a moment so the tick is saved for sure.
   const done = { identifier: 'done', buttonTitle: t('✓ Done'), options: { opensAppToForeground: true } };
   const snooze = { identifier: 'snooze', buttonTitle: t('Snooze {n} min', { n: SNOOZE_MIN }), options: { opensAppToForeground: false } };
-  // Stops the follow-ups; opens the app so it's saved before the next one is due.
-  const started = { identifier: 'started', buttonTitle: t('I’m on it'), options: { opensAppToForeground: true } };
+  // Stops the follow-ups quietly, without opening the app (like Snooze).
+  const started = { identifier: 'started', buttonTitle: t('I’m on it'), options: { opensAppToForeground: false } };
   Notifications.setNotificationCategoryAsync(TODO, [done, snooze]).catch((e) => console.warn('[notifications] category', e));
   Notifications.setNotificationCategoryAsync(TODO_RELENTLESS, [done, started, snooze]).catch((e) => console.warn('[notifications] category', e));
 }
