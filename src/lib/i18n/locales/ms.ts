@@ -1293,6 +1293,12 @@ const d: Dictionary = {
   "Make it a grocery list": "Jadikan senarai barang dapur",
   "Make it a regular list": "Jadikan senarai biasa",
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "Item dikumpulkan mengikut lorong. Tekan lama item untuk memindahkannya ke lorong lain.",
+  "Plan tomorrow": "Rancang esok",
+  "Remember to plan your day for tomorrow.": "Ingat untuk merancang hari anda esok.",
+  "Discipline is doing it even when you don’t feel like it.": "Disiplin ialah tetap melakukannya walaupun tidak rasa mahu.",
+  "I’m on it": "Sedang buat",
+  "Start for 2 minutes. That’s all it takes.": "Mulakan 2 minit sahaja. Itu sahaja yang perlu.",
+  "Time’s up. Done? Tick it off.": "Masa tamat. Sudah siap? Tandakan.",
   "Plan your day to keep your streak going.": "Rancang hari anda untuk mengekalkan streak anda.",
 };
 

@@ -48,6 +48,11 @@ export function snoozeReminder(id: string, minutes: number) {
   updateReminder(id, { snoozedUntil: Date.now() + minutes * 60_000 });
 }
 
+/** "I'm on it" from a Relentless notification: stop the follow-ups. */
+export function startReminder(id: string) {
+  updateReminder(id, { startedAt: Date.now(), snoozedUntil: null });
+}
+
 /** Remove ticked items from a list (or every list). Returns their ids for undo. */
 export function clearDone(listId?: string): string[] {
   const ids = getState()

@@ -1293,6 +1293,12 @@ const d: Dictionary = {
   "Make it a grocery list": "Сделать списком покупок",
   "Make it a regular list": "Сделать обычным списком",
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "Товары сгруппированы по отделам. Удерживайте товар, чтобы перенести его в другой отдел.",
+  "Plan tomorrow": "Спланируй завтра",
+  "Remember to plan your day for tomorrow.": "Не забудь спланировать свой день на завтра.",
+  "Discipline is doing it even when you don’t feel like it.": "Дисциплина — это делать, даже когда не хочется.",
+  "I’m on it": "Уже делаю",
+  "Start for 2 minutes. That’s all it takes.": "Начни на 2 минуты. Больше ничего не нужно.",
+  "Time’s up. Done? Tick it off.": "Время вышло. Готово? Отметь.",
   "Plan your day to keep your streak going.": "Спланируйте день, чтобы сохранить серию.",
 };
 

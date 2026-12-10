@@ -1293,6 +1293,12 @@ const d: Dictionary = {
   "Make it a grocery list": "Alışveriş listesi yap",
   "Make it a regular list": "Normal liste yap",
   "Items are grouped by aisle. Hold an item to move it to another aisle.": "Ürünler reyona göre gruplanır. Başka bir reyona taşımak için ürüne basılı tutun.",
+  "Plan tomorrow": "Yarını planla",
+  "Remember to plan your day for tomorrow.": "Yarınki gününü planlamayı unutma.",
+  "Discipline is doing it even when you don’t feel like it.": "Disiplin, canın istemese de yapmaktır.",
+  "I’m on it": "Başladım",
+  "Start for 2 minutes. That’s all it takes.": "2 dakikalığına başla. Gereken tek şey bu.",
+  "Time’s up. Done? Tick it off.": "Süre doldu. Bitti mi? İşaretle.",
   "Plan your day to keep your streak going.": "Serini sürdürmek için gününü planla.",
 };
 

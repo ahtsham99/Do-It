@@ -26,6 +26,8 @@ export interface Task extends SyncMeta {
   skippedDates?: DayKey[];
   /** Snoozed reminder: show/notify again at this epoch ms. */
   snoozedUntil?: number | null;
+  /** Relentless: when "I'm on it" was tapped (epoch ms). Stops that day's follow-ups. */
+  startedAt?: number | null;
   /** Optional colour, shown on the timeline and week. */
   color?: string | null;
 }
@@ -51,6 +53,8 @@ export interface ReminderItem extends SyncMeta {
   /** Epoch ms to alert at, or null for no alert. */
   remindAt?: number | null;
   snoozedUntil?: number | null;
+  /** Relentless: when "I'm on it" was tapped (epoch ms). Stops the follow-ups. */
+  startedAt?: number | null;
   /** Flagged items stay at the top of the list. */
   flagged?: boolean;
   /** Shopping lists: the aisle you chose for it (otherwise it's guessed from the name). */

@@ -40,30 +40,6 @@ export const MESSAGES = {
     balanced: ['This is your day. Make it count.', 'Start with the hardest one. Momentum does the rest.', 'You planned it. Now keep your word to yourself.'],
     savage: ['This is your day. Don’t waste it!', 'No snoozing on your goals. Start now!', 'You planned it. Now go do it!'],
   },
-  // ---- Night: plan your day for tomorrow (notification body) ----
-  planTomorrow: {
-    gentle: [
-      'Tomorrow-you will thank you. Take 2 minutes to plan your day.',
-      'Things left unplanned get forgotten. Two calm minutes sets tomorrow up.',
-      'Each plan you make is a small step toward who you want to be.',
-      'Choose what matters for tomorrow, then rest knowing it’s handled.',
-    ],
-    balanced: [
-      'Tomorrow-you will thank you. Take 2 minutes to plan your day.',
-      'Disciplined people plan the night before. Your turn.',
-      'Don’t leave tomorrow to chance. Plan it now.',
-      'Discipline starts tonight. Choose tomorrow’s top three.',
-      'Don’t leave it for later. Plan tomorrow now and wake up ready.',
-      'Better every day: two minutes tonight beats a slow start tomorrow.',
-    ],
-    savage: [
-      'Disciplined people plan the night before. Your turn.',
-      'Don’t leave tomorrow to chance. Plan it now.',
-      'Putting it off is how things get forgotten. Plan tomorrow now!',
-      'Disciplined people decide tonight. Open the app and plan it!',
-      'No more “later”. Set tomorrow up before you sleep. Go!',
-    ],
-  },
   // ---- Overdue plans (on Today, and added to the morning notification) ----
   overdue: {
     gentle: [
@@ -117,8 +93,6 @@ export const MESSAGES = {
     gentle: ['It’s time for this.'],
     balanced: ['It’s time for this.', 'You said you’d do this. Keep your word to yourself.', 'Putting it off is how it gets forgotten. Do it now.', '5 minutes on this beats an hour of worrying about it.'],
     savage: [
-      'Still not done? Do it now!',
-      'No more waiting. Go!',
       'Now. Not later. Go!',
       'Stop thinking about it. Start it.',
       'This is the moment. Don’t let it slip.',
@@ -166,28 +140,23 @@ export const MESSAGES = {
     savage: ['Do it now!'],
   },
   /**
-   * Relentless follow-ups when a reminder is ignored. Ordered by how hard they
-   * push: three lines per level, four levels (see `chaseLine`).
+   * Relentless follow-ups when a plan or reminder is ignored: firm, about
+   * keeping your word, never shaming. Three lines per follow-up, in order
+   * (see `chaseLine` and CHASE_STEPS).
    */
   chase: {
     gentle: [],
     balanced: [],
     savage: [
-      'Still not done. Get up and do it.',
-      'You said you would. Prove it. Now!',
+      'You said you’d do this. Keep your word to yourself.',
+      'Start for 2 minutes. That’s all it takes.',
+      'Discipline is doing it even when you don’t feel like it.',
       'Every minute you wait makes it harder. Go!',
-      'Still nothing? Stop scrolling. Start now!',
-      'Excuses don’t tick boxes. Move!',
-      'Another few minutes gone. Don’t lose more.',
-      'This is getting embarrassing. Do it now!',
-      'Future you is watching. Don’t let them down.',
+      'Putting it off is how it gets forgotten. Do it now.',
       'No more delays. Two minutes. Start!',
-      'Last warning. Do it or admit you skipped it.',
-      'I won’t stop until you tick this. Go!',
-      'Still here. Still waiting. Do it now!',
     ],
   },
-  /** Wake-up mode: the follow-ups for early-morning reminders. Same layout as `chase`. */
+  /** Wake-up mode: follow-ups for early-morning plans. Same layout as `chase` (WAKE_STEPS). */
   wake: {
     gentle: [],
     balanced: [],
@@ -198,12 +167,9 @@ export const MESSAGES = {
       'Still in bed? Get up!',
       'Snooze is not a plan. Up!',
       'Blanket off. Get up now!',
-      'Stand up. Splash some water. Start!',
-      'The day is starting without you. Up!',
-      'Lights on. Out of bed. Move!',
-      'I’ll keep going until you’re up. Get up!',
-      'Last call. Out of bed. Now!',
       'You set this for a reason. Get up!',
+      'Last call. Out of bed. Now!',
+      'The day is starting without you. Up!',
     ],
   },
   // ---- Focus timer ----
@@ -245,7 +211,7 @@ export function pick(situation: Situation, tone: Tone, seed: string | number = n
 
 /** A follow-up line for the `level`th ignored ping (0 = first, pushes harder each level). */
 export function chaseLine(kind: 'chase' | 'wake', level: number, seed: string) {
-  const list = MESSAGES[kind].savage;
+  const list: readonly string[] = MESSAGES[kind].savage;
   const per = 3;
   const start = Math.min(level, list.length / per - 1) * per;
   return t(list[start + (hash(`${kind}:${seed}:${level}`) % per)]);

@@ -100,6 +100,33 @@ describe('planNotifications', () => {
       expect(chases(plan).length).toBe(WAKE_STEPS.length);
     });
 
+    it('only follows up twice, with firm lines and the plan name as the title', () => {
+      const c = chases(planNotifications(savage([task()]), at(10)));
+      expect(c).toHaveLength(2);
+      expect(c[0].title).toBe('⏳ Gym');
+      for (const n of c) expect(n.body).not.toMatch(/embarrassing|admit/i);
+    });
+
+    it('stops chasing after “I’m on it”, and checks back once when the plan’s time is up', () => {
+      const plan = planNotifications(savage([task({ duration: 60, startedAt: at(10, 31).getTime() })]), at(10, 32));
+      expect(chases(plan)).toHaveLength(0);
+      const end = plan.find((n) => n.id === `task-gym-${toKey(new Date())}-end`);
+      expect(end?.date.getTime()).toBe(at(11, 30).getTime());
+      expect(end?.urgent).toBeFalsy();
+    });
+
+    it('an “I’m on it” from yesterday doesn’t silence today', () => {
+      const plan = planNotifications(savage([task({ repeat: 'daily', startedAt: at(10, 31).getTime() - 86_400_000 })]), at(10));
+      expect(chases(plan).filter((c) => c.id.includes(toKey(new Date())))).toHaveLength(2);
+    });
+
+    it('only breaks through Focus when it’s time to start, not for untimed plans', () => {
+      const plan = planNotifications(savage([task({ time: null })]), at(8));
+      const first = plan.find((n) => n.id === `task-gym-${toKey(new Date())}`);
+      expect(first).toBeDefined();
+      expect(first?.urgent).toBe(false);
+    });
+
     it('stops once done, and never chases in calmer tones', () => {
       const day = toKey(new Date());
       expect(chases(planNotifications(savage([task({ completedDates: [day] })]), at(10)))).toHaveLength(0);
@@ -140,6 +167,28 @@ describe('planNotifications', () => {
       expect(first.day).not.toBe(today);
       expect(first.image).toBe('planTomorrow');
       expect(first.title).toMatch(/tomorrow/i);
+    });
+
+    it('is one simple line, the same in every tone', () => {
+      for (const tone of ['gentle', 'balanced', 'savage'] as const) {
+        const first = planNotifications(state({ settings: { ...DEFAULT_SETTINGS, onboarded: true, tone, name: 'Sham' } }), now).find((n) => n.id.startsWith('plan-tomorrow-'))!;
+        expect(first.title).toBe('🌙 Plan tomorrow');
+        expect(first.body).toBe('Remember to plan your day for tomorrow.');
+        expect(first.subtitle).toBeUndefined();
+      }
+    });
+
+    it('is never squeezed out by a busy week of reminders and follow-ups', () => {
+      const times = ['07:00', '08:30', '10:00', '11:00', '12:30', '14:00', '15:00', '16:30', '18:00', '19:00', '20:00', '21:00'];
+      const tasks = times.map((time, i) => ({ id: `t${i}`, title: `T${i}`, date: today, time, reminder: 0, repeat: 'daily', completedDates: [], createdAt: 0, updatedAt: 0 }) as unknown as Task);
+      const reminders: ReminderItem[] = Array.from({ length: 40 }, (_, i) => ({ id: `r${i}`, createdAt: 0, updatedAt: 0, listId: DEFAULT_LISTS[0].id, title: `R${i}`, done: false, remindAt: now.getTime() + (i + 1) * 1_800_000 }));
+      for (const tone of ['balanced', 'savage'] as const) {
+        const plan = planNotifications(state({ tasks, reminders, settings: { ...DEFAULT_SETTINGS, onboarded: true, tone } }), now);
+        expect(plan.length).toBeLessThanOrEqual(64);
+        expect(plan.filter((n) => n.id.startsWith('plan-tomorrow-')).length).toBe(7);
+        const times2 = plan.map((n) => n.date.getTime());
+        expect([...times2].sort((a, b) => a - b)).toEqual(times2);
+      }
     });
 
     it('after midnight still means the day that is starting', () => {
