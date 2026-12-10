@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, KeyboardAvoidingView, PanResponder, Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Animated, Keyboard, PanResponder, Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { radius, space, useTheme } from '@/theme';
@@ -30,6 +30,9 @@ export function SheetScreen({ children }: { children: ReactNode }) {
   const { height } = useWindowDimensions();
   // The space actually available (smaller while the keyboard is up).
   const [avail, setAvail] = useState(height);
+  // iOS keyboard: the sheet runs on behind it (no blank band above the keys);
+  // the form's ScrollView makes room itself with automaticallyAdjustKeyboardInsets.
+  const kbUp = useKeyboardHeight() > 0;
   const full = Math.max(200, avail - insets.top - 10);
   // Opens half-way up, like the reminder sheet; drag the top up for the full height.
   const mid = Math.min(full, Math.round(height * 0.62));
@@ -58,6 +61,13 @@ export function SheetScreen({ children }: { children: ReactNode }) {
     size.current = target;
     h.setValue(target);
   }, [full, mid, h]);
+  // Typing needs the room: open to the full height while the keyboard is up.
+  useEffect(() => {
+    if (kbUp && size.current < full - 1) {
+      size.current = full;
+      Animated.spring(h, { toValue: full, useNativeDriver: false, damping: 26, stiffness: 260 }).start();
+    }
+  }, [kbUp, full, h]);
 
   const latest = useRef({ close, snap, full, mid, height: avail });
   useEffect(() => {
@@ -103,16 +113,16 @@ export function SheetScreen({ children }: { children: ReactNode }) {
         <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.overlay, opacity: dim }]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel={t('Close')} />
         </Animated.View>
-        <KeyboardAvoidingView style={styles.place} behavior={Platform.OS === 'ios' ? 'padding' : undefined} pointerEvents="box-none">
+        <View style={styles.place} pointerEvents="box-none">
           <Animated.View {...drag.panHandlers} style={[styles.slide, { transform: [{ translateY: y }] }]}>
-            <Animated.View style={[styles.sheet, { backgroundColor: c.bg, height: h, paddingBottom: insets.bottom, boxShadow: `0px -8px 30px ${c.shadow}` }]}>
+            <Animated.View style={[styles.sheet, { backgroundColor: c.bg, height: h, paddingBottom: kbUp ? 0 : insets.bottom, boxShadow: `0px -8px 30px ${c.shadow}` }]}>
               <View style={styles.handleArea}>
                 <View style={[styles.grabber, { backgroundColor: c.border }]} />
               </View>
               {children}
             </Animated.View>
           </Animated.View>
-        </KeyboardAvoidingView>
+        </View>
       </View>
     </SheetClose.Provider>
   );
@@ -126,3 +136,21 @@ const styles = StyleSheet.create({
   handleArea: { paddingTop: space.sm, paddingBottom: 2, alignItems: 'center' },
   grabber: { width: 40, height: 5, borderRadius: 3 },
 });
+
+/**
+ * Keyboard height on iOS (0 when hidden), for sheets that run on behind the
+ * keyboard instead of stopping above it. Android resizes the window instead.
+ */
+export function useKeyboardHeight() {
+  const [kb, setKb] = useState(0);
+  useEffect(() => {
+    if (Platform.OS !== 'ios') return;
+    const a = Keyboard.addListener('keyboardWillShow', (e) => setKb(e.endCoordinates.height));
+    const b = Keyboard.addListener('keyboardWillHide', () => setKb(0));
+    return () => {
+      a.remove();
+      b.remove();
+    };
+  }, []);
+  return kb;
+}

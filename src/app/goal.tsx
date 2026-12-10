@@ -105,7 +105,7 @@ export default function GoalScreen() {
       <View>
         <SheetHeader title={existing ? t('Goal') : t('New goal')} onSave={save} saveLabel={existing ? t('Done') : t('Save')} canSave={canSave} cancelLabel={existing ? t('Close') : t('Cancel')} />
       </View>
-      <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+      <ScrollView keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
           <View style={[styles.icon, { borderColor: col, backgroundColor: hexAlpha(col, 0.12) }]}>
             <Glyph value={g.icon} size={28} color={col} />
