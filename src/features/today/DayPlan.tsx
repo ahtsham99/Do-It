@@ -8,7 +8,8 @@ import { completeTask } from '@/features/nudges/celebrate';
 import type { Occurrence } from '@/features/tasks/logic';
 import { Spotlight } from '@/features/spotlight/Spotlight';
 import { useDisplay } from '@/features/today/display';
-import { addMinutesToTime, formatDuration, formatTime, minutesBetween, nowTime, todayKey, type DayKey } from '@/lib/dates';
+import { freeBefore, nestTimed } from '@/features/today/nest';
+import { addMinutesToTime, formatDuration, formatTime, nowTime, todayKey, type DayKey } from '@/lib/dates';
 import { useSettings } from '@/store/hooks';
 import { hexAlpha, radius, space, textOn, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
@@ -43,7 +44,13 @@ export function DayPlan({ day, items: all, compact }: { day: DayKey; items: Occu
   const today = todayKey();
   const now = nowTime();
   const anytime = items.filter((o) => !o.task.time);
-  const timed = items.filter((o) => o.task.time).sort((a, b) => (a.task.time! < b.task.time! ? -1 : 1));
+  // Plans that happen inside a longer plan (a break during work) sit inside its card.
+  const nodes = nestTimed(
+    items.filter((o) => o.task.time),
+    (o) => ({ time: o.task.time!, duration: o.task.duration }),
+  );
+  const free = freeBefore(nodes, (o) => ({ time: o.task.time!, duration: o.task.duration }));
+  const timed = nodes.map((n) => n.item);
   const nowIndex = day === today ? timed.findIndex((o) => o.task.time! > now) : -1;
   const showNowAtEnd = day === today && timed.length > 0 && nowIndex === -1;
 
@@ -96,19 +103,14 @@ export function DayPlan({ day, items: all, compact }: { day: DayKey; items: Occu
       {anytime.map((o, i) => (
         <Row key={`${o.task.id}:${o.day}`} occ={o} label={i === 0 ? t('Anytime') : ''} last={i === anytime.length - 1 && timed.length === 0} />
       ))}
-      {timed.map((o, i) => {
-        // Free time between the end of the previous plan and this one.
-        const prev = timed[i - 1];
-        const prevEnd = prev ? addMinutesToTime(prev.task.time!, prev.task.duration ?? 0) : null;
-        const free = prevEnd ? minutesBetween(prevEnd, o.task.time!) : 0;
-        return (
-          <Fragment key={`${o.task.id}:${o.day}`}>
-            {free >= 30 && !compact && display.showFreeTime && <FreeGap minutes={free} />}
-            {i === nowIndex && <NowLine now={now} use24h={use24h} />}
-            <Row occ={o} label={formatTime(o.task.time!, use24h)} last={i === timed.length - 1 && !showNowAtEnd} />
-          </Fragment>
-        );
-      })}
+      {nodes.map(({ item: o, children }, i) => (
+        <Fragment key={`${o.task.id}:${o.day}`}>
+          {/* Free time since everything above ended, so time inside a long plan never counts. */}
+          {free[i] >= 30 && !compact && display.showFreeTime && <FreeGap minutes={free[i]} />}
+          {i === nowIndex && <NowLine now={now} use24h={use24h} />}
+          <Row occ={o} inner={children} label={formatTime(o.task.time!, use24h)} last={i === timed.length - 1 && !showNowAtEnd} />
+        </Fragment>
+      ))}
       {showNowAtEnd && <NowLine now={now} use24h={use24h} />}
       {/* Setting off: a small switch to show or hide the done ones, so a peek can be undone. */}
       {!display.showCompleted && doneCount > 0 && (
@@ -166,14 +168,15 @@ function NowLine({ now, use24h }: { now: string; use24h: boolean }) {
   );
 }
 
-function Row({ occ, label, last }: { occ: Occurrence; label: string; last: boolean }) {
+function Row({ occ, label, last, inner = [] }: { occ: Occurrence; label: string; last: boolean; inner?: Occurrence[] }) {
   const { c, paint } = useTheme();
   const { task, day, done } = occ;
   const late = !done && (day < todayKey() || (day === todayKey() && !!task.time && task.time < nowTime()));
   const { use24h } = useSettings();
   const end = task.time && task.duration ? addMinutesToTime(task.time, task.duration) : null;
   // Plans with a time range get a block as tall as their length, so the day's shape is visible at a glance.
-  const blockH = blockHeight(task.duration);
+  // Nested rows need room under the title, so the card grows when it holds a few.
+  const blockH = Math.max(blockHeight(task.duration), inner.length ? 62 + inner.length * 38 : 0);
   const tint = task.color ? paint(task.color) : c.accent;
   // A chosen colour fills the block solidly (like a calendar event); plain timed plans stay soft.
   const solid = !!task.color && !done;
@@ -228,10 +231,66 @@ function Row({ occ, label, last }: { occ: Occurrence; label: string; last: boole
               {task.reminder != null && <Icon name="notifications-outline" size={12} color={ink ? hexAlpha(ink, 0.75) : c.textFaint} />}
             </View>
           )}
+          {inner.length > 0 && (
+            <View style={styles.nest}>
+              {inner.map((o) => (
+                <NestedRow key={`${o.task.id}:${o.day}`} occ={o} parentSolid={solid} parentDone={done} ink={ink} tint={tint} />
+              ))}
+            </View>
+          )}
         </Press>
       </View>
     </SwipeToDelete>
     </Spotlight>
+  );
+}
+
+/**
+ * A plan inside a longer plan's card (a break during work): its time, a tick
+ * circle and its title on one slim line. Tap the circle to tick, the row to edit.
+ */
+function NestedRow({ occ, parentSolid, parentDone, ink, tint }: { occ: Occurrence; parentSolid: boolean; parentDone: boolean; ink?: string; tint: string }) {
+  const { c, dark } = useTheme();
+  const { use24h } = useSettings();
+  const { task, day, done } = occ;
+  const late = !done && (day < todayKey() || (day === todayKey() && !!task.time && task.time < nowTime()));
+  const fg = ink ?? c.text;
+  const onSolid = parentSolid && !parentDone;
+  const bg = onSolid ? (dark ? 'rgba(0,0,0,0.2)' : 'rgba(255,255,255,0.22)') : hexAlpha(c.text, 0.06);
+  const ring = done ? (onSolid ? fg : c.accent) : late ? c.danger : onSolid ? hexAlpha(fg, 0.75) : c.border;
+  return (
+    <Press
+      haptic={false}
+      onPress={() => router.push({ pathname: '/task', params: { id: task.id, day } })}
+      accessibilityLabel={task.title}
+      style={[styles.nrow, { backgroundColor: bg }]}>
+      <Text variant="small" color={late && !onSolid ? c.danger : hexAlpha(fg, 0.8)} style={{ fontSize: 12, fontWeight: '600', minWidth: 40 }} numberOfLines={1}>
+        {formatTime(task.time!, use24h)}
+      </Text>
+      <Press
+        haptic={false}
+        onPress={() => completeTask(task, day)}
+        hitSlop={10}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: done }}
+        accessibilityLabel={t('Complete {title}', { title: task.title })}
+        style={[styles.ndot, { borderColor: ring, backgroundColor: done ? ring : 'transparent' }]}>
+        {done && <Icon name="checkmark" size={10} color={onSolid ? tint : c.accentText} />}
+      </Press>
+      <Text
+        numberOfLines={1}
+        color={done ? hexAlpha(fg, 0.55) : fg}
+        style={[{ flex: 1, fontSize: 14, fontWeight: '600' }, done && { textDecorationLine: 'line-through' }]}>
+        {task.title}
+      </Text>
+      {task.duration ? (
+        <Text variant="small" color={hexAlpha(fg, 0.7)} style={{ fontSize: 12 }}>
+          {formatDuration(task.duration)}
+        </Text>
+      ) : null}
+      {task.repeat !== 'none' && <Icon name="repeat" size={12} color={hexAlpha(fg, 0.7)} />}
+      {task.reminder != null && <Icon name="notifications-outline" size={11} color={hexAlpha(fg, 0.7)} />}
+    </Press>
   );
 }
 
@@ -244,6 +303,9 @@ const styles = StyleSheet.create({
   // A block with a range fills its row, so there's no empty space under it.
   fill: { alignSelf: 'stretch' },
   block: { borderRadius: radius.md, borderLeftWidth: 3, paddingLeft: 10, paddingTop: 6, marginBottom: 6, marginRight: 2 },
+  nest: { marginTop: 8, gap: 6 },
+  nrow: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: radius.sm, paddingVertical: 6, paddingHorizontal: 8 },
+  ndot: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   freeRow: { flexDirection: 'row', alignItems: 'center', height: 26 },
   freeLine: { position: 'absolute', top: 0, bottom: 0, borderLeftWidth: 2, borderStyle: 'dashed' },
   peekRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8 },
