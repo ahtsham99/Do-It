@@ -171,6 +171,16 @@ export function isRTL(code: LanguageCode = lang) {
   return LANGUAGES.find((l) => l.code === code)?.rtl ?? false;
 }
 
+/**
+ * Is the screen actually laid out right-to-left? On the phone that only
+ * changes after a restart, so a fresh switch to Arabic or Urdu still draws
+ * left-to-right until then. Use this (not isRTL) for anything that positions
+ * or moves things on screen.
+ */
+export function layoutRTL() {
+  return Platform.OS === 'web' ? isRTL() : I18nManager.isRTL;
+}
+
 /** Locale for Intl (dates, plurals). Latin digits everywhere, so numbers stay consistent. */
 export function locale() {
   return lang === 'ar' || lang === 'ur' ? `${lang}-u-nu-latn` : variant.id;

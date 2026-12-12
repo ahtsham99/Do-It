@@ -5,7 +5,7 @@ import { radius, useTheme } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
 import { Press, tap } from './Pressable';
-import { isRTL, t } from '@/lib/i18n';
+import { layoutRTL, t } from '@/lib/i18n';
 
 const ACTION_W = 112;
 const GAP = 10;
@@ -207,8 +207,8 @@ export function SwipeToDelete({
 
 // Keep the pill on the right in right-to-left too, where the swipe still reveals it.
 // Native swaps left and right in RTL, so ask for `left` there; web keeps `right`.
-const pinRight = () => (Platform.OS !== 'web' && isRTL() ? { right: undefined, left: 0 } : null);
-const pinLeft = () => (Platform.OS !== 'web' && isRTL() ? { left: undefined, right: 0 } : null);
+const pinRight = () => (Platform.OS !== 'web' && layoutRTL() ? { right: undefined, left: 0 } : null);
+const pinLeft = () => (Platform.OS !== 'web' && layoutRTL() ? { left: undefined, right: 0 } : null);
 
 const styles = StyleSheet.create({
   under: { position: 'absolute', top: 0, bottom: 0, right: 0, width: ACTION_W - GAP, alignItems: 'flex-end', justifyContent: 'center', transformOrigin: 'right' },

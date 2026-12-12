@@ -149,7 +149,7 @@ function FreeGap({ minutes }: { minutes: number }) {
         <View style={[styles.freeLine, { borderColor: c.border }]} />
       </View>
       <Text variant="small" tone="faint" style={{ paddingLeft: 6, fontSize: 12 }}>
-        Free · {formatDuration(minutes)}
+        {t('Free')} · {formatDuration(minutes)}
       </Text>
     </View>
   );
