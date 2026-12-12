@@ -2,6 +2,7 @@ import { pick } from '@/features/nudges/messages';
 import { occurrencesOn } from '@/features/tasks/logic';
 import { combine, formatTime, toKey, type DayKey } from '@/lib/dates';
 import { t, tn } from '@/lib/i18n';
+import { deviceZone, placeForZone, sunTimes } from '@/lib/sun';
 import type { AppState } from '@/store/types';
 import { colorFor } from '@/theme/colors';
 
@@ -30,12 +31,13 @@ export interface ActivityTap {
   at: number;
 }
 
-/** One part of the day: from this hour on, greet like this. */
+/** Which picture the card draws behind its text. */
 export type ArtPart = 'morning' | 'afternoon' | 'evening' | 'night';
 
+/** One stretch of the day: from this moment on, greet like this. */
 export interface DayPart {
-  /** Hour of the day (0–23) this part starts at. */
-  from: number;
+  /** When this part starts (epoch ms). */
+  at: number;
   /** Which picture to draw behind the card. */
   art: ArtPart;
   /** "☀️ Good morning, Sham" */
@@ -49,9 +51,9 @@ export interface TodayActivityProps {
   /** Greeting when the card was last drawn by the app (fallback). */
   greeting: string;
   /**
-   * The greetings for every part of the day, earliest first. The card picks
-   * the one for the current hour each time iOS draws it, so it doesn't stay
-   * on "Good morning" in the afternoon.
+   * The greetings and pictures for every part of the day, earliest first,
+   * timed to the local sunrise and sunset. The card picks the one for the
+   * moment iOS draws it, so it doesn't stay on "Good afternoon" after dark.
    */
   parts: DayPart[];
   /** End of the day (ms); after this the card is drawn faded. */
@@ -85,55 +87,88 @@ export const ACTIVITY_ROWS = 3;
 /** Most plans the card carries (iOS caps a Live Activity's data at 4 KB). */
 export const ACTIVITY_MAX_ROWS = 12;
 
-/** Start hours of morning, afternoon, evening and night. */
-export const DAY_PART_HOURS = { morning: 5, afternoon: 12, evening: 17, night: 20 } as const;
-
-export function dayParts(name?: string): DayPart[] {
-  const g = (plain: string, named: string) => (name ? t(named, { name }) : t(plain));
-  const late = { art: 'night' as const, greeting: `🌙 ${g('Up late', 'Up late, {name}')}`, icon: '🌙' };
-  return [
-    { from: 0, ...late },
-    { from: DAY_PART_HOURS.morning, art: 'morning', greeting: `☀️ ${g('Good morning', 'Good morning, {name}')}`, icon: '☀️' },
-    { from: DAY_PART_HOURS.afternoon, art: 'afternoon', greeting: `🌤️ ${g('Good afternoon', 'Good afternoon, {name}')}`, icon: '🌤️' },
-    { from: DAY_PART_HOURS.evening, art: 'evening', greeting: `🌅 ${g('Good evening', 'Good evening, {name}')}`, icon: '🌅' },
-    { from: DAY_PART_HOURS.night, art: 'night', greeting: `🌙 ${g('Good evening', 'Good evening, {name}')}`, icon: '🌙' },
-  ];
-}
+const MIN = 60000;
+const ICON: Record<ArtPart, string> = { morning: '☀️', afternoon: '🌤️', evening: '🌅', night: '🌙' };
 
 /**
- * How far the sun sits below its highest spot (points), for the hour: it climbs
- * through the morning and sinks through the evening. iOS slides it to the new
- * spot each time the card is redrawn.
+ * The day's parts, timed to the sun where the phone is:
+ * - picture: night until 30 min before sunrise, morning until noon,
+ *   afternoon until 45 min before sunset, sunset until 40 min after it, then night;
+ * - greeting: "Up late" until 5:00, "Good morning" until noon, "Good afternoon"
+ *   until the sunset picture or 18:00 (whichever is first), then "Good evening".
+ * Without sun times (polar day/night) it falls back to 5:00 / 12:00 / 17:00 / 20:00.
  */
-export function sunDrop(art: ArtPart, hour: number, minute = 0): number {
-  const h = hour + minute / 60;
-  const clamp = (x: number) => Math.min(1, Math.max(0, x));
-  if (art === 'morning') return Math.round(50 * (1 - clamp((h - DAY_PART_HOURS.morning) / (DAY_PART_HOURS.afternoon - DAY_PART_HOURS.morning))));
-  if (art === 'evening') return Math.round(30 * clamp((h - DAY_PART_HOURS.evening) / (DAY_PART_HOURS.night - DAY_PART_HOURS.evening)));
-  return 0;
+export function dayParts(name: string | undefined, day: DayKey, place: [number, number] = placeForZone(deviceZone(), new Date().getTimezoneOffset())): DayPart[] {
+  const g = (plain: string, named: string) => (name ? t(named, { name }) : t(plain));
+  const greet = {
+    late: g('Up late', 'Up late, {name}'),
+    morning: g('Good morning', 'Good morning, {name}'),
+    afternoon: g('Good afternoon', 'Good afternoon, {name}'),
+    evening: g('Good evening', 'Good evening, {name}'),
+  };
+  const at = (hm: string) => combine(day, hm).getTime();
+  const sun = sunTimes(combine(day, '12:00'), place[0], place[1]);
+  const noon = at('12:00');
+  // Keep the moments in order even in the far north/south.
+  const rise = sun ? Math.min(sun.sunrise.getTime() - 30 * MIN, noon - MIN) : at('05:00');
+  const dusk = sun ? Math.max(sun.sunset.getTime() - 45 * MIN, noon + MIN) : at('17:00');
+  const dark = sun ? Math.max(sun.sunset.getTime() + 40 * MIN, dusk + MIN) : at('20:00');
+  const evening = Math.min(dusk, at('18:00'));
+  const artAt = (x: number): ArtPart => (x < rise ? 'night' : x < noon ? 'morning' : x < dusk ? 'afternoon' : x < dark ? 'evening' : 'night');
+  const greetAt = (x: number) => (x < Math.min(at('05:00'), rise) ? greet.late : x < noon ? greet.morning : x < evening ? greet.afternoon : greet.evening);
+  const end = activityStaleDate(day).getTime();
+  const moments = [...new Set([at('00:00'), at('05:00'), rise, noon, evening, dusk, dark])].filter((x) => x < end).sort((x, y) => x - y);
+  const parts: DayPart[] = [];
+  for (const x of moments) {
+    const art = artAt(x);
+    const greeting = `${ICON[art]} ${greetAt(x)}`;
+    const last = parts[parts.length - 1];
+    if (last && last.art === art && last.greeting === greeting) continue;
+    parts.push({ at: x, art, greeting, icon: ICON[art] });
+  }
+  return parts;
 }
 
-/** The part of the day for an hour (same rule the card itself uses). */
-export function partAt(parts: DayPart[], hour: number): DayPart {
+/** The part of the day at a moment (same rule the card itself uses). */
+export function partAt(parts: DayPart[], now: number): DayPart {
   let found = parts[0];
-  for (const p of parts) if (p.from <= hour) found = p;
+  for (const p of parts) if (p.at <= now) found = p;
   return found;
 }
 
 /**
- * When the greeting next changes (the start of the next part of the day), or
- * the end of the day. iOS redraws the card at this time, so the greeting moves
- * on by itself even if the app isn't opened.
+ * How far the sun sits below its highest spot (points): it climbs through the
+ * morning picture and sinks through the sunset one. Same rule as in
+ * TodayActivity.tsx (the card can't import app code).
  */
-export function nextPartChange(day: DayKey, now: Date = new Date()): Date {
+export function sunDrop(parts: DayPart[], now: number): number {
+  let i = 0;
+  for (let j = 0; j < parts.length; j++) if (parts[j].at <= now) i = j;
+  const art = parts[i].art;
+  let first = i;
+  while (first > 0 && parts[first - 1].art === art) first--;
+  let next = i + 1;
+  while (next < parts.length && parts[next].art === art) next++;
+  const from = parts[first].at;
+  const to = next < parts.length ? parts[next].at : from;
+  const k = to > from ? Math.min(1, Math.max(0, (now - from) / (to - from))) : 1;
+  if (art === 'morning') return Math.round(50 * (1 - k));
+  if (art === 'evening') return Math.round(30 * k);
+  return 0;
+}
+
+/**
+ * When the card next changes (the next part of the day), or the end of the
+ * day. iOS redraws the card at this time, even if the app isn't opened.
+ */
+export function nextPartChange(parts: DayPart[], day: DayKey, now: Date = new Date()): Date {
   const end = activityStaleDate(day);
-  const starts = Object.values(DAY_PART_HOURS).map((h) => combine(day, `${String(h).padStart(2, '0')}:00`));
-  const next = starts.filter((d) => d.getTime() > now.getTime()).sort((a, b) => a.getTime() - b.getTime())[0];
-  return next && next.getTime() < end.getTime() ? next : end;
+  const next = parts.find((p) => p.at > now.getTime());
+  return next && next.at < end.getTime() ? new Date(next.at) : end;
 }
 
 /** Open plans first (in time order), then done ones. */
-export function todayActivityProps(state: AppState, day: DayKey, now: Date = new Date()): TodayActivityProps | null {
+export function todayActivityProps(state: AppState, day: DayKey, now: Date = new Date(), place?: [number, number]): TodayActivityProps | null {
   const { settings } = state;
   const tasks = state.tasks.filter((x) => !x.deletedAt);
   const all = occurrencesOn(tasks, day);
@@ -153,10 +188,10 @@ export function todayActivityProps(state: AppState, day: DayKey, now: Date = new
   const name = settings.name?.trim();
   const c = colorFor(settings.nightColor, settings.customColor);
   const allDone = all.length > 0 && done === all.length;
-  const parts = dayParts(name);
+  const parts = dayParts(name, day, place);
   return {
     day,
-    greeting: partAt(parts, now.getHours()).greeting,
+    greeting: partAt(parts, now.getTime()).greeting,
     parts,
     endsAt: activityStaleDate(day).getTime(),
     artDir: '',

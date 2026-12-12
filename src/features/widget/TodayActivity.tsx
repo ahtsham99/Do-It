@@ -37,18 +37,28 @@ const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) 
   const soft = props.fg === '#FFFFFF' ? '#FFFFFFCC' : '#0B0B0BB3';
   const faint = props.fg === '#FFFFFF' ? '#FFFFFF80' : '#0B0B0B80';
   const ratio = props.total ? props.done / props.total : 0;
-  // Pick the greeting for the hour right now. iOS redraws the card when a new
-  // part of the day starts (the app sets that as the card's stale time), so
-  // this runs again then and "Good morning" becomes "Good afternoon".
+  // Pick the greeting and picture for this moment. The app times the parts to
+  // the local sunrise and sunset and sets the next change as the card's stale
+  // time, so iOS redraws it then and this runs again.
   const now = new Date();
-  const hour = now.getHours();
-  let part: { greeting: string; icon: string; art?: string } = { greeting: props.greeting, icon: '☀️' };
-  for (const p of props.parts ?? []) if (p.from <= hour) part = p;
+  const t = now.getTime();
+  const parts = props.parts ?? [];
+  let i = -1;
+  for (let j = 0; j < parts.length; j++) if (parts[j].at <= t) i = j;
+  const part: { greeting: string; icon: string; art?: string } = i >= 0 ? parts[i] : { greeting: props.greeting, icon: '☀️' };
   // Same rule as sunDrop() in activity.ts (the widget can't import app code):
-  // the sun climbs from 5 to 12 and sinks from 17 to 20.
-  const h = hour + now.getMinutes() / 60;
-  const clamp = (x: number) => Math.min(1, Math.max(0, x));
-  const drop = part.art === 'morning' ? Math.round(50 * (1 - clamp((h - 5) / 7))) : part.art === 'evening' ? Math.round(30 * clamp((h - 17) / 3)) : 0;
+  // the sun climbs through the morning picture and sinks through the sunset one.
+  let drop = 0;
+  if (i >= 0 && (part.art === 'morning' || part.art === 'evening')) {
+    let first = i;
+    while (first > 0 && parts[first - 1].art === part.art) first--;
+    let next = i + 1;
+    while (next < parts.length && parts[next].art === part.art) next++;
+    const from = parts[first].at;
+    const to = next < parts.length ? parts[next].at : from;
+    const k = to > from ? Math.min(1, Math.max(0, (t - from) / (to - from))) : 1;
+    drop = part.art === 'morning' ? Math.round(50 * (1 - k)) : Math.round(30 * k);
+  }
   const art = props.artDir && part.art ? `${props.artDir}${part.art}` : '';
   const layer = (name: string, extra: ReturnType<typeof offset>[] = []) => (
     <Image uiImage={`${art}-${name}.png`} modifiers={[resizable(), frame({ width: 250, height: 190 }), ...extra]} />

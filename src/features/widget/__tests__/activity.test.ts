@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { deviceZone, placeForZone, sunTimes } from '@/lib/sun';
 import { DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, type AppState, type Task } from '@/store/types';
 
 import { ACTIVITY_MAX_ROWS, dayParts, nextPartChange, partAt, sunDrop, todayActivityProps } from '../activity';
@@ -67,40 +68,63 @@ describe('todayActivityProps', () => {
 });
 
 describe('time of day', () => {
-  const parts = dayParts('Sham');
+  // The day sham saw "Good afternoon" in London after a 15:51 sunset. The
+  // parts are checked for the test machine's own zone, so it works anywhere.
+  const london: [number, number] = [51.5, -0.1];
+  const here = placeForZone(deviceZone(), new Date(2026, 11, 12).getTimezoneOffset());
+  const dec12 = '2026-12-12';
+  const parts = dayParts('Sham', dec12, here);
+  const sun = sunTimes(new Date(2026, 11, 12, 12), ...here)!;
+  const rise = sun.sunrise.getTime();
+  const set = sun.sunset.getTime();
+  const min = 60000;
 
-  it('greets by the hour, not always "Good morning"', () => {
-    expect(partAt(parts, 8).greeting).toContain('Good morning, Sham');
-    expect(partAt(parts, 16).greeting).toContain('Good afternoon, Sham');
-    expect(partAt(parts, 18).greeting).toContain('Good evening, Sham');
-    expect(partAt(parts, 21).icon).toBe('🌙');
-    expect(partAt(parts, 2).greeting).toContain('Up late');
+  it('works out London sunset on 12 December as about 15:51 UTC', () => {
+    const ldn = sunTimes(new Date(Date.UTC(2026, 11, 12, 12)), ...london)!;
+    expect(ldn.sunset.toISOString().slice(11, 16)).toMatch(/^15:5[01]$/);
+    expect(ldn.sunrise.toISOString().slice(11, 16)).toMatch(/^07:5[67]$/);
   });
 
-  it('picks the picture for each part of the day', () => {
-    expect([5, 13, 18, 22, 2].map((h) => partAt(parts, h).art)).toEqual(['morning', 'afternoon', 'evening', 'night', 'night']);
+  it('switches the picture with the real sunrise and sunset', () => {
+    expect(partAt(parts, rise - 60 * min).art).toBe('night');
+    expect(partAt(parts, rise).art).toBe('morning');
+    expect(partAt(parts, set - 60 * min).art).toBe('afternoon');
+    expect(partAt(parts, set - 30 * min).art).toBe('evening');
+    expect(partAt(parts, set + 29 * min).art).toBe('evening');
+    expect(partAt(parts, set + 50 * min).art).toBe('night');
+  });
+
+  it('greets by the time and the sun', () => {
+    expect(partAt(parts, rise).greeting).toContain('Good morning, Sham');
+    expect(partAt(parts, new Date(2026, 11, 12, 13).getTime()).greeting).toContain('Good afternoon, Sham');
+    expect(partAt(parts, set - 30 * min).greeting).toContain('Good evening, Sham');
+    expect(partAt(parts, set + 50 * min).icon).toBe('🌙');
+  });
+
+  it('falls back to fixed hours where the sun never sets or rises', () => {
+    const polar = dayParts(undefined, dec12, [80, 15]);
+    expect(polar.map((p) => p.art)).toEqual(['night', 'morning', 'afternoon', 'evening', 'night']);
+    expect(partAt(polar, new Date(2026, 11, 12, 2).getTime()).greeting).toContain('Up late');
   });
 
   it('raises the sun through the morning and sets it in the evening', () => {
-    expect(sunDrop('morning', 5)).toBe(50);
-    expect(sunDrop('morning', 8, 30)).toBe(25);
-    expect(sunDrop('morning', 12)).toBe(0);
-    expect(sunDrop('evening', 17)).toBe(0);
-    expect(sunDrop('evening', 20)).toBe(30);
-    expect(sunDrop('night', 22)).toBe(0);
-  });
-
-  it('uses the hour it was drawn at', () => {
-    const p = todayActivityProps(state({ tasks: [task('a', 'Gym', '07:00')] }), day, new Date(2026, 11, 9, 16, 8))!;
-    expect(p.greeting).toContain('Good afternoon');
-    expect(p.parts).toHaveLength(5);
+    expect(sunDrop(parts, rise - 30 * min)).toBe(50);
+    expect(sunDrop(parts, new Date(2026, 11, 12, 11, 59).getTime())).toBeLessThan(3);
+    expect(sunDrop(parts, set - 45 * min)).toBe(0);
+    expect(sunDrop(parts, set + 39 * min)).toBeGreaterThan(27);
+    expect(sunDrop(parts, set + 60 * min)).toBe(0);
   });
 
   it('asks iOS to redraw when the next part of the day starts', () => {
-    expect(nextPartChange(day, new Date(2026, 11, 9, 9, 30)).getHours()).toBe(12);
-    expect(nextPartChange(day, new Date(2026, 11, 9, 16, 8)).getHours()).toBe(17);
-    expect(nextPartChange(day, new Date(2026, 11, 9, 18, 0)).getHours()).toBe(20);
-    const late = nextPartChange(day, new Date(2026, 11, 9, 21, 0));
+    expect(nextPartChange(parts, dec12, new Date(set - 60 * min)).getTime()).toBe(set - 45 * min);
+    expect(nextPartChange(parts, dec12, new Date(set)).getTime()).toBe(set + 40 * min);
+    const late = nextPartChange(parts, dec12, new Date(set + 60 * min));
     expect([late.getHours(), late.getMinutes()]).toEqual([23, 59]);
+  });
+
+  it('carries the parts on the card', () => {
+    const p = todayActivityProps(state({ tasks: [task('a', 'Gym', '07:00')] }), day, new Date(2026, 11, 9, 9), here)!;
+    expect(p.parts.length).toBeGreaterThanOrEqual(5);
+    expect(p.greeting).toBe(partAt(p.parts, new Date(2026, 11, 9, 9).getTime()).greeting);
   });
 });
