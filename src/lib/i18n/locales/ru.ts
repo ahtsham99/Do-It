@@ -1322,6 +1322,7 @@ const d: Dictionary = {
   "Start for 2 minutes. That’s all it takes.": "Начни на 2 минуты. Больше ничего не нужно.",
   "Time’s up. Done? Tick it off.": "Время вышло. Готово? Отметь.",
   "Plan your day to keep your streak going.": "Спланируйте день, чтобы сохранить серию.",
+  "{i} of {n} due · swipe for the next": "{i} из {n} · смахните к следующему",
 };
 
 export default d;

@@ -1322,6 +1322,7 @@ const d: Dictionary = {
   "Start for 2 minutes. That’s all it takes.": "2 dakikalığına başla. Gereken tek şey bu.",
   "Time’s up. Done? Tick it off.": "Süre doldu. Bitti mi? İşaretle.",
   "Plan your day to keep your streak going.": "Serini sürdürmek için gününü planla.",
+  "{i} of {n} due · swipe for the next": "{n} işten {i}. · sonraki için kaydır",
 };
 
 export default d;

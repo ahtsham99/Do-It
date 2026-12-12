@@ -1322,6 +1322,7 @@ const d: Dictionary = {
   "Start for 2 minutes. That’s all it takes.": "先开始 2 分钟，就这么简单。",
   "Time’s up. Done? Tick it off.": "时间到。完成了吗？勾掉它。",
   "Plan your day to keep your streak going.": "规划今天，保持你的连续记录。",
+  "{i} of {n} due · swipe for the next": "第 {i} 个，共 {n} 个到期 · 滑动查看下一个",
 };
 
 export default d;

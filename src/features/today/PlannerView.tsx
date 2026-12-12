@@ -9,8 +9,6 @@ import { GoalCard } from '@/features/goals/GoalCard';
 import { HabitRing, tickHabit } from '@/features/habits/HabitCard';
 import { habitStreak } from '@/features/habits/logic';
 import { countFor } from '@/store/actions/habits';
-import { ReminderCard } from '@/features/nudges/ReminderCard';
-import { DueReminderCard, useDueReminders } from '@/features/reminders/DueReminders';
 import { useNudges } from '@/features/nudges/useNudges';
 import { occurrencesInRange, occurrencesOn } from '@/features/tasks/logic';
 import { MonthGrid } from '@/features/tasks/MonthGrid';
@@ -32,7 +30,6 @@ import { useStore } from '@/store/store';
 import { SERIF, space, useTheme } from '@/theme';
 
 import { ChargeBar } from './ChargeBar';
-import { dismissed } from './dismissed';
 import { t, locale, tn } from '@/lib/i18n';
 import { TourSpot } from '@/features/tour/TourSpot';
 import { clearSpotlight, getSpotlight, subscribeSpotlight } from '@/features/spotlight/spotlight';
@@ -61,8 +58,6 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
   const activeGoals = useGoals().filter((g) => !g.completedAt);
   const sessions = useStore((s) => s.sessions);
   const timerIdle = useStore((s) => s.timer.status === 'idle');
-  const [, force] = useState(0);
-  const dueItems = useDueReminders();
 
   const [day, setDay] = useState<DayKey>(n.today);
   const [monthOpen, setMonthOpen] = useState(false);
@@ -97,8 +92,6 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
 
   const upcoming = sortCountdowns(countdowns.filter((x) => isUpcoming(x, n.today)), n.today);
   const focusToday = sessions.filter((x) => x.mode === 'focus' && x.day === n.today && !x.deletedAt).reduce((m, x) => m + x.minutes, 0);
-  const overdueIds = new Set(n.overdue.map((o) => o.task.id));
-  const reminders = n.dueReminders.filter((o) => !overdueIds.has(o.task.id) && !dismissed.has(`${o.task.id}:${n.today}`));
 
   // Most important first; only the first shows, as one slim line, and only on today.
   const nudges: Nudge[] = [];
@@ -109,12 +102,7 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
     n.now.getHours() >= 17
       ? { key: 'tomorrow', kind: 'accent', icon: 'moon-outline', title: tomorrowCount ? tn(tomorrowCount, 'Plan tomorrow · {n} planned so far', 'Plan tomorrow · {n} planned so far') : t('Plan tomorrow while it’s fresh'), onPress: () => (setSpan('day'), pick(tomorrow)) }
       : null;
-  for (const r of dueItems) {
-    nudges.push({ key: `ri:${r.id}`, kind: 'warning', icon: 'notifications-outline', title: t('Remember: {title}', { title: r.title }), onPress: () => router.push({ pathname: '/reminder', params: { id: r.id } }) });
-  }
-  for (const o of reminders) {
-    nudges.push({ key: `r:${o.task.id}`, kind: 'warning', icon: 'alarm-outline', title: t('Reminder: {title}', { title: o.task.title }), onPress: () => router.push({ pathname: '/task', params: { id: o.task.id, day: n.today } }) });
-  }
+  // Due-now plans and reminders show in the pinned banner at the top (DueBanner).
   if (planTomorrow) nudges.push(planTomorrow);
   if (n.streakAtRisk) nudges.push({ key: 'streak', kind: 'warning', icon: 'flame-outline', title: tn(n.streak, 'Keep your {n}-day streak going', 'Keep your {n}-day streak going'), onPress: () => router.push('/streaks') });
 
@@ -277,27 +265,6 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
           )}
         </Section>
         </>
-      )}
-
-      {/* Everything else */}
-      {(reminders.length > 0 || dueItems.length > 0) && (
-        <Section title={t('Due now')}>
-          <View style={{ gap: space.sm }}>
-            {dueItems.map((r) => (
-              <DueReminderCard key={r.id} item={r} />
-            ))}
-            {reminders.map((o) => (
-              <ReminderCard
-                key={o.task.id}
-                occ={o}
-                onDismiss={() => {
-                  dismissed.add(`${o.task.id}:${n.today}`);
-                  force((x) => x + 1);
-                }}
-              />
-            ))}
-          </View>
-        </Section>
       )}
 
       {!display.showHabits ? null : habits.length === 0 ? (

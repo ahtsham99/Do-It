@@ -1322,6 +1322,7 @@ const d: Dictionary = {
   "Start for 2 minutes. That’s all it takes.": "Mulakan 2 minit sahaja. Itu sahaja yang perlu.",
   "Time’s up. Done? Tick it off.": "Masa tamat. Sudah siap? Tandakan.",
   "Plan your day to keep your streak going.": "Rancang hari anda untuk mengekalkan streak anda.",
+  "{i} of {n} due · swipe for the next": "{i} daripada {n} perlu dibuat · leret untuk seterusnya",
 };
 
 export default d;
