@@ -6,7 +6,7 @@ import { addDays, combine, todayKey } from '@/lib/dates';
 import { deleteReminder, toggleReminder, updateReminder } from '@/store/actions/reminders';
 import { useSettings } from '@/store/hooks';
 import type { ReminderItem } from '@/store/types';
-import { space, useTheme } from '@/theme';
+import { radius, space, useTheme } from '@/theme';
 
 import { useNow } from '@/features/nudges/useNow';
 import { Spotlight } from '@/features/spotlight/Spotlight';
@@ -36,7 +36,7 @@ export function ReminderRow({
   const late = !item.done && !!item.remindAt && item.remindAt < now;
   const meta = [item.remindAt ? whenLabel(item.snoozedUntil && item.snoozedUntil > now ? item.snoozedUntil : item.remindAt, use24h) : null, listName].filter(Boolean);
   return (
-    <Spotlight target={{ kind: 'reminder', id: item.id }} inset={0} rounded={0}>
+    <Spotlight target={{ kind: 'reminder', id: item.id }} inset={-2} rounded={radius.sm}>
     <SwipeToDelete
       borderRadius={0}
       onComplete={() => toggleReminder(item)}

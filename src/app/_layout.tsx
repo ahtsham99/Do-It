@@ -18,6 +18,7 @@ import { applyLanguage, isLanguageLoaded, loadLanguage, resolveVariant, t } from
 import { start as fitViewport } from '@/lib/viewport';
 import { hydrate, useStore } from '@/store/store';
 import { AppThemeProvider, useTheme } from '@/theme';
+import { SpotlightHost } from '@/features/spotlight/SpotlightHost';
 import { TourHost } from '@/features/tour/TourHost';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -122,6 +123,7 @@ function Navigator() {
       <DialogHost />
       <DayDoneHost />
       <AllSetHost />
+      <SpotlightHost />
       <TourHost />
       <OpeningIntro />
     </ThemeProvider>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
 import type { DayKey } from '@/lib/dates';
 
@@ -50,14 +50,51 @@ export function subscribeSpotlight(fn: () => void) {
   };
 }
 
-/** Re-renders on every change and returns the live spotlight. */
+/**
+ * Re-renders on every change and returns the live spotlight. (Read through
+ * useSyncExternalStore: the React Compiler would otherwise keep the first
+ * value it saw, so a later notification tap never lit anything up.)
+ */
 export function useSpotlight() {
-  const [, bump] = useState(0);
-  useEffect(() => subscribeSpotlight(() => bump((x) => x + 1)), []);
-  return getSpotlight();
+  return useSyncExternalStore(subscribeSpotlight, getSpotlight, getSpotlight);
 }
 
 export function isSpotlit(s: ReturnType<typeof getSpotlight>, target: SpotlightTarget) {
   if (!s || s.kind === 'day' || s.kind !== target.kind || s.id !== target.id) return false;
   return s.kind === 'reminder' || (target.kind === 'task' && s.day === target.day);
+}
+
+// ---- The dimmed "look here" overlay ----
+
+/** Where the lit row sits on screen (window coordinates), with the hole's corner radius. */
+export type SpotHole = { x: number; y: number; w: number; h: number; r: number; seq: number };
+
+let hole: SpotHole | null = null;
+const holeListeners = new Set<() => void>();
+
+/** Dim the screen around this box (the row a notification opened). */
+export function showSpotHole(h: SpotHole) {
+  hole = h;
+  holeListeners.forEach((l) => l());
+}
+
+/**
+ * Lift the dim layer and finish the spotlight it was showing. With `keep`, the
+ * spotlight stays (the row is only being redrawn and will light up again).
+ */
+export function hideSpotHole(keep?: boolean) {
+  if (!hole) return;
+  const seq = hole.seq;
+  hole = null;
+  holeListeners.forEach((l) => l());
+  if (!keep) clearSpotlight(seq);
+}
+
+export const getSpotHole = () => hole;
+
+export function subscribeSpotHole(fn: () => void) {
+  holeListeners.add(fn);
+  return () => {
+    holeListeners.delete(fn);
+  };
 }
