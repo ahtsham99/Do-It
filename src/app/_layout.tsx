@@ -58,21 +58,29 @@ function Gate({ hydrated }: { hydrated: boolean }) {
       live = false;
     };
   }, [lang.base]);
-  const ready = hydrated && fontsReady && isLanguageLoaded(lang.base);
+  // Which language the app is drawn in. Only the first start waits on a blank
+  // screen: once the app is up it keeps showing until the new language's text
+  // is in, then redraws once. Taking the whole navigator down while a language
+  // loaded and building it again crashed the iOS app (build 11).
+  const loaded = isLanguageLoaded(lang.base);
+  const [shown, setShown] = useState<string | null>(null);
+  const next = hydrated && fontsReady && loaded ? lang.code : null;
+  if (next && next !== shown) setShown(next);
+  const ready = shown !== null;
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
   // Changing language redraws the app; come back to Settings, where it was changed.
   const prev = useRef<string | null>(null);
   useEffect(() => {
-    if (ready && prev.current && prev.current !== lang.code) setTimeout(() => router.navigate('/settings'), 0);
-    if (ready) prev.current = lang.code;
-  }, [lang.code, ready]);
+    if (shown && prev.current && prev.current !== shown) setTimeout(() => router.navigate('/settings'), 0);
+    if (shown) prev.current = shown;
+  }, [shown]);
   useEffect(() => {
     // The native app flips to right-to-left (or back) after a restart.
     if (lang.restart) showDialog({ title: t('Restart Do It'), message: t('Close and reopen the app to finish switching the layout direction.'), actions: [{ label: t('OK'), onPress: () => {} }] });
   }, [lang]);
-  return ready ? <Navigator key={lang.code} /> : <Blank />;
+  return shown ? <Navigator key={shown} /> : <Blank />;
 }
 
 function Blank() {
