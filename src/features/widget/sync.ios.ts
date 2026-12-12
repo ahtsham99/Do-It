@@ -4,7 +4,7 @@ import { todayKey } from '@/lib/dates';
 import { applyWidgetTaps } from '@/store/actions/widget';
 import type { AppState } from '@/store/types';
 
-import { nextPartChange, todayActivityProps } from './activity';
+import { nextPartChange, todayActivityProps, type TodayActivityProps } from './activity';
 import { activityArtDir } from './activityArt.ios';
 import CountdownWidget from './CountdownWidget';
 import FocusWidget from './FocusWidget';
@@ -32,6 +32,8 @@ let chain: Promise<unknown> = Promise.resolve();
  */
 async function drain(): Promise<boolean> {
   const timelines = await Promise.all(TAPPABLE.map((w) => w.getTimeline().catch(() => [])));
+  // Ticks made on the Lock Screen card wait on the card itself.
+  timelines.push(activityProps().map((props) => ({ props })));
   const actions = collectActions(timelines as { props?: { queue?: unknown } | null }[][]);
   if (!actions.length) return false;
   applyWidgetTaps(actions);
@@ -62,7 +64,7 @@ export function syncWidget(getState: () => AppState): Promise<void> {
     push('StreakWidget', StreakWidget as unknown as AnyWidget, streakTimeline(state, today), false);
     push('NotesWidget', NotesWidget as unknown as AnyWidget, notesTimeline(state), false);
     push('FocusWidget', FocusWidget as unknown as AnyWidget, focusTimeline(state), false);
-    await syncTodayActivity(state, today);
+    await syncTodayActivity(state, today, hadTaps);
   };
   const next = chain.then(run, run);
   chain = next.catch(() => {});
@@ -77,6 +79,17 @@ export function onWidgetTap(fn: () => void) {
 
 let lastActivity = '';
 
+/** What the running Lock Screen cards show now, including their own taps and page. */
+function activityProps(): Partial<TodayActivityProps>[] {
+  try {
+    return TodayActivity.getInstances()
+      .map((a) => a.getProps())
+      .filter((p): p is TodayActivityProps => !!p);
+  } catch {
+    return [];
+  }
+}
+
 /**
  * The full-colour "Today" card on the Lock Screen (Live Activity). iOS only
  * lets the app start one while it's open, so it appears the first time the app
@@ -84,7 +97,7 @@ let lastActivity = '';
  * up as plans are ticked. It's shown from the morning until the night
  * plan-tomorrow time, and goes away once everything's done.
  */
-async function syncTodayActivity(state: AppState, today: string) {
+async function syncTodayActivity(state: AppState, today: string, force: boolean) {
   try {
     const { settings } = state;
     const now = new Date();
@@ -97,8 +110,11 @@ async function syncTodayActivity(state: AppState, today: string) {
     // redraws the card then. Keyed in so each app open re-arms it.
     const staleAt = props ? nextPartChange(props.day, now) : null;
     const key = JSON.stringify([props, staleAt?.getTime()]);
-    if (key === lastActivity) return;
+    if (key === lastActivity && !force) return;
     const running = TodayActivity.getInstances();
+    // Stay on the page the person flipped to on the Lock Screen (the card
+    // clamps it if there are fewer pages now).
+    if (props) props.page = running[0]?.getProps()?.page ?? 0;
     if (!props) {
       await Promise.all(running.map((a) => a.end('immediate')));
     } else if (props.allDone) {

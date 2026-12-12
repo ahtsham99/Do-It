@@ -1,8 +1,10 @@
-import { Background, Circle, Gauge, HStack, Image, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
+import { Background, Button, Circle, Gauge, HStack, Image, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
 import {
   activityBackgroundTint,
   Animation,
   animation,
+  background,
+  buttonStyle,
   font,
   foregroundStyle,
   frame,
@@ -13,6 +15,7 @@ import {
   padding,
   resizable,
   shadow,
+  shapes,
   strikethrough,
   tint,
 } from '@expo/ui/swift-ui/modifiers';
@@ -23,7 +26,10 @@ import type { TodayActivityProps } from './activity';
 /**
  * The full-colour greeting card on the Lock Screen and in the Dynamic
  * Island: today's progress ring, the next few plans and today's reminders.
- * Tapping it opens Today.
+ * Tapping it opens Today. iOS doesn't let a Live Activity be swiped, so arrow
+ * buttons page through the plans, and each circle ticks its plan off (iOS 17+).
+ * A button's result is put on the card at once (see the expo-widgets patch);
+ * ticks also wait in props.queue until the app next opens and applies them.
  */
 const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) => {
   'widget';
@@ -48,7 +54,49 @@ const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) 
     <Image uiImage={`${art}-${name}.png`} modifiers={[resizable(), frame({ width: 250, height: 190 }), ...extra]} />
   );
   const dim = props.endsAt && now.getTime() > props.endsAt ? 0.6 : 1;
-  const rows = props.rows ?? [];
+  const all = props.rows ?? [];
+  const queue = props.queue ?? [];
+  // Pages of 3 plans; the arrows flip through them without opening the app.
+  const per = 3;
+  const pages = Math.max(1, Math.ceil(all.length / per));
+  const page = Math.min(Math.max(0, props.page ?? 0), pages - 1);
+  const start = page * per;
+  const rows = all.slice(start, start + per);
+
+  // A tap says what the plan should now be, so the app can apply it safely.
+  // Ticked plans sink below the open ones, like on the Home Screen widget.
+  const tap = (i: number) => {
+    const r = all[i];
+    const done = !r.done;
+    const updated = { ...r, done };
+    const rest = all.filter((_x: TodayActivityProps['rows'][number], j: number) => j !== i);
+    const firstDone = rest.findIndex((x: TodayActivityProps['rows'][number]) => x.done);
+    const next = done || firstDone < 0 ? [...rest.filter((x: TodayActivityProps['rows'][number]) => !x.done), updated, ...rest.filter((x: TodayActivityProps['rows'][number]) => x.done)] : [...rest.slice(0, firstDone), updated, ...rest.slice(firstDone)];
+    const count = Math.min(props.total, Math.max(0, props.done + (done ? 1 : -1)));
+    const tick = { k: 'task' as const, id: r.id, day: r.day, done, count: done ? 1 : 0, at: Date.now() };
+    return {
+      rows: next,
+      done: count,
+      allDone: props.total > 0 && count === props.total,
+      queue: [...queue.filter((q: TodayActivityProps['queue'][number]) => !(q.id === r.id && q.day === r.day)), tick],
+    };
+  };
+  const arrow = (d: -1 | 1) => {
+    const can = d < 0 ? page > 0 : page < pages - 1;
+    const icon = (
+      <ZStack modifiers={[frame({ width: 24, height: 24 }), opacity(can ? 1 : 0.35)]}>
+        <Circle modifiers={[foregroundStyle('#0A1E2D8C')]} />
+        <Image systemName={d < 0 ? 'chevron.left' : 'chevron.right'} size={11} color="#FFFFFF" />
+      </ZStack>
+    );
+    return can ? (
+      <Button key={d < 0 ? 'prev' : 'next'} onPress={() => ({ page: page + d })} modifiers={[buttonStyle('plain')]}>
+        {icon}
+      </Button>
+    ) : (
+      icon
+    );
+  };
 
   const ring = (size: number, label: boolean, disc = false) => (
     <ZStack modifiers={[frame({ width: size, height: size })]}>
@@ -59,8 +107,14 @@ const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) 
   );
 
   const row = (r: TodayActivityProps['rows'][number], i: number) => (
-    <HStack key={`r${i}`} spacing={8}>
-      <Text modifiers={[font({ size: 14, weight: 'bold' }), foregroundStyle(r.done ? faint : props.ring)]}>{r.done ? '✓' : '○'}</Text>
+    <HStack key={`r${r.id ?? i}`} spacing={8}>
+      {r.id ? (
+        <Button onPress={() => tap(start + i)} modifiers={[buttonStyle('plain')]}>
+          <Text modifiers={[font({ size: 14, weight: 'bold' }), foregroundStyle(r.done ? faint : props.ring)]}>{r.done ? '✓' : '○'}</Text>
+        </Button>
+      ) : (
+        <Text modifiers={[font({ size: 14, weight: 'bold' }), foregroundStyle(r.done ? faint : props.ring)]}>{r.done ? '✓' : '○'}</Text>
+      )}
       {r.time ? <Text modifiers={[font({ size: 13, weight: 'semibold', design: 'rounded' }), foregroundStyle(soft), lineLimit(1)]}>{r.time}</Text> : null}
       <Text modifiers={[font({ size: 15, weight: r.done ? 'regular' : 'semibold' }), foregroundStyle(r.done ? faint : fg), strikethrough({ isActive: r.done, pattern: 'solid' }), lineLimit(1), ...(art ? [shadow({ radius: 2, y: 1, color: '#00000059' })] : [])]}>{r.title}</Text>
       <Spacer />
@@ -68,7 +122,7 @@ const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) 
   );
 
   const content = (
-    <VStack alignment="leading" spacing={10} modifiers={[padding({ all: 16 })]}>
+    <VStack alignment="leading" spacing={pages > 1 ? 8 : 10} modifiers={[padding(pages > 1 ? { horizontal: 16, top: 14, bottom: 10 } : { all: 16 })]}>
       <HStack alignment="top" spacing={12}>
         <VStack alignment="leading" spacing={3}>
           <Text modifiers={[font({ size: 19, weight: 'bold' }), foregroundStyle(fg), lineLimit(1)]}>{part.greeting}</Text>
@@ -78,11 +132,15 @@ const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) 
         {props.total ? ring(52, true, !!art) : null}
       </HStack>
       {rows.length ? <VStack alignment="leading" spacing={6} modifiers={art ? [frame({ maxWidth: 220, alignment: 'leading' })] : []}>{rows.map(row)}</VStack> : null}
-      {props.more || props.reminders ? (
-        <HStack spacing={8}>
+      {pages > 1 || props.reminders ? (
+        <HStack spacing={6}>
           {props.reminders ? <Text modifiers={[font({ size: 13, weight: 'medium' }), foregroundStyle(soft), lineLimit(1)]}>{props.reminders}</Text> : null}
           <Spacer />
-          {props.more ? <Text modifiers={[font({ size: 12 }), foregroundStyle(faint)]}>{props.more}</Text> : null}
+          {pages > 1 ? arrow(-1) : null}
+          {pages > 1 ? (
+            <Text modifiers={[font({ size: 12, weight: 'semibold', design: 'rounded' }), foregroundStyle(fg), padding({ horizontal: 7, vertical: 3 }), background('#0A1E2D8C', shapes.capsule())]}>{`${page + 1}/${pages}`}</Text>
+          ) : null}
+          {pages > 1 ? arrow(1) : null}
         </HStack>
       ) : null}
     </VStack>
@@ -106,7 +164,7 @@ const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) 
     <VStack modifiers={[activityBackgroundTint(props.bg), opacity(dim)]}>{content}</VStack>
   );
 
-  const next = rows.find((r) => !r.done);
+  const next = all.find((r: TodayActivityProps['rows'][number]) => !r.done);
   return {
     banner,
     compactLeading: <Text modifiers={[font({ size: 14 })]}>{part.icon}</Text>,

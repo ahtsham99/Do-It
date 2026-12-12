@@ -1,0 +1,103 @@
+diff --git a/node_modules/expo-widgets/build/Widgets.d.ts b/node_modules/expo-widgets/build/Widgets.d.ts
+index fb37d5d..b1f36e0 100644
+--- a/node_modules/expo-widgets/build/Widgets.d.ts
++++ b/node_modules/expo-widgets/build/Widgets.d.ts
+@@ -63,6 +63,8 @@ export declare class LiveActivity<T extends object = object> {
+      * @platform ios
+      */
+     end(dismissalPolicy?: LiveActivityDismissalPolicy, props?: T, contentDate?: Date): Promise<void>;
++    /** DoIt patch: the props the card shows now, including changes made by its buttons. */
++    getProps(): T | null;
+     /**
+      * Returns the push token for this Live Activity, used to send push notification updates via APNs.
+      * Returns `null` if push notifications are not enabled or the token is not yet available.
+diff --git a/node_modules/expo-widgets/build/Widgets.js b/node_modules/expo-widgets/build/Widgets.js
+index cc1efce..a9dcfc5 100644
+--- a/node_modules/expo-widgets/build/Widgets.js
++++ b/node_modules/expo-widgets/build/Widgets.js
+@@ -93,6 +93,11 @@ import ExpoWidgetsModule from './ExpoWidgets';
+         }
+         return this.nativeLiveActivity.end(dismissalPolicy, undefined, serializedProps, contentDate?.getTime());
+     }
++    /** DoIt patch: the props the card shows now, including changes made by its buttons. */ getProps() {
++        const json = this.nativeLiveActivity.getProps?.();
++        if (!json) return null;
++        try { return JSON.parse(json); } catch { return null; }
++    }
+     /**
+    * Returns the push token for this Live Activity, used to send push notification updates via APNs.
+    * Returns `null` if push notifications are not enabled or the token is not yet available.
+diff --git a/node_modules/expo-widgets/ios/LiveActivity.swift b/node_modules/expo-widgets/ios/LiveActivity.swift
+index b80655d..b6f15a3 100644
+--- a/node_modules/expo-widgets/ios/LiveActivity.swift
++++ b/node_modules/expo-widgets/ios/LiveActivity.swift
+@@ -40,6 +40,11 @@ final class LiveActivity: SharedObject {
+     await activity.end(content, dismissalPolicy: dismissalPolicy?.toDismissalPolicy(date: afterDate) ?? .default, timestamp: contentDate)
+   }
+ 
++  // DoIt patch: the props the card shows now, including changes made by its buttons.
++  func getProps() -> String? {
++    Activity<LiveActivityAttributes>.activities.first(where: { $0.id == id })?.content.state.props
++  }
++
+   func getPushToken() throws -> String? {
+     guard let activity = Activity<LiveActivityAttributes>.activities.first(where: { $0.id == id }) else {
+       throw LiveActivityNotFoundException(id)
+diff --git a/node_modules/expo-widgets/ios/Widgets/AppIntent.swift b/node_modules/expo-widgets/ios/Widgets/AppIntent.swift
+index 1730fff..e4e5191 100644
+--- a/node_modules/expo-widgets/ios/Widgets/AppIntent.swift
++++ b/node_modules/expo-widgets/ios/Widgets/AppIntent.swift
+@@ -1,3 +1,4 @@
++import ActivityKit
+ import AppIntents
+ import WidgetKit
+ 
+@@ -119,6 +120,33 @@ struct LiveActivityUserInteraction: LiveActivityIntent {
+   }
+ 
+   func perform() async throws -> some IntentResult {
++    // DoIt patch: run the button's onPress like widget buttons do, and put the
++    // props it returns on the Live Activity, so a tap changes the card even
++    // when the app's JavaScript isn't running.
++    if let source, let target,
++       let activity = Activity<LiveActivityAttributes>.activities.first(where: { $0.id == source }) {
++      let state = activity.content.state
++      let layout = WidgetsStorage.getString(forKey: "__expo_widgets_live_activity_\(state.name)_layout") ?? ""
++      let props = state.props
++        .flatMap { $0.data(using: .utf8) }
++        .flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
++      let environment: [String: Any] = [
++        "target": target,
++        "timestamp": Int(Date().timeIntervalSince1970 * 1000)
++      ]
++      switch evaluateWidgetButtonPress(layout: layout, props: props, environment: environment) {
++      case .success(let newProps):
++        if let newProps,
++           let data = try? JSONSerialization.data(withJSONObject: props.merging(newProps) { _, new in new }),
++           let json = String(data: data, encoding: .utf8) {
++          let newState = LiveActivityAttributes.ContentState(name: state.name, props: json)
++          await activity.update(ActivityContent(state: newState, staleDate: activity.content.staleDate))
++        }
++      case .failure(let error):
++        print("[ExpoWidgets] Live Activity button press evaluation failed: \(error.message)")
++      }
++    }
++
+     WidgetsEvents.shared.sendNotification(type: .userEvent, data: [
+       "source": source as Any,
+       "target": target as Any,
+diff --git a/node_modules/expo-widgets/ios/WidgetsModule.swift b/node_modules/expo-widgets/ios/WidgetsModule.swift
+index 285136b..8a84905 100644
+--- a/node_modules/expo-widgets/ios/WidgetsModule.swift
++++ b/node_modules/expo-widgets/ios/WidgetsModule.swift
+@@ -112,6 +112,10 @@ public final class WidgetsModule: Module {
+         try await instance.end(dismissalPolicy: dismissalPolicy, afterDate: afterDate, props: props, contentDate: contentDate)
+       }
+ 
++      Function("getProps") { (instance: LiveActivity) in
++        instance.getProps()
++      }
++
+       AsyncFunction("getPushToken") { (instance: LiveActivity) in
+         try instance.getPushToken()
+       }
