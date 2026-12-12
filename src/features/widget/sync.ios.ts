@@ -108,7 +108,7 @@ async function syncTodayActivity(state: AppState, today: string, force: boolean)
     if (props) props.artDir = await activityArtDir();
     // The stale time is the next change of greeting (afternoon, evening…): iOS
     // redraws the card then. Keyed in so each app open re-arms it.
-    const staleAt = props ? nextPartChange(props.day, now) : null;
+    const staleAt = props ? nextPartChange(props.parts, props.day, now) : null;
     const key = JSON.stringify([props, staleAt?.getTime()]);
     if (key === lastActivity && !force) return;
     const running = TodayActivity.getInstances();
