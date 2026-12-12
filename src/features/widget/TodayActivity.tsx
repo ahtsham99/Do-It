@@ -121,8 +121,10 @@ const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) 
     </HStack>
   );
 
+  // The arrows sit beside the last row, not on a line of their own: iOS caps
+  // the card's height and cuts off anything below.
   const content = (
-    <VStack alignment="leading" spacing={pages > 1 ? 8 : 10} modifiers={[padding(pages > 1 ? { horizontal: 16, top: 14, bottom: 10 } : { all: 16 })]}>
+    <VStack alignment="leading" spacing={10} modifiers={[padding({ all: 16 })]}>
       <HStack alignment="top" spacing={12}>
         <VStack alignment="leading" spacing={3}>
           <Text modifiers={[font({ size: 19, weight: 'bold' }), foregroundStyle(fg), lineLimit(1)]}>{part.greeting}</Text>
@@ -131,10 +133,9 @@ const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) 
         <Spacer />
         {props.total ? ring(52, true, !!art) : null}
       </HStack>
-      {rows.length ? <VStack alignment="leading" spacing={6} modifiers={art ? [frame({ maxWidth: 220, alignment: 'leading' })] : []}>{rows.map(row)}</VStack> : null}
-      {pages > 1 || props.reminders ? (
-        <HStack spacing={6}>
-          {props.reminders ? <Text modifiers={[font({ size: 13, weight: 'medium' }), foregroundStyle(soft), lineLimit(1)]}>{props.reminders}</Text> : null}
+      {rows.length ? (
+        <HStack alignment="bottom" spacing={6}>
+          <VStack alignment="leading" spacing={6} modifiers={art ? [frame({ maxWidth: 220, alignment: 'leading' })] : []}>{rows.map(row)}</VStack>
           <Spacer />
           {pages > 1 ? arrow(-1) : null}
           {pages > 1 ? (
@@ -143,6 +144,7 @@ const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) 
           {pages > 1 ? arrow(1) : null}
         </HStack>
       ) : null}
+      {props.reminders ? <Text modifiers={[font({ size: 13, weight: 'medium' }), foregroundStyle(soft), lineLimit(1)]}>{props.reminders}</Text> : null}
     </VStack>
   );
 
