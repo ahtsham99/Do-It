@@ -1322,6 +1322,7 @@ const d: Dictionary = {
   "Start for 2 minutes. That’s all it takes.": "ابدأ لدقيقتين فقط. هذا كل ما يلزم.",
   "Time’s up. Done? Tick it off.": "انتهى الوقت. أنجزتها؟ ضع علامة عليها.",
   "Plan your day to keep your streak going.": "خطّط ليومك لتحافظ على سلسلتك.",
+  "{i} of {n} due · swipe for the next": "{i} من {n} مستحق · اسحب للتالي",
 };
 
 export default d;

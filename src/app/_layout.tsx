@@ -20,6 +20,7 @@ import { hydrate, useStore } from '@/store/store';
 import { AppThemeProvider, useTheme } from '@/theme';
 import { SpotlightHost } from '@/features/spotlight/SpotlightHost';
 import { TourHost } from '@/features/tour/TourHost';
+import { DueBanner } from '@/features/today/DueBanner';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -114,6 +115,7 @@ function Navigator() {
         <Stack.Screen name="icons" options={{ presentation: 'modal' }} />
         <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
       </Stack>
+      <DueBanner />
       <SaveWatcher />
       <NotificationSync />
       <WidgetSync />
