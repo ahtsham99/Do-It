@@ -11,9 +11,23 @@ import { colorFor } from '@/theme/colors';
  */
 
 export interface TodayActivityRow {
+  /** The plan's id and day, so a tap on its circle can tick it off. */
+  id: string;
+  day: DayKey;
   time: string;
   title: string;
   done: boolean;
+}
+
+/** A tick made on the card, waiting for the app to apply it (same shape as a widget tap). */
+export interface ActivityTap {
+  k: 'task';
+  id: string;
+  day: DayKey;
+  done: boolean;
+  count: number;
+  /** When it was tapped (epoch ms). */
+  at: number;
 }
 
 /** One part of the day: from this hour on, greet like this. */
@@ -52,9 +66,12 @@ export interface TodayActivityProps {
   total: number;
   /** "2 of 5" */
   progress: string;
+  /** Every plan today (open first); the card shows a page of ACTIVITY_ROWS. */
   rows: TodayActivityRow[];
-  /** "+2 more" under the rows, or ''. */
-  more: string;
+  /** Which page of rows the card shows (its arrows change it). */
+  page: number;
+  /** Ticks made on the card that the app hasn't applied yet. */
+  queue: ActivityTap[];
   /** Things to remember today, joined: "Call mum · Pay rent". */
   reminders: string;
   /** Card colours from the app colour the person chose. */
@@ -65,6 +82,8 @@ export interface TodayActivityProps {
 }
 
 export const ACTIVITY_ROWS = 3;
+/** Most plans the card carries (iOS caps a Live Activity's data at 4 KB). */
+export const ACTIVITY_MAX_ROWS = 12;
 
 /** Start hours of morning, afternoon, evening and night. */
 export const DAY_PART_HOURS = { morning: 5, afternoon: 12, evening: 17, night: 20 } as const;
@@ -124,7 +143,13 @@ export function todayActivityProps(state: AppState, day: DayKey, now: Date = new
   if (!all.length && !reminders.length) return null;
   const done = all.filter((o) => o.done).length;
   const ordered = [...all.filter((o) => !o.done), ...all.filter((o) => o.done)];
-  const rows = ordered.slice(0, ACTIVITY_ROWS).map((o) => ({ time: o.task.time ? formatTime(o.task.time, settings.use24h) : '', title: o.task.title, done: o.done }));
+  const rows = ordered.slice(0, ACTIVITY_MAX_ROWS).map((o) => ({
+    id: o.task.id,
+    day,
+    time: o.task.time ? formatTime(o.task.time, settings.use24h) : '',
+    title: o.task.title.length > 32 ? `${o.task.title.slice(0, 31)}…` : o.task.title,
+    done: o.done,
+  }));
   const name = settings.name?.trim();
   const c = colorFor(settings.nightColor, settings.customColor);
   const allDone = all.length > 0 && done === all.length;
@@ -140,8 +165,10 @@ export function todayActivityProps(state: AppState, day: DayKey, now: Date = new
     total: all.length,
     progress: all.length ? t('{done} of {total}', { done, total: all.length }) : tn(reminders.length, '{n} reminder', '{n} reminders'),
     rows,
-    more: ordered.length > ACTIVITY_ROWS ? `+${t('{n} more', { n: ordered.length - ACTIVITY_ROWS })}` : '',
-    reminders: reminders.length ? `🔔 ${reminders.map((r) => r.title).join(' · ')}` : '',
+    page: 0,
+    queue: [],
+    // One line on the card; cut so a long list can't push it past iOS's 4 KB.
+    reminders: reminders.length ? `🔔 ${reminders.map((r) => r.title).join(' · ')}`.slice(0, 120) : '',
     bg: c.glow[1],
     fg: c.accentText === '#0B0B0B' ? '#0B0B0B' : '#FFFFFF',
     ring: c.swatch[0],

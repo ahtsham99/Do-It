@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, type AppState, type Task } from '@/store/types';
 
-import { ACTIVITY_ROWS, dayParts, nextPartChange, partAt, sunDrop, todayActivityProps } from '../activity';
+import { ACTIVITY_MAX_ROWS, dayParts, nextPartChange, partAt, sunDrop, todayActivityProps } from '../activity';
 
 const day = '2026-12-09';
 const task = (id: string, title: string, time?: string, done = false): Task =>
@@ -34,10 +34,25 @@ describe('todayActivityProps', () => {
     expect(p.greeting).toContain('Sham');
     expect(p.done).toBe(1);
     expect(p.total).toBe(5);
-    expect(p.rows).toHaveLength(ACTIVITY_ROWS);
-    expect(p.rows.every((r) => !r.done)).toBe(true);
-    expect(p.more).toContain('2');
+    // Every plan is on the card (it pages through them), open ones first.
+    expect(p.rows).toHaveLength(5);
+    expect(p.rows.slice(0, 4).every((r) => !r.done)).toBe(true);
+    expect(p.rows[4]).toMatchObject({ id: 'a', done: true });
+    expect(p.rows[0].day).toBe(day);
+    expect(p.page).toBe(0);
+    expect(p.queue).toEqual([]);
     expect(p.allDone).toBe(false);
+  });
+
+  it('stays under the 4 KB iOS allows a Live Activity, even on a busy day', () => {
+    const long = 'Plan the week’s priorities and review every goal folder carefully today';
+    const tasks = Array.from({ length: 30 }, (_, i) => task(`task_${i}_abcdefghijklmnop`, long, '18:00'));
+    const p = todayActivityProps(state({ tasks }), day)!;
+    expect(p.rows).toHaveLength(ACTIVITY_MAX_ROWS);
+    p.artDir = `file:///private/var/mobile/Containers/Shared/AppGroup/${'X'.repeat(36)}/activity-art/`;
+    // Every row ticked on the card, waiting for the app.
+    p.queue = p.rows.map((r) => ({ k: 'task' as const, id: r.id, day: r.day, done: true, count: 1, at: Date.now() }));
+    expect(new TextEncoder().encode(JSON.stringify(p)).length).toBeLessThan(4096);
   });
 
   it('shows today’s reminders and knows when the day is done', () => {
