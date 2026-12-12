@@ -190,7 +190,7 @@ export function locale() {
  * Switch language. Web flips the page direction straight away; the native app
  * needs a restart to flip (returns true when one is needed).
  */
-export function applyLanguage(v: Variant): boolean {
+export function applyLanguage(v: Variant, direction = true): boolean {
   variant = v;
   lang = v.lang;
   const code = v.id;
@@ -202,6 +202,9 @@ export function applyLanguage(v: Variant): boolean {
     }
     return false;
   }
+  // Before saved settings are in, the language is only a guess (the phone's):
+  // flipping the saved direction then would undo the person's choice.
+  if (!direction) return false;
   I18nManager.allowRTL(true);
   if (I18nManager.isRTL !== rtl) {
     I18nManager.forceRTL(rtl);

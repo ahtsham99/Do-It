@@ -1,4 +1,6 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, router } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { reloadAppAsync } from 'expo';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -16,7 +18,7 @@ import { NotificationSync } from '@/features/nudges/NotificationSync';
 import { WidgetSync } from '@/features/widget/WidgetSync';
 import { applyLanguage, isLanguageLoaded, loadLanguage, resolveVariant, t } from '@/lib/i18n';
 import { start as fitViewport } from '@/lib/viewport';
-import { hydrate, useStore } from '@/store/store';
+import { flush, hydrate, useStore } from '@/store/store';
 import { AppThemeProvider, useTheme } from '@/theme';
 import { SpotlightHost } from '@/features/spotlight/SpotlightHost';
 import { TourHost } from '@/features/tour/TourHost';
@@ -48,8 +50,8 @@ function Gate({ hydrated }: { hydrated: boolean }) {
   const setting = useStore((s) => s.settings.language);
   const lang = useMemo(() => {
     const v = resolveVariant(setting);
-    return { code: v.id, base: v.lang, restart: applyLanguage(v) };
-  }, [setting]);
+    return { code: v.id, base: v.lang, restart: applyLanguage(v, hydrated) };
+  }, [setting, hydrated]);
   // Its text is loaded on demand; redraw once it's in.
   const [, setLoaded] = useState('');
   useEffect(() => {
@@ -78,10 +80,27 @@ function Gate({ hydrated }: { hydrated: boolean }) {
     if (shown) prev.current = shown;
   }, [shown]);
   useEffect(() => {
-    // The native app flips to right-to-left (or back) after a restart.
-    if (lang.restart) showDialog({ title: t('Restart Do It'), message: t('Close and reopen the app to finish switching the layout direction.'), actions: [{ label: t('OK'), onPress: () => {} }] });
+    // The phone only flips to right-to-left (or back) when the app starts, so
+    // save everything and restart it straight away instead of asking.
+    if (!lang.restart) return;
+    const ask = () => showDialog({ title: t('Restart Do It'), message: t('Close and reopen the app to finish switching the layout direction.'), actions: [{ label: t('OK'), onPress: () => {} }] });
+    restartForDirection().catch(ask);
   }, [lang]);
   return shown ? <Navigator key={shown} /> : <Blank />;
+}
+
+const RESTART_KEY = 'doit:directionRestartAt';
+
+/**
+ * Save, then restart the app so the phone lays it out in the new direction.
+ * Never twice in a row: if the last restart didn't take, ask instead.
+ */
+async function restartForDirection() {
+  const last = Number(await AsyncStorage.getItem(RESTART_KEY));
+  if (last && Date.now() - last < 30_000) throw new Error('Direction did not change after a restart');
+  await flush();
+  await AsyncStorage.setItem(RESTART_KEY, String(Date.now()));
+  await reloadAppAsync('Layout direction changed');
 }
 
 function Blank() {
