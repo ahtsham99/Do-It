@@ -3,7 +3,7 @@ import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Card, Icon, Press, SheetHeader, Text } from '@/components/ui';
 import { useSheetTopInset } from '@/hooks/useTopInset';
-import { deviceVariant, isRTL, resolveVariant, t, VARIANTS } from '@/lib/i18n';
+import { deviceVariant, isRTL, loadLanguage, resolveVariant, t, VARIANTS } from '@/lib/i18n';
 import { updateSettings } from '@/store/actions/settings';
 import { useStore } from '@/store/store';
 import { space, useTheme } from '@/theme';
@@ -21,8 +21,10 @@ export default function LanguageScreen() {
   const choose = (language: string) => {
     if (language === setting) return router.back();
     router.back();
-    // Let the page close before the app redraws in the new language.
-    setTimeout(() => updateSettings({ language }), 250);
+    // Load the new language's text while the page closes, then redraw the app
+    // in it once (never through a blank screen).
+    const base = language === 'system' ? deviceVariant().lang : resolveVariant(language).lang;
+    Promise.all([loadLanguage(base), new Promise((r) => setTimeout(r, 250))]).then(() => updateSettings({ language }));
   };
 
   const row = (id: string, title: string, sub: string, last = false) => {
