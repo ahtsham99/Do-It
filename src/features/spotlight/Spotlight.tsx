@@ -1,56 +1,66 @@
-import { useContext, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { Animated, StyleSheet, View, type ViewStyle } from 'react-native';
+import { useContext, useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
+import { View } from 'react-native';
 
 import { ScreenScroll } from '@/components/ui/Screen';
-import { hexAlpha, radius, useTheme } from '@/theme';
+import { radius } from '@/theme';
 
-import { clearSpotlight, isSpotlit, SPOTLIGHT_MS, useSpotlight, type SpotlightTarget } from './spotlight';
+import { clearSpotlight, getSpotHole, hideSpotHole, isSpotlit, showSpotHole, useSpotlight, type SpotlightTarget } from './spotlight';
+
+/** Give up waiting for the page to stop scrolling after this long, and light it where it is. */
+const SETTLE_MAX = 1600;
 
 /**
  * Wraps a plan or reminder row. When a tapped notification points at it, the
- * page scrolls to it and a soft accent glow pulses around it for a few
- * seconds, then fades away.
+ * page scrolls to it, then the rest of the screen dims and the row gets the
+ * app tour's green outline for a moment (drawn by SpotlightHost).
  */
 export function Spotlight({ target, children, inset = -4, rounded = radius.md }: { target: SpotlightTarget; children: ReactNode; inset?: number; rounded?: number }) {
-  const { c } = useTheme();
   const s = useSpotlight();
   const lit = isSpotlit(s, target);
   const seq = lit ? s!.seq : null;
   const box = useRef<ComponentRef<typeof View>>(null);
   const scroll = useContext(ScreenScroll);
-  const [glow] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     if (seq == null) return;
+    let timer: ReturnType<typeof setTimeout>;
+    let last: number | null = null;
+    const began = Date.now();
+    // Once the row has stopped moving (the page scrolls to it), light it up.
+    const look = () => {
+      const node = box.current;
+      if (!node) return clearSpotlight(seq);
+      node.measureInWindow((x, y, w, h) => {
+        if (!(w > 0 && h > 0)) {
+          if (Date.now() - began > SETTLE_MAX) clearSpotlight(seq);
+          else timer = setTimeout(look, 80);
+          return;
+        }
+        const still = last != null && Math.abs(last - y) < 1;
+        last = y;
+        if (!still && Date.now() - began < SETTLE_MAX) {
+          timer = setTimeout(look, 80);
+          return;
+        }
+        const pad = -inset;
+        showSpotHole({ x: x - pad, y: y - pad, w: w + pad * 2, h: h + pad * 2, r: rounded + pad, seq });
+      });
+    };
     // Let the page lay out (it may have just switched day, tab or list) before scrolling.
-    const reveal = setTimeout(() => scroll?.reveal(box.current), 350);
-    const pulse = Animated.sequence([
-      Animated.delay(250),
-      Animated.timing(glow, { toValue: 1, duration: 260, useNativeDriver: true }),
-      Animated.timing(glow, { toValue: 0.45, duration: 420, useNativeDriver: true }),
-      Animated.timing(glow, { toValue: 1, duration: 420, useNativeDriver: true }),
-      Animated.timing(glow, { toValue: 0.45, duration: 420, useNativeDriver: true }),
-      Animated.timing(glow, { toValue: 1, duration: 420, useNativeDriver: true }),
-      Animated.delay(SPOTLIGHT_MS - 2190),
-      Animated.timing(glow, { toValue: 0, duration: 600, useNativeDriver: true }),
-    ]);
-    pulse.start(({ finished }) => finished && clearSpotlight(seq));
+    const reveal = setTimeout(() => {
+      scroll?.reveal(box.current);
+      timer = setTimeout(look, 160);
+    }, 350);
     return () => {
       clearTimeout(reveal);
-      pulse.stop();
-      glow.setValue(0);
+      clearTimeout(timer);
+      if (getSpotHole()?.seq === seq) hideSpotHole(true);
     };
-  }, [seq, glow, scroll]);
+  }, [seq, scroll, inset, rounded]);
 
-  const frame: ViewStyle = { top: inset, bottom: inset, left: inset, right: inset, borderRadius: rounded, borderColor: c.accent, backgroundColor: hexAlpha(c.accent, 0.14) };
   return (
     <View ref={box} collapsable={false}>
       {children}
-      {seq != null && <Animated.View pointerEvents="none" style={[styles.frame, frame, { opacity: glow }]} />}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  frame: { position: 'absolute', borderWidth: 2 },
-});
