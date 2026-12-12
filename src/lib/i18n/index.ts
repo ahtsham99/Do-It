@@ -1,6 +1,8 @@
 import { getLocales } from 'expo-localization';
 import { I18nManager, Platform } from 'react-native';
 
+import { pluralCategory } from './plural';
+
 
 /** A translation: plain text, or plural forms (Intl.PluralRules categories). */
 export type Entry = string | Partial<Record<Intl.LDMLPluralRule, string>>;
@@ -221,7 +223,8 @@ export function tn(n: number, one: string, other: string, vars?: Record<string, 
   const e = DICTS[lang]?.[other] ?? DICTS[lang]?.[one];
   if (!e) return fill(n === 1 ? one : other, v);
   if (typeof e === 'string') return fill(regional(e), v);
-  const cat = new Intl.PluralRules(locale()).select(n);
+  // Not Intl.PluralRules: Hermes doesn't have it, and it crashed the native app.
+  const cat = pluralCategory(lang, n);
   return fill(regional(e[cat] ?? e.other ?? other), v);
 }
 
