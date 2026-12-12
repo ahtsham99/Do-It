@@ -69,9 +69,9 @@
       "output": "single",
       "bundler": "metro",
       "favicon": "./assets/images/favicon.png",
-      "name": "Do It — Habits & Reminders",
+      "name": "Do It — Daily Planner & Habits",
       "shortName": "Do It",
-      "description": "Habits, reminders and a focus timer for people who forget and put things off.",
+      "description": "A daily planner with reminders, habits and a focus timer, for people who put things off.",
       "themeColor": "#14120F",
       "backgroundColor": "#14120F"
     },
