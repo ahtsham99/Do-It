@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, PanResponder, StyleSheet, View } from 'react-native';
 
 import { radius, useTheme } from '@/theme';
-import { isRTL } from '@/lib/i18n';
+import { layoutRTL } from '@/lib/i18n';
 
 import { Icon } from './Icon';
 import { tap } from './Pressable';
@@ -24,7 +24,7 @@ export function SlideToConfirm({ label, onConfirm, color }: { label: string; onC
   const [x] = useState(() => new Animated.Value(0));
   const [trackW, setTrackW] = useState(0);
   const travel = Math.max(1, trackW - THUMB - INSET * 2);
-  const dir = isRTL() ? -1 : 1;
+  const dir = layoutRTL() ? -1 : 1;
   const done = useRef(false);
   // Read by the gesture handlers, which are made once.
   const live = useRef({ travel, dir, onConfirm });
@@ -69,7 +69,7 @@ export function SlideToConfirm({ label, onConfirm, color }: { label: string; onC
         pointerEvents="none"
         style={[
           styles.fill,
-          isRTL() ? { right: 0 } : { left: 0 },
+          layoutRTL() ? { right: 0 } : { left: 0 },
           { backgroundColor: tint, width: Animated.add(x, THUMB + INSET * 2), opacity: x.interpolate({ inputRange: [0, travel], outputRange: [0.25, 1] }) },
         ]}
       />
@@ -79,7 +79,7 @@ export function SlideToConfirm({ label, onConfirm, color }: { label: string; onC
         </Text>
       </Animated.View>
       <Animated.View {...pan.panHandlers} style={[styles.thumb, { backgroundColor: tint, transform: [{ translateX: Animated.multiply(x, dir) }] }]}>
-        <Icon name={isRTL() ? 'chevron-back' : 'chevron-forward'} size={22} color="#fff" />
+        <Icon name={layoutRTL() ? 'chevron-back' : 'chevron-forward'} size={22} color="#fff" />
       </Animated.View>
     </View>
   );

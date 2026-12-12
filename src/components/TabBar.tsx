@@ -7,7 +7,7 @@ import { Icon, Press, Text, type IconName } from '@/components/ui';
 import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
 import { useTabBarBottom } from '@/hooks/useTopInset';
 import { radius, useTheme } from '@/theme';
-import { isRTL, t } from '@/lib/i18n';
+import { layoutRTL, t } from '@/lib/i18n';
 
 export const TAB_META: Record<string, { title: string; icon: IconName }> = {
   index: { title: t('Today'), icon: 'sunny-outline' },
@@ -101,7 +101,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const itemW = barW ? (barW - 2 - 8) / visible.length : 0;
   // Right-to-left: the tabs run the other way. Web keeps `left` as is, so count from the
   // other end; native swaps `left` for `right` but not translateX, so slide the other way.
-  const rtl = isRTL();
+  const rtl = layoutRTL();
   const slot = rtl && Platform.OS === 'web' ? visible.length - 1 - Math.max(0, at) : Math.max(0, at);
   const target = (rtl && Platform.OS !== 'web' ? -1 : 1) * (4 + slot * itemW + (itemW - 46) / 2);
   const placed = useRef(false);

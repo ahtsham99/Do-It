@@ -5,7 +5,7 @@ import { Press, Text } from '@/components/ui';
 import { fromKey, range, startOfWeek, todayKey, weekdayLetters, weekdayShort, type DayKey } from '@/lib/dates';
 import type { Task } from '@/store/types';
 import { useTheme } from '@/theme';
-import { isRTL } from '@/lib/i18n';
+import { layoutRTL } from '@/lib/i18n';
 
 import { occurrencesOn } from './logic';
 
@@ -34,7 +34,7 @@ export function WeekStrip({
         onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 14 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
         onPanResponderRelease: (_, g) => {
           if (Math.abs(g.dx) < 40) return;
-          const forward = g.dx < 0 !== isRTL();
+          const forward = g.dx < 0 !== layoutRTL();
           onSwipe?.(forward ? 1 : -1);
         },
       }),
