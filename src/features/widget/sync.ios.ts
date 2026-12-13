@@ -16,7 +16,7 @@ import StreakWidget from './StreakWidget';
 import TodayActivity from './TodayActivity';
 import TodayWidget from './TodayWidget';
 import { widgetTheme, type WidgetTheme } from './theme';
-import { collectActions, countdownTimeline, focusTimeline, habitsTimeline, notesTimeline, remindersTimeline, streakTimeline, widgetTimeline } from './plan';
+import { collectActions, plistSafe, countdownTimeline, focusTimeline, habitsTimeline, notesTimeline, remindersTimeline, streakTimeline, widgetTimeline } from './plan';
 
 type Entry = { date: Date; props: object };
 type AnyWidget = { updateTimeline(entries: Entry[]): void; getTimeline(): Promise<{ props?: object | null }[]> };
@@ -44,7 +44,7 @@ async function drain(): Promise<boolean> {
 
 function push(name: string, widget: AnyWidget, list: Entry[], force: boolean, theme: WidgetTheme) {
   // Every widget gets the app's colours and font along with its data.
-  const entries = list.map((e) => ({ ...e, props: { ...e.props, theme } }));
+  const entries = list.map((e) => ({ ...e, props: plistSafe({ ...e.props, theme }) }));
   const key = JSON.stringify(entries.map((e) => [e.date.getTime() > Date.now() ? e.date.toISOString() : 'now', e.props]));
   if (!force && last.get(name) === key) return;
   widget.updateTimeline(entries);

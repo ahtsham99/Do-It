@@ -8,7 +8,7 @@ import { t, tn } from '@/lib/i18n';
 import { countFor } from '@/store/actions/habits';
 import { currentStreak, hasStreakGrace } from '@/store/actions/stats';
 import type { AppState, Habit } from '@/store/types';
-import { itemColor, textOn } from '@/theme/colors';
+import { DEFAULT_ITEM_COLOR, itemColor, textOn } from '@/theme/colors';
 
 import type { WidgetTheme } from './theme';
 
@@ -155,7 +155,7 @@ function habitItem(h: Habit, day: DayKey): WidgetItem {
     day,
     title: h.name,
     sub: target > 1 ? `${count}/${target}` : '',
-    icon: h.icon,
+    icon: h.icon || '',
     done: h.history.includes(day),
     count,
     target,
@@ -279,13 +279,15 @@ export function countdownWidgetProps(state: AppState, day: DayKey): CountdownWid
   return {
     items: upcoming.map((c) => {
       const days = daysUntil(c, day);
+      // Old or imported data can miss a colour; widgets still need a real one.
+      const hex = /^#[0-9a-f]{6}$/i.test(c.color ?? '') ? c.color : DEFAULT_ITEM_COLOR;
       return {
         title: c.title,
-        icon: c.icon,
-        color: itemColor(c.color, false),
-        ink: textOn(itemColor(c.color, false)),
-        colorDark: itemColor(c.color, true),
-        inkDark: textOn(itemColor(c.color, true)),
+        icon: c.icon || '',
+        color: itemColor(hex, false),
+        ink: textOn(itemColor(hex, false)),
+        colorDark: itemColor(hex, true),
+        inkDark: textOn(itemColor(hex, true)),
         big: days === 0 ? t('Today') : String(days),
         small: days === 0 ? '' : tn(days, 'day left', 'days left'),
       };
@@ -378,6 +380,24 @@ export function focusTimeline(state: AppState, now = new Date()) {
 }
 
 /** Every tap waiting in any widget's timeline, oldest first. */
+/**
+ * iOS keeps widget props in UserDefaults, which throws on null (and stops the
+ * app). Drop nulls, undefined and non-finite numbers, whatever the data held.
+ */
+export function plistSafe<T>(v: T): T {
+  if (Array.isArray(v)) return v.filter((x) => x !== null && x !== undefined).map(plistSafe) as T;
+  if (v && typeof v === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, x] of Object.entries(v)) {
+      if (x === null || x === undefined || typeof x === 'function') continue;
+      if (typeof x === 'number' && !Number.isFinite(x)) continue;
+      out[k] = plistSafe(x);
+    }
+    return out as T;
+  }
+  return v;
+}
+
 export function collectActions(timelines: { props?: { queue?: unknown } | null }[][]): WidgetAction[] {
   const out: WidgetAction[] = [];
   for (const entries of timelines) {

@@ -22,6 +22,7 @@ function nulls(v: unknown, path = 'props'): string[] {
 
 test('no widget starts with a null in its props', () => {
   for (const m of ['CountdownWidget', 'FocusWidget', 'HabitsWidget', 'NotesWidget', 'RemindersWidget', 'StreakWidget', 'TodayWidget']) {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     jest.isolateModules(() => require(`../${m}`));
   }
   expect(created.map((c) => c.name).sort()).toHaveLength(7);
