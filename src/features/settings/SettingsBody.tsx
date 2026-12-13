@@ -139,9 +139,12 @@ export function SettingsBody() {
         </View>
         {Platform.OS === 'ios' && (
           <View style={{ gap: space.sm }}>
-            <Text variant="small" tone="muted">
-              {t('Home screen widgets')}
-            </Text>
+            <View style={{ gap: 2 }}>
+              <Text style={styles.label}>{t('Widget style')}</Text>
+              <Text variant="small" tone="muted">
+                {t('How your Home Screen widgets look: filled with your app colour, or on your app background.')}
+              </Text>
+            </View>
             <Segmented tone="accent" options={WIDGET_STYLES} value={s.widgetStyle === 'theme' ? 'theme' : 'colour'} onChange={(widgetStyle) => updateSettings({ widgetStyle })} />
           </View>
         )}

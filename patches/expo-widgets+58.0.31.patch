@@ -87,10 +87,10 @@ index 1730fff..e4e5191 100644
        "source": source as Any,
        "target": target as Any,
 diff --git a/node_modules/expo-widgets/ios/Widgets/EntryView.swift b/node_modules/expo-widgets/ios/Widgets/EntryView.swift
-index 638ee48..cc43192 100644
+index 638ee48..e73f494 100644
 --- a/node_modules/expo-widgets/ios/Widgets/EntryView.swift
 +++ b/node_modules/expo-widgets/ios/Widgets/EntryView.swift
-@@ -1,6 +1,36 @@
+@@ -1,6 +1,45 @@
  import SwiftUI
  import ExpoModulesCore
  import WidgetKit
@@ -100,44 +100,72 @@ index 638ee48..cc43192 100644
 +// shared app-group folder ExpoWidgets/fonts. Register them in the extension so
 +// layouts can use them with font({ family }). Until the app has copied them,
 +// Font.custom falls back to the system font, so nothing breaks.
-+enum DoItWidgetFonts {
-+  private static var done = false
++// Called from the timeline provider (TimelineProvider.swift), never while a view
++// is drawing, and never under a lock: a second call returns at once.
++public enum DoItWidgetFonts {
++  private static var started = false
 +  private static let lock = NSLock()
 +
-+  static func register() {
++  public static func register() {
 +    lock.lock()
-+    defer { lock.unlock() }
-+    if done { return }
++    if started {
++      lock.unlock()
++      return
++    }
 +    guard let group = WidgetsStorage.appGroupIdentifier,
 +          let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?
 +            .appendingPathComponent("ExpoWidgets", isDirectory: true)
 +            .appendingPathComponent("fonts", isDirectory: true),
 +          let files = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else {
++      lock.unlock()
 +      return
 +    }
 +    let fonts = files.filter { ["ttf", "otf"].contains($0.pathExtension.lowercased()) }
-+    if fonts.isEmpty { return }
++    if fonts.isEmpty {
++      lock.unlock()
++      return
++    }
++    started = true
++    lock.unlock()
++    // Already registered (an earlier run in this process) is fine.
 +    for url in fonts {
-+      // Already registered (an earlier run in this process) is fine.
 +      CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
 +    }
-+    done = true
 +  }
 +}
  
  public struct WidgetsEntryView: View {
    @Environment(\.self) var environment
+diff --git a/node_modules/expo-widgets/ios/Widgets/TimelineProvider.swift b/node_modules/expo-widgets/ios/Widgets/TimelineProvider.swift
+index f339d98..c8d3f43 100644
+--- a/node_modules/expo-widgets/ios/Widgets/TimelineProvider.swift
++++ b/node_modules/expo-widgets/ios/Widgets/TimelineProvider.swift
+@@ -8,6 +8,8 @@ public struct WidgetsTimelineProvider: TimelineProvider {
+   public func getSnapshot(
+     in context: Context, completion: @escaping @Sendable (WidgetsTimelineEntry) -> Void
+   ) {
++    // DoIt patch: the app's font, before anything is drawn (EntryView.swift).
++    DoItWidgetFonts.register()
+     let groupIdentifier =
+       Bundle.main.object(forInfoDictionaryKey: "ExpoWidgetsAppGroupIdentifier") as? String
+     guard let groupIdentifier else {
+@@ -23,6 +25,7 @@ public struct WidgetsTimelineProvider: TimelineProvider {
+     in context: Context,
+     completion: @escaping @Sendable (Timeline<WidgetsTimelineEntry>) -> Void
+   ) {
++    DoItWidgetFonts.register()
+     let groupIdentifier =
+       Bundle.main.object(forInfoDictionaryKey: "ExpoWidgetsAppGroupIdentifier") as? String
+     guard let groupIdentifier else {
 diff --git a/node_modules/expo-widgets/ios/Widgets/WidgetsJSRuntime.swift b/node_modules/expo-widgets/ios/Widgets/WidgetsJSRuntime.swift
-index 0df3263..4ca4e7e 100644
+index 0df3263..e113f1c 100644
 --- a/node_modules/expo-widgets/ios/Widgets/WidgetsJSRuntime.swift
 +++ b/node_modules/expo-widgets/ios/Widgets/WidgetsJSRuntime.swift
-@@ -136,7 +136,9 @@ func evaluateWidgetLayout(
+@@ -136,7 +136,7 @@ func evaluateWidgetLayout(
    props: [String: Any]?,
    environment: [String: Any]
  ) -> WidgetJavaScriptResult<[String: Any]> {
 -  WidgetsJSRuntime.shared.render(layout: layout, props: props, environment: environment)
-+  // DoIt patch: make the app's font available before drawing (EntryView.swift).
-+  DoItWidgetFonts.register()
 +  return WidgetsJSRuntime.shared.render(layout: layout, props: props, environment: environment)
  }
  

@@ -1326,6 +1326,8 @@ const d: Dictionary = {
   "Home screen widgets": "होम स्क्रीन विजेट",
   "Full colour": "पूरा रंग",
   "App background": "ऐप बैकग्राउंड",
+  "Widget style": "विजेट स्टाइल",
+  "How your Home Screen widgets look: filled with your app colour, or on your app background.": "आपके होम स्क्रीन विजेट कैसे दिखें: पूरी तरह ऐप के रंग में, या ऐप के बैकग्राउंड पर।",
 };
 
 export default d;

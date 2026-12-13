@@ -1326,6 +1326,8 @@ const d: Dictionary = {
   "Home screen widgets": "Widget skrin utama",
   "Full colour": "Warna penuh",
   "App background": "Latar aplikasi",
+  "Widget style": "Gaya widget",
+  "How your Home Screen widgets look: filled with your app colour, or on your app background.": "Rupa widget Skrin Utama anda: penuh warna apl, atau di atas latar belakang apl.",
 };
 
 export default d;
