@@ -1326,6 +1326,8 @@ const d: Dictionary = {
   "Home screen widgets": "Home-Bildschirm-Widgets",
   "Full colour": "Vollfarbe",
   "App background": "App-Hintergrund",
+  "Widget style": "Widget-Stil",
+  "How your Home Screen widgets look: filled with your app colour, or on your app background.": "So sehen deine Home-Bildschirm-Widgets aus: ganz in deiner App-Farbe oder auf deinem App-Hintergrund.",
 };
 
 export default d;

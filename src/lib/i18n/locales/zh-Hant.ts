@@ -1326,6 +1326,8 @@ const d: Dictionary = {
   "Home screen widgets": "主畫面小工具",
   "Full colour": "全彩",
   "App background": "App 背景",
+  "Widget style": "小工具樣式",
+  "How your Home Screen widgets look: filled with your app colour, or on your app background.": "主畫面小工具的外觀：整塊使用 App 顏色，或使用 App 背景。",
 };
 
 export default d;
