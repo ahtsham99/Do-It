@@ -34,6 +34,11 @@ const THEMES: { value: ThemePreference; label: string; icon?: 'sunny-outline' | 
   { value: 'dark', label: tk('Dark'), icon: 'moon-outline' },
 ];
 
+const WIDGET_STYLES: { value: 'colour' | 'theme'; label: string }[] = [
+  { value: 'colour', label: tk('Full colour') },
+  { value: 'theme', label: tk('App background') },
+];
+
 /** All settings, as cards. Used by the Settings screen (and can be embedded). */
 export function SettingsBody() {
   const { c } = useTheme();
@@ -132,6 +137,14 @@ export function SettingsBody() {
             ))}
           </View>
         </View>
+        {Platform.OS === 'ios' && (
+          <View style={{ gap: space.sm }}>
+            <Text variant="small" tone="muted">
+              {t('Home screen widgets')}
+            </Text>
+            <Segmented tone="accent" options={WIDGET_STYLES} value={s.widgetStyle === 'theme' ? 'theme' : 'colour'} onChange={(widgetStyle) => updateSettings({ widgetStyle })} />
+          </View>
+        )}
         <Press onPress={() => router.push('/fonts')} accessibilityRole="button" style={[styles.fontsRow, { borderTopColor: c.border }]}>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={styles.label}>{t('Fonts')}</Text>

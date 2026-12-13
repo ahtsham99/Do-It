@@ -1,5 +1,5 @@
-import { AccessoryWidgetBackground, Button, Gauge, HStack, Image, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
-import { buttonStyle, containerBackground, font, foregroundStyle, gaugeStyle, lineLimit, strikethrough, widgetURL } from '@expo/ui/swift-ui/modifiers';
+import { AccessoryWidgetBackground, Button, Capsule, Gauge, HStack, Image, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
+import { buttonStyle, containerBackground, font, foregroundStyle, frame, gaugeStyle, lineLimit, strikethrough, widgetURL } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
 import type { HabitsWidgetProps, WidgetItem } from './plan';
@@ -8,12 +8,24 @@ import type { HabitsWidgetProps, WidgetItem } from './plan';
 const HabitsWidget = (props: HabitsWidgetProps, env: WidgetEnvironment) => {
   'widget';
   const family = env.widgetFamily;
-  const dark = env.colorScheme === 'dark';
-  const bg = dark ? '#14120F' : '#F8F7F3';
-  const text = dark ? '#F3EFE7' : '#1E1C19';
-  const muted = dark ? '#A29D94' : '#6F6C66';
-  const accent = dark ? '#5FB287' : '#2F4F40';
-  const flame = dark ? '#E8613C' : '#C8553D';
+  // The app's colours and font come in props.theme (see theme.ts); the
+  // fallback is the app's original look, for before the app has run.
+  const T = props.theme;
+  const dark = T && T.mode !== 'system' ? T.mode === 'dark' : env.colorScheme === 'dark';
+  const P = T
+    ? dark
+      ? T.dark
+      : T.light
+    : dark
+      ? { bg: '#141414', card: '#1F1F1F', text: '#F4F3EE', muted: '#F4F3EE9E', faint: '#F4F3EE29', accent: '#287A53', onAccent: '#FFFFFF', flame: '#FF8A5C' }
+      : { bg: '#F8F7F3', card: '#FFFFFF', text: '#1E1C19', muted: '#6F6C66', faint: '#E5E3DB', accent: '#2F4F40', onAccent: '#FFFFFF', flame: '#C8553D' };
+  const family_ = T ? T.font || undefined : 'Inter';
+  const f = (size: number, weight?: 'regular' | 'medium' | 'semibold' | 'bold' | 'heavy') => font({ family: family_, size, weight });
+  const bg = P.bg;
+  const text = P.text;
+  const muted = P.muted;
+  const accent = P.accent;
+  const flame = P.flame;
   const items = props.items ?? [];
   const queue = props.queue ?? [];
   const total = Math.max(props.total ?? 0, items.length);
@@ -24,7 +36,7 @@ const HabitsWidget = (props: HabitsWidgetProps, env: WidgetEnvironment) => {
       <ZStack modifiers={[widgetURL('doit:///habits')]}>
         <AccessoryWidgetBackground />
         <Gauge value={total ? done / total : 0} modifiers={[gaugeStyle('circularCapacity')]}>
-          <Text modifiers={[font({ size: 15, weight: 'bold' })]}>{`${done}/${total}`}</Text>
+          <Text modifiers={[f(15, 'bold')]}>{`${done}/${total}`}</Text>
         </Gauge>
       </ZStack>
     );
@@ -60,35 +72,43 @@ const HabitsWidget = (props: HabitsWidgetProps, env: WidgetEnvironment) => {
     return { items: next, queue: [...queue, { k: it.k, id: it.id, day: it.day, done: nowDone, count, at: Date.now() }].slice(-200) };
   };
 
+  const segs = Math.min(total, small ? 8 : 16);
+  const lit = total ? Math.round((done / total) * segs) : 0;
+  const arrow = (d: number) => (
+    <Button onPress={() => flip(d)} modifiers={[buttonStyle('plain')]}>
+      <Image systemName={d < 0 ? 'chevron.up.circle.fill' : 'chevron.down.circle.fill'} size={small ? 19 : 21} color={accent} />
+    </Button>
+  );
+
   return (
-    <VStack alignment="leading" spacing={large ? 8 : 5} modifiers={[containerBackground(bg, 'widget'), widgetURL('doit:///habits')]}>
-      <HStack spacing={4}>
-        <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(muted), lineLimit(1)]}>{props.title}</Text>
-        <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(total && done === total ? accent : muted), lineLimit(1)]}>{total ? `${done}/${total}` : ''}</Text>
+    <VStack alignment="leading" spacing={large ? 7 : 5} modifiers={[containerBackground(bg, 'widget'), widgetURL('doit:///habits')]}>
+      <HStack spacing={5}>
+        <Text modifiers={[f(small ? 15 : 17, 'bold'), foregroundStyle(text), lineLimit(1)]}>{props.title}</Text>
+        <Text modifiers={[f(small ? 15 : 17, 'bold'), foregroundStyle(accent), lineLimit(1)]}>{total ? `${done}/${total}` : ''}</Text>
         <Spacer />
-        {pages > 1 ? (
-          <Button onPress={() => flip(-1)} modifiers={[buttonStyle('plain')]}>
-            <Image systemName="chevron.up.circle.fill" size={20} color={muted} />
-          </Button>
-        ) : null}
-        {pages > 1 ? <Text modifiers={[font({ size: 11, weight: 'semibold' }), foregroundStyle(muted)]}>{`${page + 1}/${pages}`}</Text> : null}
-        {pages > 1 ? (
-          <Button onPress={() => flip(1)} modifiers={[buttonStyle('plain')]}>
-            <Image systemName="chevron.down.circle.fill" size={20} color={muted} />
-          </Button>
-        ) : null}
+        {props.streak && !small && pages === 1 ? <Text modifiers={[f(12, 'bold'), foregroundStyle(flame), lineLimit(1)]}>{`🔥 ${props.streak}`}</Text> : null}
+        {pages > 1 ? arrow(-1) : null}
+        {pages > 1 && !small ? <Text modifiers={[f(11, 'semibold'), foregroundStyle(muted)]}>{`${page + 1}/${pages}`}</Text> : null}
+        {pages > 1 ? arrow(1) : null}
       </HStack>
-      {props.streak && !small ? <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(flame), lineLimit(1)]}>{props.streak}</Text> : null}
-      {shown.length === 0 ? <Text modifiers={[font({ size: 13 }), foregroundStyle(muted), lineLimit(3)]}>{props.empty}</Text> : null}
+      {segs > 0 ? (
+        <HStack spacing={3} modifiers={[frame({ height: 5 })]}>
+          {Array.from({ length: segs }, (_x: unknown, n: number) => (
+            <Capsule key={`seg${n}`} modifiers={[foregroundStyle(n < lit ? accent : P.faint)]} />
+          ))}
+        </HStack>
+      ) : null}
+      {props.streak && !small && pages > 1 ? <Text modifiers={[f(12, 'bold'), foregroundStyle(flame), lineLimit(1)]}>{`🔥 ${props.streak}`}</Text> : null}
+      {shown.length === 0 ? <Text modifiers={[f(13), foregroundStyle(muted), lineLimit(3)]}>{props.empty}</Text> : null}
       {shown.map((it: WidgetItem, n: number) => (
         <Button key={it.id} onPress={() => tap(start + n)} modifiers={[buttonStyle('plain')]}>
           <HStack spacing={7}>
-            <Image systemName={it.done ? 'checkmark.circle.fill' : it.target > 1 ? 'plus.circle' : 'circle'} size={small ? 17 : 18} color={accent} />
-            <Text modifiers={[font({ size: small ? 13 : 14 }), foregroundStyle(it.done ? muted : text), strikethrough({ isActive: it.done, pattern: 'solid', color: muted }), lineLimit(1)]}>
+            <Image systemName={it.done ? 'checkmark.circle.fill' : it.target > 1 ? 'plus.circle' : 'circle'} size={small ? 17 : 19} color={accent} />
+            <Text modifiers={[f(small ? 13 : 14, 'medium'), foregroundStyle(it.done ? muted : text), strikethrough({ isActive: it.done, pattern: 'solid', color: muted }), lineLimit(1)]}>
               {it.icon ? `${it.icon} ${it.title}` : it.title}
             </Text>
             <Spacer />
-            {it.sub ? <Text modifiers={[font({ size: 12 }), foregroundStyle(muted), lineLimit(1)]}>{it.sub}</Text> : null}
+            {it.sub && !small ? <Text modifiers={[f(12, 'semibold'), foregroundStyle(muted), lineLimit(1)]}>{it.sub}</Text> : null}
           </HStack>
         </Button>
       ))}
@@ -97,6 +117,6 @@ const HabitsWidget = (props: HabitsWidgetProps, env: WidgetEnvironment) => {
   );
 };
 
-const initial: HabitsWidgetProps = { title: 'Habits', empty: 'Open Do It', items: [], total: 0, streak: '', queue: [] };
+const initial: HabitsWidgetProps = { title: 'Habits', empty: 'Open Do It', items: [], total: 0, streak: '', queue: [], theme: null };
 
 export default createWidget('HabitsWidget', HabitsWidget, initial);
