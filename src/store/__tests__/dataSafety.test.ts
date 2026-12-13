@@ -134,14 +134,14 @@ describe('never losing saved progress', () => {
     const pre = list.find((s) => s.reason === 'before-update');
     expect(pre).toMatchObject({ habits: 1 });
     expect(JSON.parse((await snaps.readSnapshot(pre!.key))!).schemaVersion).toBe(2);
-    expect(saved(env.mem, 'schemaVersion')).toBe(9);
+    expect(saved(env.mem, 'schemaVersion')).toBe(10);
   });
 
   it('never marks newer data as older (e.g. after an update is rolled back)', async () => {
-    env.mem.set('doit:schemaVersion', '9');
+    env.mem.set('doit:schemaVersion', '11');
     const { store } = launch(env.driver);
     await store.hydrate();
-    expect(saved(env.mem, 'schemaVersion')).toBe(9);
+    expect(saved(env.mem, 'schemaVersion')).toBe(11);
   });
 
   it('keeps only a few restore points, dropping old ones to make room', async () => {
@@ -236,7 +236,7 @@ describe('v6: order for habits and goals', () => {
     const s = store.getState();
     expect(s.habits.map((h) => [h.id, h.order, h.history])).toEqual([['h1', 0, ['2026-12-01']], ['h2', 1, []]]);
     expect(s.goals[0]).toMatchObject({ id: 'g1', order: 0, steps: [{ id: 's', doneAt: 5 }] });
-    expect(saved(env.mem, 'schemaVersion')).toBe(9);
+    expect(saved(env.mem, 'schemaVersion')).toBe(10);
   });
 });
 
@@ -251,7 +251,7 @@ describe('v7: countdown subtitle, time, end date, repeat and alert', () => {
     expect(store.getState().countdowns).toEqual([{ ...cd, repeat: 'none', alert: null }]);
     await store.flush();
     expect(saved(env.mem, 'countdowns')).toEqual([{ ...cd, repeat: 'none', alert: null }]);
-    expect(saved(env.mem, 'schemaVersion')).toBe(9);
+    expect(saved(env.mem, 'schemaVersion')).toBe(10);
   });
 
   it('drops broken new fields but keeps the countdown', async () => {
@@ -280,7 +280,7 @@ describe('v9: tasks that repeat on chosen days', () => {
     const { store } = launch(env.driver);
     await store.hydrate();
     expect(store.getState().tasks).toEqual(old);
-    expect(saved(env.mem, 'schemaVersion')).toBe(9);
+    expect(saved(env.mem, 'schemaVersion')).toBe(10);
   });
 
   it('keeps chosen days, and a task whose days are damaged still repeats weekly', async () => {
@@ -319,7 +319,7 @@ describe('v8: goal folders', () => {
       { ...g2, folderId: 'gf_main' },
     ]);
     expect(saved(env.mem, 'goalFolders').map((f: { id: string }) => f.id)).toEqual(['gf_main']);
-    expect(saved(env.mem, 'schemaVersion')).toBe(9);
+    expect(saved(env.mem, 'schemaVersion')).toBe(10);
   });
 
   it('an old backup (no folders) restores with every goal in the main folder', async () => {
@@ -355,6 +355,7 @@ describe('v8: goal folders', () => {
       folders = require('../actions/goalFolders');
       goals = require('../actions/goals');
     });
+    jest.dontMock('../store'); // later launches must load a fresh store again
     /* eslint-enable @typescript-eslint/no-require-imports */
     const gym = folders.addGoalFolder('Gym');
     const g = goals.addGoal({ title: 'Bench 100kg', icon: '🏋️', color: '#000', kind: 'steps', steps: [], folderId: gym.id });
@@ -379,3 +380,48 @@ describe('v8: goal folders', () => {
   });
 });
 
+describe('v10: Modern is the standard font', () => {
+  const OLD = { logoFont: 'newsreader', displayFont: 'instrument', textFont: 'system' };
+  const settingsWith = (fonts: object) => ({ name: 'Sam', theme: 'dark', ...fonts });
+
+  it('a new install starts on Modern', async () => {
+    const env = makeDriver();
+    const { store } = launch(env.driver);
+    await store.hydrate();
+    expect(store.getState().settings).toMatchObject({ logoFont: 'inter', displayFont: 'inter', textFont: 'inter' });
+  });
+
+  it('upgrading moves the old standard fonts to Modern, keeps every other setting, and saves it', async () => {
+    const env = makeDriver();
+    env.mem.set('doit:schemaVersion', '9');
+    env.mem.set('doit:settings', JSON.stringify(settingsWith(OLD)));
+    env.mem.set('doit:tasks', JSON.stringify([task('a')]));
+    const { store } = launch(env.driver);
+    await store.hydrate();
+    const want = { name: 'Sam', theme: 'dark', logoFont: 'inter', displayFont: 'inter', textFont: 'inter' };
+    expect(store.getState().settings).toMatchObject(want);
+    expect(store.getState().tasks).toEqual([task('a')]);
+    await store.flush();
+    expect(saved(env.mem, 'settings')).toMatchObject(want);
+    expect(saved(env.mem, 'schemaVersion')).toBe(10);
+  });
+
+  it('upgrading keeps fonts someone picked themselves', async () => {
+    const env = makeDriver();
+    env.mem.set('doit:schemaVersion', '9');
+    const mine = { logoFont: 'fraunces', displayFont: 'fraunces', textFont: 'nunito' };
+    env.mem.set('doit:settings', JSON.stringify(settingsWith(mine)));
+    const { store } = launch(env.driver);
+    await store.hydrate();
+    expect(store.getState().settings).toMatchObject(mine);
+  });
+
+  it('after the upgrade, choosing the Classic style sticks across launches', async () => {
+    const env = makeDriver();
+    env.mem.set('doit:schemaVersion', '10');
+    env.mem.set('doit:settings', JSON.stringify(settingsWith(OLD)));
+    const { store } = launch(env.driver);
+    await store.hydrate();
+    expect(store.getState().settings).toMatchObject(OLD);
+  });
+});

@@ -29,6 +29,8 @@ import { Nunito_700Bold } from '@expo-google-fonts/nunito/700Bold';
 import { AtkinsonHyperlegible_400Regular } from '@expo-google-fonts/atkinson-hyperlegible/400Regular';
 import { AtkinsonHyperlegible_700Bold } from '@expo-google-fonts/atkinson-hyperlegible/700Bold';
 
+import { DEFAULT_FONTS, OLD_DEFAULT_FONTS, type FontChoice } from './fontDefaults';
+
 type Source = number | string;
 type Face = { family: string; source: Source };
 
@@ -95,8 +97,8 @@ export const TEXT_FONTS: TextFont[] = [
   },
 ];
 
-export const displayFont = (id: string) => DISPLAY_FONTS.find((x) => x.id === id) ?? DISPLAY_FONTS[1];
-export const textFont = (id: string) => TEXT_FONTS.find((x) => x.id === id) ?? TEXT_FONTS[0];
+export const displayFont = (id: string) => DISPLAY_FONTS.find((x) => x.id === id) ?? DISPLAY_FONTS.find((x) => x.id === DEFAULT_FONTS.display)!;
+export const textFont = (id: string) => TEXT_FONTS.find((x) => x.id === id) ?? TEXT_FONTS.find((x) => x.id === DEFAULT_FONTS.text)!;
 
 /** Nearest available face for a weight (e.g. 500 → 400 when only 400/700 exist). */
 export function faceForWeight(font: TextFont, weight: number): Face | null {
@@ -110,11 +112,7 @@ export function faceForWeight(font: TextFont, weight: number): Face | null {
   return null;
 }
 
-export interface FontChoice {
-  display: string;
-  text: string;
-  logo: string;
-}
+export { DEFAULT_FONTS, OLD_DEFAULT_FONTS, type FontChoice };
 
 /** Everything that must be loaded to render with these choices. */
 export function facesFor(choice: FontChoice): Record<string, Source> {
@@ -137,7 +135,7 @@ export function previewFaces(): Record<string, Source> {
 
 /** Ready-made font combinations: one tap instead of three choices. */
 export const FONT_STYLES: { id: string; label: string; blurb: string; choice: FontChoice }[] = [
-  { id: 'classic', label: 'Classic', blurb: 'Elegant serif headings', choice: { logo: 'newsreader', display: 'instrument', text: 'system' } },
+  { id: 'classic', label: 'Classic', blurb: 'Elegant serif headings', choice: OLD_DEFAULT_FONTS },
   { id: 'book', label: 'Bookish', blurb: 'Warm and readable', choice: { logo: 'newsreader', display: 'source-serif', text: 'serif' } },
   { id: 'soft', label: 'Soft', blurb: 'Round and friendly', choice: { logo: 'fraunces', display: 'fraunces', text: 'nunito' } },
   { id: 'modern', label: 'Modern', blurb: 'Clean and simple', choice: { logo: 'inter', display: 'inter', text: 'inter' } },

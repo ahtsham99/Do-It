@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Platform, ScrollView, TextInput, View } from 'react-native';
 
 import { ColorPicker, DateTimeField, PremiumColorDots } from '@/components/pickers';
-import { Button, Card, Chip, Field, Icon, Label, Press, SheetHeader, Text, Toggle, showDialog, SheetScreen } from '@/components/ui';
+import { Button, Card, Chip, Field, Icon, Label, Press, SheetHeader, Text, Toggle, showDialog, SheetScreen, resolveFont } from '@/components/ui';
 import { REMINDER_OPTIONS, repeatFromDays, repeatSummary, repeatWeekdays } from '@/features/tasks/logic';
 import { addDays, addMinutesToTime, formatDay, formatDuration, minutesBetween, todayKey, weekdayLetters, weekdayLong, type DayKey } from '@/lib/dates';
 import { formatTimeRange } from '@/lib/timeRange';
@@ -17,7 +17,7 @@ import { t } from '@/lib/i18n';
 const LENGTHS = [30, 60, 90, 120];
 
 export default function TaskEditor() {
-  const { c } = useTheme();
+  const { c, fonts } = useTheme();
   const params = useLocalSearchParams<{ id?: string; date?: string; day?: string; title?: string; time?: string; duration?: string }>();
   const existing = useStore((s) => s.tasks.find((t) => t.id === params.id));
   const { use24h, notificationsEnabled, weekStartsOn } = useSettings();
@@ -179,7 +179,7 @@ export default function TaskEditor() {
                       placeholderTextColor={c.textFaint}
                       selectTextOnFocus
                       accessibilityLabel={t('Hours')}
-                      style={{ width: 56, height: 40, paddingHorizontal: space.sm, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, color: c.text, fontSize: 17, fontWeight: '600', textAlign: 'center' }}
+                      style={resolveFont({ width: 56, height: 40, paddingHorizontal: space.sm, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, color: c.text, fontSize: 17, fontWeight: '600', textAlign: 'center' }, fonts)}
                     />
                     <Text tone="muted">{t('h')}</Text>
                     <TextInput
@@ -193,7 +193,7 @@ export default function TaskEditor() {
                       placeholderTextColor={c.textFaint}
                       selectTextOnFocus
                       accessibilityLabel={t('Minutes')}
-                      style={{ width: 56, height: 40, paddingHorizontal: space.sm, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, color: c.text, fontSize: 17, fontWeight: '600', textAlign: 'center' }}
+                      style={resolveFont({ width: 56, height: 40, paddingHorizontal: space.sm, borderRadius: 12, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, color: c.text, fontSize: 17, fontWeight: '600', textAlign: 'center' }, fonts)}
                     />
                     <Text tone="muted">{t('min')}</Text>
                     </>
