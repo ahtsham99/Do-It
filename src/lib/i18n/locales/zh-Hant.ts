@@ -1323,6 +1323,9 @@ const d: Dictionary = {
   "Time’s up. Done? Tick it off.": "時間到。完成了嗎？勾掉它。",
   "Plan your day to keep your streak going.": "規劃今天，保持你的連續紀錄。",
   "{i} of {n} due · swipe for the next": "第 {i} 個，共 {n} 個到期 · 滑動查看下一個",
+  "Home screen widgets": "主畫面小工具",
+  "Full colour": "全彩",
+  "App background": "App 背景",
 };
 
 export default d;

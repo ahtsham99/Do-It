@@ -6,6 +6,7 @@ import type { AppState } from '@/store/types';
 
 import { nextPartChange, todayActivityProps, type TodayActivityProps } from './activity';
 import { activityArtDir } from './activityArt.ios';
+import { ensureWidgetFonts } from './widgetFonts.ios';
 import CountdownWidget from './CountdownWidget';
 import FocusWidget from './FocusWidget';
 import HabitsWidget from './HabitsWidget';
@@ -14,6 +15,7 @@ import RemindersWidget from './RemindersWidget';
 import StreakWidget from './StreakWidget';
 import TodayActivity from './TodayActivity';
 import TodayWidget from './TodayWidget';
+import { widgetTheme, type WidgetTheme } from './theme';
 import { collectActions, countdownTimeline, focusTimeline, habitsTimeline, notesTimeline, remindersTimeline, streakTimeline, widgetTimeline } from './plan';
 
 type Entry = { date: Date; props: object };
@@ -40,7 +42,9 @@ async function drain(): Promise<boolean> {
   return true;
 }
 
-function push(name: string, widget: AnyWidget, entries: Entry[], force: boolean) {
+function push(name: string, widget: AnyWidget, list: Entry[], force: boolean, theme: WidgetTheme) {
+  // Every widget gets the app's colours and font along with its data.
+  const entries = list.map((e) => ({ ...e, props: { ...e.props, theme } }));
   const key = JSON.stringify(entries.map((e) => [e.date.getTime() > Date.now() ? e.date.toISOString() : 'now', e.props]));
   if (!force && last.get(name) === key) return;
   widget.updateTimeline(entries);
@@ -55,15 +59,18 @@ export function syncWidget(getState: () => AppState): Promise<void> {
   const run = async () => {
     if (!getState().hydrated) return;
     const hadTaps = await drain();
+    // The font files go in place before the first redraw that asks for them.
+    await ensureWidgetFonts();
     const state = getState();
     const today = todayKey();
-    push('TodayWidget', TodayWidget as unknown as AnyWidget, widgetTimeline(state, today), hadTaps);
-    push('HabitsWidget', HabitsWidget as unknown as AnyWidget, habitsTimeline(state, today), hadTaps);
-    push('RemindersWidget', RemindersWidget as unknown as AnyWidget, remindersTimeline(state, today), hadTaps);
-    push('CountdownWidget', CountdownWidget as unknown as AnyWidget, countdownTimeline(state, today), false);
-    push('StreakWidget', StreakWidget as unknown as AnyWidget, streakTimeline(state, today), false);
-    push('NotesWidget', NotesWidget as unknown as AnyWidget, notesTimeline(state), false);
-    push('FocusWidget', FocusWidget as unknown as AnyWidget, focusTimeline(state), false);
+    const theme = widgetTheme(state.settings);
+    push('TodayWidget', TodayWidget as unknown as AnyWidget, widgetTimeline(state, today), hadTaps, theme);
+    push('HabitsWidget', HabitsWidget as unknown as AnyWidget, habitsTimeline(state, today), hadTaps, theme);
+    push('RemindersWidget', RemindersWidget as unknown as AnyWidget, remindersTimeline(state, today), hadTaps, theme);
+    push('CountdownWidget', CountdownWidget as unknown as AnyWidget, countdownTimeline(state, today), false, theme);
+    push('StreakWidget', StreakWidget as unknown as AnyWidget, streakTimeline(state, today), false, theme);
+    push('NotesWidget', NotesWidget as unknown as AnyWidget, notesTimeline(state), false, theme);
+    push('FocusWidget', FocusWidget as unknown as AnyWidget, focusTimeline(state), false, theme);
     await syncTodayActivity(state, today, hadTaps);
   };
   const next = chain.then(run, run);

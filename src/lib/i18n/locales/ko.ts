@@ -1323,6 +1323,9 @@ const d: Dictionary = {
   "Time’s up. Done? Tick it off.": "시간 끝. 다 했나요? 체크하세요.",
   "Plan your day to keep your streak going.": "하루를 계획하고 연속 기록을 이어가세요.",
   "{i} of {n} due · swipe for the next": "{n}개 중 {i}번째 · 밀어서 다음 보기",
+  "Home screen widgets": "홈 화면 위젯",
+  "Full colour": "전체 색상",
+  "App background": "앱 배경",
 };
 
 export default d;

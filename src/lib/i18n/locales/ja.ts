@@ -1323,6 +1323,9 @@ const d: Dictionary = {
   "Time’s up. Done? Tick it off.": "時間です。終わった？チェックしよう。",
   "Plan your day to keep your streak going.": "1日の予定を立てて、連続記録を続けましょう。",
   "{i} of {n} due · swipe for the next": "{n}件中{i}件目 · スワイプで次へ",
+  "Home screen widgets": "ホーム画面のウィジェット",
+  "Full colour": "フルカラー",
+  "App background": "アプリの背景",
 };
 
 export default d;

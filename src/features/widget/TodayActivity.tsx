@@ -112,7 +112,7 @@ const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) 
     <ZStack modifiers={[frame({ width: size, height: size })]}>
       {disc ? <Circle modifiers={[foregroundStyle('#0A1E2D8C')]} /> : null}
       <Gauge value={ratio} modifiers={[gaugeStyle('circularCapacity'), tint(props.ring)]} />
-      {label ? <Text modifiers={[font({ size: size * 0.26, weight: 'bold' }), foregroundStyle(fg)]}>{props.allDone ? '✓' : `${props.done}/${props.total}`}</Text> : null}
+      {label ? <Text modifiers={[font({ family: 'Inter', size: size * 0.26, weight: 'bold' }), foregroundStyle(fg)]}>{props.allDone ? '✓' : `${props.done}/${props.total}`}</Text> : null}
     </ZStack>
   );
 
@@ -120,13 +120,13 @@ const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) 
     <HStack key={`r${r.id ?? i}`} spacing={8}>
       {r.id ? (
         <Button onPress={() => tap(start + i)} modifiers={[buttonStyle('plain')]}>
-          <Text modifiers={[font({ size: 14, weight: 'bold' }), foregroundStyle(r.done ? faint : props.ring)]}>{r.done ? '✓' : '○'}</Text>
+          <Text modifiers={[font({ family: 'Inter', size: 14, weight: 'bold' }), foregroundStyle(r.done ? faint : props.ring)]}>{r.done ? '✓' : '○'}</Text>
         </Button>
       ) : (
-        <Text modifiers={[font({ size: 14, weight: 'bold' }), foregroundStyle(r.done ? faint : props.ring)]}>{r.done ? '✓' : '○'}</Text>
+        <Text modifiers={[font({ family: 'Inter', size: 14, weight: 'bold' }), foregroundStyle(r.done ? faint : props.ring)]}>{r.done ? '✓' : '○'}</Text>
       )}
-      {r.time ? <Text modifiers={[font({ size: 13, weight: 'semibold', design: 'rounded' }), foregroundStyle(soft), lineLimit(1)]}>{r.time}</Text> : null}
-      <Text modifiers={[font({ size: 15, weight: r.done ? 'regular' : 'semibold' }), foregroundStyle(r.done ? faint : fg), strikethrough({ isActive: r.done, pattern: 'solid' }), lineLimit(1), ...(art ? [shadow({ radius: 2, y: 1, color: '#00000059' })] : [])]}>{r.title}</Text>
+      {r.time ? <Text modifiers={[font({ family: 'Inter', size: 13, weight: 'semibold', design: 'rounded' }), foregroundStyle(soft), lineLimit(1)]}>{r.time}</Text> : null}
+      <Text modifiers={[font({ family: 'Inter', size: 15, weight: r.done ? 'regular' : 'semibold' }), foregroundStyle(r.done ? faint : fg), strikethrough({ isActive: r.done, pattern: 'solid' }), lineLimit(1), ...(art ? [shadow({ radius: 2, y: 1, color: '#00000059' })] : [])]}>{r.title}</Text>
       <Spacer />
     </HStack>
   );
@@ -137,8 +137,8 @@ const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) 
     <VStack alignment="leading" spacing={10} modifiers={[padding({ all: 16 })]}>
       <HStack alignment="top" spacing={12}>
         <VStack alignment="leading" spacing={3}>
-          <Text modifiers={[font({ size: 19, weight: 'bold' }), foregroundStyle(fg), lineLimit(1)]}>{part.greeting}</Text>
-          <Text modifiers={[font({ size: 13 }), foregroundStyle(soft), lineLimit(2)]}>{props.line}</Text>
+          <Text modifiers={[font({ family: 'Inter', size: 19, weight: 'bold' }), foregroundStyle(fg), lineLimit(1)]}>{part.greeting}</Text>
+          <Text modifiers={[font({ family: 'Inter', size: 13 }), foregroundStyle(soft), lineLimit(2)]}>{props.line}</Text>
         </VStack>
         <Spacer />
         {props.total ? ring(52, true, !!art) : null}
@@ -149,12 +149,12 @@ const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) 
           <Spacer />
           {pages > 1 ? arrow(-1) : null}
           {pages > 1 ? (
-            <Text modifiers={[font({ size: 12, weight: 'semibold', design: 'rounded' }), foregroundStyle(fg), padding({ horizontal: 7, vertical: 3 }), background('#0A1E2D8C', shapes.capsule())]}>{`${page + 1}/${pages}`}</Text>
+            <Text modifiers={[font({ family: 'Inter', size: 12, weight: 'semibold', design: 'rounded' }), foregroundStyle(fg), padding({ horizontal: 7, vertical: 3 }), background('#0A1E2D8C', shapes.capsule())]}>{`${page + 1}/${pages}`}</Text>
           ) : null}
           {pages > 1 ? arrow(1) : null}
         </HStack>
       ) : null}
-      {props.reminders ? <Text modifiers={[font({ size: 13, weight: 'medium' }), foregroundStyle(soft), lineLimit(1)]}>{props.reminders}</Text> : null}
+      {props.reminders ? <Text modifiers={[font({ family: 'Inter', size: 13, weight: 'medium' }), foregroundStyle(soft), lineLimit(1)]}>{props.reminders}</Text> : null}
     </VStack>
   );
 
@@ -179,15 +179,15 @@ const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) 
   const next = all.find((r: TodayActivityProps['rows'][number]) => !r.done);
   return {
     banner,
-    compactLeading: <Text modifiers={[font({ size: 14 })]}>{part.icon}</Text>,
-    compactTrailing: <Text modifiers={[font({ size: 14, weight: 'bold' }), foregroundStyle(props.ring)]}>{props.total ? `${props.done}/${props.total}` : '🔔'}</Text>,
+    compactLeading: <Text modifiers={[font({ family: 'Inter', size: 14 })]}>{part.icon}</Text>,
+    compactTrailing: <Text modifiers={[font({ family: 'Inter', size: 14, weight: 'bold' }), foregroundStyle(props.ring)]}>{props.total ? `${props.done}/${props.total}` : '🔔'}</Text>,
     minimal: props.total ? ring(22, false) : <Text>{part.icon}</Text>,
-    expandedLeading: <Text modifiers={[font({ size: 15, weight: 'bold' }), lineLimit(1)]}>{part.greeting}</Text>,
+    expandedLeading: <Text modifiers={[font({ family: 'Inter', size: 15, weight: 'bold' }), lineLimit(1)]}>{part.greeting}</Text>,
     expandedTrailing: props.total ? ring(40, true) : null,
     expandedBottom: (
       <VStack alignment="leading" spacing={4}>
-        {next ? <Text modifiers={[font({ size: 15, weight: 'semibold' }), lineLimit(1)]}>{next.time ? `${next.time}  ${next.title}` : next.title}</Text> : null}
-        <Text modifiers={[font({ size: 13 }), foregroundStyle('#FFFFFFB3'), lineLimit(1)]}>{props.reminders || props.line}</Text>
+        {next ? <Text modifiers={[font({ family: 'Inter', size: 15, weight: 'semibold' }), lineLimit(1)]}>{next.time ? `${next.time}  ${next.title}` : next.title}</Text> : null}
+        <Text modifiers={[font({ family: 'Inter', size: 13 }), foregroundStyle('#FFFFFFB3'), lineLimit(1)]}>{props.reminders || props.line}</Text>
       </VStack>
     ),
   };

@@ -1,0 +1,107 @@
+import { entitlementsFor } from '@/lib/premium';
+import type { Settings } from '@/store/types';
+import { NIGHT_COLORS, colorFor, darkFor, lightFor, textOn, type DayBackground, type NightBackground, type NightColor } from '@/theme/colors';
+
+/*
+ * The app's look, handed to the widgets. Widgets run in their own small
+ * runtime and can't read the app's settings, so the app works out every
+ * colour here and sends them along with the widget's data. Plain #RRGGBB or
+ * #RRGGBBAA strings only, which SwiftUI reads directly.
+ */
+
+/** One set of widget colours (day or night). */
+export interface WidgetPalette {
+  /** Widget background. */
+  bg: string;
+  /** Rows, chips and buttons that sit on the background. */
+  card: string;
+  text: string;
+  muted: string;
+  /** Lines, empty circles, the unfilled part of bars. */
+  faint: string;
+  /** The app colour: ticks, buttons, the big numbers. */
+  accent: string;
+  /** Text on a solid accent fill. */
+  onAccent: string;
+  flame: string;
+}
+
+export interface WidgetTheme {
+  /** Follow the phone, or the light/dark choice made in the app. */
+  mode: 'system' | 'light' | 'dark';
+  light: WidgetPalette;
+  dark: WidgetPalette;
+  /** "Full colour": the whole widget is the app colour. */
+  filled: boolean;
+  /** Font family registered in the widget extension (Modern = Inter). '' = the phone's font. */
+  font: string;
+}
+
+/** #RRGGBB + alpha (0–1) → #RRGGBBAA. */
+function alpha(hex: string, a: number) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return hex;
+  return hex + Math.round(Math.max(0, Math.min(1, a)) * 255).toString(16).padStart(2, '0').toUpperCase();
+}
+
+/** The app colour the person can actually use (a premium one needs Premium, as in the app). */
+function appColor(settings: Settings): string {
+  const saved = settings.nightColor;
+  const locked = saved !== 'custom' && NIGHT_COLORS[saved as NightColor]?.premium && !entitlementsFor(settings.plan).has('themes');
+  return locked ? 'forest' : saved;
+}
+
+function plain(settings: Settings): { light: WidgetPalette; dark: WidgetPalette } {
+  const choice = appColor(settings);
+  const day = lightFor(choice, settings.customColor, settings.dayBackground as DayBackground);
+  const night = darkFor(choice, settings.customColor, settings.nightBackground as NightBackground);
+  return {
+    light: {
+      bg: day.bg,
+      card: day.surface,
+      text: day.text,
+      muted: day.textMuted,
+      faint: day.border,
+      accent: day.accent,
+      onAccent: textOn(day.accent),
+      flame: day.flame,
+    },
+    dark: {
+      bg: night.surface,
+      card: night.surfaceAlt,
+      text: night.text,
+      muted: alpha(night.text, 0.62),
+      faint: alpha(night.text, 0.16),
+      accent: night.accent,
+      onAccent: night.accentText,
+      flame: night.flame,
+    },
+  };
+}
+
+/** Full colour: day uses the deep app colour, night the darker glow shade. */
+function filled(settings: Settings): { light: WidgetPalette; dark: WidgetPalette } {
+  const choice = appColor(settings);
+  const c = colorFor(choice, settings.customColor);
+  const make = (bg: string): WidgetPalette => {
+    const ink = textOn(bg);
+    const light = ink === '#FFFFFF';
+    return {
+      bg,
+      card: alpha(light ? '#FFFFFF' : '#000000', light ? 0.16 : 0.1),
+      text: ink,
+      muted: alpha(ink, 0.72),
+      faint: alpha(ink, 0.28),
+      accent: ink,
+      onAccent: bg,
+      flame: ink,
+    };
+  };
+  return { light: make(c.day.accent), dark: make(c.glow[1]) };
+}
+
+export function widgetTheme(settings: Settings): WidgetTheme {
+  // Full colour unless the person picked the theme style in Settings.
+  const isFilled = settings.widgetStyle !== 'theme';
+  const p = isFilled ? filled(settings) : plain(settings);
+  return { mode: settings.theme, light: p.light, dark: p.dark, filled: isFilled, font: 'Inter' };
+}

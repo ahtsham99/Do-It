@@ -1323,6 +1323,9 @@ const d: Dictionary = {
   "Time’s up. Done? Tick it off.": "Waktunya habis. Sudah? Centang.",
   "Plan your day to keep your streak going.": "Rencanakan harimu untuk menjaga streak-mu.",
   "{i} of {n} due · swipe for the next": "{i} dari {n} jatuh tempo · geser untuk berikutnya",
+  "Home screen widgets": "Widget layar utama",
+  "Full colour": "Warna penuh",
+  "App background": "Latar aplikasi",
 };
 
 export default d;

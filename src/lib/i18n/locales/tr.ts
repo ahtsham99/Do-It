@@ -1323,6 +1323,9 @@ const d: Dictionary = {
   "Time’s up. Done? Tick it off.": "Süre doldu. Bitti mi? İşaretle.",
   "Plan your day to keep your streak going.": "Serini sürdürmek için gününü planla.",
   "{i} of {n} due · swipe for the next": "{n} işten {i}. · sonraki için kaydır",
+  "Home screen widgets": "Ana ekran widget’ları",
+  "Full colour": "Tam renk",
+  "App background": "Uygulama arka planı",
 };
 
 export default d;

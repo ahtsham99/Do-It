@@ -1323,6 +1323,9 @@ const d: Dictionary = {
   "Time’s up. Done? Tick it off.": "Время вышло. Готово? Отметь.",
   "Plan your day to keep your streak going.": "Спланируйте день, чтобы сохранить серию.",
   "{i} of {n} due · swipe for the next": "{i} из {n} · смахните к следующему",
+  "Home screen widgets": "Виджеты на экране «Домой»",
+  "Full colour": "Полный цвет",
+  "App background": "Фон приложения",
 };
 
 export default d;

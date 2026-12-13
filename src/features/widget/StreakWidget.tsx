@@ -8,11 +8,25 @@ import type { StreakWidgetProps } from './plan';
 const StreakWidget = (props: StreakWidgetProps, env: WidgetEnvironment) => {
   'widget';
   const family = env.widgetFamily;
-  const dark = env.colorScheme === 'dark';
-  const bg = dark ? '#14120F' : '#F8F7F3';
-  const muted = dark ? '#A29D94' : '#6F6C66';
-  const flame = dark ? '#E8613C' : '#C8553D';
-  const missed = dark ? '#2E2A26' : '#E6E3DC';
+  // The app's colours and font come in props.theme (see theme.ts); the
+  // fallback is the app's original look, for before the app has run.
+  const T = props.theme;
+  const dark = T && T.mode !== 'system' ? T.mode === 'dark' : env.colorScheme === 'dark';
+  const P = T
+    ? dark
+      ? T.dark
+      : T.light
+    : dark
+      ? { bg: '#141414', card: '#1F1F1F', text: '#F4F3EE', muted: '#F4F3EE9E', faint: '#F4F3EE29', accent: '#287A53', onAccent: '#FFFFFF', flame: '#FF8A5C' }
+      : { bg: '#F8F7F3', card: '#FFFFFF', text: '#1E1C19', muted: '#6F6C66', faint: '#E5E3DB', accent: '#2F4F40', onAccent: '#FFFFFF', flame: '#C8553D' };
+  const family_ = T ? T.font || undefined : 'Inter';
+  const f = (size: number, weight?: 'regular' | 'medium' | 'semibold' | 'bold' | 'heavy') => font({ family: family_, size, weight });
+  const bg = P.bg;
+  const muted = P.muted;
+  const flame = P.flame;
+  const missed = P.faint;
+  const text = P.text;
+  const accent = P.accent;
   const url = 'doit:///streaks';
   const week = props.week ?? [];
 
@@ -24,8 +38,8 @@ const StreakWidget = (props: StreakWidgetProps, env: WidgetEnvironment) => {
       <ZStack modifiers={[widgetURL(url)]}>
         <AccessoryWidgetBackground />
         <VStack spacing={0}>
-          <Text modifiers={[font({ size: 13 })]}>🔥</Text>
-          <Text modifiers={[font({ size: 20, weight: 'bold' }), lineLimit(1)]}>{String(props.streak)}</Text>
+          <Text modifiers={[f(13)]}>🔥</Text>
+          <Text modifiers={[f(20, 'bold'), lineLimit(1)]}>{String(props.streak)}</Text>
         </VStack>
       </ZStack>
     );
@@ -33,52 +47,61 @@ const StreakWidget = (props: StreakWidgetProps, env: WidgetEnvironment) => {
   if (family === 'accessoryRectangular') {
     return (
       <VStack alignment="leading" spacing={1} modifiers={[widgetURL(url)]}>
-        <Text modifiers={[font({ size: 20, weight: 'bold' }), lineLimit(1)]}>{`🔥 ${props.streak} ${props.unit}`}</Text>
-        {props.best ? <Text modifiers={[font({ size: 13 }), lineLimit(1)]}>{props.best}</Text> : null}
+        <Text modifiers={[f(20, 'bold'), lineLimit(1)]}>{`🔥 ${props.streak} ${props.unit}`}</Text>
+        {props.best ? <Text modifiers={[f(13), lineLimit(1)]}>{props.best}</Text> : null}
       </VStack>
     );
   }
 
+  // This week: days you showed up are filled in the app colour.
+  const dots = (size: number, letters: boolean) => (
+    <HStack spacing={0}>
+      {week.flatMap((d: StreakWidgetProps['week'][number], i: number) => [
+        i > 0 ? <Spacer key={`s${i}`} /> : null,
+        <ZStack key={`d${i}`}>
+          <Circle modifiers={[frame({ width: size, height: size }), foregroundStyle(d.state === 1 ? accent : missed), opacity(d.state === -1 && !d.today ? 0.5 : 1)]} />
+          {letters ? <Text modifiers={[f(11, 'bold'), foregroundStyle(d.state === 1 ? P.onAccent : d.today ? text : muted)]}>{d.letter}</Text> : null}
+        </ZStack>,
+      ])}
+    </HStack>
+  );
+
   if (family === 'systemSmall') {
     return (
       <VStack alignment="leading" spacing={2} modifiers={[containerBackground(bg, 'widget'), widgetURL(url)]}>
-        <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(muted), lineLimit(1)]}>{props.title}</Text>
+        <HStack spacing={4}>
+          <Text modifiers={[f(15, 'bold'), foregroundStyle(text), lineLimit(1)]}>{props.title}</Text>
+          <Spacer />
+          <Text modifiers={[f(20)]}>🔥</Text>
+        </HStack>
         <Spacer />
-        <Text modifiers={[font({ size: 24 })]}>🔥</Text>
-        <Text modifiers={[font({ size: 44, weight: 'bold', design: 'serif' }), foregroundStyle(flame), lineLimit(1)]}>{String(props.streak)}</Text>
-        <Text modifiers={[font({ size: 12 }), foregroundStyle(muted), lineLimit(1)]}>{props.unit}</Text>
-        {props.best ? <Text modifiers={[font({ size: 12 }), foregroundStyle(muted), lineLimit(1)]}>{props.best}</Text> : null}
+        <Text modifiers={[f(48, 'bold'), foregroundStyle(flame), lineLimit(1)]}>{String(props.streak)}</Text>
+        <Text modifiers={[f(12, 'semibold'), foregroundStyle(muted), lineLimit(1)]}>{props.unit}</Text>
+        <Spacer />
+        {dots(13, false)}
       </VStack>
     );
   }
 
   return (
-    <VStack alignment="leading" spacing={8} modifiers={[containerBackground(bg, 'widget'), widgetURL(url)]}>
+    <VStack alignment="leading" spacing={6} modifiers={[containerBackground(bg, 'widget'), widgetURL(url)]}>
       <HStack>
-        <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(muted), lineLimit(1)]}>{props.title}</Text>
+        <Text modifiers={[f(17, 'bold'), foregroundStyle(text), lineLimit(1)]}>{props.title}</Text>
         <Spacer />
-        <Text modifiers={[font({ size: 12 }), foregroundStyle(muted), lineLimit(1)]}>{props.best}</Text>
+        <Text modifiers={[f(12, 'semibold'), foregroundStyle(muted), lineLimit(1)]}>{props.best}</Text>
       </HStack>
       <HStack spacing={8}>
-        <Text modifiers={[font({ size: 24 })]}>🔥</Text>
-        <Text modifiers={[font({ size: 40, weight: 'bold', design: 'serif' }), foregroundStyle(flame), lineLimit(1)]}>{String(props.streak)}</Text>
-        <Text modifiers={[font({ size: 14 }), foregroundStyle(muted), lineLimit(1)]}>{props.unit}</Text>
+        <Text modifiers={[f(26)]}>🔥</Text>
+        <Text modifiers={[f(42, 'bold'), foregroundStyle(flame), lineLimit(1)]}>{String(props.streak)}</Text>
+        <Text modifiers={[f(14, 'semibold'), foregroundStyle(muted), lineLimit(1)]}>{props.unit}</Text>
         <Spacer />
       </HStack>
-      <HStack>
-        {week.flatMap((d: StreakWidgetProps['week'][number], i: number) => [
-          i > 0 ? <Spacer key={`s${i}`} /> : null,
-          <ZStack key={`d${i}`}>
-            <Circle modifiers={[frame({ width: 26, height: 26 }), foregroundStyle(d.state === 0 ? missed : flame), opacity(d.state === -1 ? (d.today ? 0.28 : 0.12) : 1)]} />
-            <Text modifiers={[font({ size: 11, weight: 'semibold' }), foregroundStyle(d.state === 1 ? '#FFFFFF' : muted)]}>{d.letter}</Text>
-          </ZStack>,
-        ])}
-      </HStack>
       <Spacer />
+      {dots(28, true)}
     </VStack>
   );
 };
 
-const initial: StreakWidgetProps = { title: 'Streak', streak: 0, best: '', unit: 'day streak', line: 'Open Do It', week: [] };
+const initial: StreakWidgetProps = { title: 'Streak', streak: 0, best: '', unit: 'day streak', line: 'Open Do It', week: [], theme: null };
 
 export default createWidget('StreakWidget', StreakWidget, initial);

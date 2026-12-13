@@ -241,6 +241,8 @@ export interface Settings {
   customColor: string;
   dayBackground: 'paper' | 'sand' | 'latte' | 'peach' | 'blush';
   nightBackground: 'jet' | 'black' | 'matte';
+  /** Home-screen widgets: filled with the app colour ('colour', the default) or the app background with colour accents ('theme'). */
+  widgetStyle?: 'theme' | 'colour';
   /** Profile picture: a photo (data URI), an emoji, or '' for initials. */
   avatar: string;
   /** "Your why", shown on Today when you're behind. */

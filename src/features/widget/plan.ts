@@ -8,6 +8,9 @@ import { t, tn } from '@/lib/i18n';
 import { countFor } from '@/store/actions/habits';
 import { currentStreak, hasStreakGrace } from '@/store/actions/stats';
 import type { AppState, Habit } from '@/store/types';
+import { itemColor, textOn } from '@/theme/colors';
+
+import type { WidgetTheme } from './theme';
 
 /*
  * What the home-screen widgets show. Plain data only: widgets run in their own
@@ -44,7 +47,12 @@ export interface WidgetAction {
   at: number;
 }
 
-interface Tappable {
+/** The app's colours and font (theme.ts). Added by sync just before the widgets redraw. */
+interface Themed {
+  theme?: WidgetTheme | null;
+}
+
+interface Tappable extends Themed {
   items: WidgetItem[];
   /** Taps waiting for the app to pick them up. */
   queue: WidgetAction[];
@@ -80,7 +88,7 @@ export interface RemindersWidgetProps extends Tappable {
   open: number;
 }
 
-export interface FocusWidgetProps {
+export interface FocusWidgetProps extends Themed {
   status: 'idle' | 'running' | 'paused';
   /** Epoch ms the running timer ends, or 0. */
   endsAt: number;
@@ -106,7 +114,7 @@ export interface NoteWidgetRow {
   pinned: boolean;
 }
 
-export interface NotesWidgetProps {
+export interface NotesWidgetProps extends Themed {
   title: string;
   /** The big "write something" button. */
   newLabel: string;
@@ -116,7 +124,7 @@ export interface NotesWidgetProps {
   notes: NoteWidgetRow[];
 }
 
-export interface StreakWidgetProps {
+export interface StreakWidgetProps extends Themed {
   title: string;
   streak: number;
   best: string;
@@ -127,8 +135,9 @@ export interface StreakWidgetProps {
   week: { letter: string; state: 1 | 0 | -1; today: boolean }[];
 }
 
-export interface CountdownWidgetProps {
-  items: { title: string; icon: string; big: string; small: string; color: string }[];
+export interface CountdownWidgetProps extends Themed {
+  /** color/ink by day, colorDark/inkDark at night: the colour picked for it, never the app colour. */
+  items: { title: string; icon: string; big: string; small: string; color: string; ink: string; colorDark: string; inkDark: string }[];
   empty: string;
 }
 
@@ -273,7 +282,10 @@ export function countdownWidgetProps(state: AppState, day: DayKey): CountdownWid
       return {
         title: c.title,
         icon: c.icon,
-        color: c.color,
+        color: itemColor(c.color, false),
+        ink: textOn(itemColor(c.color, false)),
+        colorDark: itemColor(c.color, true),
+        inkDark: textOn(itemColor(c.color, true)),
         big: days === 0 ? t('Today') : String(days),
         small: days === 0 ? '' : tn(days, 'day left', 'days left'),
       };
