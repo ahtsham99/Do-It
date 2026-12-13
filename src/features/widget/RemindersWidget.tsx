@@ -117,6 +117,6 @@ const RemindersWidget = (props: RemindersWidgetProps, env: WidgetEnvironment) =>
   );
 };
 
-const initial: RemindersWidgetProps = { title: 'Reminders', empty: 'Open Do It', moreLabel: '', open: 0, items: [], queue: [], theme: null };
+const initial: RemindersWidgetProps = { title: 'Reminders', empty: 'Open Do It', moreLabel: '', open: 0, items: [], queue: [] };
 
 export default createWidget('RemindersWidget', RemindersWidget, initial);

@@ -91,6 +91,6 @@ const CountdownWidget = (props: CountdownWidgetProps, env: WidgetEnvironment) =>
   );
 };
 
-const initial: CountdownWidgetProps = { items: [], empty: 'Open Do It', theme: null };
+const initial: CountdownWidgetProps = { items: [], empty: 'Open Do It' };
 
 export default createWidget('CountdownWidget', CountdownWidget, initial);

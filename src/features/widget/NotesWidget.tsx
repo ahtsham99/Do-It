@@ -104,6 +104,6 @@ const NotesWidget = (props: NotesWidgetProps, env: WidgetEnvironment) => {
   );
 };
 
-const initial: NotesWidgetProps = { title: 'Notes', newLabel: 'New idea', hint: 'Tap and start typing', count: 0, notes: [], theme: null };
+const initial: NotesWidgetProps = { title: 'Notes', newLabel: 'New idea', hint: 'Tap and start typing', count: 0, notes: [] };
 
 export default createWidget('NotesWidget', NotesWidget, initial);
