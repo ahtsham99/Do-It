@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 
 import { AppState, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { ColorPicker, PremiumColorDots } from '@/components/pickers';
-import { Checkbox, Icon, IconButton, KeepKeyboard, Press, Text, showDialog } from '@/components/ui';
+import { Checkbox, Icon, IconButton, KeepKeyboard, Press, Text, resolveFont, showDialog } from '@/components/ui';
 import { deleteNoteWithUndo } from '@/features/delete/deleteWithUndo';
 import { addOpenItemsToToday } from '@/features/notes/menu';
 import { isEmptyNote, isQuickNoteUrl, newLine, noteLabel, openItems } from '@/features/notes/logic';
@@ -20,6 +20,7 @@ type Input = ComponentRef<typeof TextInput> & { setSelectionRange?: (a: number, 
 /** A text box that grows with its text (web text areas don't on their own). */
 function GrowInput({ inputRef, style, value, ...props }: TextInputProps & { inputRef?: (el: Input | null) => void }) {
   const own = useRef<Input | null>(null);
+  const { fonts } = useTheme();
   // Web: size to the text every time it changes, shrinking as well as growing.
   useLayoutEffect(() => {
     if (Platform.OS !== 'web') return;
@@ -39,7 +40,7 @@ function GrowInput({ inputRef, style, value, ...props }: TextInputProps & { inpu
       {...(Platform.OS === 'web' ? ({ rows: 1 } as object) : null)}
       scrollEnabled={false}
       value={value}
-      style={style}
+      style={resolveFont(style, fonts)}
       {...props}
     />
   );
@@ -72,7 +73,7 @@ export default function NoteScreen() {
  * item; Enter on an item starts the next one, Enter on an empty one ends the list.
  */
 function NoteEditor({ id, quick }: { id?: string; quick: boolean }) {
-  const { c, paint, dark } = useTheme();
+  const { c, paint, dark, fonts } = useTheme();
   const top = useTopInset();
   const [initial] = useState(() => getState().notes.find((n) => n.id === id && !n.deletedAt));
 
@@ -302,7 +303,7 @@ function NoteEditor({ id, quick }: { id?: string; quick: boolean }) {
               focusLine(lines[0].id, 'start');
               setLines((ls) => [...ls]);
             }}
-            style={[styles.title, align, { color: c.text }]}
+            style={resolveFont([styles.title, align, { color: c.text }], fonts)}
           />
           {lines.map((l, i) => (
             <View key={l.id} style={styles.line}>

@@ -15,7 +15,7 @@ export { Section } from './Section';
 export { Segmented } from './Segmented';
 export { SheetHeader } from './SheetHeader';
 export { SheetScreen, useKeyboardHeight, useSheetClose } from './SheetScreen';
-export { Text } from './Text';
+export { Text, resolveFont } from './Text';
 export { DialogHost, showDialog, type DialogAction } from './Dialog';
 export { Toggle } from './Toggle';
 export { ToastHost, showToast } from './Toast';

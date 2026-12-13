@@ -1,12 +1,13 @@
-import { Text as RNText, StyleSheet, type TextProps, type TextStyle } from 'react-native';
+import { Text as RNText, StyleSheet, type StyleProp, type TextProps, type TextStyle } from 'react-native';
 
 import { LOGO, SERIF, font, useTheme, type ResolvedFonts } from '@/theme';
 
 type Variant = keyof typeof font;
 type Tone = 'default' | 'muted' | 'faint' | 'accent' | 'danger' | 'success' | 'inverse';
 
-/** Swap font tokens for the user's chosen fonts. */
-export function resolveFont(style: TextStyle, fonts: ResolvedFonts): TextStyle {
+/** Swap font tokens for the user's chosen fonts (also used for text inputs). */
+export function resolveFont(styleProp: StyleProp<TextStyle>, fonts: ResolvedFonts): TextStyle {
+  const style: TextStyle = StyleSheet.flatten(styleProp) ?? {};
   const weight = Number(style.fontWeight ?? 400) || 400;
   let family: string | undefined;
   if (style.fontFamily === SERIF) family = fonts.display;

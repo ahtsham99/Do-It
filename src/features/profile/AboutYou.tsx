@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
-import { Chip, Icon, Label, Press, Text } from '@/components/ui';
+import { Chip, Icon, Label, Press, Text, resolveFont } from '@/components/ui';
 import { MAIN_PERSONAS, MORE_PERSONAS } from '@/features/onboarding/suggestions';
 import { updateSettings } from '@/store/actions/settings';
 import { useSettings } from '@/store/hooks';
@@ -10,7 +10,7 @@ import { t } from '@/lib/i18n';
 
 /** Who you are: the main four, more under "More", or your own words. */
 export function AboutYou() {
-  const { c } = useTheme();
+  const { c, fonts } = useTheme();
   const { persona, personaLabel } = useSettings();
   const custom = persona === 'other' && personaLabel.trim() ? personaLabel.trim() : '';
   const inMore = !!custom || MORE_PERSONAS.some((p) => p.value === persona);
@@ -68,7 +68,7 @@ export function AboutYou() {
               returnKeyType="done"
               maxLength={30}
               accessibilityLabel={t('Describe yourself')}
-              style={[styles.input, { color: c.text }, { outlineStyle: 'none' } as object]}
+              style={[resolveFont([styles.input, { color: c.text }], fonts), { outlineStyle: 'none' } as object]}
             />
             <Press onPress={add} disabled={!text.trim()} accessibilityLabel={t('Add')} style={[styles.addBtn, { backgroundColor: text.trim() ? c.accent : c.surfaceAlt }]}>
               <Icon name="add" size={18} color={text.trim() ? c.accentText : c.textFaint} />
