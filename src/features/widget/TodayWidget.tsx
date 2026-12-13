@@ -157,7 +157,6 @@ const initial: TodayWidgetProps = {
   empty: '',
   streak: '',
   queue: [],
-  theme: null,
 };
 
 export default createWidget('TodayWidget', TodayWidget, initial);

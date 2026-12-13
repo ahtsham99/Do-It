@@ -111,7 +111,6 @@ const initial: FocusWidgetProps = {
   presets: [],
   defaultMinutes: 25,
   tapToStart: 'Open Do It',
-  theme: null,
 };
 
 export default createWidget('FocusWidget', FocusWidget, initial);

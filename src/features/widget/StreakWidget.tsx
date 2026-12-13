@@ -102,6 +102,6 @@ const StreakWidget = (props: StreakWidgetProps, env: WidgetEnvironment) => {
   );
 };
 
-const initial: StreakWidgetProps = { title: 'Streak', streak: 0, best: '', unit: 'day streak', line: 'Open Do It', week: [], theme: null };
+const initial: StreakWidgetProps = { title: 'Streak', streak: 0, best: '', unit: 'day streak', line: 'Open Do It', week: [] };
 
 export default createWidget('StreakWidget', StreakWidget, initial);

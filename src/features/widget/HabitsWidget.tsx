@@ -117,6 +117,6 @@ const HabitsWidget = (props: HabitsWidgetProps, env: WidgetEnvironment) => {
   );
 };
 
-const initial: HabitsWidgetProps = { title: 'Habits', empty: 'Open Do It', items: [], total: 0, streak: '', queue: [], theme: null };
+const initial: HabitsWidgetProps = { title: 'Habits', empty: 'Open Do It', items: [], total: 0, streak: '', queue: [] };
 
 export default createWidget('HabitsWidget', HabitsWidget, initial);
