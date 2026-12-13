@@ -3,6 +3,8 @@ import { useSyncExternalStore } from 'react';
 import { reportWriteError, storage, storageKey } from '@/lib/storage';
 
 import { clearSnapshots, dailySnapshotDue, dropOldestSnapshot, saveSnapshot, type SnapshotReason } from './snapshots';
+import { DEFAULT_FONTS, OLD_DEFAULT_FONTS } from '@/theme/fontDefaults';
+
 import { DEFAULT_GOAL_FOLDERS, DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, MAIN_GOAL_FOLDER, type AppState, type GoalFolder, type Task } from './types';
 
 /**
@@ -11,7 +13,7 @@ import { DEFAULT_GOAL_FOLDERS, DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, D
  * write through the action modules in `src/store/actions/*`.
  */
 
-const SCHEMA_VERSION = 9;
+const SCHEMA_VERSION = 10;
 type Slice = Exclude<keyof AppState, 'hydrated'>;
 const SLICES: Slice[] = ['tasks', 'habits', 'countdowns', 'settings', 'stats', 'timer', 'sessions', 'goals', 'goalFolders', 'lists', 'reminders', 'notes'];
 
@@ -183,6 +185,8 @@ async function load() {
   if (savedVersion < 7 && !blocked.has('countdowns')) dirty.add('countdowns');
   // v8 put every goal in a folder: save that, and the folder list.
   if (savedVersion < 8) (['goals', 'goalFolders'] as const).forEach((sl) => !blocked.has(sl) && dirty.add(sl));
+  // v10 moved the old standard fonts to Modern: save the settings.
+  if (savedVersion < 10 && saved.settings !== undefined && !blocked.has('settings')) dirty.add('settings');
   // Never lower the version: an older build (e.g. a rolled-back update) mustn't
   // mark newer data as old.
   if ((savedVersion < SCHEMA_VERSION || v.status === 'missing') && !blocked.size) await storage.write('schemaVersion', SCHEMA_VERSION, { quiet: true });
@@ -407,6 +411,9 @@ export async function restoreAll(json: string) {
  * nothing about them changes and they don't start sending notifications.
  * v8: goals live in folders (e.g. "2027", "Gym"). Every existing goal goes into
  * the main "Goals" folder, which is always there; nothing else changes.
+ * v10: Modern (Inter) is the standard font. Anyone still on the old standard
+ * fonts moves to it; fonts someone picked themselves stay as they are. Only the
+ * three font settings can change, nothing else.
  */
 function migrate(from: number, s: AppState): AppState {
   let next = s;
@@ -415,6 +422,11 @@ function migrate(from: number, s: AppState): AppState {
   if (from < 8) next = { ...next, goals: next.goals.map((g) => (g.folderId ? g : { ...g, folderId: MAIN_GOAL_FOLDER })) };
   // v9 lets a task repeat on chosen weekdays (repeat 'days' + repeatDays). Older
   // tasks keep their repeat as it was, so nothing changes for them.
+  if (from < 10) {
+    const st = next.settings;
+    const old = st.logoFont === OLD_DEFAULT_FONTS.logo && st.displayFont === OLD_DEFAULT_FONTS.display && st.textFont === OLD_DEFAULT_FONTS.text;
+    if (old) next = { ...next, settings: { ...st, logoFont: DEFAULT_FONTS.logo, displayFont: DEFAULT_FONTS.display, textFont: DEFAULT_FONTS.text } };
+  }
   return next;
 }
 

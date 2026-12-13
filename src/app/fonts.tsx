@@ -7,7 +7,7 @@ import { Card, Icon, Press, Section, SheetHeader, Text } from '@/components/ui';
 import { updateSettings } from '@/store/actions/settings';
 import { useSettings } from '@/store/hooks';
 import { LOGO, radius, space, useTheme } from '@/theme';
-import { DISPLAY_FONTS, FONT_STYLES, TEXT_FONTS, displayFont, faceForWeight, previewFaces, styleFor, textFont } from '@/theme/fonts';
+import { DEFAULT_FONTS, DISPLAY_FONTS, FONT_STYLES, TEXT_FONTS, displayFont, faceForWeight, previewFaces, styleFor, textFont } from '@/theme/fonts';
 import { t } from '@/lib/i18n';
 
 /** Pick the logo, heading and text fonts, with a live preview. */
@@ -132,7 +132,7 @@ export default function FontsScreen() {
         )}
 
         <Press
-          onPress={() => updateSettings({ logoFont: 'newsreader', displayFont: 'instrument', textFont: 'system' })}
+          onPress={() => updateSettings({ logoFont: DEFAULT_FONTS.logo, displayFont: DEFAULT_FONTS.display, textFont: DEFAULT_FONTS.text })}
           style={{ alignSelf: 'center', padding: space.sm }}>
           <Text variant="small" tone="muted" style={{ textDecorationLine: 'underline' }}>
             {t('Back to the original fonts')}

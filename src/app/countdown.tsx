@@ -3,7 +3,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { ColorPicker, DateTimeField, PremiumColorDots } from '@/components/pickers';
-import { Card, Chip, Field, Glyph, Icon, type IconName, Label, Press, SheetHeader, Text, showDialog, SheetScreen } from '@/components/ui';
+import { Card, Chip, Field, Glyph, Icon, type IconName, Label, Press, SheetHeader, Text, showDialog, SheetScreen, resolveFont } from '@/components/ui';
 import { ALERT_CHOICES, alertLabel } from '@/features/countdowns/alerts';
 import { openIconPicker } from '@/features/countdowns/iconPick';
 import { CATEGORY_DEFAULTS, DEFAULT_CATEGORIES, countdownLabel, daysUntil } from '@/features/countdowns/logic';
@@ -25,7 +25,7 @@ const repeatLabel = (r: CountdownRepeat) =>
  * then alerts, repeat and category.
  */
 export default function CountdownEditor() {
-  const { c, paint } = useTheme();
+  const { c, paint, fonts } = useTheme();
   const { use24h, notificationsEnabled } = useSettings();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const existing = useStore((s) => s.countdowns.find((x) => x.id === id));
@@ -138,7 +138,7 @@ export default function CountdownEditor() {
               value={title}
               onChangeText={setTitle}
               returnKeyType="next"
-              style={[styles.title, { color: c.text }]}
+              style={resolveFont([styles.title, { color: c.text }], fonts)}
             />
             <TextInput
               placeholder={t('Subtitle (optional)')}
@@ -146,7 +146,7 @@ export default function CountdownEditor() {
               value={subtitle}
               onChangeText={setSubtitle}
               returnKeyType="done"
-              style={[styles.subtitle, { color: c.textMuted }]}
+              style={resolveFont([styles.subtitle, { color: c.textMuted }], fonts)}
             />
           </View>
         </Card>

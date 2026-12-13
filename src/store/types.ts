@@ -1,5 +1,6 @@
 import type { DayKey, TimeKey } from '@/lib/dates';
 import type { SyncMeta } from '@/lib/storage';
+import { DEFAULT_FONTS } from '@/theme/fontDefaults';
 
 export type Persona = 'student' | 'professional' | 'athlete' | 'other' | 'parent' | 'creative' | 'founder' | 'freelancer' | 'teacher' | 'healthcare' | 'jobseeker' | 'retired';
 
@@ -308,9 +309,9 @@ export const DEFAULT_SETTINGS: Settings = {
   plan: 'free',
   focusMinutes: 25,
   breakMinutes: 5,
-  displayFont: 'instrument',
-  textFont: 'system',
-  logoFont: 'newsreader',
+  displayFont: DEFAULT_FONTS.display,
+  textFont: DEFAULT_FONTS.text,
+  logoFont: DEFAULT_FONTS.logo,
   nightColor: 'forest',
   customColor: '#2F8A5F',
   dayBackground: 'paper',
