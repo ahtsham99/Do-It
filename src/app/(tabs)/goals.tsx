@@ -8,7 +8,7 @@ import { isUpcoming, sortCountdowns } from '@/features/countdowns/logic';
 import { ALL_FOLDERS, FolderMenu, FolderNamePrompt, folderName } from '@/features/goals/FolderMenu';
 import { GoalCard } from '@/features/goals/GoalCard';
 import { useQuick } from '@/features/tabbar/quick';
-import { addMenu } from '@/features/tabbar/tabMenus';
+import { addItem } from '@/features/tabbar/tabMenus';
 import { useTabBarBottom } from '@/hooks/useTopInset';
 import { GOAL_TEMPLATES } from '@/features/goals/logic';
 import { recall, remember } from '@/lib/uiMemory';
@@ -227,7 +227,16 @@ export default function GoalsScreen() {
           )}
         </Section>
       </Screen>
-      <Fab tour="goals.add" label={t('Add goal')} onPress={addHere} menu={() => addMenu('goal', addHere)} />
+      <Fab tour="goals.add" label={t('Add goal')} onPress={addHere} menu={() => [
+          addItem('goal', t('New goal'), 'flag-outline', addHere, folderName(folder ?? folders.find((f) => f.id === MAIN_GOAL_FOLDER))),
+          // Straight into another folder.
+          ...folders
+            .filter((f) => f.id !== (current === ALL_FOLDERS ? MAIN_GOAL_FOLDER : current))
+            .slice(0, 4)
+            .map((f) => addItem(`goal-${f.id}`, t('New goal'), 'folder-outline', () => router.push({ pathname: '/goal', params: { folder: f.id } }), folderName(f))),
+          addItem('folder', t('New folder'), 'folder-open-outline', () => setPrompt({ mode: 'new' })),
+          addItem('countdown', t('New countdown'), 'hourglass-outline', () => router.push('/countdown')),
+        ]} />
     </>
   );
 }

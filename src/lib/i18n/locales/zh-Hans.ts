@@ -4,7 +4,6 @@ import type { Dictionary } from '../index';
 const d: Dictionary = {
   "Back to the top": "回到顶部",
   "Folders": "文件夹",
-  "New plan": "新计划",
   "Press and hold for shortcuts": "长按查看快捷方式",
   "Streaks": "连续记录",
   "Plan tomorrow": "规划明天",

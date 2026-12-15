@@ -89,20 +89,5 @@ export function tabMenu(name: string, open: () => void): { title?: string; items
   }
 }
 
-/**
- * What pops up when you press and hold the + button: add anything from anywhere.
- * `first` is what this screen's + adds, so it leads the list; `onFirst` is how
- * this screen adds it (e.g. into the open folder).
- */
-export function addMenu(first: 'habit' | 'goal' | 'reminder' | 'note' | 'countdown', onFirst?: () => void): QuickItem[] {
-  const all: Record<string, QuickItem> = {
-    plan: { key: 'plan', label: t('New plan'), icon: 'checkmark-circle-outline', onPress: () => router.push('/task') },
-    habit: { key: 'habit', label: t('New habit'), icon: 'flame-outline', onPress: () => router.push('/habit') },
-    goal: { key: 'goal', label: t('New goal'), icon: 'flag-outline', onPress: () => router.push('/goal') },
-    reminder: { key: 'reminder', label: t('New reminder'), icon: 'alarm-outline', onPress: () => router.push({ pathname: '/reminder', params: { quick: '1' } }) },
-    note: { key: 'note', label: t('New note'), icon: 'document-text-outline', onPress: () => router.push('/note') },
-    countdown: { key: 'countdown', label: t('New countdown'), icon: 'hourglass-outline', onPress: () => router.push('/countdown') },
-  };
-  const order = ['plan', 'habit', 'goal', 'reminder', 'note', 'countdown'].filter((k) => k !== first);
-  return [{ ...all[first], onPress: onFirst ?? all[first].onPress }, ...order.map((k) => all[k])];
-}
+/** One choice in the hold-+ menu. Each screen offers only what belongs to it. */
+export const addItem = (key: string, label: string, icon: QuickItem['icon'], onPress: () => void, detail?: string): QuickItem => ({ key, label, icon, onPress, detail });

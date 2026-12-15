@@ -4,7 +4,6 @@ import type { Dictionary } from '../index';
 const d: Dictionary = {
   "Back to the top": "맨 위로",
   "Folders": "폴더",
-  "New plan": "새 계획",
   "Press and hold for shortcuts": "길게 눌러 바로가기",
   "Streaks": "연속 기록",
   "Plan tomorrow": "내일 계획하기",

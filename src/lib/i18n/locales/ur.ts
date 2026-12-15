@@ -4,7 +4,6 @@ import type { Dictionary } from '../index';
 const d: Dictionary = {
   "Back to the top": "اوپر واپس جائیں",
   "Folders": "فولڈرز",
-  "New plan": "نیا منصوبہ",
   "Press and hold for shortcuts": "شارٹ کٹس کے لیے دبا کر رکھیں",
   "Streaks": "سلسلے",
   "Plan tomorrow": "کل کی منصوبہ بندی کریں",

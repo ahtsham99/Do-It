@@ -20,7 +20,7 @@ import { TourSpot } from '@/features/tour/TourSpot';
 import { getSpotlight, subscribeSpotlight } from '@/features/spotlight/spotlight';
 import { getState } from '@/store/store';
 import { useQuick } from '@/features/tabbar/quick';
-import { addMenu } from '@/features/tabbar/tabMenus';
+import { addItem } from '@/features/tabbar/tabMenus';
 
 type View_ = 'reminders' | 'notes';
 
@@ -329,9 +329,9 @@ export default function RemindersScreen() {
     </Screen>
     {/* Within thumb reach, just above the tab bar. */}
     {view === 'notes' ? (
-      <Fab label={t('New note')} onPress={addNote} menu={() => addMenu('note', addNote)} />
+      <Fab label={t('New note')} onPress={addNote} menu={() => [addItem('note', t('New note'), 'document-text-outline', addNote), addItem('reminder', t('New reminder'), 'alarm-outline', () => (setView('reminders'), setTimeout(() => inline.current?.focus(), 350)))]} />
     ) : (
-      <Fab label={isShopping ? t('Add an item') : t('Add a reminder')} onPress={() => inline.current?.focus()} menu={() => addMenu('reminder', () => inline.current?.focus())} />
+      <Fab label={isShopping ? t('Add an item') : t('Add a reminder')} onPress={() => inline.current?.focus()} menu={() => [addItem('reminder', t('New reminder'), 'alarm-outline', () => inline.current?.focus()), addItem('list', t('New list'), 'list-outline', () => setNewList('')), addItem('note', t('New note'), 'document-text-outline', addNote)]} />
     )}
     </>
   );

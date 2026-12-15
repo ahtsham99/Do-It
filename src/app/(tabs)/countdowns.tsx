@@ -10,7 +10,7 @@ import { todayKey } from '@/lib/dates';
 import { useCountdowns } from '@/store/hooks';
 import { TAB_BAR_SPACE, cardShadow, radius, space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
-import { addMenu } from '@/features/tabbar/tabMenus';
+import { addItem } from '@/features/tabbar/tabMenus';
 
 type When = 'future' | 'past';
 
@@ -102,7 +102,7 @@ export default function CountdownsScreen() {
         )}
       </Screen>
 
-      <Fab label={t('Add countdown')} onPress={add} lift={items.length > 0 ? 62 : 0} menu={() => addMenu('countdown', add)} />
+      <Fab label={t('Add countdown')} onPress={add} lift={items.length > 0 ? 62 : 0} menu={() => [addItem('countdown', t('New countdown'), 'hourglass-outline', add), addItem('goal', t('New goal'), 'flag-outline', () => router.push('/goal'))]} />
       {items.length > 0 && (
         <View pointerEvents="box-none" style={[styles.when, { bottom: TAB_BAR_SPACE + tabBottom - 2 }]}>
           <View style={{ width: '100%', maxWidth: 600 }}>
