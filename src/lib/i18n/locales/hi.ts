@@ -2,6 +2,10 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Back to the top": "ऊपर वापस जाएँ",
+  "Folders": "फ़ोल्डर",
+  "Press and hold for shortcuts": "शॉर्टकट के लिए दबाकर रखें",
+  "Streaks": "स्ट्रीक",
   "Plan tomorrow": "कल की योजना बनाएँ",
   "All of the above": "ऊपर के सभी",
   "Be honest. It sets how hard we push you.": "सच बताएं। इससे तय होगा कि हम आपको कितना ज़ोर दें।",
@@ -1328,6 +1332,7 @@ const d: Dictionary = {
   "App background": "ऐप बैकग्राउंड",
   "Widget style": "विजेट स्टाइल",
   "How your Home Screen widgets look: filled with your app colour, or on your app background.": "आपके होम स्क्रीन विजेट कैसे दिखें: पूरी तरह ऐप के रंग में, या ऐप के बैकग्राउंड पर।",
+  "That was deleted.": "यह हटा दिया गया था।",
 };
 
 export default d;

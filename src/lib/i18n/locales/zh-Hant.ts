@@ -2,6 +2,10 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Back to the top": "回到頂部",
+  "Folders": "資料夾",
+  "Press and hold for shortcuts": "長按查看捷徑",
+  "Streaks": "連續紀錄",
   "Plan tomorrow": "規劃明天",
   "All of the above": "以上皆是",
   "Be honest. It sets how hard we push you.": "說實話。這決定了我們推你推得多用力。",
@@ -1328,6 +1332,7 @@ const d: Dictionary = {
   "App background": "App 背景",
   "Widget style": "小工具樣式",
   "How your Home Screen widgets look: filled with your app colour, or on your app background.": "主畫面小工具的外觀：整塊使用 App 顏色，或使用 App 背景。",
+  "That was deleted.": "該項目已被刪除。",
 };
 
 export default d;

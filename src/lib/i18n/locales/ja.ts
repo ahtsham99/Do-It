@@ -2,6 +2,10 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Back to the top": "トップに戻る",
+  "Folders": "フォルダ",
+  "Press and hold for shortcuts": "長押しでショートカット",
+  "Streaks": "連続記録",
   "Plan tomorrow": "明日の計画を",
   "All of the above": "全部あてはまる",
   "Be honest. It sets how hard we push you.": "正直に答えてください。どれだけ強く背中を押すかが決まります。",
@@ -1328,6 +1332,7 @@ const d: Dictionary = {
   "App background": "アプリの背景",
   "Widget style": "ウィジェットのスタイル",
   "How your Home Screen widgets look: filled with your app colour, or on your app background.": "ホーム画面ウィジェットの見た目：アプリの色で塗りつぶすか、アプリの背景を使うか。",
+  "That was deleted.": "これは削除されています。",
 };
 
 export default d;

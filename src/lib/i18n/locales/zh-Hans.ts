@@ -2,6 +2,10 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Back to the top": "回到顶部",
+  "Folders": "文件夹",
+  "Press and hold for shortcuts": "长按查看快捷方式",
+  "Streaks": "连续记录",
   "Plan tomorrow": "规划明天",
   "All of the above": "以上都是",
   "Be honest. It sets how hard we push you.": "说实话。这决定了我们推你推得多用力。",
@@ -1328,6 +1332,7 @@ const d: Dictionary = {
   "App background": "App 背景",
   "Widget style": "小组件样式",
   "How your Home Screen widgets look: filled with your app colour, or on your app background.": "主屏幕小组件的外观：整块使用 App 颜色，或使用 App 背景。",
+  "That was deleted.": "该项目已被删除。",
 };
 
 export default d;

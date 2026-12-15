@@ -8,6 +8,7 @@ import { Checkbox, Icon, IconButton, KeepKeyboard, Press, Text, resolveFont, sho
 import { deleteNoteWithUndo } from '@/features/delete/deleteWithUndo';
 import { addOpenItemsToToday } from '@/features/notes/menu';
 import { isEmptyNote, isQuickNoteUrl, newLine, noteLabel, openItems } from '@/features/notes/logic';
+import { useGoneItem } from '@/hooks/useGoneItem';
 import { useTopInset } from '@/hooks/useTopInset';
 import { isRTL, t } from '@/lib/i18n';
 import { addNote, deleteNote, updateNote } from '@/store/actions/notes';
@@ -76,6 +77,7 @@ function NoteEditor({ id, quick }: { id?: string; quick: boolean }) {
   const { c, paint, dark, fonts } = useTheme();
   const top = useTopInset();
   const [initial] = useState(() => getState().notes.find((n) => n.id === id && !n.deletedAt));
+  useGoneItem(id, !!initial, { pathname: '/reminders', params: { view: 'notes' } });
 
   const noteId = useRef<string | null>(initial?.id ?? null);
   const [title, setTitle] = useState(initial?.title ?? '');

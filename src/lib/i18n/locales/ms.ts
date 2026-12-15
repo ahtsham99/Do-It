@@ -2,6 +2,10 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Back to the top": "Kembali ke atas",
+  "Folders": "Folder",
+  "Press and hold for shortcuts": "Tekan lama untuk pintasan",
+  "Streaks": "Rentetan",
   "Plan tomorrow": "Rancang esok",
   "All of the above": "Semua di atas",
   "Be honest. It sets how hard we push you.": "Jujurlah. Ini menentukan sekuat mana kami mendesak anda.",
@@ -1328,6 +1332,7 @@ const d: Dictionary = {
   "App background": "Latar aplikasi",
   "Widget style": "Gaya widget",
   "How your Home Screen widgets look: filled with your app colour, or on your app background.": "Rupa widget Skrin Utama anda: penuh warna apl, atau di atas latar belakang apl.",
+  "That was deleted.": "Item itu telah dipadam.",
 };
 
 export default d;

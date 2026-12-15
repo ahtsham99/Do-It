@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
+import { useGoneItem } from '@/hooks/useGoneItem';
 import { ColorPicker, DateTimeField, IconPicker } from '@/components/pickers';
 import { Button, Card, Checkbox, Chip, Field, Glyph, Icon, IconButton, Label, Press, Segmented, SheetHeader, Text, Toggle, showDialog, showToast, SheetScreen } from '@/components/ui';
 import { GOAL_ICONS, GOAL_TEMPLATES, daysLeftLabel, goalProgress, isSimple } from '@/features/goals/logic';
@@ -33,6 +34,7 @@ export default function GoalScreen() {
   const params = useLocalSearchParams<{ id?: string; template?: string; folder?: string }>();
   const folders = useGoalFolders();
   const existing = useStore((s) => s.goals.find((g) => g.id === params.id && !g.deletedAt));
+  useGoneItem(params.id, !!existing, '/goals');
   const habits = useHabits();
   const template = params.template != null ? GOAL_TEMPLATES[Number(params.template)] : undefined;
 

@@ -3,7 +3,7 @@ import { isDueToday } from '@/features/habits/logic';
 import { chaseLine, pick, titleFor } from '@/features/nudges/messages';
 import { t, tn } from '@/lib/i18n';
 import { isDone, occurrencesOn, occursOn } from '@/features/tasks/logic';
-import { addDays, combine, diffDays, formatTime, fromKey, todayKey, toKey, type DayKey } from '@/lib/dates';
+import { addDays, combine, diffDays, formatTime, fromKey, toKey, type DayKey } from '@/lib/dates';
 import { currentStreak, hasStreakGrace } from '@/store/actions/stats';
 import { formatTimeRange } from '@/lib/timeRange';
 import type { AppState } from '@/store/types';
@@ -151,7 +151,7 @@ export function planNotifications(state: AppState, now = new Date()): PlannedNot
   const { settings, tasks: all, stats } = state;
   const tasks = all.filter((t) => !t.deletedAt);
   const habits = state.habits.filter((h) => !h.deletedAt && !h.archived);
-  const today = todayKey();
+  const today = toKey(now);
   const tone = settings.tone;
   const name = settings.name;
   const out: PlannedNotification[] = [];

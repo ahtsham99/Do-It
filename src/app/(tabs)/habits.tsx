@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Empty, Fab, ReorderList, Screen, Section, Text } from '@/components/ui';
 import { ConsistencyCard } from '@/features/habits/ConsistencyCard';
 import { HabitCard } from '@/features/habits/HabitCard';
+import { addItem } from '@/features/tabbar/tabMenus';
 import { useTabBarBottom } from '@/hooks/useTopInset';
 import { todayKey } from '@/lib/dates';
 import { reorderHabits } from '@/store/actions/habits';
@@ -52,7 +53,7 @@ export default function HabitsScreen() {
           </>
         )}
       </Screen>
-      <Fab tour="habits.add" label={t('Add habit')} onPress={() => router.push('/habit')} />
+      <Fab tour="habits.add" label={t('Add habit')} onPress={() => router.push('/habit')} menu={() => [addItem('habit', t('New habit'), 'add', () => router.push('/habit')), addItem('ideas', t('Ideas to start from'), 'bulb-outline', () => router.push('/suggestions'))]} />
     </>
   );
 }

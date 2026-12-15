@@ -1,12 +1,18 @@
 import { BlurView } from 'expo-blur';
+import { router, type Href } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
+import Reanimated, { interpolate, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
 import { Icon, Press, Text, type IconName } from '@/components/ui';
 import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
 import { useTabBarBottom } from '@/hooks/useTopInset';
 import { radius, useTheme } from '@/theme';
+import { barFold, foldBar } from '@/features/tabbar/barState';
+import { dragQuickMenu, quickMenuOpen, releaseQuickMenu, showQuickMenu } from '@/features/tabbar/QuickMenu';
+import { tabMenu } from '@/features/tabbar/tabMenus';
+import { subscribeTour, tourStep } from '@/features/tour/tour';
 import { layoutRTL, t } from '@/lib/i18n';
 
 export const TAB_META: Record<string, { title: string; icon: IconName }> = {
@@ -22,19 +28,27 @@ const TAB_OF: Record<string, string> = { countdowns: 'goals' };
 
 const LABEL = 10.5;
 
-/** A tab label that shrinks a little when a language's word is too long for the tab. */
-function FitLabel({ text, color, bold }: { text: string; color: string; bold: boolean }) {
-  const [room, setRoom] = useState(0);
+/**
+ * A tab label that shrinks a little when a language's word is too long for the tab.
+ * `room` is the tab's width with the bar unfolded (worked out, not measured, so
+ * folding the bar doesn't re-measure every frame).
+ */
+function FitLabel({ text, color, bold, room, onHeight }: { text: string; color: string; bold: boolean; room: number; onHeight?: (h: number) => void }) {
   const [natural, setNatural] = useState(0);
   // Padding (2 each side) and a little slack for rounding.
   const fit = room - 6;
   const size = room && natural > fit ? Math.max(8.5, (LABEL * fit) / natural) : LABEL;
   const style = { fontSize: LABEL, fontWeight: '600' } as const;
   return (
-    <View style={styles.label} onLayout={(e) => setRoom(e.nativeEvent.layout.width)}>
+    <View style={styles.label}>
       {/* Measured at full size (bold, the wider weight) without a width limit. */}
       <View pointerEvents="none" style={styles.measure} aria-hidden>
-        <Text style={style} onLayout={(e) => setNatural(e.nativeEvent.layout.width)}>
+        <Text
+          style={style}
+          onLayout={(e) => {
+            setNatural(e.nativeEvent.layout.width);
+            onHeight?.(e.nativeEvent.layout.height);
+          }}>
           {text}
         </Text>
       </View>
@@ -58,7 +72,16 @@ function TabIcon({ name, icon, focused, color }: { name: string; icon: IconName;
     was.current = focused;
     if (!focused || before) return;
     v.setValue(0);
-    Animated.timing(v, { toValue: 1, duration: ring ? 700 : 380, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+    // Start once the frame that shows the new screen is out, so a screen opening
+    // for the first time can't swallow the move.
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => Animated.timing(v, { toValue: 1, duration: ring ? 700 : 380, easing: Easing.out(Easing.quad), useNativeDriver: true }).start());
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+    };
   }, [focused, ring, v]);
   const transform = ring
     ? [
@@ -83,44 +106,116 @@ function TabIcon({ name, icon, focused, color }: { name: string; icon: IconName;
   );
 }
 
-/** Floating, pill-shaped tab bar. */
+const FULL_H = 76;
+const FOLD_H = 54;
+const FOLD_ITEM = 50;
+const PILL_W = 46;
+const PILL_H = 34;
+/** Tabs to get ready in the background after launch, so opening one the first time is instant. */
+const PRELOAD: Href[] = ['/habits', '/goals', '/reminders', '/focus', '/'];
+
+/**
+ * Floating, pill-shaped tab bar. Folds into a small icons-only pill while you
+ * scroll down a list (see `barFold`) and opens back up when you scroll up.
+ * Press and hold a tab to jump straight to a view inside it.
+ */
 export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const { c, dark } = useTheme();
   const tabBottom = useTabBarBottom();
+  const { width: screenW } = useWindowDimensions();
   const active = c.accent;
-  // A single highlight that slides between tabs.
   const visible = state.routes.map((r, i) => ({ r, i })).filter(({ r }) => TAB_META[r.name]);
+  const n = visible.length;
   const currentName = state.routes[state.index]?.name ?? '';
   const ownerName = TAB_OF[currentName] ?? currentName;
   const at = visible.findIndex(({ r }) => r.name === ownerName);
-  const [barW, setBarW] = useState(0);
-  const [pillY, setPillY] = useState(12);
-  const [x] = useState(() => new Animated.Value(0));
-  // 1 at rest; goes up while the highlight travels, so it stretches like a drop of liquid.
-  const [stretch] = useState(() => new Animated.Value(1));
-  const itemW = barW ? (barW - 2 - 8) / visible.length : 0;
+  // Worked out rather than measured, so the folding animation runs without layout passes.
+  const fullW = Math.min(screenW - 32, 520);
+  const foldW = n * FOLD_ITEM + 10;
+  const roomFull = (fullW - 10) / Math.max(1, n);
+  const [labelH, setLabelH] = useState(13);
+
   // Right-to-left: the tabs run the other way. Web keeps `left` as is, so count from the
   // other end; native swaps `left` for `right` but not translateX, so slide the other way.
   const rtl = layoutRTL();
-  const slot = rtl && Platform.OS === 'web' ? visible.length - 1 - Math.max(0, at) : Math.max(0, at);
-  const target = (rtl && Platform.OS !== 'web' ? -1 : 1) * (4 + slot * itemW + (itemW - 46) / 2);
+  const slotOf = (k: number) => (rtl && Platform.OS === 'web' ? n - 1 - Math.max(0, k) : Math.max(0, k));
+  const sign = rtl && Platform.OS !== 'web' ? -1 : 1;
+
+  // A single highlight that slides between tabs, stretching like a drop of liquid as it goes.
+  const slot = useSharedValue(slotOf(at));
+  const stretch = useSharedValue(1);
   const placed = useRef(false);
+  const target = slotOf(at);
   useEffect(() => {
-    if (!itemW) return;
-    // First time: jump into place; afterwards, slide.
     if (!placed.current) {
-      x.setValue(target);
+      slot.value = target;
       placed.current = true;
       return;
     }
-    Animated.parallel([
-      Animated.spring(x, { toValue: target, useNativeDriver: true, friction: 9, tension: 90 }),
-      Animated.sequence([
-        Animated.timing(stretch, { toValue: 1.6, duration: 110, useNativeDriver: true }),
-        Animated.spring(stretch, { toValue: 1, useNativeDriver: true, friction: 5, tension: 120 }),
-      ]),
-    ]).start();
-  }, [target, itemW, x, stretch]);
+    slot.value = withSpring(target, { damping: 17, stiffness: 190, mass: 0.9 });
+    stretch.value = withSequence(withTiming(1.6, { duration: 110 }), withSpring(1, { damping: 7, stiffness: 160 }));
+  }, [target, slot, stretch]);
+
+  // A new tab always shows the full bar.
+  useEffect(() => {
+    foldBar(false);
+  }, [state.index]);
+  // So does the app tour, which points at the tabs.
+  useEffect(() => subscribeTour(() => tourStep() >= 0 && foldBar(false)), []);
+
+  // Get the other tabs ready once the app has settled, one at a time.
+  useEffect(() => {
+    let cancelled = false;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    // After the opening animation, a little apart, so launch stays smooth.
+    PRELOAD.forEach((href, k) => {
+      timers.push(
+        setTimeout(() => {
+          if (cancelled) return;
+          try {
+            router.prefetch(href);
+          } catch {
+            // Only a speed-up: if it can't, the tab loads when opened.
+          }
+        }, 1800 + k * 400),
+      );
+    });
+    return () => {
+      cancelled = true;
+      timers.forEach(clearTimeout);
+    };
+  }, []);
+
+  const barStyle = useAnimatedStyle(() => {
+    const f = barFold.value;
+    return {
+      width: fullW + (foldW - fullW) * f,
+      height: FULL_H + (FOLD_H - FULL_H) * f,
+    };
+  });
+  const sliderStyle = useAnimatedStyle(() => {
+    const f = barFold.value;
+    const w = fullW + (foldW - fullW) * f;
+    const h = FULL_H + (FOLD_H - FULL_H) * f;
+    const itemW = (w - 10) / Math.max(1, n);
+    return {
+      top: (h - 2 - PILL_H - (3 + labelH) * (1 - f)) / 2,
+      transform: [
+        { translateX: sign * (4 + slot.value * itemW + (itemW - PILL_W) / 2) },
+        { scaleX: stretch.value },
+        { scaleY: interpolate(stretch.value, [1, 1.6], [1, 0.82]) },
+      ],
+    };
+  });
+  const labelStyle = useAnimatedStyle(() => {
+    const f = barFold.value;
+    return {
+      height: labelH * (1 - f),
+      marginTop: 3 * (1 - f),
+      opacity: interpolate(f, [0, 0.45], [1, 0], 'clamp'),
+      transform: [{ scale: interpolate(f, [0, 1], [1, 0.7]) }],
+    };
+  });
 
   // Out of the way while typing, so the field you're in stays in view.
   const typing = useKeyboardVisible();
@@ -128,50 +223,58 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
 
   return (
     <View pointerEvents="box-none" style={[styles.outer, { paddingBottom: tabBottom }]}>
-      <View onLayout={(e) => setBarW(e.nativeEvent.layout.width)} style={[styles.bar, { borderColor: c.border, boxShadow: `0px 10px 30px ${c.shadow}` }]}>
+      <Reanimated.View style={[styles.bar, { borderColor: c.border, boxShadow: `0px 10px 30px ${c.shadow}` }, barStyle]}>
         {/* Frosted glass: blurred content behind a translucent tint. */}
         <BlurView intensity={60} tint={dark ? 'dark' : 'light'} style={[StyleSheet.absoluteFill, styles.glass, { backgroundColor: c.tabBar }]} />
-        {itemW > 0 && at >= 0 && (
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              styles.slider,
-              {
-                top: pillY,
-                backgroundColor: c.accentSoft,
-                transform: [
-                  { translateX: x },
-                  { scaleX: stretch },
-                  { scaleY: stretch.interpolate({ inputRange: [1, 1.6], outputRange: [1, 0.82] }) },
-                ],
-              },
-            ]}
-          />
-        )}
+        {at >= 0 && <Reanimated.View pointerEvents="none" style={[styles.slider, { backgroundColor: c.accentSoft }, sliderStyle]} />}
         {state.routes.map((route, i) => {
           const meta = TAB_META[route.name];
           if (!meta) return null;
           const focused = route.name === ownerName;
+          const open = () => {
+            if (state.index === i) return;
+            const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+            if (!e.defaultPrevented) navigateToTab(route.key);
+          };
           const onPress = () => {
             const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
             if (state.index !== i && !e.defaultPrevented) navigateToTab(route.key);
+          };
+          const onLongPress = () => {
+            const menu = tabMenu(route.name, open);
+            if (!menu.items.length) return onPress();
+            // The held tab's middle, worked out from the bar's current size.
+            const f = barFold.value;
+            const w = fullW + (foldW - fullW) * f;
+            const itemW = (w - 10) / n;
+            const k = visible.findIndex((v) => v.i === i);
+            const fromLeft = rtl ? n - 1 - k : k;
+            showQuickMenu({ ...menu, anchorX: (screenW - w) / 2 + 5 + fromLeft * itemW + itemW / 2, bottom: tabBottom + FULL_H + (FOLD_H - FULL_H) * f + 10 });
           };
           return (
             <Press
               key={route.key}
               onPress={onPress}
+              onLongPress={onLongPress}
+              delayLongPress={320}
+              onPressMove={(e) => quickMenuOpen() && dragQuickMenu(e.nativeEvent.pageX, e.nativeEvent.pageY)}
+              onTouchEnd={() => quickMenuOpen() && releaseQuickMenu()}
+              onTouchCancel={() => quickMenuOpen() && releaseQuickMenu()}
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
               accessibilityLabel={t(meta.title)}
+              accessibilityHint={t('Press and hold for shortcuts')}
               style={styles.item}>
-              <View style={styles.iconPill} onLayout={i === visible[0]?.i ? (e) => setPillY(e.nativeEvent.layout.y) : undefined}>
+              <View style={styles.iconPill}>
                 <TabIcon name={route.name} icon={meta.icon} focused={focused} color={focused ? active : c.textMuted} />
               </View>
-              <FitLabel text={t(meta.title)} color={focused ? active : c.textMuted} bold={focused} />
+              <Reanimated.View style={[styles.labelBox, labelStyle]}>
+                <FitLabel text={t(meta.title)} color={focused ? active : c.textMuted} bold={focused} room={roomFull} onHeight={i === visible[0]?.i ? setLabelH : undefined} />
+              </Reanimated.View>
             </Press>
           );
         })}
-      </View>
+      </Reanimated.View>
     </View>
   );
 }
@@ -180,17 +283,16 @@ const styles = StyleSheet.create({
   outer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, alignItems: 'center' },
   bar: {
     flexDirection: 'row',
-    width: '100%',
-    maxWidth: 520,
-    height: 76,
+    height: FULL_H,
     borderRadius: radius.pill,
     borderWidth: 1,
     paddingHorizontal: 4,
     alignItems: 'center',
   },
   glass: { borderRadius: radius.pill, overflow: 'hidden' },
-  item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, height: '100%' },
-  slider: { position: 'absolute', left: 0, width: 46, height: 34, borderRadius: 17 },
+  item: { flex: 1, alignItems: 'center', justifyContent: 'center', height: '100%' },
+  labelBox: { alignSelf: 'stretch', overflow: 'hidden' },
+  slider: { position: 'absolute', left: 0, width: PILL_W, height: PILL_H, borderRadius: PILL_H / 2 },
   // overflow hidden: the wide measuring box inside must never widen the page.
   label: { alignSelf: 'stretch', paddingHorizontal: 2, alignItems: 'center', overflow: 'hidden' },
   measure: { position: 'absolute', top: 0, left: 0, width: 400, opacity: 0, alignItems: 'flex-start' },

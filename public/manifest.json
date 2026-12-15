@@ -1,7 +1,7 @@
 {
-  "name": "Do It — Habits & Reminders",
+  "name": "Do It — Daily Planner & Habits",
   "short_name": "Do It",
-  "description": "Habits, reminders and a focus timer for people who forget and put things off.",
+  "description": "A daily planner with reminders, habits and a focus timer, for people who put things off.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

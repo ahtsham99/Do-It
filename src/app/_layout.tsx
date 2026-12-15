@@ -8,6 +8,7 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { DialogHost, ToastHost, showDialog } from '@/components/ui';
+import { QuickMenuHost } from '@/features/tabbar/QuickMenu';
 import { DayDoneHost } from '@/features/today/DayDoneHost';
 import { SaveWatcher } from '@/features/data/SaveWatcher';
 import { AllSetHost } from '@/features/intro/AllSetHost';
@@ -150,6 +151,7 @@ function Navigator() {
       <FocusMode />
       <ToastHost />
       <DialogHost />
+      <QuickMenuHost />
       <DayDoneHost />
       <AllSetHost />
       <SpotlightHost />

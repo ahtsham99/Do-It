@@ -2,6 +2,10 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Back to the top": "Revenir en haut",
+  "Folders": "Dossiers",
+  "Press and hold for shortcuts": "Maintenez appuyé pour les raccourcis",
+  "Streaks": "Séries",
   "Plan tomorrow": "Planifie demain",
   "All of the above": "Tout ça à la fois",
   "Be honest. It sets how hard we push you.": "Sois honnête. Ça règle à quel point on te pousse.",
@@ -1328,6 +1332,7 @@ const d: Dictionary = {
   "App background": "Fond de l’app",
   "Widget style": "Style des widgets",
   "How your Home Screen widgets look: filled with your app colour, or on your app background.": "L’apparence de vos widgets d’écran d’accueil : entièrement à la couleur de l’app, ou sur le fond de l’app.",
+  "That was deleted.": "Cet élément a été supprimé.",
 };
 
 export default d;

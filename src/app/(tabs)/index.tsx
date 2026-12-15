@@ -10,6 +10,7 @@ import { space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 import { subscribeTour, tourStep } from '@/features/tour/tour';
 import { getSpotlight, subscribeSpotlight } from '@/features/spotlight/spotlight';
+import { sendQuick, useQuick } from '@/features/tabbar/quick';
 
 type MainMode = 'plan' | 'stats';
 
@@ -27,6 +28,12 @@ export default function TodayScreen() {
     const unsubscribe = (navigation as unknown as { addListener: (e: string, cb: () => void) => () => void }).addListener('tabPress', () => setMode('plan'));
     return unsubscribe;
   }, [navigation]);
+  // Hold the Today tab: Today, Tomorrow or Your progress.
+  useQuick('today', (v) => {
+    if (v === 'stats') return setMode('stats');
+    setMode('plan');
+    sendQuick('planner', v);
+  });
   // A tapped notification points at a plan, so show the plan.
   useEffect(() => {
     const go = () => {

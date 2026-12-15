@@ -32,7 +32,7 @@ appstoreconnect.apple.com → **Apps → + → New App**
 | Field | Value |
 | --- | --- |
 | Platform | iOS |
-| Name | `Do It: Habits & Reminders` (must be unique on the store; "Do It" alone is probably taken) |
+| Name | `Do It: Daily Planner & Habits` (29 of Apple's 30 characters; must be unique on the store, and "Do It" alone is probably taken). Under the app icon on the phone it still shows just "Do It". |
 | Primary language | English (U.K.) or (U.S.) |
 | Bundle ID | `app.doit.planner` (if it isn't in the list, the first build registers it, or add it under Certificates, IDs & Profiles → Identifiers). The widget has its own ID, `app.doit.planner.widgets`, which the build sets up for you. |
 | SKU | `doit-ios` (anything, only you see it) |
@@ -81,6 +81,10 @@ listing. The support email and website can wait until you go public.
 ## 5. Fill in the listing
 
 **App Information**
+- Name: `Do It: Daily Planner & Habits`
+- Subtitle (30 max): `Beat procrastination daily` (26). Other option:
+  `Reminders, focus & to-do list` (29). Words in the name and subtitle
+  already count for search, so don't repeat them in the keywords.
 - Category: Productivity (secondary: Lifestyle)
 - Content rights: no third-party content
 - Age rating: answer "No" to everything → 4+
@@ -96,23 +100,28 @@ listing. The support email and website can wait until you go public.
 - Screenshots: iPhone 6.9" (1320 × 2868), 3 to 10 of them. The app is
   iPhone-only, so no iPad screenshots are needed. Easiest: take them on a
   big iPhone from the TestFlight build.
-- Promotional text (170 max): *Small habits, gentle reminders and a focus
-  timer for the days you'd rather put it off.*
+- Promotional text (170 max): *Plan your day, keep your word to yourself,
+  and stop putting things off. Reminders that nudge, a focus timer and
+  habits that stick.*
 - Description:
-  > Do It is a calm planner for people who forget things and put them off,
-  > and want to do better.
+  > Do It is a daily planner for people who put things off, and want to
+  > become more disciplined. Things you delay get forgotten, so Do It
+  > helps you plan the day and then actually do it.
   >
+  > • Plan your day: tasks with times, lengths and repeats, laid out on Today
+  > • Reminders that keep nudging until it's done, not one you swipe away
+  > • A focus timer and stopwatch for when starting is the hard part
   > • Small daily habits with streaks that forgive a missed day
-  > • Reminders you can snooze instead of ignore
-  > • A focus timer for when starting is the hard part
-  > • Goals broken into small steps
-  > • Countdowns to the days that matter
-  > • Notes for lists, ideas and things to keep
+  > • Goals broken into small steps, in folders
+  > • Countdowns to the days that matter, and quick notes for ideas
+  > • Home-screen widgets and a Today card on the Lock Screen
   > • Themes, colours and fonts to make it yours, light and dark
   >
   > Everything stays on your phone. No account, no ads, no tracking.
   > Back up to a file whenever you like.
-- Keywords (100 max): `habit,tracker,reminder,todo,planner,focus,timer,routine,adhd,procrastination,goals,streak`
+- Keywords (100 max): `to-do,todo,schedule,routine,reminder,focus,timer,tracker,adhd,goals,streak,tasks,organizer,agenda`
+  (97). "Daily", "planner", "habits" and "procrastination" are left out
+  because the name and subtitle already cover them.
 - Support URL: your site's address (or a page with your email)
 - Copyright: `2026 <your name>`
 - Build: pick the one you uploaded
@@ -123,6 +132,19 @@ listing. The support email and website can wait until you go public.
   use local notifications only.*
 
 Then **Add for Review → Submit**. First reviews usually take 1–3 days.
+
+## Renaming the app in App Store Connect
+
+1. appstoreconnect.apple.com → **Apps** → the app (it shows as "Do It (3a21fa)" for now).
+2. In the left menu, under **General**, open **App Information**.
+3. At the top, set **Name** to `Do It: Daily Planner & Habits` and
+   **Subtitle** to the one above. Press **Save** (top right).
+4. If Apple says the name is in use, try `Do It – Daily Planner & Habits`
+   or `Do It: Daily Planner, Habits`.
+
+The name can only be edited while a version is waiting to be submitted
+(it is now, before the first public release). After launch, a new name
+goes live with the next version you submit.
 
 ## Later updates
 

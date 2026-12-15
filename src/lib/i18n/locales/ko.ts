@@ -2,6 +2,10 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Back to the top": "맨 위로",
+  "Folders": "폴더",
+  "Press and hold for shortcuts": "길게 눌러 바로가기",
+  "Streaks": "연속 기록",
   "Plan tomorrow": "내일 계획하기",
   "All of the above": "모두 해당",
   "Be honest. It sets how hard we push you.": "솔직하게 골라 주세요. 얼마나 세게 밀어붙일지 정해져요.",
@@ -1328,6 +1332,7 @@ const d: Dictionary = {
   "App background": "앱 배경",
   "Widget style": "위젯 스타일",
   "How your Home Screen widgets look: filled with your app colour, or on your app background.": "홈 화면 위젯의 모양: 앱 색상으로 가득 채우거나 앱 배경 위에 표시합니다.",
+  "That was deleted.": "삭제된 항목이에요.",
 };
 
 export default d;
