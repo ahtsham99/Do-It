@@ -179,7 +179,7 @@ function streakLabel(state: AppState, day: DayKey, isToday: boolean) {
   return streak >= 2 ? t('{n}-day streak', { n: streak }) : '';
 }
 
-/** Today: open plans first (in Today order), then habits due, then what's already done. */
+/** Today: your to-do list. Open plans first (in Today order), then what's already done. */
 export function widgetPropsFor(state: AppState, day: DayKey, isToday: boolean): TodayWidgetProps {
   const { settings } = state;
   const tasks = state.tasks.filter((x) => !x.deletedAt);
@@ -195,8 +195,8 @@ export function widgetPropsFor(state: AppState, day: DayKey, isToday: boolean): 
     count: o.done ? 1 : 0,
     target: 1,
   }));
-  const habitItems = habitsFor(state, day).map((h) => habitItem(h, day));
-  const everything = [...taskItems.filter((i) => !i.done), ...habitItems.filter((i) => !i.done), ...taskItems.filter((i) => i.done), ...habitItems.filter((i) => i.done)];
+  // Plans only: habits have their own widget (sham, 2026-12-15).
+  const everything = [...taskItems.filter((i) => !i.done), ...taskItems.filter((i) => i.done)];
   const left = everything.filter((i) => !i.done).length;
   return {
     day: formatDay(day, { relative: false }),

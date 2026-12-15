@@ -75,20 +75,16 @@ describe('widget plan', () => {
     expect(next.date.getTime()).toBeGreaterThan(now.date.getTime());
   });
 
-  it('puts habits due today after plans, with their progress', () => {
+  it('shows only plans on Today; habits are on the Habits widget, with their progress', () => {
     const today = todayKey();
     const habit = (id: string, over: Partial<Habit> = {}): Habit => ({ id, createdAt: 0, updatedAt: 0, name: id, icon: '💧', color: '#000', frequency: 'daily', timesPerWeek: 7, history: [], ...over });
     const s = state({ tasks: [task('a')], habits: [habit('water', { perDay: 8, counts: { [today]: 3 } }), habit('read', { history: [today] }), habit('old', { archived: true })] });
     const p = widgetPropsFor(s, today, true);
-    expect(p.items.map((i) => [i.k, i.id, i.done])).toEqual([
-      ['task', 'a', false],
-      ['habit', 'water', false],
-      ['habit', 'read', true],
-    ]);
-    expect(p.items[1]).toMatchObject({ count: 3, target: 8, sub: '3/8' });
-    expect(p.left).toBe(2);
+    expect(p.items.map((i) => [i.k, i.id, i.done])).toEqual([['task', 'a', false]]);
+    expect(p.left).toBe(1);
     const h = habitsWidgetProps(s, today, true);
     expect(h.items.map((i) => i.id)).toEqual(['water', 'read']);
+    expect(h.items[0]).toMatchObject({ count: 3, target: 8, sub: '3/8' });
     expect(h.total).toBe(2);
   });
 
