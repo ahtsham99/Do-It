@@ -1,5 +1,7 @@
-import { createContext, useCallback, useMemo, useRef, type ComponentRef, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewProps } from 'react-native';
+import { BlurView } from 'expo-blur';
+import { createContext, useContext, useEffect, useMemo, useState, type ComponentRef, type ReactNode } from 'react';
+import { StyleSheet, View, type ScrollViewProps } from 'react-native';
+import Animated, { interpolate, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
 import { useTabBarBottom, useTopInset } from '@/hooks/useTopInset';
 import { TAB_BAR_SPACE, space, useTheme } from '@/theme';
@@ -8,16 +10,33 @@ import { Glow } from './Glow';
 import { Icon } from './Icon';
 import { Press } from './Pressable';
 import { Text } from './Text';
+import { t } from '@/lib/i18n';
 import { TourSpot } from '@/features/tour/TourSpot';
+import { foldBarOnUI } from '@/features/tabbar/barState';
 
 export const MAX_WIDTH = 640;
 
 /** Lets something inside a Screen scroll itself into view (see features/spotlight). */
 export const ScreenScroll = createContext<{ reveal: (node: ComponentRef<typeof View> | null) => void } | null>(null);
 
+/** Lets a screen without a `title` (Today) name the slim bar that shows once its big title scrolls away. */
+const BarTitle = createContext<((title: string | undefined) => void) | null>(null);
+export function useScreenBarTitle(title: string | undefined) {
+  const set = useContext(BarTitle);
+  useEffect(() => {
+    set?.(title);
+    return () => set?.(undefined);
+  }, [set, title]);
+}
+
+/** Height of the slim title bar under the status bar. */
+const BAR = 44;
+
 /**
  * Standard tab screen: serif title with a quiet subtitle, optional round
  * actions on the right, and a scrolling body that clears the floating tab bar.
+ * Scrolling down folds the big title into a slim bar at the top (tap it to go
+ * back up) and folds the tab bar; scrolling up opens the tab bar again.
  */
 export function Screen({
   title,
@@ -39,49 +58,81 @@ export function Screen({
   children: ReactNode;
   contentStyle?: ScrollViewProps['contentContainerStyle'];
 } & ScrollViewProps) {
-  const { c } = useTheme();
+  const { c, dark } = useTheme();
   const tabBottom = useTabBarBottom();
   const top = useTopInset();
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const offset = useRef(0);
-  const { onScroll } = scrollProps;
-  const handleScroll = useCallback(
-    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      offset.current = e.nativeEvent.contentOffset.y;
-      onScroll?.(e);
+  const scroll = useAnimatedRef<Animated.ScrollView>();
+  const y = useSharedValue(0);
+  const last = useSharedValue(0);
+  // Where the big title ends, in the list: the slim bar fades in as it passes under the status bar.
+  const titleEnd = useSharedValue(64);
+  const [barTitle, setBarTitle] = useState<string | undefined>(undefined);
+  const slimTitle = title ?? barTitle;
+
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: (e) => {
+      const at = e.contentOffset.y;
+      const max = e.contentSize.height - e.layoutMeasurement.height;
+      const dy = at - last.value;
+      last.value = at;
+      y.value = at;
+      // Near the top, or too little to scroll: the tab bar stays open.
+      if (at <= 24 || max < 140) return foldBarOnUI(false);
+      // The bounce at the very bottom isn't the user scrolling back up.
+      if (at >= max - 2) return;
+      if (dy > 3 && at > 64) foldBarOnUI(true);
+      else if (dy < -6) foldBarOnUI(false);
     },
-    [onScroll],
-  );
+  });
+
   // Bring a row to about a third of the way down the screen.
   const ctx = useMemo(
     () => ({
       reveal: (node: ComponentRef<typeof View> | null) => {
         const sv = scroll.current;
         if (!node || !sv) return;
-        node.measureInWindow((_x, y, _w, h) => {
-          sv.measureInWindow((_sx, sy, _sw, sh) => {
-            const into = y - sy;
+        node.measureInWindow((_x, ny, _w, h) => {
+          (sv as unknown as ComponentRef<typeof View>).measureInWindow((_sx: number, sy: number, _sw: number, sh: number) => {
+            const into = ny - sy;
             if (into > 60 && into + h < sh * 0.85) return; // already in view
-            scroll.current?.scrollTo({ y: Math.max(0, offset.current + into - sh / 3), animated: true });
+            scroll.current?.scrollTo({ y: Math.max(0, y.get() + into - sh / 3), animated: true });
           });
         });
       },
     }),
-    [],
+    [scroll, y],
   );
+
+  const slimStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(y.value, [titleEnd.value - 40, titleEnd.value - 8], [0, 1], 'clamp'),
+  }));
+  const slimTextStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: interpolate(y.value, [titleEnd.value - 40, titleEnd.value - 8], [8, 0], 'clamp') }],
+  }));
+  // The big title fades as it slides under the slim bar, and grows a touch when you pull down.
+  const headerStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(y.value, [0, titleEnd.value - 12], [1, 0.15], 'clamp'),
+    transform: [{ scale: interpolate(y.value, [-120, 0], [1.08, 1], 'clamp') }],
+  }));
+
   return (
     <View style={[styles.root, { backgroundColor: c.bg, paddingTop: top }]}>
       <Glow />
+      <BarTitle.Provider value={setBarTitle}>
       <ScreenScroll.Provider value={ctx}>
-      <ScrollView ref={scroll} keyboardDismissMode="on-drag"
+      <Animated.ScrollView ref={scroll} keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.content, { paddingBottom: TAB_BAR_SPACE + tabBottom + space.lg }, contentStyle]}
         scrollEventThrottle={16}
         {...scrollProps}
-        onScroll={handleScroll}>
+        onScroll={onScroll}>
         {(title || right) && (
-          <View style={styles.header}>
+          <Animated.View
+            style={[styles.header, styles.headerOrigin, headerStyle]}
+            onLayout={(e) => {
+              titleEnd.value = e.nativeEvent.layout.y + e.nativeEvent.layout.height;
+            }}>
             <View style={{ flex: 1, gap: 4 }}>
               {title &&
                 (onTitlePress ? (
@@ -99,11 +150,31 @@ export function Screen({
               {subtitle && <Text tone="muted">{subtitle}</Text>}
             </View>
             {right && <View style={styles.right}>{right}</View>}
-          </View>
+          </Animated.View>
         )}
         {children}
-      </ScrollView>
+      </Animated.ScrollView>
       </ScreenScroll.Provider>
+      </BarTitle.Provider>
+      {slimTitle ? (
+        <Animated.View style={[styles.slim, { height: top + BAR }, slimStyle]} pointerEvents="box-none">
+          {/* Frosted like the tab bar, with a hairline under it. */}
+          <BlurView intensity={50} tint={dark ? 'dark' : 'light'} style={[StyleSheet.absoluteFill, { backgroundColor: c.tabBar, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: c.border }]} />
+          <Press
+            haptic={false}
+            onPress={() => scroll.current?.scrollTo({ y: 0, animated: true })}
+            accessibilityRole="header"
+            accessibilityLabel={slimTitle}
+            accessibilityHint={t('Back to the top')}
+            style={[styles.slimTap, { top }]}>
+            <Animated.View style={slimTextStyle}>
+              <Text numberOfLines={1} style={styles.slimText}>
+                {slimTitle}
+              </Text>
+            </Animated.View>
+          </Press>
+        </Animated.View>
+      ) : null}
     </View>
   );
 }
@@ -118,6 +189,11 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   header: { flexDirection: 'row', alignItems: 'flex-start', paddingTop: space.sm },
+  // Grows from the left when pulled down, like the system's big titles.
+  headerOrigin: { transformOrigin: 'left top' },
+  slim: { position: 'absolute', top: 0, left: 0, right: 0 },
+  slimTap: { position: 'absolute', left: 60, right: 60, height: BAR, alignItems: 'center', justifyContent: 'center' },
+  slimText: { fontSize: 16, fontWeight: '600', textAlign: 'center' },
   titleButton: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', maxWidth: '100%' },
   right: { flexDirection: 'row', gap: space.sm, marginLeft: space.md, paddingTop: 2 },
 });

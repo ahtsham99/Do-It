@@ -22,6 +22,7 @@ import { useHabits, useSettings, useTasks } from '@/store/hooks';
 import { getState, useStore } from '@/store/store';
 import { SERIF, cardShadow, radius, space, useTheme } from '@/theme';
 import { TourSpot } from '@/features/tour/TourSpot';
+import { useQuick } from '@/features/tabbar/quick';
 
 const KINDS: { value: FocusKind; label: string }[] = [
   { value: 'pomo', label: 'Pomo' },
@@ -109,6 +110,8 @@ export default function FocusScreen() {
 
   const idle = timer.status === 'idle';
   const paused = timer.status === 'paused';
+  // Hold the Focus tab → Pomo, Stopwatch or Timer (only while nothing is running).
+  useQuick('focus', (k) => idle && (k === 'pomo' || k === 'stopwatch' || k === 'timer') && setKind(k));
   const isBreak = !idle && timer.mode === 'break';
   // While a session runs the switch shows what's running.
   const shownKind: FocusKind = idle ? kind : timer.countUp ? 'stopwatch' : (timer.rounds ?? 1) > 1 ? 'pomo' : kind === 'stopwatch' ? 'timer' : kind;

@@ -2,6 +2,11 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Back to the top": "回到顶部",
+  "Folders": "文件夹",
+  "New plan": "新计划",
+  "Press and hold for shortcuts": "长按查看快捷方式",
+  "Streaks": "连续记录",
   "Plan tomorrow": "规划明天",
   "All of the above": "以上都是",
   "Be honest. It sets how hard we push you.": "说实话。这决定了我们推你推得多用力。",

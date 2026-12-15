@@ -33,6 +33,8 @@ import { ChargeBar } from './ChargeBar';
 import { t, locale, tn } from '@/lib/i18n';
 import { TourSpot } from '@/features/tour/TourSpot';
 import { clearSpotlight, getSpotlight, subscribeSpotlight } from '@/features/spotlight/spotlight';
+import { useQuick } from '@/features/tabbar/quick';
+import { useScreenBarTitle } from '@/components/ui/Screen';
 
 /** Big day title: Today / Tomorrow / Yesterday, or the weekday. */
 function dayTitle(day: DayKey, today: DayKey) {
@@ -124,6 +126,11 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
     setDay(d);
     setMonthOpen(false);
   };
+  // Hold the Today tab → Today or Tomorrow.
+  useQuick('planner', (v) => {
+    setSpan('day');
+    pick(v === 'tomorrow' ? addDays(n.today, 1) : n.today);
+  });
   const pickFromStrip = (d: DayKey) => {
     pick(d);
     setSpan('day');
@@ -140,6 +147,7 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
 
   // Shrink the big title so long words (Tomorrow, November, Wednesday) always fit.
   const titleText = showMonth ? monthName(day) : span === 'week' ? weekLabel : dayTitle(day, n.today);
+  useScreenBarTitle(titleText);
   const titleSize = Math.round(Math.max(26, Math.min(60, (titleW - 30) / (titleText.length * 0.6))));
 
   // The one big number: what's done out of what's planned (the day, or the week).

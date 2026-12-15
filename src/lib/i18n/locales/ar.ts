@@ -2,6 +2,11 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Back to the top": "العودة إلى الأعلى",
+  "Folders": "المجلدات",
+  "New plan": "خطة جديدة",
+  "Press and hold for shortcuts": "اضغط مطولًا للاختصارات",
+  "Streaks": "السلاسل",
   "Plan tomorrow": "خطّط للغد",
   "All of the above": "كل ما سبق",
   "Be honest. It sets how hard we push you.": "كن صريحًا. هذا يحدد مدى إلحاحنا عليك.",
