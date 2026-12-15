@@ -5,7 +5,7 @@ import { DEFAULT_LISTS, type Habit, type ReminderItem, DEFAULT_SETTINGS, DEFAULT
 
 import { isQuickNoteUrl } from '@/features/notes/logic';
 
-import { collectActions, countdownWidgetProps, focusTimeline, habitsWidgetProps, notesWidgetProps, remindersWidgetProps, streakWidgetProps, widgetPropsFor, widgetTimeline } from '../plan';
+import { addPlanWidgetProps, collectActions, countdownWidgetProps, focusTimeline, habitsWidgetProps, notesWidgetProps, remindersWidgetProps, streakWidgetProps, widgetPropsFor, widgetTimeline } from '../plan';
 
 const state = (over: Partial<AppState> = {}): AppState => ({
   hydrated: true,
@@ -94,6 +94,24 @@ describe('widget plan', () => {
     const p = remindersWidgetProps(s, todayKey());
     expect(p.items.map((i) => i.id)).toEqual(['soon', 'later', 'none']);
     expect(p.open).toBe(3);
+  });
+
+  it('Add a plan (Lock Screen) counts open plans only and names the next timed one', () => {
+    const today = todayKey();
+    const s = state({
+      tasks: [task('a', { time: '18:00', title: 'Gym' }), task('b', { time: '08:00', completedDates: [today] }), task('c', { title: 'Read' })],
+      habits: [{ id: 'h', createdAt: 0, updatedAt: 0, name: 'Water', icon: '💧', color: '#000', frequency: 'daily', timesPerWeek: 7, history: [] } as Habit],
+    });
+    const p = addPlanWidgetProps(s, today);
+    expect(p.left).toBe(2);
+    expect(p.line).toMatch(/2/);
+    expect(p.next).toMatch(/Gym$/);
+    expect(p.label).toBeTruthy();
+    expect(addPlanWidgetProps(state(), today)).toMatchObject({ left: 0, next: '' });
+  });
+
+  it('Reminders has a "New reminder" label for the Lock Screen', () => {
+    expect(remindersWidgetProps(state(), todayKey()).newLabel).toBeTruthy();
   });
 
   it('shows the next countdowns only', () => {

@@ -142,12 +142,14 @@
             {
               "name": "RemindersWidget",
               "displayName": "Reminders",
-              "description": "Check off your reminders.",
+              "description": "Check off your reminders, or add one in a tap.",
               "ios": {
                 "supportedFamilies": [
                   "systemSmall",
                   "systemMedium",
-                  "systemLarge"
+                  "systemLarge",
+                  "accessoryCircular",
+                  "accessoryRectangular"
                 ]
               }
             },
@@ -186,6 +188,18 @@
                 "supportedFamilies": [
                   "systemSmall",
                   "systemMedium",
+                  "accessoryCircular",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ]
+              }
+            },
+            {
+              "name": "AddPlanWidget",
+              "displayName": "Add a plan",
+              "description": "Add a plan to today in one tap.",
+              "ios": {
+                "supportedFamilies": [
                   "accessoryCircular",
                   "accessoryRectangular",
                   "accessoryInline"

@@ -86,6 +86,19 @@ export interface RemindersWidgetProps extends Tappable {
   empty: string;
   moreLabel: string;
   open: number;
+  /** "New reminder", on the Lock Screen pieces that open a new one. */
+  newLabel: string;
+}
+
+/** Lock Screen "Add a plan": one tap opens a new plan for today, keyboard up. */
+export interface AddPlanWidgetProps extends Themed {
+  label: string;
+  /** Plans still open today. */
+  left: number;
+  /** What's left today, e.g. "3 left" or "Nothing planned". */
+  line: string;
+  /** The next open plan, with its time if it has one. */
+  next: string;
 }
 
 export interface FocusWidgetProps extends Themed {
@@ -211,6 +224,22 @@ export function widgetPropsFor(state: AppState, day: DayKey, isToday: boolean): 
   };
 }
 
+export function addPlanWidgetProps(state: AppState, day: DayKey): AddPlanWidgetProps {
+  const open = occurrencesOn(
+    state.tasks.filter((x) => !x.deletedAt),
+    day
+  ).filter((o) => !o.done);
+  // The next timed plan if there is one, else the first in Today order.
+  const first = open.filter((o) => o.task.time).sort((a, b) => (a.task.time! < b.task.time! ? -1 : 1))[0] ?? open[0];
+  const time = first?.task.time ? formatTime(first.task.time, state.settings.use24h) : '';
+  return {
+    label: t('Add a plan'),
+    left: open.length,
+    line: open.length ? t('{n} left', { n: open.length }) : t('Nothing planned'),
+    next: first ? (time ? `${time} ${first.task.title}` : first.task.title) : '',
+  };
+}
+
 export function habitsWidgetProps(state: AppState, day: DayKey, isToday: boolean): HabitsWidgetProps {
   const items = habitsFor(state, day).map((h) => habitItem(h, day));
   return {
@@ -232,6 +261,7 @@ export function remindersWidgetProps(state: AppState, day: DayKey): RemindersWid
     empty: t('Nothing to remember'),
     moreLabel: t('{n} more', { n: '{n}' }),
     open: open.length,
+    newLabel: t('New reminder'),
     items: open.slice(0, MAX_ROWS).map((r) => ({
       id: r.id,
       k: 'reminder',
@@ -355,6 +385,10 @@ export function widgetTimeline(state: AppState, today: DayKey, now = new Date())
 
 export function habitsTimeline(state: AppState, today: DayKey, now = new Date()) {
   return dayTimeline(today, now, (d, isToday) => habitsWidgetProps(state, d, isToday));
+}
+
+export function addPlanTimeline(state: AppState, today: DayKey, now = new Date()) {
+  return dayTimeline(today, now, (d) => addPlanWidgetProps(state, d));
 }
 
 export function remindersTimeline(state: AppState, today: DayKey, now = new Date()) {

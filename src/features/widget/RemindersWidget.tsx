@@ -1,4 +1,4 @@
-import { Button, HStack, Image, Link, Rectangle, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import { AccessoryWidgetBackground, Button, HStack, Image, Link, Rectangle, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
 import { buttonStyle, containerBackground, font, foregroundStyle, frame, lineLimit, strikethrough, widgetURL } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
@@ -36,6 +36,28 @@ const RemindersWidget = (props: RemindersWidgetProps, env: WidgetEnvironment) =>
   const small = family === 'systemSmall';
   const large = family === 'systemLarge';
   const open = items.filter((it: WidgetItem) => !it.done).length + Math.max(0, (props.open ?? 0) - items.length);
+
+  // Lock Screen: one tap opens a new reminder with the keyboard up.
+  if (family === 'accessoryCircular') {
+    return (
+      <ZStack modifiers={[widgetURL(add)]}>
+        <AccessoryWidgetBackground />
+        <Image systemName="bell.badge" size={22} />
+      </ZStack>
+    );
+  }
+  if (family === 'accessoryRectangular') {
+    const next = items.find((it: WidgetItem) => !it.done);
+    return (
+      <VStack alignment="leading" spacing={1} modifiers={[widgetURL(add)]}>
+        <HStack spacing={5}>
+          <Image systemName="bell.badge" size={15} />
+          <Text modifiers={[f(15, 'semibold'), lineLimit(1)]}>{props.newLabel || props.title}</Text>
+        </HStack>
+        {next ? <Text modifiers={[f(13), lineLimit(1)]}>{next.sub ? `${next.sub} · ${next.title}` : next.title}</Text> : null}
+      </VStack>
+    );
+  }
 
   // Pages of rows: the arrows flip through them without opening the app.
   const per = large ? 8 : 3;
@@ -117,6 +139,6 @@ const RemindersWidget = (props: RemindersWidgetProps, env: WidgetEnvironment) =>
   );
 };
 
-const initial: RemindersWidgetProps = { title: 'Reminders', empty: 'Open Do It', moreLabel: '', open: 0, items: [], queue: [] };
+const initial: RemindersWidgetProps = { title: 'Reminders', empty: 'Open Do It', moreLabel: '', open: 0, newLabel: 'New reminder', items: [], queue: [] };
 
 export default createWidget('RemindersWidget', RemindersWidget, initial);
