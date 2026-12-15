@@ -19,7 +19,7 @@ const LENGTHS = [30, 60, 90, 120];
 
 export default function TaskEditor() {
   const { c, fonts } = useTheme();
-  const params = useLocalSearchParams<{ id?: string; date?: string; day?: string; title?: string; time?: string; duration?: string }>();
+  const params = useLocalSearchParams<{ id?: string; date?: string; day?: string; title?: string; time?: string; duration?: string; quick?: string }>();
   const existing = useStore((s) => s.tasks.find((t) => t.id === params.id && !t.deletedAt));
   useGoneItem(params.id, !!existing, '/');
   const { use24h, notificationsEnabled, weekStartsOn } = useSettings();
@@ -129,6 +129,8 @@ export default function TaskEditor() {
           placeholder={t('What’s the plan?')}
           value={title}
           onChangeText={setTitle}
+          // From the Lock Screen "Add a plan" widget: ready to type straight away.
+          autoFocus={!existing && params.quick === '1'}
           returnKeyType="done"
           onSubmitEditing={save}
           style={{ fontSize: 20, fontWeight: '600', minHeight: 58 }}

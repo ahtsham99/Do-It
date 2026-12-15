@@ -7,6 +7,7 @@ import type { AppState } from '@/store/types';
 import { nextPartChange, todayActivityProps, type TodayActivityProps } from './activity';
 import { activityArtDir } from './activityArt.ios';
 import { ensureWidgetFonts } from './widgetFonts.ios';
+import AddPlanWidget from './AddPlanWidget';
 import CountdownWidget from './CountdownWidget';
 import FocusWidget from './FocusWidget';
 import HabitsWidget from './HabitsWidget';
@@ -16,7 +17,7 @@ import StreakWidget from './StreakWidget';
 import TodayActivity from './TodayActivity';
 import TodayWidget from './TodayWidget';
 import { widgetTheme, type WidgetTheme } from './theme';
-import { collectActions, plistSafe, countdownTimeline, focusTimeline, habitsTimeline, notesTimeline, remindersTimeline, streakTimeline, widgetTimeline } from './plan';
+import { addPlanTimeline, collectActions, plistSafe, countdownTimeline, focusTimeline, habitsTimeline, notesTimeline, remindersTimeline, streakTimeline, widgetTimeline } from './plan';
 
 type Entry = { date: Date; props: object };
 type AnyWidget = { updateTimeline(entries: Entry[]): void; getTimeline(): Promise<{ props?: object | null }[]> };
@@ -70,6 +71,7 @@ export function syncWidget(getState: () => AppState): Promise<void> {
     push('CountdownWidget', CountdownWidget as unknown as AnyWidget, countdownTimeline(state, today), false, theme);
     push('StreakWidget', StreakWidget as unknown as AnyWidget, streakTimeline(state, today), false, theme);
     push('NotesWidget', NotesWidget as unknown as AnyWidget, notesTimeline(state), false, theme);
+    push('AddPlanWidget', AddPlanWidget as unknown as AnyWidget, addPlanTimeline(state, today), false, theme);
     push('FocusWidget', FocusWidget as unknown as AnyWidget, focusTimeline(state), false, theme);
     await syncTodayActivity(state, today, hadTaps);
   };
