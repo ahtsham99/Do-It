@@ -1328,6 +1328,7 @@ const d: Dictionary = {
   "App background": "앱 배경",
   "Widget style": "위젯 스타일",
   "How your Home Screen widgets look: filled with your app colour, or on your app background.": "홈 화면 위젯의 모양: 앱 색상으로 가득 채우거나 앱 배경 위에 표시합니다.",
+  "That was deleted.": "삭제된 항목이에요.",
 };
 
 export default d;
