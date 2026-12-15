@@ -2,6 +2,10 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Back to the top": "トップに戻る",
+  "Folders": "フォルダ",
+  "Press and hold for shortcuts": "長押しでショートカット",
+  "Streaks": "連続記録",
   "Plan tomorrow": "明日の計画を",
   "All of the above": "全部あてはまる",
   "Be honest. It sets how hard we push you.": "正直に答えてください。どれだけ強く背中を押すかが決まります。",

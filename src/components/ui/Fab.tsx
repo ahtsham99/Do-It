@@ -1,14 +1,20 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, useWindowDimensions } from 'react-native';
 
+import { dragQuickMenu, quickMenuOpen, releaseQuickMenu, showQuickMenu, type QuickItem } from '@/features/tabbar/QuickMenu';
 import { TourSpot } from '@/features/tour/TourSpot';
 import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
 import { useTabBarBottom } from '@/hooks/useTopInset';
 import { TAB_BAR_SPACE, useTheme } from '@/theme';
 
+import { t } from '@/lib/i18n';
+
 import { Icon, type IconName } from './Icon';
 import { Press } from './Pressable';
 
-/** Round add button above the tab bar, bottom right unless `side` says left. `lift` raises it over other bottom controls. Hidden while the keyboard is up. */
+/**
+ * Round add button above the tab bar, bottom right unless `side` says left. `lift` raises it over other bottom controls. Hidden while the keyboard is up.
+ * With `menu`, pressing and holding it pops up shortcuts (slide onto one and let go, or let go and tap).
+ */
 export function Fab({
   onPress,
   icon = 'add',
@@ -16,6 +22,7 @@ export function Fab({
   lift = 0,
   side = 'right',
   tour,
+  menu,
 }: {
   onPress: () => void;
   icon?: IconName;
@@ -24,17 +31,30 @@ export function Fab({
   side?: 'left' | 'right';
   /** Lets the app tour light it up (see features/tour). */
   tour?: string;
+  /** Shortcuts shown when it's pressed and held. */
+  menu?: () => QuickItem[];
 }) {
   const { c } = useTheme();
   const tabBottom = useTabBarBottom();
   // Stays behind the keyboard while typing, like the tab bar, instead of riding up with it.
   const typing = useKeyboardVisible();
+  const { width } = useWindowDimensions();
   if (typing) return null;
+  const bottom = TAB_BAR_SPACE + tabBottom - 4 + lift;
+  const onLongPress = menu
+    ? () => showQuickMenu({ items: menu(), anchorX: side === 'left' ? 20 + 30 : width - 20 - 30, bottom: bottom + 60 + 10 })
+    : undefined;
   return (
     // The outer box holds the position, so the tour can measure it.
-    <TourSpot id={tour} style={[styles.spot, side === 'left' ? styles.left : styles.right, { bottom: TAB_BAR_SPACE + tabBottom - 4 + lift }]}>
+    <TourSpot id={tour} style={[styles.spot, side === 'left' ? styles.left : styles.right, { bottom }]}>
       <Press
         onPress={onPress}
+        onLongPress={onLongPress}
+        delayLongPress={320}
+        onPressMove={menu ? (e) => quickMenuOpen() && dragQuickMenu(e.nativeEvent.pageX, e.nativeEvent.pageY) : undefined}
+        onTouchEnd={menu ? () => quickMenuOpen() && releaseQuickMenu() : undefined}
+        onTouchCancel={menu ? () => quickMenuOpen() && releaseQuickMenu() : undefined}
+        accessibilityHint={menu ? t('Press and hold for shortcuts') : undefined}
         accessibilityLabel={label}
         accessibilityRole="button"
         style={[styles.fab, { backgroundColor: c.accent, boxShadow: `0px 8px 20px ${c.shadow}` }]}>

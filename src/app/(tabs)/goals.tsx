@@ -7,6 +7,8 @@ import { CountdownCard } from '@/features/countdowns/CountdownCard';
 import { isUpcoming, sortCountdowns } from '@/features/countdowns/logic';
 import { ALL_FOLDERS, FolderMenu, FolderNamePrompt, folderName } from '@/features/goals/FolderMenu';
 import { GoalCard } from '@/features/goals/GoalCard';
+import { useQuick } from '@/features/tabbar/quick';
+import { addItem } from '@/features/tabbar/tabMenus';
 import { useTabBarBottom } from '@/hooks/useTopInset';
 import { GOAL_TEMPLATES } from '@/features/goals/logic';
 import { recall, remember } from '@/lib/uiMemory';
@@ -31,6 +33,8 @@ export default function GoalsScreen() {
 
   const [picked, setPickedState] = useState(() => recall('goals.folder', ALL_FOLDERS));
   const setPicked = (id: string) => (remember('goals.folder', id), setPickedState(id));
+  // Hold the Goals tab → pick a folder.
+  useQuick('goals', (id) => setPicked(id));
   // A folder that was deleted (here or on another device) falls back to All.
   const current = picked === ALL_FOLDERS || folders.some((f) => f.id === picked) ? picked : ALL_FOLDERS;
   const folder = folders.find((f) => f.id === current);
@@ -223,7 +227,16 @@ export default function GoalsScreen() {
           )}
         </Section>
       </Screen>
-      <Fab tour="goals.add" label={t('Add goal')} onPress={addHere} />
+      <Fab tour="goals.add" label={t('Add goal')} onPress={addHere} menu={() => [
+          addItem('goal', t('New goal'), 'flag-outline', addHere, folderName(folder ?? folders.find((f) => f.id === MAIN_GOAL_FOLDER))),
+          // Straight into another folder.
+          ...folders
+            .filter((f) => f.id !== (current === ALL_FOLDERS ? MAIN_GOAL_FOLDER : current))
+            .slice(0, 4)
+            .map((f) => addItem(`goal-${f.id}`, t('New goal'), 'folder-outline', () => router.push({ pathname: '/goal', params: { folder: f.id } }), folderName(f))),
+          addItem('folder', t('New folder'), 'folder-open-outline', () => setPrompt({ mode: 'new' })),
+          addItem('countdown', t('New countdown'), 'hourglass-outline', () => router.push('/countdown')),
+        ]} />
     </>
   );
 }

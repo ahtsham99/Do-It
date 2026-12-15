@@ -2,6 +2,10 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Back to the top": "Torna su",
+  "Folders": "Cartelle",
+  "Press and hold for shortcuts": "Tieni premuto per le scorciatoie",
+  "Streaks": "Serie",
   "Plan tomorrow": "Pianifica domani",
   "All of the above": "Tutte queste",
   "Be honest. It sets how hard we push you.": "Sii onesto. Decide quanto ti spingiamo.",

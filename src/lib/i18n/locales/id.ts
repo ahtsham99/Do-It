@@ -2,6 +2,10 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Back to the top": "Kembali ke atas",
+  "Folders": "Folder",
+  "Press and hold for shortcuts": "Tekan lama untuk pintasan",
+  "Streaks": "Runtunan",
   "Plan tomorrow": "Rencanakan besok",
   "All of the above": "Semua di atas",
   "Be honest. It sets how hard we push you.": "Jujur saja. Ini menentukan seberapa keras kami mendorongmu.",

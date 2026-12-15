@@ -2,6 +2,10 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Back to the top": "Nach oben",
+  "Folders": "Ordner",
+  "Press and hold for shortcuts": "Gedrückt halten für Kurzbefehle",
+  "Streaks": "Serien",
   "Plan tomorrow": "Plane morgen",
   "All of the above": "Alles davon",
   "Be honest. It sets how hard we push you.": "Sei ehrlich. Davon hängt ab, wie sehr wir dich antreiben.",
