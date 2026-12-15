@@ -1,0 +1,61 @@
+# Runs on every merge to main (and from the "Run workflow" button on expo.dev).
+#
+# If the merge only changed JavaScript, styles or images, the app's native
+# fingerprint still matches the last iOS build, so the change is sent straight
+# to installed apps as an over-the-air update (EAS Update, "production" channel).
+# If native code changed (a new native package, app.json native settings,
+# patches/, an SDK upgrade), no build matches, so a new iOS build is made and
+# sent to TestFlight instead.
+name: Deploy iOS
+
+on:
+  push:
+    branches: ['main']
+  workflow_dispatch: {}
+
+concurrency:
+  group: deploy-ios
+  cancel_in_progress: false
+
+jobs:
+  fingerprint:
+    name: Fingerprint
+    type: fingerprint
+    environment: production
+
+  get_ios_build:
+    name: Find a matching iOS build
+    needs: [fingerprint]
+    type: get-build
+    params:
+      platform: ios
+      profile: production
+      fingerprint_hash: ${{ needs.fingerprint.outputs.ios_fingerprint_hash }}
+      wait_for_in_progress: true
+
+  build_ios:
+    name: Build iOS
+    needs: [get_ios_build]
+    if: ${{ !needs.get_ios_build.outputs.build_id }}
+    type: build
+    params:
+      platform: ios
+      profile: production
+
+  submit_ios:
+    name: Send to TestFlight
+    needs: [build_ios]
+    type: submit
+    params:
+      build_id: ${{ needs.build_ios.outputs.build_id }}
+      profile: production
+
+  publish_ios_update:
+    name: Publish iOS update
+    needs: [get_ios_build]
+    if: ${{ needs.get_ios_build.outputs.build_id }}
+    type: update
+    environment: production
+    params:
+      channel: production
+      platform: ios
