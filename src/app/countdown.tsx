@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
+import { useGoneItem } from '@/hooks/useGoneItem';
 import { ColorPicker, DateTimeField, PremiumColorDots } from '@/components/pickers';
 import { Card, Chip, Field, Glyph, Icon, type IconName, Label, Press, SheetHeader, Text, showDialog, SheetScreen, resolveFont } from '@/components/ui';
 import { ALERT_CHOICES, alertLabel } from '@/features/countdowns/alerts';
@@ -28,7 +29,8 @@ export default function CountdownEditor() {
   const { c, paint, fonts } = useTheme();
   const { use24h, notificationsEnabled } = useSettings();
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const existing = useStore((s) => s.countdowns.find((x) => x.id === id));
+  const existing = useStore((s) => s.countdowns.find((x) => x.id === id && !x.deletedAt));
+  useGoneItem(id, !!existing, '/countdowns');
   const all = useCountdowns();
 
   const [title, setTitle] = useState(existing?.title ?? '');

@@ -1,6 +1,7 @@
+import { todayKey } from '@/lib/dates';
 import { exportAll } from '@/store/store';
 
-const fileName = () => `do-it-backup-${new Date().toISOString().slice(0, 10)}.json`;
+const fileName = () => `do-it-backup-${todayKey()}.json`;
 
 /** Web: download the backup file (iPhone offers "Save to Files"). */
 export async function saveBackup() {

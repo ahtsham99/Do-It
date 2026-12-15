@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
+import { useGoneItem } from '@/hooks/useGoneItem';
 import { SheetHeader, SheetScreen } from '@/components/ui';
 import { ReminderForm } from '@/features/reminders/ReminderForm';
 import { useStore } from '@/store/store';
@@ -11,6 +12,7 @@ import { t } from '@/lib/i18n';
 export default function ReminderEditor() {
   const params = useLocalSearchParams<{ id?: string; listId?: string; quick?: string }>();
   const existing = useStore((s) => s.reminders.find((r) => r.id === params.id && !r.deletedAt));
+  useGoneItem(params.id, !!existing, '/reminders');
   const close = () => (router.canGoBack() ? router.back() : router.replace('/reminders'));
 
   return (

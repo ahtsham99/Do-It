@@ -1328,6 +1328,7 @@ const d: Dictionary = {
   "App background": "アプリの背景",
   "Widget style": "ウィジェットのスタイル",
   "How your Home Screen widgets look: filled with your app colour, or on your app background.": "ホーム画面ウィジェットの見た目：アプリの色で塗りつぶすか、アプリの背景を使うか。",
+  "That was deleted.": "これは削除されています。",
 };
 
 export default d;

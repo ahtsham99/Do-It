@@ -2,10 +2,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Platform, ScrollView, TextInput, View } from 'react-native';
 
+import { useGoneItem } from '@/hooks/useGoneItem';
 import { ColorPicker, DateTimeField, PremiumColorDots } from '@/components/pickers';
 import { Button, Card, Chip, Field, Icon, Label, Press, SheetHeader, Text, Toggle, showDialog, SheetScreen, resolveFont } from '@/components/ui';
 import { REMINDER_OPTIONS, repeatFromDays, repeatSummary, repeatWeekdays } from '@/features/tasks/logic';
-import { addDays, addMinutesToTime, formatDay, formatDuration, minutesBetween, todayKey, weekdayLetters, weekdayLong, type DayKey } from '@/lib/dates';
+import { addDays, formatDay, formatDuration, minutesBetween, todayKey, weekdayLetters, weekdayLong, type DayKey } from '@/lib/dates';
 import { formatTimeRange } from '@/lib/timeRange';
 import { addTask, deleteTask, skipOccurrence, updateTask } from '@/store/actions/tasks';
 import { useSettings } from '@/store/hooks';
@@ -19,7 +20,8 @@ const LENGTHS = [30, 60, 90, 120];
 export default function TaskEditor() {
   const { c, fonts } = useTheme();
   const params = useLocalSearchParams<{ id?: string; date?: string; day?: string; title?: string; time?: string; duration?: string }>();
-  const existing = useStore((s) => s.tasks.find((t) => t.id === params.id));
+  const existing = useStore((s) => s.tasks.find((t) => t.id === params.id && !t.deletedAt));
+  useGoneItem(params.id, !!existing, '/');
   const { use24h, notificationsEnabled, weekStartsOn } = useSettings();
 
   const [title, setTitle] = useState(existing?.title ?? params.title ?? '');
@@ -40,7 +42,6 @@ export default function TaskEditor() {
 
   // No overnight plans: a length that runs past 23:59 is cut to end at 23:59.
   const duration = time && length && length > 0 ? Math.min(length, minutesBetween(time, '23:59')) : null;
-  const end = time && duration ? addMinutesToTime(time, duration) : null;
   const lengthInvalid = time != null && custom && (length == null || length <= 0 || duration == null || duration <= 0);
   const canSave = title.trim().length > 0 && !lengthInvalid;
 

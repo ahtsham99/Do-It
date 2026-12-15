@@ -1328,6 +1328,7 @@ const d: Dictionary = {
   "App background": "خلفية التطبيق",
   "Widget style": "نمط الأدوات",
   "How your Home Screen widgets look: filled with your app colour, or on your app background.": "شكل أدواتك على الشاشة الرئيسية: بلون التطبيق بالكامل، أو على خلفية التطبيق.",
+  "That was deleted.": "تم حذف هذا العنصر.",
 };
 
 export default d;

@@ -1,10 +1,9 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { addDays, todayKey } from '@/lib/dates';
-import { DEFAULT_LISTS, type Habit, type ReminderItem, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, type AppState, type Task } from '@/store/types';
+import { DEFAULT_LISTS, type Habit, type ReminderItem, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, type AppState, type Note, type Task } from '@/store/types';
 
 import { isQuickNoteUrl } from '@/features/notes/logic';
-import type { Note } from '@/store/types';
 
 import { collectActions, countdownWidgetProps, focusTimeline, habitsWidgetProps, notesWidgetProps, remindersWidgetProps, streakWidgetProps, widgetPropsFor, widgetTimeline } from '../plan';
 

@@ -1328,6 +1328,7 @@ const d: Dictionary = {
   "App background": "Sfondo dell’app",
   "Widget style": "Stile dei widget",
   "How your Home Screen widgets look: filled with your app colour, or on your app background.": "Come appaiono i widget della schermata Home: pieni del colore dell’app o sullo sfondo dell’app.",
+  "That was deleted.": "È stato eliminato.",
 };
 
 export default d;

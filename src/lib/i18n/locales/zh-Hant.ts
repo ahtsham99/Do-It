@@ -1328,6 +1328,7 @@ const d: Dictionary = {
   "App background": "App 背景",
   "Widget style": "小工具樣式",
   "How your Home Screen widgets look: filled with your app colour, or on your app background.": "主畫面小工具的外觀：整塊使用 App 顏色，或使用 App 背景。",
+  "That was deleted.": "該項目已被刪除。",
 };
 
 export default d;

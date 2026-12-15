@@ -1328,6 +1328,7 @@ const d: Dictionary = {
   "App background": "Uygulama arka planı",
   "Widget style": "Widget stili",
   "How your Home Screen widgets look: filled with your app colour, or on your app background.": "Ana Ekran widget’larının görünümü: tamamen uygulama renginde ya da uygulama arka planında.",
+  "That was deleted.": "Bu silinmiş.",
 };
 
 export default d;
