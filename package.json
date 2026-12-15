@@ -38,6 +38,7 @@
     "expo-splash-screen": "~58.0.14",
     "expo-status-bar": "~58.0.5",
     "expo-system-ui": "~58.0.7",
+    "expo-updates": "~58.0.22",
     "expo-widgets": "58.0.31",
     "html2canvas-pro": "^2.5.0",
     "react": "19.3.0",

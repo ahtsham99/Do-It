@@ -48,3 +48,9 @@ Docs: https://docs.expo.dev/eas/index.md
 - Platform splits use `.web.ts(x)` files (see `src/lib/notifications`, `src/components/pickers`).
 - `useStore` selectors must return stable references; derive lists with `useMemo`.
 - Web is a single-page PWA export: `public/index.html` is the HTML template; `npm run build:web` → `dist/`.
+
+## Shipping (EAS Workflows + EAS Update)
+
+- Every merge to `main` runs `.eas/workflows/deploy-ios.yml` on EAS. It fingerprints the native project: if a finished iOS production build has the same fingerprint, the merge goes out as an over-the-air update on the `production` channel; if not (native change), it builds iOS and sends it to TestFlight. Don't start a manual production build for a merge; the workflow already does.
+- `runtimeVersion` uses the `fingerprint` policy, so an update only reaches builds whose native code matches. Anything that changes native code (new native package, native fields in `app.json`, `patches/`, SDK upgrade) needs a new build, which the workflow makes by itself.
+- Updates download in the background and apply on the next cold start of the app.

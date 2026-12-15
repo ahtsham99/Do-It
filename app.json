@@ -7,6 +7,12 @@
     "icon": "./assets/images/icon.png",
     "scheme": "doit",
     "userInterfaceStyle": "automatic",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/cea12311-c7c6-4e87-9aee-7c9240b153fd"
+    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.doit.planner",
