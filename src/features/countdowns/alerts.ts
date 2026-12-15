@@ -1,4 +1,4 @@
-import { addDays, combine, formatTime, todayKey } from '@/lib/dates';
+import { addDays, combine, formatTime, toKey } from '@/lib/dates';
 import { t, tn } from '@/lib/i18n';
 import type { AppState } from '@/store/types';
 
@@ -23,7 +23,7 @@ export function alertLabel(alert: number | null | undefined) {
  * Repeating countdowns get the alert for their next occurrence.
  */
 export function planCountdownAlerts(state: AppState, now = new Date()) {
-  const today = todayKey();
+  const today = toKey(now);
   const { settings } = state;
   const out: { id: string; date: Date; title: string; body: string; url: string }[] = [];
   for (const c of state.countdowns) {
