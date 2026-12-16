@@ -27,8 +27,8 @@ export function FoldableWeek({ open, onToggle, children }: { open: boolean; onTo
     const p = shown.get();
     const h = full.get();
     return {
-      // Until it's measured, let it take its natural height (or none, if it starts folded).
-      height: h > 0 ? h * p : p > 0.5 ? undefined : 0,
+      // Always a number: an animated `undefined` doesn't clear an earlier height on iOS.
+      height: h * p,
       opacity: interpolate(p, [0, 0.6, 1], [0, 0.4, 1], 'clamp'),
       transform: [{ translateY: (1 - p) * -10 }],
     };
@@ -65,7 +65,8 @@ export function FoldableWeek({ open, onToggle, children }: { open: boolean; onTo
 
 const styles = StyleSheet.create({
   clip: { overflow: 'hidden' },
-  // Laid out at its own height even while the box around it is folded, so the measurement stays right.
-  inner: { position: 'relative' },
+  // Positioned on its own, so it keeps its natural height (and gets measured) even when the
+  // week starts folded and the box around it is 0 tall.
+  inner: { position: 'absolute', top: 0, left: 0, right: 0 },
   handleTap: { alignSelf: 'center', paddingVertical: 2, paddingHorizontal: 16, zIndex: 1 },
 });
