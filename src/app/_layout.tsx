@@ -139,6 +139,7 @@ function Navigator() {
         <Stack.Screen name="language" options={{ presentation: 'modal' }} />
         <Stack.Screen name="share-day" options={{ presentation: 'modal' }} />
         <Stack.Screen name="fonts" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="widgets" options={{ presentation: 'modal' }} />
         <Stack.Screen name="color" options={{ presentation: 'modal' }} />
         <Stack.Screen name="icons" options={{ presentation: 'modal' }} />
         <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />

@@ -43,6 +43,9 @@ describe('todayActivityProps', () => {
     expect(p.page).toBe(0);
     expect(p.queue).toEqual([]);
     expect(p.allDone).toBe(false);
+    // Sky is the default card colour; the app colour is a choice.
+    expect(p.look).toBe('sky');
+    expect(todayActivityProps(state({ tasks: [task('a', 'Gym')], settings: { ...DEFAULT_SETTINGS, todayCardColor: 'app' } }), day)!.look).toBe('app');
   });
 
   it('stays under the 4 KB iOS allows a Live Activity, even on a busy day', () => {

@@ -88,6 +88,26 @@ index b80655d..b6f15a3 100644
    func getPushToken() throws -> String? {
      guard let activity = Activity<LiveActivityAttributes>.activities.first(where: { $0.id == id }) else {
        throw LiveActivityNotFoundException(id)
+diff --git a/node_modules/expo-widgets/ios/LiveActivityFactory.swift b/node_modules/expo-widgets/ios/LiveActivityFactory.swift
+index 29e4f15..9e81407 100644
+--- a/node_modules/expo-widgets/ios/LiveActivityFactory.swift
++++ b/node_modules/expo-widgets/ios/LiveActivityFactory.swift
+@@ -19,6 +19,15 @@ final class LiveActivityFactory: SharedObject {
+       throw LiveActivitiesNotSupportedException()
+     }
+ 
++    // DoIt patch: only ever one card of this kind. A card iOS has ended (the
++    // 8-hour limit, or ended with the default policy) stays on the Lock Screen
++    // for up to 4 more hours but no longer shows up in getInstances(), so the
++    // app couldn't see it and a second card appeared next to it. Take every
++    // older card of this name away before the new one goes up.
++    for old in Activity<LiveActivityAttributes>.activities where old.content.state.name == name {
++      Task { await old.end(nil, dismissalPolicy: .immediate) }
++    }
++
+     do {
+       let initialState = LiveActivityAttributes.ContentState(name: name, props: props)
+       let activity = try Activity.request(
 diff --git a/node_modules/expo-widgets/ios/Widgets/AppIntent.swift b/node_modules/expo-widgets/ios/Widgets/AppIntent.swift
 index 1730fff..e4e5191 100644
 --- a/node_modules/expo-widgets/ios/Widgets/AppIntent.swift

@@ -9,7 +9,7 @@ import { widgetsDirectory } from 'expo-widgets';
  */
 
 /** Bump when the pictures change, so old copies aren't reused. */
-const VERSION = 1;
+const VERSION = 2;
 
 const ART = {
   'morning-sky': require('../../../assets/images/activity/morning-sky.png'),

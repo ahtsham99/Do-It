@@ -223,6 +223,8 @@ export interface Settings {
   planTomorrowTime: TimeKey;
   /** iOS: the colour "Today" card on the Lock Screen (Live Activity). Off only when false. */
   todayCardOn?: boolean;
+  /** iOS: the Today card's colour: 'default' follows the sky (the default), 'app' uses the app colour. */
+  todayCardColor?: 'default' | 'app';
   eveningCheckTime: TimeKey;
   weekStartsOn: 0 | 1;
   use24h: boolean;
@@ -243,6 +245,10 @@ export interface Settings {
   nightBackground: 'jet' | 'black' | 'matte';
   /** Home-screen widgets: filled with the app colour ('colour', the default) or the app background with colour accents ('theme'). */
   widgetStyle?: 'theme' | 'colour';
+  /** Full-colour widgets: soft 'shaded' gradient (the default) or a 'flat' fill. */
+  widgetFinish?: 'shaded' | 'flat';
+  /** Streak widget: its own shaded 'navy' (the default) or the 'app' look like the other widgets. */
+  streakColor?: 'navy' | 'app';
   /** Profile picture: a photo (data URI), an emoji, or '' for initials. */
   avatar: string;
   /** "Your why", shown on Today when you're behind. */
