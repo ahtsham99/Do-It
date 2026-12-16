@@ -108,7 +108,7 @@ const TodayWidget = (props: TodayWidgetProps, env: WidgetEnvironment) => {
   );
 
   return (
-    <VStack alignment="leading" spacing={large ? 7 : 5} modifiers={[containerBackground(bg, 'widget'), widgetURL('doit:///')]}>
+    <VStack alignment="leading" spacing={large ? 7 : 5} modifiers={[containerBackground(P.shade ? { type: 'linearGradient', colors: P.shade, startPoint: { x: 0, y: 0 }, endPoint: { x: 0.7, y: 1 } } : bg, 'widget'), widgetURL('doit:///')]}>
       <HStack spacing={5}>
         {small ? (
           <Text modifiers={[f(15, 'bold'), foregroundStyle(accent), lineLimit(1)]}>{short}</Text>

@@ -91,7 +91,7 @@ const RemindersWidget = (props: RemindersWidgetProps, env: WidgetEnvironment) =>
   );
 
   return (
-    <VStack alignment="leading" spacing={large ? 8 : 5} modifiers={[containerBackground(bg, 'widget'), widgetURL(add)]}>
+    <VStack alignment="leading" spacing={large ? 8 : 5} modifiers={[containerBackground(P.shade ? { type: 'linearGradient', colors: P.shade, startPoint: { x: 0, y: 0 }, endPoint: { x: 0.7, y: 1 } } : bg, 'widget'), widgetURL(add)]}>
       <HStack spacing={4}>
         <Text modifiers={[f(small ? 13 : 17, 'bold'), foregroundStyle(text), lineLimit(1)]}>{props.title}</Text>
         <Text modifiers={[f(small ? 13 : 17, 'bold'), foregroundStyle(accent), lineLimit(1)]}>{open ? String(open) : ''}</Text>

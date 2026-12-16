@@ -22,8 +22,15 @@ const SKY = {
 };
 const HILLS = { morning: ['#7DB585', '#4F8E5C'], afternoon: ['#86C27F', '#5A9A63'], evening: ['#5A4660', '#33293F'], night: ['#1E3A3A', '#122626'] };
 
-// Left-to-right fade: clear under the text, solid on the right.
-const FADE = `<linearGradient id="fade" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".18" stop-color="#fff" stop-opacity=".15"/><stop offset=".63" stop-color="#fff" stop-opacity="1"/></linearGradient><mask id="m"><rect width="${W}" height="${H}" fill="url(#fade)"/></mask>`;
+// Fades, so the picture has no edges of its own: smoothly in from the left
+// (clear under the text, solid on the right; an eased curve, so no visible
+// band where the fade starts or stops) and softly in from the top (the card
+// can be taller than the picture).
+const ease = (x) => x * x * (3 - 2 * x);
+const STOPS = Array.from({ length: 15 }, (_, i) => i / 14);
+const H_FADE = STOPS.map((k) => `<stop offset="${(0.08 + k * 0.62).toFixed(3)}" stop-color="#fff" stop-opacity="${ease(k).toFixed(3)}"/>`).join('');
+const V_FADE = STOPS.map((k) => `<stop offset="${(k * 0.3).toFixed(3)}" stop-color="#000" stop-opacity="${(1 - ease(k)).toFixed(3)}"/>`).join('');
+const FADE = `<linearGradient id="fade" x1="0" x2="1" y1="0" y2="0">${H_FADE}</linearGradient><linearGradient id="top" x1="0" x2="0" y1="0" y2="1">${V_FADE}</linearGradient><mask id="m"><rect width="${W}" height="${H}" fill="url(#fade)"/><rect width="${W}" height="${H}" fill="url(#top)"/></mask>`;
 const halo = (id, color, a) => `<radialGradient id="${id}"><stop offset="0" stop-color="${color}" stop-opacity="${a}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`;
 
 function sky(part) {

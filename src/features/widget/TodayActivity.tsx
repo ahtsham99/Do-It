@@ -62,6 +62,20 @@ const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) 
     drop = part.art === 'morning' ? Math.round(50 * (1 - k)) : Math.round(30 * k);
   }
   const art = props.artDir && part.art ? `${props.artDir}${part.art}` : '';
+  // Default look: the card takes the colour of the sky in its picture (same
+  // values as SKY_TINT / SKY_RING in activity.ts). 'app' uses the app colour.
+  // A top-to-bottom sky fills the whole card, and the picture fades into it.
+  const skyFill: Record<string, [string, string]> = {
+    morning: ['#4A86BC', '#B47E66'],
+    afternoon: ['#2A70B0', '#4D95CE'],
+    evening: ['#3A2C5E', '#9E4E68'],
+    night: ['#0B1830', '#1B2F52'],
+  };
+  const sky = props.look !== 'app';
+  const fill = skyFill[part.art ?? 'night'] ?? skyFill.night;
+  const bg = sky ? fill[0] : props.bg;
+  const skyBg = sky ? [background({ type: 'linearGradient', colors: fill, startPoint: { x: 0.5, y: 0 }, endPoint: { x: 0.5, y: 1 } })] : [];
+  const accent = sky ? '#FFD24A' : props.ring;
   const layer = (name: string, extra: ReturnType<typeof offset>[] = []) => (
     <Image uiImage={`${art}-${name}.png`} modifiers={[resizable(), frame({ width: 250, height: 190 }), ...extra]} />
   );
@@ -113,7 +127,7 @@ const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) 
   const ring = (size: number, label: boolean, disc = false) => (
     <ZStack modifiers={[frame({ width: size, height: size })]}>
       {disc ? <Circle modifiers={[foregroundStyle('#0A1E2D8C')]} /> : null}
-      <Gauge value={ratio} modifiers={[gaugeStyle('circularCapacity'), tint(props.ring)]} />
+      <Gauge value={ratio} modifiers={[gaugeStyle('circularCapacity'), tint(accent)]} />
       {label ? <Text modifiers={[font({ family: 'Inter', size: size * 0.26, weight: 'bold' }), foregroundStyle(fg)]}>{props.allDone ? '✓' : `${props.done}/${props.total}`}</Text> : null}
     </ZStack>
   );
@@ -122,10 +136,10 @@ const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) 
     <HStack key={`r${r.id ?? i}`} spacing={8}>
       {r.id ? (
         <Button onPress={() => tap(start + i)} modifiers={[buttonStyle('plain')]}>
-          <Text modifiers={[font({ family: 'Inter', size: 14, weight: 'bold' }), foregroundStyle(r.done ? faint : props.ring)]}>{r.done ? '✓' : '○'}</Text>
+          <Text modifiers={[font({ family: 'Inter', size: 14, weight: 'bold' }), foregroundStyle(r.done ? faint : accent)]}>{r.done ? '✓' : '○'}</Text>
         </Button>
       ) : (
-        <Text modifiers={[font({ family: 'Inter', size: 14, weight: 'bold' }), foregroundStyle(r.done ? faint : props.ring)]}>{r.done ? '✓' : '○'}</Text>
+        <Text modifiers={[font({ family: 'Inter', size: 14, weight: 'bold' }), foregroundStyle(r.done ? faint : accent)]}>{r.done ? '✓' : '○'}</Text>
       )}
       {r.time ? <Text modifiers={[font({ family: 'Inter', size: 13, weight: 'semibold', design: 'rounded' }), foregroundStyle(soft), lineLimit(1)]}>{r.time}</Text> : null}
       <Text modifiers={[font({ family: 'Inter', size: 15, weight: r.done ? 'regular' : 'semibold' }), foregroundStyle(r.done ? faint : fg), strikethrough({ isActive: r.done, pattern: 'solid' }), lineLimit(1), ...(art ? [shadow({ radius: 2, y: 1, color: '#00000059' })] : [])]}>{r.title}</Text>
@@ -164,7 +178,7 @@ const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) 
   // (the fade is drawn into the pictures). The sun is its own layer, behind
   // the hills, so iOS can slide it up or down when the card is redrawn.
   const banner = art ? (
-    <Background alignment="bottomTrailing" modifiers={[activityBackgroundTint(props.bg), opacity(dim)]}>
+    <Background alignment="bottomTrailing" modifiers={[...skyBg, activityBackgroundTint(bg), opacity(dim)]}>
       {content}
       <Background.Content>
         <ZStack modifiers={[frame({ width: 250, height: 190 })]}>
@@ -175,14 +189,14 @@ const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) 
       </Background.Content>
     </Background>
   ) : (
-    <VStack modifiers={[activityBackgroundTint(props.bg), opacity(dim)]}>{content}</VStack>
+    <VStack modifiers={[...skyBg, activityBackgroundTint(bg), opacity(dim)]}>{content}</VStack>
   );
 
   const next = all.find((r: TodayActivityProps['rows'][number]) => !r.done);
   return {
     banner,
     compactLeading: <Text modifiers={[font({ family: 'Inter', size: 14 })]}>{part.icon}</Text>,
-    compactTrailing: <Text modifiers={[font({ family: 'Inter', size: 14, weight: 'bold' }), foregroundStyle(props.ring)]}>{props.total ? `${props.done}/${props.total}` : '🔔'}</Text>,
+    compactTrailing: <Text modifiers={[font({ family: 'Inter', size: 14, weight: 'bold' }), foregroundStyle(accent)]}>{props.total ? `${props.done}/${props.total}` : '🔔'}</Text>,
     minimal: props.total ? ring(22, false) : <Text>{part.icon}</Text>,
     expandedLeading: <Text modifiers={[font({ family: 'Inter', size: 15, weight: 'bold' }), lineLimit(1)]}>{part.greeting}</Text>,
     expandedTrailing: props.total ? ring(40, true) : null,

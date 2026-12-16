@@ -58,7 +58,7 @@ const NotesWidget = (props: NotesWidgetProps, env: WidgetEnvironment) => {
   // Small: one tap anywhere and you're writing.
   if (family === 'systemSmall') {
     return (
-      <VStack alignment="leading" spacing={4} modifiers={[containerBackground(bg, 'widget'), widgetURL(write)]}>
+      <VStack alignment="leading" spacing={4} modifiers={[containerBackground(P.shade ? { type: 'linearGradient', colors: P.shade, startPoint: { x: 0, y: 0 }, endPoint: { x: 0.7, y: 1 } } : bg, 'widget'), widgetURL(write)]}>
         <HStack>
           <Text modifiers={[f(15, 'bold'), foregroundStyle(text), lineLimit(1)]}>{props.title}</Text>
           <Spacer />
@@ -75,7 +75,7 @@ const NotesWidget = (props: NotesWidgetProps, env: WidgetEnvironment) => {
   const shown = notes.slice(0, rows);
 
   return (
-    <VStack alignment="leading" spacing={family === 'systemLarge' ? 9 : 6} modifiers={[containerBackground(bg, 'widget'), widgetURL(write)]}>
+    <VStack alignment="leading" spacing={family === 'systemLarge' ? 9 : 6} modifiers={[containerBackground(P.shade ? { type: 'linearGradient', colors: P.shade, startPoint: { x: 0, y: 0 }, endPoint: { x: 0.7, y: 1 } } : bg, 'widget'), widgetURL(write)]}>
       <HStack spacing={4}>
         <Text modifiers={[f(17, 'bold'), foregroundStyle(text), lineLimit(1)]}>{props.title}</Text>
         <Text modifiers={[f(17, 'bold'), foregroundStyle(accent), lineLimit(1)]}>{props.count ? String(props.count) : ''}</Text>

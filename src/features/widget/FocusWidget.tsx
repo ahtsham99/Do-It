@@ -62,7 +62,7 @@ const FocusWidget = (props: FocusWidgetProps, env: WidgetEnvironment) => {
 
   const small = family === 'systemSmall';
   return (
-    <VStack alignment="leading" spacing={6} modifiers={[containerBackground(bg, 'widget'), widgetURL(tapUrl)]}>
+    <VStack alignment="leading" spacing={6} modifiers={[containerBackground(P.shade ? { type: 'linearGradient', colors: P.shade, startPoint: { x: 0, y: 0 }, endPoint: { x: 0.7, y: 1 } } : bg, 'widget'), widgetURL(tapUrl)]}>
       <HStack spacing={6}>
         <Text modifiers={[f(small ? 15 : 17, 'bold'), foregroundStyle(text), lineLimit(1)]}>{props.title}</Text>
         <Spacer />

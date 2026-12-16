@@ -76,7 +76,12 @@ export interface TodayActivityProps {
   queue: ActivityTap[];
   /** Things to remember today, joined: "Call mum · Pay rent". */
   reminders: string;
-  /** Card colours from the app colour the person chose. */
+  /**
+   * 'sky': the card's colour follows the time-of-day picture (the default
+   * look); 'app': it uses the app colour the person chose (bg and ring).
+   */
+  look: 'sky' | 'app';
+  /** Card colours from the app colour the person chose (used when look is 'app'). */
   bg: string;
   fg: string;
   ring: string;
@@ -84,6 +89,20 @@ export interface TodayActivityProps {
 }
 
 export const ACTIVITY_ROWS = 3;
+
+/**
+ * The default ("Sky") card: a top-to-bottom sky for each picture, which the
+ * picture fades into. Same values as in TodayActivity.tsx (the card can't
+ * import app code); the Glance preview uses these.
+ */
+export const SKY_FILL: Record<ArtPart, [string, string]> = {
+  morning: ['#4A86BC', '#B47E66'],
+  afternoon: ['#2A70B0', '#4D95CE'],
+  evening: ['#3A2C5E', '#9E4E68'],
+  night: ['#0B1830', '#1B2F52'],
+};
+/** The ring and tick circles on the default card: the sun's gold. */
+export const SKY_RING = '#FFD24A';
 /** Most plans the card carries (iOS caps a Live Activity's data at 4 KB). */
 export const ACTIVITY_MAX_ROWS = 12;
 
@@ -204,6 +223,7 @@ export function todayActivityProps(state: AppState, day: DayKey, now: Date = new
     queue: [],
     // One line on the card; cut so a long list can't push it past iOS's 4 KB.
     reminders: reminders.length ? `🔔 ${reminders.map((r) => r.title).join(' · ')}`.slice(0, 120) : '',
+    look: settings.todayCardColor === 'app' ? 'app' : 'sky',
     bg: c.glow[1],
     // Always white: the card sits on a coloured picture, and dark text on the
     // light colours (green, orange…) looked broken next to the other cards.
