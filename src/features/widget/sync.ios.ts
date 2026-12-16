@@ -133,6 +133,8 @@ async function syncTodayActivity(state: AppState, today: string, force: boolean)
       await running[0].update(props, staleAt ?? undefined);
       await Promise.all(running.slice(1).map((a) => a.end('immediate')));
     } else {
+      // start() also clears any older card iOS has ended but still shows
+      // (8-hour limit), which getInstances() can't see (expo-widgets patch).
       TodayActivity.start(props, 'doit:///', staleAt ?? undefined);
     }
     lastActivity = key;

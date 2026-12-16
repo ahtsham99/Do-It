@@ -74,7 +74,7 @@ const CountdownWidget = (props: CountdownWidgetProps, env: WidgetEnvironment) =>
   }
 
   return (
-    <VStack alignment="leading" spacing={7} modifiers={[containerBackground(bg, 'widget'), widgetURL(url)]}>
+    <VStack alignment="leading" spacing={7} modifiers={[containerBackground(P.shade ? { type: 'linearGradient', colors: P.shade, startPoint: { x: 0, y: 0 }, endPoint: { x: 0.7, y: 1 } } : bg, 'widget'), widgetURL(url)]}>
       {items.map((c: CountdownWidgetProps['items'][number], i: number) => (
         <HStack key={i} spacing={10}>
           <Text modifiers={[f(20)]}>{c.icon}</Text>
