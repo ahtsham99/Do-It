@@ -35,6 +35,7 @@ import { TourSpot } from '@/features/tour/TourSpot';
 import { clearSpotlight, getSpotlight, subscribeSpotlight } from '@/features/spotlight/spotlight';
 import { useQuick } from '@/features/tabbar/quick';
 import { useScreenBarTitle } from '@/components/ui/Screen';
+import { FoldableWeek } from '@/features/today/FoldableWeek';
 
 /** Big day title: Today / Tomorrow / Yesterday, or the weekday. */
 function dayTitle(day: DayKey, today: DayKey) {
@@ -225,9 +226,11 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
       {showMonth ? (
         <MonthGrid month={day} selected={day} onSelect={pickFromStrip} tasks={tasks} weekStartsOn={weekStartsOn} />
       ) : span === 'week' ? null : (
-        <TourSpot id="today.week">
-          <WeekStrip selected={day} onSelect={pickFromStrip} onSwipe={swipeWeek} tasks={tasks} weekStartsOn={weekStartsOn} />
-        </TourSpot>
+        <FoldableWeek open={display.showWeek} onToggle={() => setDisplay({ showWeek: !display.showWeek })}>
+          <TourSpot id="today.week">
+            <WeekStrip selected={day} onSelect={pickFromStrip} onSwipe={swipeWeek} tasks={tasks} weekStartsOn={weekStartsOn} />
+          </TourSpot>
+        </FoldableWeek>
       )}
 
       {isToday && (!timerIdle ? <FocusNowCard compact /> : nudges[0] ? <NudgeStrip nudge={nudges[0]} more={nudges.length - 1} onMore={() => showDialog({ title: t('Also waiting'), actions: nudges.slice(1).map((x) => ({ label: x.title, onPress: () => x.onPress?.() })) })} /> : null)}

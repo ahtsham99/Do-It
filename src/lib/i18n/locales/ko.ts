@@ -2,6 +2,10 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Hide week": "주 숨기기",
+  "Show week": "주 보기",
+  "Week calendar": "주간 달력",
+  "New plan": "새 계획",
   "Back to the top": "맨 위로",
   "Folders": "폴더",
   "Press and hold for shortcuts": "길게 눌러 바로가기",

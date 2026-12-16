@@ -2,6 +2,10 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Hide week": "Masquer la semaine",
+  "Show week": "Afficher la semaine",
+  "Week calendar": "Calendrier de la semaine",
+  "New plan": "Nouveau plan",
   "Back to the top": "Revenir en haut",
   "Folders": "Dossiers",
   "Press and hold for shortcuts": "Maintenez appuyé pour les raccourcis",

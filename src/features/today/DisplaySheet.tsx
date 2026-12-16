@@ -60,6 +60,8 @@ export function DisplaySheet({ visible, onClose }: { visible: boolean; onClose: 
                 ))}
               </View>
               <Divider />
+              <Row icon="calendar-outline" label={t('Week calendar')} value={d.showWeek} onChange={(v) => setDisplay({ showWeek: v })} />
+              <Divider />
               <Row icon="checkmark-circle-outline" label={t('Completed plans')} value={d.showCompleted} onChange={(v) => setDisplay({ showCompleted: v })} />
               <Divider />
               <Row icon="hourglass-outline" label={t('Free time between plans')} value={d.showFreeTime} onChange={(v) => setDisplay({ showFreeTime: v })} last />
