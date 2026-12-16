@@ -2,6 +2,10 @@ import type { Dictionary } from '../index';
 
 // Draft translations: please have a native speaker review.
 const d: Dictionary = {
+  "Hide week": "週を隠す",
+  "Show week": "週を表示",
+  "Week calendar": "週カレンダー",
+  "New plan": "新しい予定",
   "Back to the top": "トップに戻る",
   "Folders": "フォルダ",
   "Press and hold for shortcuts": "長押しでショートカット",

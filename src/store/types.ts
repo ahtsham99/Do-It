@@ -264,9 +264,11 @@ export interface PlanDisplay {
   showHabits: boolean;
   showStats: boolean;
   showGoals: boolean;
+  /** The week calendar on Today; folded away when false. */
+  showWeek: boolean;
 }
 
-export const DEFAULT_DISPLAY: PlanDisplay = { layout: 'day', showCompleted: true, showFreeTime: true, showHabits: true, showStats: true, showGoals: true };
+export const DEFAULT_DISPLAY: PlanDisplay = { layout: 'day', showCompleted: true, showFreeTime: true, showHabits: true, showStats: true, showGoals: true, showWeek: true };
 
 export interface Stats {
   /** Days the user "showed up": planned their day or finished something. */

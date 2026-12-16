@@ -27,6 +27,7 @@ export function tabMenu(name: string, open: () => void): { title?: string; items
       const mode = recall<string>('main.mode', 'plan');
       return {
         items: [
+          { key: 'plan', label: t('New plan'), icon: 'add', onPress: () => (open(), router.push('/task')) },
           { key: 'today', label: t('Today'), icon: 'sunny-outline', selected: mode !== 'stats', onPress: go('today', 'today') },
           { key: 'tomorrow', label: t('Tomorrow'), icon: 'moon-outline', onPress: go('today', 'tomorrow') },
           { key: 'stats', label: t('Your progress'), icon: 'stats-chart-outline', selected: mode === 'stats', onPress: go('today', 'stats') },
