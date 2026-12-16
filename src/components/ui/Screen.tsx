@@ -69,6 +69,9 @@ export function Screen({
   const [barTitle, setBarTitle] = useState<string | undefined>(undefined);
   const slimTitle = title ?? barTitle;
 
+  // How far you've scrolled the same way in a row; the bar only folds or opens after a clear move,
+  // so small jitters and the bounce at either end don't flip it back and forth.
+  const run = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler({
     onScroll: (e) => {
       const at = e.contentOffset.y;
@@ -77,11 +80,16 @@ export function Screen({
       last.value = at;
       y.value = at;
       // Near the top, or too little to scroll: the tab bar stays open.
-      if (at <= 24 || max < 140) return foldBarOnUI(false);
+      if (at <= 24 || max < 140) {
+        run.value = 0;
+        return foldBarOnUI(false);
+      }
       // The bounce at the very bottom isn't the user scrolling back up.
       if (at >= max - 2) return;
-      if (dy > 3 && at > 64) foldBarOnUI(true);
-      else if (dy < -6) foldBarOnUI(false);
+      if (dy === 0) return;
+      run.value = (dy > 0) === (run.value > 0) ? run.value + dy : dy;
+      if (run.value > 28 && at > 64) foldBarOnUI(true);
+      else if (run.value < -36) foldBarOnUI(false);
     },
   });
 

@@ -1,39 +1,63 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { Press } from '@/components/ui';
+import { Icon, Press } from '@/components/ui';
 import { t } from '@/lib/i18n';
 import { useTheme } from '@/theme';
 
-const EASE = { duration: 260, easing: Easing.out(Easing.cubic) };
+const EASE = { duration: 280, easing: Easing.out(Easing.cubic) };
 
 /**
- * The week calendar on Today, with a small handle under it: tap the handle to
+ * The week calendar on Today, with a small arrow under it: tap the arrow to
  * fold the week away for a cleaner page, tap it again to bring it back.
  */
 export function FoldableWeek({ open, onToggle, children }: { open: boolean; onToggle: () => void; children: ReactNode }) {
   const { c } = useTheme();
-  const [h, setH] = useState(0);
-  const box = useAnimatedStyle(() => ({
-    // Until it's measured, let it take its natural height.
-    height: h ? withTiming(open ? h : 0, EASE) : open ? undefined : 0,
-    opacity: withTiming(open ? 1 : 0, EASE),
-    transform: [{ translateY: withTiming(open ? 0 : -10, EASE) }],
-  }));
+  // 1 = week showing, 0 = folded away. Driven only from `open`, so every tap animates the same way.
+  const shown = useSharedValue(open ? 1 : 0);
+  // The week's natural height, measured once it has laid out (0 = not measured yet).
+  const full = useSharedValue(0);
+
+  useEffect(() => {
+    shown.set(withTiming(open ? 1 : 0, EASE));
+  }, [open, shown]);
+
+  const box = useAnimatedStyle(() => {
+    const p = shown.get();
+    const h = full.get();
+    return {
+      // Until it's measured, let it take its natural height (or none, if it starts folded).
+      height: h > 0 ? h * p : p > 0.5 ? undefined : 0,
+      opacity: interpolate(p, [0, 0.6, 1], [0, 0.4, 1], 'clamp'),
+      transform: [{ translateY: (1 - p) * -10 }],
+    };
+  });
+  const arrow = useAnimatedStyle(() => ({ transform: [{ rotate: `${(1 - shown.get()) * 180}deg` }] }));
+
   return (
     <View>
-      <Animated.View style={[styles.clip, box]}>
+      <Animated.View style={[styles.clip, box]} pointerEvents={open ? 'auto' : 'none'}>
         <View
+          style={styles.inner}
           onLayout={(e) => {
             const next = Math.round(e.nativeEvent.layout.height);
-            if (next && next !== h) setH(next);
+            if (next > 0) full.set(next);
           }}>
           {children}
         </View>
       </Animated.View>
-      <Press haptic onPress={onToggle} hitSlop={{ top: 10, bottom: 10, left: 40, right: 40 }} accessibilityRole="button" accessibilityLabel={open ? t('Hide week') : t('Show week')} style={styles.handleTap}>
-        <View style={[styles.handle, { backgroundColor: c.border, width: open ? 36 : 52 }]} />
+      <Press
+        haptic
+        onPress={onToggle}
+        hitSlop={{ top: 10, bottom: 10, left: 40, right: 40 }}
+        accessibilityRole="button"
+        accessibilityLabel={open ? t('Hide week') : t('Show week')}
+        accessibilityState={{ expanded: open }}
+        style={styles.handleTap}>
+        <Animated.View style={arrow}>
+          <Icon name="chevron-up" size={18} color={c.textFaint} />
+        </Animated.View>
       </Press>
     </View>
   );
@@ -41,6 +65,7 @@ export function FoldableWeek({ open, onToggle, children }: { open: boolean; onTo
 
 const styles = StyleSheet.create({
   clip: { overflow: 'hidden' },
-  handleTap: { alignSelf: 'center', paddingVertical: 6, paddingHorizontal: 16 },
-  handle: { height: 5, borderRadius: 3 },
+  // Laid out at its own height even while the box around it is folded, so the measurement stays right.
+  inner: { position: 'relative' },
+  handleTap: { alignSelf: 'center', paddingVertical: 2, paddingHorizontal: 16, zIndex: 1 },
 });
