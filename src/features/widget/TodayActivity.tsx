@@ -33,9 +33,11 @@ import type { TodayActivityProps } from './activity';
  */
 const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) => {
   'widget';
-  const fg = props.fg;
-  const soft = props.fg === '#FFFFFF' ? '#FFFFFFCC' : '#0B0B0BB3';
-  const faint = props.fg === '#FFFFFF' ? '#FFFFFF80' : '#0B0B0B80';
+  // Text is always white, whatever colour the app uses (dark text on light
+  // colours looked broken next to the other cards).
+  const fg = '#FFFFFF';
+  const soft = '#FFFFFFCC';
+  const faint = '#FFFFFF80';
   const ratio = props.total ? props.done / props.total : 0;
   // Pick the greeting and picture for this moment. The app times the parts to
   // the local sunrise and sunset and sets the next change as the card's stale
@@ -137,8 +139,8 @@ const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) 
     <VStack alignment="leading" spacing={10} modifiers={[padding({ all: 16 })]}>
       <HStack alignment="top" spacing={12}>
         <VStack alignment="leading" spacing={3}>
-          <Text modifiers={[font({ family: 'Inter', size: 19, weight: 'bold' }), foregroundStyle(fg), lineLimit(1)]}>{part.greeting}</Text>
-          <Text modifiers={[font({ family: 'Inter', size: 13 }), foregroundStyle(soft), lineLimit(2)]}>{props.line}</Text>
+          <Text modifiers={[font({ family: 'Inter', size: 19, weight: 'bold' }), foregroundStyle(fg), lineLimit(1), ...(art ? [shadow({ radius: 2, y: 1, color: '#00000059' })] : [])]}>{part.greeting}</Text>
+          <Text modifiers={[font({ family: 'Inter', size: 13 }), foregroundStyle(soft), lineLimit(2), ...(art ? [shadow({ radius: 2, y: 1, color: '#00000059' })] : [])]}>{props.line}</Text>
         </VStack>
         <Spacer />
         {props.total ? ring(52, true, !!art) : null}

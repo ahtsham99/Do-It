@@ -205,7 +205,9 @@ export function todayActivityProps(state: AppState, day: DayKey, now: Date = new
     // One line on the card; cut so a long list can't push it past iOS's 4 KB.
     reminders: reminders.length ? `🔔 ${reminders.map((r) => r.title).join(' · ')}`.slice(0, 120) : '',
     bg: c.glow[1],
-    fg: c.accentText === '#0B0B0B' ? '#0B0B0B' : '#FFFFFF',
+    // Always white: the card sits on a coloured picture, and dark text on the
+    // light colours (green, orange…) looked broken next to the other cards.
+    fg: '#FFFFFF',
     ring: c.swatch[0],
     allDone,
   };
