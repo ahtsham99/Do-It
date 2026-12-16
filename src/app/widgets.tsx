@@ -14,7 +14,7 @@ import { radius, space, useTheme } from '@/theme';
 import { colorFor } from '@/theme/colors';
 
 /*
- * Settings > Glance: see how the Today card and the Home Screen
+ * Settings > Widgets: see how the Today card and the Home Screen
  * widgets look, and change their colours. The previews are drawn here in the
  * app (close to, not exactly, what iOS draws).
  */
@@ -64,10 +64,6 @@ const FINISHES: { value: 'shaded' | 'flat'; label: string }[] = [
   { value: 'shaded', label: tk('Shaded') },
   { value: 'flat', label: tk('Flat') },
 ];
-const STREAK_COLOURS: { value: 'navy' | 'app'; label: string }[] = [
-  { value: 'navy', label: tk('Navy') },
-  { value: 'app', label: tk('Like the others') },
-];
 const WIDGET_STYLES: { value: 'colour' | 'theme'; label: string }[] = [
   { value: 'colour', label: tk('Full colour') },
   { value: 'theme', label: tk('App background') },
@@ -101,12 +97,11 @@ export default function WidgetsScreen() {
   const cardRing = cardLook === 'app' ? app.swatch[0] : SKY_RING;
   const wt = widgetTheme(s);
   const pal = dark ? wt.dark : wt.light;
-  const streakPal = wt.streak ?? pal;
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <View style={{ paddingTop: sheetTop }}>
-        <SheetHeader title={t('Glance')} cancelLabel={t('Done')} />
+        <SheetHeader title={t('Widgets')} cancelLabel={t('Done')} />
       </View>
       <ScrollView contentContainerStyle={styles.content}>
         <Text tone="muted" style={{ lineHeight: 22 }}>
@@ -167,7 +162,7 @@ export default function WidgetsScreen() {
           <Card style={{ gap: space.md }}>
             <View style={{ flexDirection: 'row', gap: space.md, justifyContent: 'center' }}>
               <TodayPreview pal={pal} border={wt.filled ? undefined : c.border} />
-              <StreakPreview pal={streakPal} border={!wt.streak && !wt.filled ? c.border : undefined} />
+              <StreakPreview pal={pal} border={wt.filled ? undefined : c.border} />
             </View>
             <View style={{ gap: 2 }}>
               <Text style={styles.label}>{t('Widget style')}</Text>
@@ -183,13 +178,6 @@ export default function WidgetsScreen() {
               </Text>
             </View>
             <Segmented tone="accent" options={FINISHES} value={s.widgetFinish === 'flat' ? 'flat' : 'shaded'} onChange={(widgetFinish) => updateSettings({ widgetFinish })} />
-            <View style={{ gap: 2 }}>
-              <Text style={styles.label}>{t('Streak widget')}</Text>
-              <Text variant="small" tone="muted">
-                {t('Deep navy so your flame stands out, or the same look as your other widgets.')}
-              </Text>
-            </View>
-            <Segmented tone="accent" options={STREAK_COLOURS} value={s.streakColor === 'app' ? 'app' : 'navy'} onChange={(streakColor) => updateSettings({ streakColor })} />
             <Text variant="small" tone="muted">
               {t('Widgets change colour with your app colour and light or dark mode. Countdowns keep their own colours.')}
             </Text>
@@ -220,7 +208,10 @@ export default function WidgetsScreen() {
 function Fill({ colors, vertical }: { colors: string[]; vertical?: boolean }) {
   const id = `fill${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
-    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+    // The Svg sits in its own absolute box: on iOS "100%" inside a padded
+    // view only covered the content area, which left hard edges.
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Svg width="100%" height="100%">
       <Defs>
         <LinearGradient id={id} x1="0" y1="0" x2={vertical ? '0' : '0.7'} y2="1">
           {colors.map((col, i) => (
@@ -229,7 +220,8 @@ function Fill({ colors, vertical }: { colors: string[]; vertical?: boolean }) {
         </LinearGradient>
       </Defs>
       <Rect width="100%" height="100%" fill={`url(#${id})`} />
-    </Svg>
+      </Svg>
+    </View>
   );
 }
 
@@ -304,7 +296,7 @@ function PlanRow({ ring, time, title, done }: { ring: string; time: string; titl
 const styles = StyleSheet.create({
   content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl },
   label: { fontWeight: '600', fontSize: 16 },
-  group: { overflow: 'hidden' },
+  group: { overflow: 'hidden', paddingHorizontal: space.xl - 4 },
   activity: { borderRadius: 22, padding: 16, gap: 10, overflow: 'hidden' },
   art: { position: 'absolute', right: 0, bottom: 0, width: 250, height: 190 },
   layer: { position: 'absolute', left: 0, top: 0, width: 250, height: 190 },

@@ -144,7 +144,7 @@ export function SettingsBody() {
         {Platform.OS === 'ios' && (
           <Press onPress={() => router.push('/widgets')} accessibilityRole="button" style={[styles.fontsRow, { borderTopColor: c.border }]}>
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={styles.label}>{t('Glance')}</Text>
+              <Text style={styles.label}>{t('Widgets')}</Text>
               <Text variant="small" tone="muted">
                 {t('Your Today card and widgets: preview and colours')}
               </Text>

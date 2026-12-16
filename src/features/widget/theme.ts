@@ -40,22 +40,8 @@ export interface WidgetTheme {
   filled: boolean;
   /** Font family registered in the widget extension (Modern = Inter). '' = the phone's font. */
   font: string;
-  /** The Streak widget's own look (shaded navy), day and night. Missing = like the others. */
-  streak?: WidgetPalette;
 }
 
-/** Shaded navy for the Streak widget (sham's pick, 2026-12-16). */
-const STREAK_NAVY: WidgetPalette = {
-  bg: '#22304A',
-  card: '#FFFFFF1F',
-  text: '#FFFFFF',
-  muted: '#FFFFFFB3',
-  faint: '#FFFFFF2E',
-  accent: '#FF7A45',
-  onAccent: '#FFFFFF',
-  flame: '#FF8A5C',
-  shade: ['#3A4A5E', '#22304A', '#141C2C'],
-};
 
 /** Mix a #RRGGBB colour toward another by k (0–1). */
 function mix(hex: string, to: string, k: number) {
@@ -142,6 +128,5 @@ export function widgetTheme(settings: Settings): WidgetTheme {
     p.dark.shade = shadeOf(p.dark.bg);
   }
   const theme: WidgetTheme = { mode: settings.theme, light: p.light, dark: p.dark, filled: isFilled, font: 'Inter' };
-  if (settings.streakColor !== 'app') theme.streak = settings.widgetFinish === 'flat' ? { ...STREAK_NAVY, shade: undefined } : STREAK_NAVY;
   return theme;
 }

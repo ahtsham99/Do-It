@@ -13,11 +13,9 @@ const StreakWidget = (props: StreakWidgetProps, env: WidgetEnvironment) => {
   const T = props.theme;
   const dark = T && T.mode !== 'system' ? T.mode === 'dark' : env.colorScheme === 'dark';
   const P = T
-    ? T.streak
-      ? T.streak
-      : dark
-        ? T.dark
-        : T.light
+    ? dark
+      ? T.dark
+      : T.light
     : dark
       ? { bg: '#141414', card: '#1F1F1F', text: '#F4F3EE', muted: '#F4F3EE9E', faint: '#F4F3EE29', accent: '#287A53', onAccent: '#FFFFFF', flame: '#FF8A5C' }
       : { bg: '#F8F7F3', card: '#FFFFFF', text: '#1E1C19', muted: '#6F6C66', faint: '#E5E3DB', accent: '#2F4F40', onAccent: '#FFFFFF', flame: '#C8553D' };
