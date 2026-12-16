@@ -39,7 +39,7 @@ describe('widgetTheme', () => {
     for (const style of ['theme', 'colour'] as const) {
       for (const nightColor of ['forest', 'mono', 'custom'] as const) {
         const th = widgetTheme(settings({ widgetStyle: style, nightColor, customColor: '#F5B82E', plan: 'premium' }));
-        for (const p of [th.light, th.dark, th.streak!]) for (const v of Object.values(p).flat()) expect(v).toMatch(HEX);
+        for (const p of [th.light, th.dark]) for (const v of Object.values(p).flat()) expect(v).toMatch(HEX);
       }
     }
   });
@@ -52,9 +52,4 @@ describe('widgetTheme', () => {
     expect(widgetTheme(settings({ widgetStyle: 'theme' })).light.shade).toBeUndefined();
   });
 
-  it('gives the Streak widget shaded navy by default, or the shared look', () => {
-    expect(widgetTheme(settings()).streak?.shade).toEqual(['#3A4A5E', '#22304A', '#141C2C']);
-    expect(widgetTheme(settings({ widgetFinish: 'flat' })).streak?.shade).toBeUndefined();
-    expect(widgetTheme(settings({ streakColor: 'app' })).streak).toBeUndefined();
-  });
 });

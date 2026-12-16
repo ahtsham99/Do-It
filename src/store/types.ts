@@ -247,8 +247,6 @@ export interface Settings {
   widgetStyle?: 'theme' | 'colour';
   /** Full-colour widgets: soft 'shaded' gradient (the default) or a 'flat' fill. */
   widgetFinish?: 'shaded' | 'flat';
-  /** Streak widget: its own shaded 'navy' (the default) or the 'app' look like the other widgets. */
-  streakColor?: 'navy' | 'app';
   /** Profile picture: a photo (data URI), an emoji, or '' for initials. */
   avatar: string;
   /** "Your why", shown on Today when you're behind. */

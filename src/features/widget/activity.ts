@@ -93,7 +93,7 @@ export const ACTIVITY_ROWS = 3;
 /**
  * The default ("Sky") card: a top-to-bottom sky for each picture, which the
  * picture fades into. Same values as in TodayActivity.tsx (the card can't
- * import app code); the Glance preview uses these.
+ * import app code); the Widgets page preview uses these.
  */
 export const SKY_FILL: Record<ArtPart, [string, string]> = {
   morning: ['#4A86BC', '#B47E66'],
