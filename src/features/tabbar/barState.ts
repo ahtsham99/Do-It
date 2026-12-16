@@ -6,7 +6,8 @@ import { makeMutable, withSpring } from 'react-native-reanimated';
  */
 export const barFold = makeMutable(0);
 
-const SPRING = { damping: 22, stiffness: 240, mass: 0.9 };
+// No overshoot: going past fully open or fully folded squeezes the names and the bar out of shape.
+const SPRING = { damping: 22, stiffness: 240, mass: 0.9, overshootClamping: true };
 const barTarget = makeMutable(0);
 
 /** UI-thread version, for scroll handlers. */

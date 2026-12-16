@@ -187,14 +187,14 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   }, []);
 
   const barStyle = useAnimatedStyle(() => {
-    const f = barFold.value;
+    const f = Math.min(1, Math.max(0, barFold.value));
     return {
       width: fullW + (foldW - fullW) * f,
       height: FULL_H + (FOLD_H - FULL_H) * f,
     };
   });
   const sliderStyle = useAnimatedStyle(() => {
-    const f = barFold.value;
+    const f = Math.min(1, Math.max(0, barFold.value));
     const w = fullW + (foldW - fullW) * f;
     const h = FULL_H + (FOLD_H - FULL_H) * f;
     const itemW = (w - 10) / Math.max(1, n);
@@ -208,7 +208,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
     };
   });
   const labelStyle = useAnimatedStyle(() => {
-    const f = barFold.value;
+    const f = Math.min(1, Math.max(0, barFold.value));
     return {
       height: labelH * (1 - f),
       marginTop: 3 * (1 - f),
@@ -244,7 +244,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
             const menu = tabMenu(route.name, open);
             if (!menu.items.length) return onPress();
             // The held tab's middle, worked out from the bar's current size.
-            const f = barFold.value;
+            const f = Math.min(1, Math.max(0, barFold.value));
             const w = fullW + (foldW - fullW) * f;
             const itemW = (w - 10) / n;
             const k = visible.findIndex((v) => v.i === i);
@@ -290,7 +290,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   glass: { borderRadius: radius.pill, overflow: 'hidden' },
-  item: { flex: 1, alignItems: 'center', justifyContent: 'center', height: '100%' },
+  item: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', height: '100%' },
   labelBox: { alignSelf: 'stretch', overflow: 'hidden' },
   slider: { position: 'absolute', left: 0, width: PILL_W, height: PILL_H, borderRadius: PILL_H / 2 },
   // overflow hidden: the wide measuring box inside must never widen the page.
