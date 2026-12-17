@@ -1,3 +1,5 @@
+import { describe, expect, it } from '@jest/globals';
+
 import { NIGHT_BACKGROUNDS, darkFor } from '../colors';
 
 describe('Navy night background', () => {
