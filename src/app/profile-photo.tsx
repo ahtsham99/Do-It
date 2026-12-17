@@ -14,7 +14,8 @@ const DOUBLE_TAP_MS = 280;
 /**
  * Your profile picture, full width on black. Pinch to zoom (and pan while
  * zoomed), double tap to zoom in or back out. iOS's own scroll view does the
- * zooming, so it feels like the Photos app.
+ * zooming, so it feels like the Photos app. Pull down or swipe in from the
+ * edge to close.
  */
 export default function ProfilePhotoScreen() {
   const { avatar } = useSettings();
@@ -61,6 +62,11 @@ export default function ProfilePhotoScreen() {
         pinchGestureEnabled
         showsHorizontalScrollIndicator={false}
         showsVerticalScrollIndicator={false}
+        // Pull the picture down (when not zoomed) to close it, like Photos.
+        alwaysBounceVertical
+        onScrollEndDrag={(e) => {
+          if (!zoomed.current && e.nativeEvent.contentOffset.y < -90) close();
+        }}
         onScroll={(e) => (zoomed.current = (e.nativeEvent.zoomScale ?? 1) > 1.01)}
         scrollEventThrottle={32}>
         <Press haptic={false} onPress={onTap} accessibilityRole="image" accessibilityLabel={t('Profile picture')}>

@@ -1,8 +1,8 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Animated, Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Chip, Field, Glyph, Icon, Press, Text } from '@/components/ui';
+import { Chip, EdgeSwipeBack, Field, Glyph, Icon, Press, Text, useDragToClose } from '@/components/ui';
 import { addDays, formatDay, formatDuration, formatTime, todayKey } from '@/lib/dates';
 import { t, tn } from '@/lib/i18n';
 import { updateSettings } from '@/store/actions/settings';
@@ -27,25 +27,31 @@ const fmt = (m: number) => (m >= 60 ? formatDuration(m) : t('{m} min', { m }));
 function FocusSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  // Drag the sheet down, or swipe in from the edge, to close it.
+  const drag = useDragToClose(onClose);
   const { height } = useWindowDimensions();
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={[styles.backdrop, { backgroundColor: c.overlay }]} onPress={onClose} accessibilityLabel={t('Close')}>
-        <Pressable style={[styles.sheet, { backgroundColor: c.surface, maxHeight: height * 0.85, paddingBottom: space.lg + insets.bottom }]}>
-          <View style={styles.head}>
-            <Press onPress={onClose} accessibilityRole="button" accessibilityLabel={t('Close')} hitSlop={8} style={[styles.close, { backgroundColor: c.surfaceAlt }]}>
-              <Icon name="close" size={20} />
-            </Press>
-            <Text variant="bodyStrong" style={{ flex: 1, textAlign: 'center' }}>
-              {title}
-            </Text>
-            <View style={{ width: 36 }} />
-          </View>
-          <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ gap: space.lg, paddingBottom: space.sm }}>
-            {children}
-          </ScrollView>
+      <EdgeSwipeBack onBack={onClose} follow={false}>
+        <Pressable style={[styles.backdrop, { backgroundColor: c.overlay }]} onPress={onClose} accessibilityLabel={t('Close')}>
+          <Animated.View {...drag.panHandlers} style={[{ width: '100%' }, drag.style]}>
+            <Pressable style={[styles.sheet, { backgroundColor: c.surface, maxHeight: height * 0.85, paddingBottom: space.lg + insets.bottom }]}>
+              <View style={styles.head}>
+                <Press onPress={onClose} accessibilityRole="button" accessibilityLabel={t('Close')} hitSlop={8} style={[styles.close, { backgroundColor: c.surfaceAlt }]}>
+                  <Icon name="close" size={20} />
+                </Press>
+                <Text variant="bodyStrong" style={{ flex: 1, textAlign: 'center' }}>
+                  {title}
+                </Text>
+                <View style={{ width: 36 }} />
+              </View>
+              <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ gap: space.lg, paddingBottom: space.sm }}>
+                {children}
+              </ScrollView>
+            </Pressable>
+          </Animated.View>
         </Pressable>
-      </Pressable>
+      </EdgeSwipeBack>
     </Modal>
   );
 }

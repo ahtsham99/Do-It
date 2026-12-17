@@ -1,7 +1,7 @@
 import { useNavigation } from 'expo-router';
 import { useEffect, useState } from 'react';
 
-import { Icon, Press, Screen, Text } from '@/components/ui';
+import { EdgeSwipeBack, Icon, Press, Screen, Text } from '@/components/ui';
 import { BrandRow } from '@/features/today/BrandRow';
 import { PlannerView } from '@/features/today/PlannerView';
 import { StatsView } from '@/features/today/StatsView';
@@ -55,24 +55,27 @@ export default function TodayScreen() {
   );
 
   return (
-    <Screen contentStyle={{ gap: space.md + 2 }}>
-      {mode === 'stats' ? (
-        <>
-          <BrandRow
-            left={
-              <Press onPress={() => setMode('plan')} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('Back to today')} style={{ flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start' }}>
-                <Icon name="chevron-back" size={20} color={c.accent} />
-                <Text color={c.accent} style={{ fontWeight: '600' }}>
-                  {t('Today')}
-                </Text>
-              </Press>
-            }
-          />
-          <StatsView />
-        </>
-      ) : (
-        <PlannerView onStats={() => setMode('stats')} />
-      )}
-    </Screen>
+    // In stats, swipe in from the edge to go back to the day, like the Today button.
+    <EdgeSwipeBack enabled={mode === 'stats'} onBack={() => setMode('plan')}>
+      <Screen contentStyle={{ gap: space.md + 2 }}>
+        {mode === 'stats' ? (
+          <>
+            <BrandRow
+              left={
+                <Press onPress={() => setMode('plan')} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('Back to today')} style={{ flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start' }}>
+                  <Icon name="chevron-back" size={20} color={c.accent} />
+                  <Text color={c.accent} style={{ fontWeight: '600' }}>
+                    {t('Today')}
+                  </Text>
+                </Press>
+              }
+            />
+            <StatsView />
+          </>
+        ) : (
+          <PlannerView onStats={() => setMode('stats')} />
+        )}
+      </Screen>
+    </EdgeSwipeBack>
   );
 }

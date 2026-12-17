@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Empty, Fab, Field, Icon, IconButton, Press, Screen, Section, Segmented, Text, showDialog } from '@/components/ui';
+import { EdgeSwipeBack, Empty, Fab, Field, Icon, IconButton, Press, Screen, Section, Segmented, Text, showDialog } from '@/components/ui';
 import { useTabBarBottom } from '@/hooks/useTopInset';
 import { CountdownCard } from '@/features/countdowns/CountdownCard';
 import { groupCountdowns, isUpcoming } from '@/features/countdowns/logic';
@@ -48,8 +48,11 @@ export default function CountdownsScreen() {
       ],
     });
 
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/goals'));
+
   return (
-    <View style={{ flex: 1 }}>
+    // Swipe in from the edge to close, like the close button.
+    <EdgeSwipeBack onBack={close}>
       <Screen
         title={t('Countdowns')}
         subtitle={t('The days worth watching')}
@@ -65,7 +68,7 @@ export default function CountdownsScreen() {
                 setQuery('');
               }}
             />
-            <IconButton icon="close" label={t('Close')} size={20} onPress={() => (router.canGoBack() ? router.back() : router.replace('/goals'))} />
+            <IconButton icon="close" label={t('Close')} size={20} onPress={close} />
           </>
         }>
         {searching && <Field placeholder={t('Search countdowns…')} value={query} onChangeText={setQuery} autoFocus />}
@@ -119,7 +122,7 @@ export default function CountdownsScreen() {
           </View>
         </View>
       )}
-    </View>
+    </EdgeSwipeBack>
   );
 }
 

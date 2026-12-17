@@ -4,7 +4,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleShe
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTopInset } from '@/hooks/useTopInset';
-import { Card, Field, Icon, Press, Segmented, Text, showToast } from '@/components/ui';
+import { Card, EdgeSwipeBack, Field, Icon, Press, Segmented, Text, showToast } from '@/components/ui';
 import { applySuggestions } from '@/features/onboarding/applySuggestions';
 import { OB_FONTS, useOnboardingFonts } from '@/features/onboarding/fonts';
 import { showAllSet } from '@/features/intro/allSet';
@@ -341,47 +341,50 @@ export default function Onboarding() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <View style={[styles.header, { paddingTop: top + space.md }]}>
-        <Glow id="header" colors={HEADER_GLOW} />
-        <View style={styles.headerInner}>
-          <View style={styles.top}>
-            <Press onPress={back} hitSlop={12} accessibilityLabel={t('Back')}>
-              <Icon name="chevron-back" size={24} color="#fff" />
-            </Press>
-            <View style={styles.dots}>
-              {STEPS.slice(1).map((s, i) => (
-                <View key={s} style={[styles.dot, { opacity: i + 1 <= idx ? 1 : 0.4, width: i + 1 === idx ? 22 : 6 }]} />
-              ))}
+    // Swipe in from the edge for the previous step, like the back arrow.
+    <EdgeSwipeBack onBack={back}>
+      <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <View style={[styles.header, { paddingTop: top + space.md }]}>
+          <Glow id="header" colors={HEADER_GLOW} />
+          <View style={styles.headerInner}>
+            <View style={styles.top}>
+              <Press onPress={back} hitSlop={12} accessibilityLabel={t('Back')}>
+                <Icon name="chevron-back" size={24} color="#fff" />
+              </Press>
+              <View style={styles.dots}>
+                {STEPS.slice(1).map((s, i) => (
+                  <View key={s} style={[styles.dot, { opacity: i + 1 <= idx ? 1 : 0.4, width: i + 1 === idx ? 22 : 6 }]} />
+                ))}
+              </View>
+              <View style={{ width: 24 }} />
             </View>
-            <View style={{ width: 24 }} />
-          </View>
-          <Text style={[styles.title, OB_FONTS.display]} color="#fff">
-            {title}
-          </Text>
-          <Text style={[styles.sub, OB_FONTS.text]} color="rgba(255,255,255,0.86)">
-            {sub}
-          </Text>
-        </View>
-      </View>
-      <View style={{ flex: 1, paddingBottom: insets.bottom + space.md, width: '100%', maxWidth: 560, alignSelf: 'center' }}>
-        <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, padding: space.md, paddingTop: space.lg, gap: space.lg }}>
-          {body}
-        </ScrollView>
-        <View style={{ paddingHorizontal: space.md }}>
-          <Press
-            onPress={onCta}
-            disabled={!canNext}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: !canNext }}
-            style={[styles.cta, { backgroundColor: c.text, opacity: canNext ? 1 : 0.35 }]}>
-            <Text style={[{ fontSize: 17 }, OB_FONTS.textBold]} color={c.bg}>
-              {cta}
+            <Text style={[styles.title, OB_FONTS.display]} color="#fff">
+              {title}
             </Text>
-          </Press>
+            <Text style={[styles.sub, OB_FONTS.text]} color="rgba(255,255,255,0.86)">
+              {sub}
+            </Text>
+          </View>
         </View>
-      </View>
-    </KeyboardAvoidingView>
+        <View style={{ flex: 1, paddingBottom: insets.bottom + space.md, width: '100%', maxWidth: 560, alignSelf: 'center' }}>
+          <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, padding: space.md, paddingTop: space.lg, gap: space.lg }}>
+            {body}
+          </ScrollView>
+          <View style={{ paddingHorizontal: space.md }}>
+            <Press
+              onPress={onCta}
+              disabled={!canNext}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: !canNext }}
+              style={[styles.cta, { backgroundColor: c.text, opacity: canNext ? 1 : 0.35 }]}>
+              <Text style={[{ fontSize: 17 }, OB_FONTS.textBold]} color={c.bg}>
+                {cta}
+              </Text>
+            </Press>
+          </View>
+        </View>
+      </KeyboardAvoidingView>
+    </EdgeSwipeBack>
   );
 }
 
