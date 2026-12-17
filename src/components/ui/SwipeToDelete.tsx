@@ -5,6 +5,7 @@ import { radius, useTheme } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
 import { Press, tap } from './Pressable';
+import { Text } from './Text';
 import { layoutRTL, t } from '@/lib/i18n';
 
 const ACTION_W = 112;
@@ -25,6 +26,8 @@ export interface SwipeAction {
   onPress: () => void;
 }
 const ROUND = 52;
+/** Width of a labelled action (icon with its name under it). */
+const LABELLED_W = 66;
 
 // Only one row stays open at a time.
 let closeOpen: (() => void) | null = null;
@@ -44,9 +47,12 @@ export function SwipeToDelete({
   onComplete,
   done = false,
   actions,
+  labelled = false,
 }: {
   /** Extra buttons revealed before Delete (all shown as round buttons). */
   actions?: SwipeAction[];
+  /** Show each action's name under its icon (rounded squares instead of circles). */
+  labelled?: boolean;
   children: ReactNode;
   onDelete: () => void;
   borderRadius?: number;
@@ -66,7 +72,10 @@ export function SwipeToDelete({
   const [rowH, setRowH] = useState(0);
   const round = rowH ? Math.max(32, Math.min(ROUND, rowH - 8)) : ROUND;
   // With extra actions, every action is a round button; on its own, Delete is a wide pill.
-  const width = actions?.length ? (actions.length + 1) * (round + 8) + GAP : ACTION_W;
+  // Labels need a little height; very short rows fall back to icons only.
+  const named = labelled && round >= 44;
+  const btnW = named ? LABELLED_W : round;
+  const width = actions?.length ? (actions.length + 1) * (btnW + 8) + GAP : ACTION_W;
 
   const snap = (to: number) => {
     offset.current = to;
@@ -178,12 +187,14 @@ export function SwipeToDelete({
                 }}
                 accessibilityRole="button"
                 accessibilityLabel={a.label}
-                style={[styles.round, { width: round, height: round, backgroundColor: a.color }]}>
-                <Icon name={a.icon} size={round < 44 ? 18 : 20} color="#fff" />
+                style={[styles.round, named && styles.named, { width: btnW, height: round, backgroundColor: a.color }]}>
+                <Icon name={a.icon} size={named ? 18 : round < 44 ? 18 : 20} color="#fff" />
+                {named && <Text color="#fff" style={styles.name} numberOfLines={1}>{a.label}</Text>}
               </Press>
             ))}
-            <Press onPress={remove} accessibilityRole="button" accessibilityLabel={label} style={[styles.round, { width: round, height: round, backgroundColor: dark ? SYSTEM_RED.dark : SYSTEM_RED.light }]}>
-              <Icon name="trash" size={round < 44 ? 18 : 20} color="#fff" />
+            <Press onPress={remove} accessibilityRole="button" accessibilityLabel={label} style={[styles.round, named && styles.named, { width: btnW, height: round, backgroundColor: dark ? SYSTEM_RED.dark : SYSTEM_RED.light }]}>
+              <Icon name="trash" size={named ? 18 : round < 44 ? 18 : 20} color="#fff" />
+              {named && <Text color="#fff" style={styles.name} numberOfLines={1}>{label}</Text>}
             </Press>
           </View>
         ) : (
@@ -215,5 +226,7 @@ const styles = StyleSheet.create({
   left: { right: undefined, left: 0, width: COMPLETE_AT - GAP, alignItems: 'flex-start', transformOrigin: 'left' },
   rounds: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   round: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  named: { borderRadius: 16, gap: 2 },
+  name: { color: '#fff', fontSize: 11, fontWeight: '600' },
   action: { width: ACTION_W - GAP, height: '100%', maxHeight: 64, alignItems: 'center', justifyContent: 'center' },
 });

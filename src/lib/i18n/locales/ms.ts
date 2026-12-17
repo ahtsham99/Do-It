@@ -1369,6 +1369,20 @@ const d: Dictionary = {
   "Widget style": "Gaya widget",
   "How your Home Screen widgets look: filled with your app colour, or on your app background.": "Rupa widget Skrin Utama anda: penuh warna apl, atau di atas latar belakang apl.",
   "That was deleted.": "Item itu telah dipadam.",
+  "Didn’t do a plan? Swipe it left and tap Missed. Owning it is how you get better.": "Tak buat satu rancangan? Leret ke kiri dan ketik Terlepas. Mengakuinya buat anda lebih baik.",
+  "I missed this": "Saya terlepas ini",
+  "Last week: {n}": "Minggu lepas: {n}",
+  "Marked as missed. Own it, then plan the next one better.": "Ditanda terlepas. Akui, kemudian rancang yang seterusnya dengan lebih baik.",
+  "Missed": "Terlepas",
+  "Missed: {title}. Tap if you did it after all": "Terlepas: {title}. Ketik jika anda sudah buat juga",
+  "No longer marked as missed.": "Tidak lagi ditanda terlepas.",
+  "Not missed": "Tidak terlepas",
+  "Nothing missed this week. You kept your word to yourself.": "Tiada yang terlepas minggu ini. Anda tepati janji.",
+  "Same as last week. Aim for one fewer.": "Sama seperti minggu lepas. Sasarkan kurang satu.",
+  "You missed {n} plans this week. Make today count.": "Terlepas minggu ini: {n}. Jadikan hari ini bermakna.",
+  "plans missed this week": "terlepas minggu ini",
+  "{n} fewer than last week. That’s discipline growing.": "{n} kurang daripada minggu lepas. Disiplin anda berkembang.",
+  "{n} more than last week. Plan fewer, and do every one.": "{n} lebih daripada minggu lepas. Rancang kurang, buat semuanya.",
 };
 
 export default d;

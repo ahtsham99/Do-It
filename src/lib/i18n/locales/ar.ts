@@ -1369,6 +1369,20 @@ const d: Dictionary = {
   "Widget style": "نمط الأدوات",
   "How your Home Screen widgets look: filled with your app colour, or on your app background.": "شكل أدواتك على الشاشة الرئيسية: بلون التطبيق بالكامل، أو على خلفية التطبيق.",
   "That was deleted.": "تم حذف هذا العنصر.",
+  "Didn’t do a plan? Swipe it left and tap Missed. Owning it is how you get better.": "لم تنفّذ خطة؟ اسحبها لليسار واضغط فائتة. الاعتراف بها هو طريقك للتحسّن.",
+  "I missed this": "فاتني هذا",
+  "Last week: {n}": "الأسبوع الماضي: {n}",
+  "Marked as missed. Own it, then plan the next one better.": "عُلّمت كفائتة. اعترف بها، ثم خطّط للتالية بشكل أفضل.",
+  "Missed": "فائتة",
+  "Missed: {title}. Tap if you did it after all": "فائتة: {title}. اضغط إن أنجزتها في النهاية",
+  "No longer marked as missed.": "لم تعد معلّمة كفائتة.",
+  "Not missed": "ليست فائتة",
+  "Nothing missed this week. You kept your word to yourself.": "لا شيء فائت هذا الأسبوع. وفيت بوعدك لنفسك.",
+  "Same as last week. Aim for one fewer.": "مثل الأسبوع الماضي. استهدف واحدة أقل.",
+  "You missed {n} plans this week. Make today count.": "الفائت هذا الأسبوع: {n}. اجعل اليوم مهمًا.",
+  "plans missed this week": "فائتة هذا الأسبوع",
+  "{n} fewer than last week. That’s discipline growing.": "أقل من الأسبوع الماضي بـ {n}. انضباطك ينمو.",
+  "{n} more than last week. Plan fewer, and do every one.": "أكثر من الأسبوع الماضي بـ {n}. خطّط لأقل، وأنجز كل شيء.",
 };
 
 export default d;

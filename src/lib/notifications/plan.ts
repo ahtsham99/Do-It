@@ -2,7 +2,7 @@ import { planCountdownAlerts } from '@/features/countdowns/alerts';
 import { isDueToday } from '@/features/habits/logic';
 import { chaseLine, pick, titleFor } from '@/features/nudges/messages';
 import { t, tn } from '@/lib/i18n';
-import { isDone, occurrencesOn, occursOn } from '@/features/tasks/logic';
+import { isClosed, isOpen, occurrencesOn, occursOn } from '@/features/tasks/logic';
 import { addDays, combine, diffDays, formatTime, fromKey, toKey, type DayKey } from '@/lib/dates';
 import { currentStreak, hasStreakGrace } from '@/store/actions/stats';
 import { formatTimeRange } from '@/lib/timeRange';
@@ -97,7 +97,7 @@ function bullets(lines: string[]) {
  */
 export function morningBriefing(state: AppState, at: Date, day: DayKey, planned: ReturnType<typeof occurrencesOn>): PlannedNotification | null {
   const { tone, name, use24h } = state.settings;
-  const open = planned.filter((o) => !o.done);
+  const open = planned.filter(isOpen);
   if (!open.length) return null;
   const who = name?.trim();
   const lines = open.map((o) => (o.task.time ? `${formatTime(o.task.time, use24h)}  ${o.task.title}` : o.task.title));
@@ -191,7 +191,7 @@ export function planNotifications(state: AppState, now = new Date()): PlannedNot
   // Overdue: plans from before today that are still open (shown in today's morning title).
   const overdue = (() => {
     let n = 0;
-    for (let d = 1; d <= 14; d++) n += occurrencesOn(tasks, addDays(today, -d)).filter((o) => !o.done && o.task.repeat === 'none').length;
+    for (let d = 1; d <= 14; d++) n += occurrencesOn(tasks, addDays(today, -d)).filter((o) => isOpen(o) && o.task.repeat === 'none').length;
     return n;
   })();
 
@@ -219,7 +219,7 @@ export function planNotifications(state: AppState, now = new Date()): PlannedNot
     // Evening: what's left (plans and habits), or a quick review.
     const evening = combine(day, settings.eveningCheckTime);
     if (evening > now) {
-      const openPlans = planned.filter((o) => !o.done).length;
+      const openPlans = planned.filter(isOpen).length;
       const openHabits = i === 0 ? habits.filter((h) => isDueToday(h, day, settings.weekStartsOn)).length : 0;
       const left = openPlans + openHabits;
       if (i === 0 && left > 0) {
@@ -322,7 +322,7 @@ export function planNotifications(state: AppState, now = new Date()): PlannedNot
   for (let i = 0; i < 14 && out.length < MAX; i++) {
     const day = addDays(today, i);
     for (const task of tasks) {
-      if (task.reminder == null || !occursOn(task, day) || isDone(task, day)) continue;
+      if (task.reminder == null || !occursOn(task, day) || isClosed(task, day)) continue;
       const at = new Date(combine(day, task.time ?? '09:00').getTime() - task.reminder * 60_000);
       if (task.snoozedUntil && i === 0 && task.snoozedUntil > now.getTime()) continue;
       const target: NotificationTarget = { kind: 'task', id: task.id, day };

@@ -1369,6 +1369,20 @@ const d: Dictionary = {
   "Widget style": "Widget stili",
   "How your Home Screen widgets look: filled with your app colour, or on your app background.": "Ana Ekran widget’larının görünümü: tamamen uygulama renginde ya da uygulama arka planında.",
   "That was deleted.": "Bu silinmiş.",
+  "Didn’t do a plan? Swipe it left and tap Missed. Owning it is how you get better.": "Bir planı yapmadın mı? Sola kaydır ve Kaçırıldı’ya dokun. Sahiplenmek seni geliştirir.",
+  "I missed this": "Bunu kaçırdım",
+  "Last week: {n}": "Geçen hafta: {n}",
+  "Marked as missed. Own it, then plan the next one better.": "Kaçırıldı olarak işaretlendi. Sahiplen, sonrakini daha iyi planla.",
+  "Missed": "Kaçırıldı",
+  "Missed: {title}. Tap if you did it after all": "Kaçırıldı: {title}. Sonunda yaptıysan dokun",
+  "No longer marked as missed.": "Artık kaçırıldı olarak işaretli değil.",
+  "Not missed": "Kaçırılmadı",
+  "Nothing missed this week. You kept your word to yourself.": "Bu hafta hiçbir şey kaçmadı. Sözünü tuttun.",
+  "Same as last week. Aim for one fewer.": "Geçen haftayla aynı. Bir eksiğini hedefle.",
+  "You missed {n} plans this week. Make today count.": "Bu hafta kaçırılan: {n}. Bugünü değerli kıl.",
+  "plans missed this week": "bu hafta kaçırıldı",
+  "{n} fewer than last week. That’s discipline growing.": "Geçen haftadan {n} az. Disiplinin büyüyor.",
+  "{n} more than last week. Plan fewer, and do every one.": "Geçen haftadan {n} fazla. Daha az planla, hepsini yap.",
 };
 
 export default d;

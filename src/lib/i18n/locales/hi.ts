@@ -1369,6 +1369,20 @@ const d: Dictionary = {
   "Widget style": "विजेट स्टाइल",
   "How your Home Screen widgets look: filled with your app colour, or on your app background.": "आपके होम स्क्रीन विजेट कैसे दिखें: पूरी तरह ऐप के रंग में, या ऐप के बैकग्राउंड पर।",
   "That was deleted.": "यह हटा दिया गया था।",
+  "Didn’t do a plan? Swipe it left and tap Missed. Owning it is how you get better.": "कोई प्लान नहीं किया? उसे बाईं ओर स्वाइप करें और छूटा पर टैप करें। इसे मानना ही बेहतर बनने का तरीका है।",
+  "I missed this": "यह मुझसे छूट गया",
+  "Last week: {n}": "पिछला हफ़्ता: {n}",
+  "Marked as missed. Own it, then plan the next one better.": "छूटा हुआ चिह्नित किया। इसे मानें, फिर अगला बेहतर प्लान करें।",
+  "Missed": "छूटा",
+  "Missed: {title}. Tap if you did it after all": "छूटा: {title}. अगर आपने कर लिया था तो टैप करें",
+  "No longer marked as missed.": "अब छूटा हुआ चिह्नित नहीं है।",
+  "Not missed": "छूटा नहीं",
+  "Nothing missed this week. You kept your word to yourself.": "इस हफ़्ते कुछ नहीं छूटा। आपने खुद से किया वादा निभाया।",
+  "Same as last week. Aim for one fewer.": "पिछले हफ़्ते जितने ही। एक कम का लक्ष्य रखें।",
+  "You missed {n} plans this week. Make today count.": "इस हफ़्ते छूटे: {n}. आज को खास बनाएं।",
+  "plans missed this week": "इस हफ़्ते छूटे",
+  "{n} fewer than last week. That’s discipline growing.": "पिछले हफ़्ते से {n} कम। आपका अनुशासन बढ़ रहा है।",
+  "{n} more than last week. Plan fewer, and do every one.": "पिछले हफ़्ते से {n} ज़्यादा। कम प्लान करें, और सब पूरा करें।",
 };
 
 export default d;

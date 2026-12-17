@@ -22,10 +22,13 @@ export function useTopInset() {
   return useSafeAreaInsets().top + extra;
 }
 
-/** Top padding for a sheet/modal header (native modals handle their own). */
+/**
+ * Top padding for a page's header. These pages used to be iOS modals (which
+ * sit below the status bar by themselves); they're full pages now on every
+ * platform, so this is the full top inset.
+ */
 export function useSheetTopInset() {
-  const top = useTopInset();
-  return Platform.OS === 'web' ? top : 0;
+  return useTopInset();
 }
 
 /**

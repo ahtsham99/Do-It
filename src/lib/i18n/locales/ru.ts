@@ -1369,6 +1369,20 @@ const d: Dictionary = {
   "Widget style": "Стиль виджетов",
   "How your Home Screen widgets look: filled with your app colour, or on your app background.": "Как выглядят виджеты на экране «Домой»: полностью в цвете приложения или на фоне приложения.",
   "That was deleted.": "Это было удалено.",
+  "Didn’t do a plan? Swipe it left and tap Missed. Owning it is how you get better.": "Не выполнил план? Смахни его влево и нажми «Пропущено». Признать это — значит стать лучше.",
+  "I missed this": "Я это пропустил",
+  "Last week: {n}": "На прошлой неделе: {n}",
+  "Marked as missed. Own it, then plan the next one better.": "Отмечено как пропущенное. Признай это и спланируй следующее лучше.",
+  "Missed": "Пропущено",
+  "Missed: {title}. Tap if you did it after all": "Пропущено: {title}. Нажми, если всё-таки сделал",
+  "No longer marked as missed.": "Больше не отмечено как пропущенное.",
+  "Not missed": "Не пропущено",
+  "Nothing missed this week. You kept your word to yourself.": "На этой неделе ничего не пропущено. Ты сдержал слово.",
+  "Same as last week. Aim for one fewer.": "Как на прошлой неделе. Цель — на одно меньше.",
+  "You missed {n} plans this week. Make today count.": "Пропущено на этой неделе: {n}. Пусть сегодня будет на совесть.",
+  "plans missed this week": "пропущено на этой неделе",
+  "{n} fewer than last week. That’s discipline growing.": "На {n} меньше, чем на прошлой неделе. Дисциплина растёт.",
+  "{n} more than last week. Plan fewer, and do every one.": "На {n} больше, чем на прошлой неделе. Планируй меньше и делай всё.",
 };
 
 export default d;

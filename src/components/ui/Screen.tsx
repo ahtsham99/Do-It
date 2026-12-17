@@ -46,8 +46,16 @@ export function Screen({
   contentStyle,
   onTitlePress,
   titleTour,
+  onBack,
+  backLabel,
   ...scrollProps
 }: {
+  /**
+   * A page that slid in over the tabs (Settings, Countdowns, Your progress):
+   * shows "‹ backLabel" above the title, and leaves the tab bar alone.
+   */
+  onBack?: () => void;
+  backLabel?: string;
   title?: string;
   /** Makes the title a menu button (with a ▾), e.g. to switch folders. */
   onTitlePress?: () => void;
@@ -72,8 +80,13 @@ export function Screen({
   // How far you've scrolled the same way in a row; the bar only folds or opens after a clear move,
   // so small jitters and the bounce at either end don't flip it back and forth.
   const run = useSharedValue(0);
+  const page = !!onBack;
   const onScroll = useAnimatedScrollHandler({
     onScroll: (e) => {
+      if (page) {
+        y.value = e.contentOffset.y;
+        return;
+      }
       const at = e.contentOffset.y;
       const max = e.contentSize.height - e.layoutMeasurement.height;
       const dy = at - last.value;
@@ -131,10 +144,20 @@ export function Screen({
       <Animated.ScrollView ref={scroll} keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.content, { paddingBottom: TAB_BAR_SPACE + tabBottom + space.lg }, contentStyle]}
+        contentContainerStyle={[styles.content, { paddingBottom: (page ? 0 : TAB_BAR_SPACE) + tabBottom + space.lg }, contentStyle]}
         scrollEventThrottle={16}
         {...scrollProps}
         onScroll={onScroll}>
+        {onBack && (
+          <Press onPress={onBack} hitSlop={10} accessibilityRole="button" accessibilityLabel={backLabel ?? t('Back')} style={styles.back}>
+            <Icon name="chevron-back" size={22} color={c.accent} />
+            {backLabel ? (
+              <Text color={c.accent} style={{ fontWeight: '600', fontSize: 17 }}>
+                {backLabel}
+              </Text>
+            ) : null}
+          </Press>
+        )}
         {(title || right) && (
           <Animated.View
             style={[styles.header, styles.headerOrigin, headerStyle]}
@@ -181,6 +204,11 @@ export function Screen({
               </Text>
             </Animated.View>
           </Press>
+          {onBack && (
+            <Press onPress={onBack} hitSlop={10} accessibilityRole="button" accessibilityLabel={backLabel ?? t('Back')} style={[styles.slimBack, { top }]}>
+              <Icon name="chevron-back" size={24} color={c.accent} />
+            </Press>
+          )}
         </Animated.View>
       ) : null}
     </View>
@@ -201,6 +229,8 @@ const styles = StyleSheet.create({
   headerOrigin: { transformOrigin: 'left top' },
   slim: { position: 'absolute', top: 0, left: 0, right: 0 },
   slimTap: { position: 'absolute', left: 60, right: 60, height: BAR, alignItems: 'center', justifyContent: 'center' },
+  slimBack: { position: 'absolute', left: space.sm, width: 44, height: BAR, alignItems: 'center', justifyContent: 'center' },
+  back: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', marginLeft: -6, paddingTop: space.xs },
   slimText: { fontSize: 16, fontWeight: '600', textAlign: 'center' },
   titleButton: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', maxWidth: '100%' },
   right: { flexDirection: 'row', gap: space.sm, marginLeft: space.md, paddingTop: 2 },

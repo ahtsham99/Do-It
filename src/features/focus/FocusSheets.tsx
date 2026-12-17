@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Animated, Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Chip, EdgeSwipeBack, Field, Glyph, Icon, Press, Text, useDragToClose } from '@/components/ui';
+import { Chip, Field, Glyph, Icon, Press, Text, useDragToClose, useEdgeSwipeBack } from '@/components/ui';
 import { addDays, formatDay, formatDuration, formatTime, todayKey } from '@/lib/dates';
 import { t, tn } from '@/lib/i18n';
 import { updateSettings } from '@/store/actions/settings';
@@ -29,12 +29,13 @@ function FocusSheet({ title, onClose, children }: { title: string; onClose: () =
   const insets = useSafeAreaInsets();
   // Drag the sheet down, or swipe in from the edge, to close it.
   const drag = useDragToClose(onClose);
+  const swipe = useEdgeSwipeBack({ onBack: onClose });
   const { height } = useWindowDimensions();
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <EdgeSwipeBack onBack={onClose} follow={false}>
+      <View {...swipe.panHandlers} style={{ flex: 1 }}>
         <Pressable style={[styles.backdrop, { backgroundColor: c.overlay }]} onPress={onClose} accessibilityLabel={t('Close')}>
-          <Animated.View {...drag.panHandlers} style={[{ width: '100%' }, drag.style]}>
+          <Animated.View {...drag.panHandlers} style={[{ width: '100%' }, { transform: [{ translateY: drag.y }, swipe.transform] }]}>
             <Pressable style={[styles.sheet, { backgroundColor: c.surface, maxHeight: height * 0.85, paddingBottom: space.lg + insets.bottom }]}>
               <View style={styles.head}>
                 <Press onPress={onClose} accessibilityRole="button" accessibilityLabel={t('Close')} hitSlop={8} style={[styles.close, { backgroundColor: c.surfaceAlt }]}>
@@ -51,7 +52,7 @@ function FocusSheet({ title, onClose, children }: { title: string; onClose: () =
             </Pressable>
           </Animated.View>
         </Pressable>
-      </EdgeSwipeBack>
+      </View>
     </Modal>
   );
 }

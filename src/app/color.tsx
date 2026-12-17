@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Pattern, Rect, Stop } from 'react-native-svg';
 
 import { AnyColorInput } from '@/components/pickers';
+import { dismissColorPicker } from '../../modules/color-picker-dismiss/src/ColorPickerDismissModule';
 import { Button, Card, Label, Press, SheetHeader, Text } from '@/components/ui';
 import { useSheetTopInset } from '@/hooks/useTopInset';
 import { updateSettings } from '@/store/actions/settings';
@@ -16,6 +17,10 @@ const SHADES = [0.38, 0.5, 0.62];
 const GREYS = ['#1E1C19', '#4A4744', '#7A7772', '#A8A49D'];
 
 /** Choose an app colour from the palette, or the system colour picker. */
+const closePicker = () => {
+  dismissColorPicker();
+};
+
 export default function ColorScreen() {
   const { c } = useTheme();
   const sheetTop = useSheetTopInset();
@@ -33,7 +38,9 @@ export default function ColorScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg }}>
+    // iOS's colour picker leaves the page usable behind it: a tap anywhere on the
+    // page closes it, keeping the colour you picked (it's applied as you pick).
+    <View style={{ flex: 1, backgroundColor: c.bg }} onTouchStart={closePicker}>
       <View style={{ paddingTop: sheetTop }}>
         <SheetHeader title={t('Your colour')} onSave={save} saveLabel={t('Use')} canSave={valid} />
       </View>

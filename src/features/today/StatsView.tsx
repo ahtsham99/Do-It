@@ -8,6 +8,7 @@ import { HistoryGrid } from '@/features/habits/HistoryGrid';
 import { HISTORY_RANGES, weeksFor, type HistoryRange } from '@/features/habits/historyRanges';
 import { RangePicker } from '@/features/habits/RangePicker';
 import { WeekGrid } from '@/features/habits/WeekGrid';
+import { missedWeek } from '@/features/nudges/missedWeek';
 import { useNudges } from '@/features/nudges/useNudges';
 import { occurrencesInRange } from '@/features/tasks/logic';
 import { addDays, formatDay, range, weekdayShort } from '@/lib/dates';
@@ -15,7 +16,7 @@ import { useGoals, useHabits, useReminders, useSettings, useTasks } from '@/stor
 import type { Habit } from '@/store/types';
 import { useStore } from '@/store/store';
 import { SERIF, radius, space, useTheme } from '@/theme';
-import { t } from '@/lib/i18n';
+import { t, tn } from '@/lib/i18n';
 
 
 /** Your progress: streak, the last 7 days, habits, focus and goals. */
@@ -101,6 +102,8 @@ export function StatsView() {
         <Stat value={String(week.checkIns)} label={t('Habit check-ins')} icon="flame-outline" onPress={() => router.push('/habits')} />
         <Stat value={String(week.remindersDone)} label={t('Reminders done')} icon="alarm-outline" onPress={() => router.push('/reminders')} />
       </View>
+
+      <MissedCard />
 
 
       {habits.length > 0 && (
@@ -197,6 +200,65 @@ export function StatsView() {
   );
 }
 
+/**
+ * Missed plans this week (the ones you owned with swipe left → Missed), against
+ * last week, with a nudge to do better. Shown even at 0 so people learn it's there.
+ */
+function MissedCard() {
+  const { c, dark } = useTheme();
+  const tasks = useTasks();
+  const n = useNudges();
+  const m = useMemo(() => missedWeek(tasks, n.today), [tasks, n.today]);
+  const miss = dark ? '#FF9F0A' : '#FF9500';
+  const diff = m.thisWeek - m.lastWeek;
+  const line =
+    m.thisWeek === 0
+      ? m.lastWeek > 0
+        ? t('Nothing missed this week. You kept your word to yourself.')
+        : t('Didn’t do a plan? Swipe it left and tap Missed. Owning it is how you get better.')
+      : diff < 0
+        ? tn(-diff, '{n} fewer than last week. That’s discipline growing.', '{n} fewer than last week. That’s discipline growing.')
+        : diff > 0
+          ? tn(diff, '{n} more than last week. Plan fewer, and do every one.', '{n} more than last week. Plan fewer, and do every one.')
+          : t('Same as last week. Aim for one fewer.');
+  return (
+    <Card style={{ gap: space.sm }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <View style={[styles.missIcon, { backgroundColor: miss }]}>
+          <Icon name="close" size={18} color="#fff" />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontFamily: SERIF, fontSize: 34, lineHeight: 40 }}>
+            {m.thisWeek}
+            <Text variant="caption" tone="muted" style={{ textTransform: 'uppercase', fontSize: 11, letterSpacing: 1.2 }}>
+              {'  '}
+              {tn(m.thisWeek, 'plan missed this week', 'plans missed this week')}
+            </Text>
+          </Text>
+          <Text variant="small" tone="muted">
+            {t('Last week: {n}', { n: m.lastWeek })}
+          </Text>
+        </View>
+      </View>
+      <Text variant="small">{line}</Text>
+      {m.items.slice(0, 3).map((o) => (
+        <Press
+          key={`${o.task.id}:${o.day}`}
+          haptic={false}
+          onPress={() => router.push({ pathname: '/task', params: { id: o.task.id, day: o.day } })}
+          style={[styles.missRow, { borderTopColor: c.border }]}>
+          <Text numberOfLines={1} style={{ flex: 1 }}>
+            {o.task.title}
+          </Text>
+          <Text variant="small" tone="muted">
+            {formatDay(o.day)}
+          </Text>
+        </Press>
+      ))}
+    </Card>
+  );
+}
+
 function Stat({ value, label, icon, onPress }: { value: string; label: string; icon: React.ComponentProps<typeof Icon>['name']; onPress?: () => void }) {
   const { c } = useTheme();
   const body = (
@@ -228,5 +290,7 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 },
   chip: { height: 32, paddingHorizontal: 12, borderRadius: 16, justifyContent: 'center' },
   bars: { height: 90, flexDirection: 'row', alignItems: 'flex-end' },
+  missIcon: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  missRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingTop: space.sm, borderTopWidth: StyleSheet.hairlineWidth },
   barCol: { flex: 1, height: '100%', justifyContent: 'flex-end', alignItems: 'center' },
 });

@@ -12,7 +12,7 @@ import { playSound, stopSound, type SoundId } from '@/features/focus/sounds';
 import { TimerRing } from '@/features/focus/TimerRing';
 import { formatClock, useTick } from '@/features/focus/useTick';
 import { isDueToday } from '@/features/habits/logic';
-import { occurrencesOn } from '@/features/tasks/logic';
+import { isOpen, occurrencesOn } from '@/features/tasks/logic';
 import { todayKey } from '@/lib/dates';
 import { t } from '@/lib/i18n';
 import { recall, remember } from '@/lib/uiMemory';
@@ -98,7 +98,7 @@ export default function FocusScreen() {
 
   const options = useMemo<Target[]>(() => {
     const open = occurrencesOn(tasks, today)
-      .filter((o) => !o.done)
+      .filter(isOpen)
       .map((o) => ({ kind: 'task' as const, id: o.task.id, label: o.task.title }));
     const due = habits
       .filter((h) => isDueToday(h, today, settings.weekStartsOn))

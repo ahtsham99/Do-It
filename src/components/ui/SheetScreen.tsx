@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 
-import { EdgeSwipeBack } from './EdgeSwipeBack';
+import { useEdgeSwipeBack } from './EdgeSwipeBack';
 
 const SheetClose = createContext<(() => void) | null>(null);
 
@@ -107,18 +107,27 @@ export function SheetScreen({ children }: { children: ReactNode }) {
     }),
   );
 
-  const dim = y.interpolate({ inputRange: [0, height], outputRange: [1, 0], extrapolate: 'clamp' });
+  // Swipe in from the edge: the sheet follows your finger sideways and, past a
+  // third (or with a flick), slides off and closes; otherwise it springs back.
+  const swipe = useEdgeSwipeBack({
+    onBack: () => {
+      closing.current = true;
+      leave();
+    },
+  });
+  const dim = Animated.multiply(
+    y.interpolate({ inputRange: [0, height], outputRange: [1, 0], extrapolate: 'clamp' }),
+    swipe.progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
+  );
 
   return (
     <SheetClose.Provider value={close}>
-      {/* Swiping in from the edge closes it too, like going back. */}
-      <EdgeSwipeBack onBack={close} follow={false}>
-        <View style={styles.root} onLayout={(e) => setAvail(e.nativeEvent.layout.height)}>
+      <View {...swipe.panHandlers} style={styles.root} onLayout={(e) => setAvail(e.nativeEvent.layout.height)}>
           <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.overlay, opacity: dim }]}>
             <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel={t('Close')} />
           </Animated.View>
           <View style={styles.place} pointerEvents="box-none">
-            <Animated.View {...drag.panHandlers} style={[styles.slide, { transform: [{ translateY: y }] }]}>
+            <Animated.View {...drag.panHandlers} style={[styles.slide, { transform: [{ translateY: y }, swipe.transform] }]}>
               <Animated.View style={[styles.sheet, { backgroundColor: c.bg, height: h, paddingBottom: kbUp ? 0 : insets.bottom, boxShadow: `0px -8px 30px ${c.shadow}` }]}>
                 <View style={styles.handleArea}>
                   <View style={[styles.grabber, { backgroundColor: c.border }]} />
@@ -127,8 +136,7 @@ export function SheetScreen({ children }: { children: ReactNode }) {
               </Animated.View>
             </Animated.View>
           </View>
-        </View>
-      </EdgeSwipeBack>
+      </View>
     </SheetClose.Provider>
   );
 }

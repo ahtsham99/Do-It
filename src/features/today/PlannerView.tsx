@@ -10,7 +10,8 @@ import { HabitRing, tickHabit } from '@/features/habits/HabitCard';
 import { habitStreak } from '@/features/habits/logic';
 import { countFor } from '@/store/actions/habits';
 import { useNudges } from '@/features/nudges/useNudges';
-import { occurrencesInRange, occurrencesOn } from '@/features/tasks/logic';
+import { isOpen, occurrencesInRange, occurrencesOn } from '@/features/tasks/logic';
+import { missedWeek } from '@/features/nudges/missedWeek';
 import { MonthGrid } from '@/features/tasks/MonthGrid';
 import { QuickAdd } from '@/features/tasks/QuickAdd';
 import { WeekStrip } from '@/features/tasks/WeekStrip';
@@ -108,12 +109,15 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
   // Due-now plans and reminders show in the pinned banner at the top (DueBanner).
   if (planTomorrow) nudges.push(planTomorrow);
   if (n.streakAtRisk) nudges.push({ key: 'streak', kind: 'warning', icon: 'flame-outline', title: tn(n.streak, 'Keep your {n}-day streak going', 'Keep your {n}-day streak going'), onPress: () => router.push('/streaks') });
+  // Owned misses add up: from two in a week, a firm line that opens Your progress.
+  const missedThisWeek = isToday ? missedWeek(tasks, n.today).thisWeek : 0;
+  if (missedThisWeek >= 2) nudges.push({ key: 'missed', kind: 'warning', icon: 'close-circle-outline', title: tn(missedThisWeek, 'You missed {n} plan this week. Make today count.', 'You missed {n} plans this week. Make today count.'), onPress: onStats });
 
   // Evening: carry today's unfinished one-off plans over to tomorrow in one tap.
   // (Anything still to come later tonight stays put.)
   const nowHHMM = `${String(n.now.getHours()).padStart(2, '0')}:${String(n.now.getMinutes()).padStart(2, '0')}`;
   const carryOver =
-    isToday && n.now.getHours() >= 17 ? items.filter((o) => !o.done && o.task.repeat === 'none' && (!o.task.time || o.task.time <= nowHHMM)) : [];
+    isToday && n.now.getHours() >= 17 ? items.filter((o) => isOpen(o) && o.task.repeat === 'none' && (!o.task.time || o.task.time <= nowHHMM)) : [];
   const moveUnfinished = () => {
     const moved = moveToDay(
       carryOver.map((o) => o.task.id),

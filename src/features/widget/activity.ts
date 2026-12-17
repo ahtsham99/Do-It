@@ -190,7 +190,8 @@ export function nextPartChange(parts: DayPart[], day: DayKey, now: Date = new Da
 export function todayActivityProps(state: AppState, day: DayKey, now: Date = new Date(), place?: [number, number]): TodayActivityProps | null {
   const { settings } = state;
   const tasks = state.tasks.filter((x) => !x.deletedAt);
-  const all = occurrencesOn(tasks, day);
+  // Missed plans are closed but not done: they leave the card.
+  const all = occurrencesOn(tasks, day).filter((o) => !o.missed);
   const reminders = state.reminders
     .filter((r) => !r.deletedAt && !r.done && r.remindAt && toKey(new Date(r.remindAt)) === day)
     .sort((a, b) => (a.remindAt ?? 0) - (b.remindAt ?? 0));

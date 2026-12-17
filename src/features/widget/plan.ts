@@ -1,7 +1,7 @@
 import { daysUntil, isUpcoming, sortCountdowns } from '@/features/countdowns/logic';
 import { isDueToday } from '@/features/habits/logic';
 import { checkProgress, noteLabel, sortNotes } from '@/features/notes/logic';
-import { occurrencesOn } from '@/features/tasks/logic';
+import { isOpen, occurrencesOn } from '@/features/tasks/logic';
 import { addDays, combine, formatDay, formatTime, startOfWeek, weekdayLetters, type DayKey } from '@/lib/dates';
 import { formatTimeRange } from '@/lib/timeRange';
 import { t, tn } from '@/lib/i18n';
@@ -196,7 +196,8 @@ function streakLabel(state: AppState, day: DayKey, isToday: boolean) {
 export function widgetPropsFor(state: AppState, day: DayKey, isToday: boolean): TodayWidgetProps {
   const { settings } = state;
   const tasks = state.tasks.filter((x) => !x.deletedAt);
-  const all = occurrencesOn(tasks, day);
+  // Missed plans are closed but not done: they leave the widget.
+  const all = occurrencesOn(tasks, day).filter((o) => !o.missed);
   const taskItems: WidgetItem[] = all.map((o) => ({
     id: o.task.id,
     k: 'task',
@@ -228,7 +229,7 @@ export function addPlanWidgetProps(state: AppState, day: DayKey): AddPlanWidgetP
   const open = occurrencesOn(
     state.tasks.filter((x) => !x.deletedAt),
     day
-  ).filter((o) => !o.done);
+  ).filter(isOpen);
   // The next timed plan if there is one, else the first in Today order.
   const first = open.filter((o) => o.task.time).sort((a, b) => (a.task.time! < b.task.time! ? -1 : 1))[0] ?? open[0];
   const time = first?.task.time ? formatTime(first.task.time, state.settings.use24h) : '';

@@ -1369,6 +1369,20 @@ const d: Dictionary = {
   "Widget style": "小工具樣式",
   "How your Home Screen widgets look: filled with your app colour, or on your app background.": "主畫面小工具的外觀：整塊使用 App 顏色，或使用 App 背景。",
   "That was deleted.": "該項目已被刪除。",
+  "Didn’t do a plan? Swipe it left and tap Missed. Owning it is how you get better.": "有計畫沒完成？向左滑動並點一下「錯過」。正視它，才能變得更好。",
+  "I missed this": "我錯過了",
+  "Last week: {n}": "上週：{n}",
+  "Marked as missed. Own it, then plan the next one better.": "已標記為錯過。正視它，把下一個計畫做得更好。",
+  "Missed": "錯過",
+  "Missed: {title}. Tap if you did it after all": "錯過：{title}。如果其實做了，請點一下",
+  "No longer marked as missed.": "已取消錯過標記。",
+  "Not missed": "未錯過",
+  "Nothing missed this week. You kept your word to yourself.": "本週沒有錯過任何計畫。你信守了對自己的承諾。",
+  "Same as last week. Aim for one fewer.": "和上週一樣。目標是少一個。",
+  "You missed {n} plans this week. Make today count.": "本週錯過：{n} 個。讓今天有意義。",
+  "plans missed this week": "個計畫本週錯過",
+  "{n} fewer than last week. That’s discipline growing.": "比上週少 {n} 個。自律在增長。",
+  "{n} more than last week. Plan fewer, and do every one.": "比上週多 {n} 個。少做計畫，全部完成。",
 };
 
 export default d;

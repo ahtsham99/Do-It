@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, Press, Text, type IconName } from '@/components/ui';
 import { completeTask } from '@/features/nudges/celebrate';
+import { missTask } from '@/features/nudges/missed';
 import { laterTask } from '@/features/nudges/later';
 import { pick } from '@/features/nudges/messages';
 import { useNudges } from '@/features/nudges/useNudges';
@@ -28,7 +29,8 @@ interface Alert {
   open: () => void;
   done: () => void;
   later: () => void;
-  focus?: () => void;
+  /** Plans only: own that it didn't happen (closes it and counts it as missed). */
+  missed?: () => void;
   dismiss?: () => void;
 }
 
@@ -52,7 +54,7 @@ function useDueAlerts(): Alert[] {
         open: () => router.push({ pathname: '/task', params: { id: o.task.id, day: o.day } }),
         done: () => completeTask(o.task, o.day),
         later: () => laterTask(o),
-        focus: () => router.push({ pathname: '/focus', params: { taskId: o.task.id } }),
+        missed: () => missTask(o.task, o.day),
         dismiss: () => dismiss(key),
       });
     }
@@ -76,7 +78,7 @@ function useDueAlerts(): Alert[] {
 
 /**
  * The "Due now" alert, pinned at the top of every tab like a notification.
- * It stays until it's dealt with: Done, Later, Focus, or ✕ (hides it for today).
+ * It stays until it's dealt with: Done, Later, Missed, or ✕ (hides it for today).
  * When several are due they stack, and you swipe between them.
  */
 export function DueBanner() {
@@ -163,7 +165,7 @@ function AlertView({ alert: a, width }: { alert: Alert; width: number }) {
       <View style={styles.actions}>
         <Action label={t('Done')} icon="checkmark" onPress={a.done} primary />
         <Action label={t('Later')} icon="alarm-outline" onPress={a.later} soft={dark ? '#3A3A3C' : c.surfaceAlt} />
-        {a.focus && <Action label={t('Focus')} icon="timer-outline" onPress={a.focus} soft={dark ? '#3A3A3C' : c.surfaceAlt} />}
+        {a.missed && <Action label={t('Missed')} icon="close" onPress={a.missed} soft={dark ? '#3A3A3C' : c.surfaceAlt} />}
       </View>
     </View>
   );

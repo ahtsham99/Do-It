@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { Platform } from 'react-native';
 
 import { spotlight } from '@/features/spotlight/spotlight';
-import { isDone } from '@/features/tasks/logic';
+import { isClosed, isDone } from '@/features/tasks/logic';
 import { t } from '@/lib/i18n';
 import { snoozeReminder, startReminder, toggleReminder } from '@/store/actions/reminders';
 import { snoozeTask, startTask, toggleTask } from '@/store/actions/tasks';
@@ -160,7 +160,7 @@ function act(action: 'done' | 'snooze' | 'started', target: NotificationTarget |
 function stillOpen(s: AppState, target: NotificationTarget) {
   if (target.kind === 'task') {
     const task = s.tasks.find((x) => x.id === target.id);
-    return !!task && !task.deletedAt && !isDone(task, target.day);
+    return !!task && !task.deletedAt && !isClosed(task, target.day);
   }
   const item = s.reminders.find((x) => x.id === target.id);
   return !!item && !item.deletedAt && !item.done;

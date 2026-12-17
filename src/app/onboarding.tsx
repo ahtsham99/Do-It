@@ -342,7 +342,7 @@ export default function Onboarding() {
 
   return (
     // Swipe in from the edge for the previous step, like the back arrow.
-    <EdgeSwipeBack onBack={back}>
+    <EdgeSwipeBack onBack={back} enabled={idx > 0} after="return">
       <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={[styles.header, { paddingTop: top + space.md }]}>
           <Glow id="header" colors={HEADER_GLOW} />

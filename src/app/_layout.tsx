@@ -27,6 +27,10 @@ import { DueBanner } from '@/features/today/DueBanner';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
+// A page opened straight from a link or notification still has the tabs under
+// it, so swiping back (and Back) lands on the app instead of nowhere.
+export const unstable_settings = { initialRouteName: '(tabs)' };
+
 export default function RootLayout() {
   const hydrated = useStore((s) => s.hydrated);
 
@@ -113,10 +117,20 @@ function Blank() {
 const SHEET = { presentation: 'transparentModal', animation: 'none', contentStyle: { backgroundColor: 'transparent' } } as const;
 
 /**
- * Pages shown as modals: besides swiping down, swipe in from the edge to close
- * them, like going back from a pushed page (their Done/Close button does the same).
+ * Pages slide in from the side as real iOS pages, so iOS's own swipe back
+ * works on them: the page follows your finger with the one before it sliding
+ * along underneath, and on iOS 26 you can start the swipe anywhere on the
+ * page, not just the edge. (They used to be modals that swiped down, and a
+ * swipe from the edge only nudged them.)
  */
-const SWIPE_BACK = new Set(['suggestions', 'streaks', 'history', 'profile', 'profile-photo', 'privacy-policy', 'language', 'share-day', 'fonts', 'widgets', 'color', 'icons']);
+const PAGE = { animation: 'default', gestureEnabled: true } as const;
+
+/**
+ * The photo viewer fades in full screen, and the icon picker opens over the
+ * countdown sheet (so iOS shows it as a sheet too): these get the in-app edge
+ * swipe instead, which follows your finger the same way.
+ */
+const SWIPE_BACK = new Set(['profile-photo', 'icons']);
 const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 function Navigator() {
@@ -138,19 +152,22 @@ function Navigator() {
         <Stack.Screen name="countdown" options={SHEET} />
         <Stack.Screen name="habit" options={SHEET} />
         <Stack.Screen name="goal" options={SHEET} />
-        <Stack.Screen name="note" />
-        <Stack.Screen name="suggestions" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="streaks" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="history" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="profile" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="note" options={PAGE} />
+        <Stack.Screen name="settings" options={PAGE} />
+        <Stack.Screen name="countdowns" options={PAGE} />
+        <Stack.Screen name="progress" options={PAGE} />
+        <Stack.Screen name="suggestions" options={PAGE} />
+        <Stack.Screen name="streaks" options={PAGE} />
+        <Stack.Screen name="history" options={PAGE} />
+        <Stack.Screen name="profile" options={PAGE} />
         <Stack.Screen name="profile-photo" options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: '#000' } }} />
-        <Stack.Screen name="privacy-policy" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="language" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="share-day" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="fonts" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="widgets" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="color" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="icons" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="privacy-policy" options={PAGE} />
+        <Stack.Screen name="language" options={PAGE} />
+        <Stack.Screen name="share-day" options={PAGE} />
+        <Stack.Screen name="fonts" options={PAGE} />
+        <Stack.Screen name="widgets" options={PAGE} />
+        <Stack.Screen name="color" options={PAGE} />
+        <Stack.Screen name="icons" options={PAGE} />
         <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
       </Stack>
       <DueBanner />
