@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { Image, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { Card, ListRow, Section, Segmented, SheetHeader, Text, Toggle } from '@/components/ui';
@@ -7,6 +8,7 @@ import { useSheetTopInset } from '@/hooks/useTopInset';
 import { t, tk } from '@/lib/i18n';
 import { supportsLocalNotifications } from '@/lib/notifications';
 import { SKY_FILL, SKY_RING, type ArtPart } from '@/features/widget/activity';
+import { showTodayCardNow } from '@/features/widget/sync';
 import { widgetTheme, type WidgetPalette } from '@/features/widget/theme';
 import { updateSettings } from '@/store/actions/settings';
 import { useSettings } from '@/store/hooks';
@@ -114,12 +116,17 @@ export default function WidgetsScreen() {
             </Text>
             {/* Preview of the Lock Screen card */}
             <View style={styles.activity}>
-              <Fill colors={cardFill} vertical />
-              <View style={styles.art} pointerEvents="none">
-                <Image source={ART[part].sky} style={styles.layer} />
-                <Image source={ART[part].body} style={styles.layer} />
-                <Image source={ART[part].hills} style={styles.layer} />
-              </View>
+              {/* Old and new looks cross-fade when the colour or time changes. */}
+              <Fade k={cardFill.join()}>
+                <Fill colors={cardFill} vertical />
+              </Fade>
+              <Fade k={part}>
+                <View style={styles.art}>
+                  <Image source={ART[part].sky} style={styles.layer} />
+                  <Image source={ART[part].body} style={styles.layer} />
+                  <Image source={ART[part].hills} style={styles.layer} />
+                </View>
+              </Fade>
               <View style={{ flexDirection: 'row', gap: 12 }}>
                 <View style={{ flex: 1, gap: 3 }}>
                   <Text style={[styles.white, styles.shadow, { fontSize: 19, fontWeight: '700' }]} numberOfLines={1}>
@@ -152,7 +159,15 @@ export default function WidgetsScreen() {
                 label={t('Today card on Lock Screen')}
                 detail={s.notificationsEnabled ? t('Your plans and progress in colour, from the morning') : t('Turn on notifications in Settings to see the card.')}
                 last
-                right={<Toggle value={s.todayCardOn !== false} onValueChange={(todayCardOn) => updateSettings({ todayCardOn })} />}
+                right={
+                  <Toggle
+                    value={s.todayCardOn !== false}
+                    onValueChange={(todayCardOn) => {
+                      if (todayCardOn) showTodayCardNow();
+                      updateSettings({ todayCardOn });
+                    }}
+                  />
+                }
               />
             </Card>
           )}
@@ -161,8 +176,17 @@ export default function WidgetsScreen() {
         <Section title={tk('Home Screen widgets')}>
           <Card style={{ gap: space.md }}>
             <View style={{ flexDirection: 'row', gap: space.md, justifyContent: 'center' }}>
-              <TodayPreview pal={pal} border={wt.filled ? undefined : c.border} />
-              <StreakPreview pal={pal} border={wt.filled ? undefined : c.border} />
+              {/* Switching style or finish cross-fades, like the pill slides. */}
+              <View style={styles.widgetSlot}>
+                <Fade k={JSON.stringify(pal)}>
+                  <TodayPreview pal={pal} border={wt.filled ? undefined : c.border} />
+                </Fade>
+              </View>
+              <View style={styles.widgetSlot}>
+                <Fade k={JSON.stringify(pal)}>
+                  <StreakPreview pal={pal} border={wt.filled ? undefined : c.border} />
+                </Fade>
+              </View>
             </View>
             <View style={{ gap: 2 }}>
               <Text style={styles.label}>{t('Widget style')}</Text>
@@ -201,6 +225,15 @@ export default function WidgetsScreen() {
         </Section>
       </ScrollView>
     </View>
+  );
+}
+
+/** Fills its box; when k changes, the new content fades in over the old as it fades out. */
+function Fade({ k, children }: { k: string; children: React.ReactNode }) {
+  return (
+    <Animated.View key={k} entering={FadeIn.duration(350)} exiting={FadeOut.duration(350)} style={StyleSheet.absoluteFill} pointerEvents="none">
+      {children}
+    </Animated.View>
   );
 }
 
@@ -303,6 +336,7 @@ const styles = StyleSheet.create({
   white: { color: '#FFFFFF' },
   shadow: { textShadowColor: '#00000059', textShadowRadius: 2, textShadowOffset: { width: 0, height: 1 } },
   ring: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
+  widgetSlot: { width: 150, height: 150 },
   widget: { width: 150, height: 150, borderRadius: radius.xl, padding: 12, gap: 4, overflow: 'hidden' },
   widgetRow: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 5 },
   dot: { width: 10, height: 10, borderRadius: 5, borderWidth: 1.5 },

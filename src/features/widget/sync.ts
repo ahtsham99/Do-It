@@ -8,3 +8,6 @@ export function syncWidget(_getState: () => AppState): Promise<void> {
 export function onWidgetTap(_fn: () => void) {
   return () => {};
 }
+
+/** iOS: show the Today card now, even outside its usual hours (it was just switched on). */
+export function showTodayCardNow() {}
