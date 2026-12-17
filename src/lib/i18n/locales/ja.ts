@@ -1369,6 +1369,20 @@ const d: Dictionary = {
   "Widget style": "ウィジェットのスタイル",
   "How your Home Screen widgets look: filled with your app colour, or on your app background.": "ホーム画面ウィジェットの見た目：アプリの色で塗りつぶすか、アプリの背景を使うか。",
   "That was deleted.": "これは削除されています。",
+  "Didn’t do a plan? Swipe it left and tap Missed. Owning it is how you get better.": "予定をこなせなかった?左にスワイプして「未達」をタップ。認めることが成長への一歩です。",
+  "I missed this": "これは未達",
+  "Last week: {n}": "先週：{n}",
+  "Marked as missed. Own it, then plan the next one better.": "未達にしました。受け止めて、次はもっと良い計画を。",
+  "Missed": "未達",
+  "Missed: {title}. Tap if you did it after all": "未達：{title}。結局できていたらタップ",
+  "No longer marked as missed.": "未達を取り消しました。",
+  "Not missed": "未達ではない",
+  "Nothing missed this week. You kept your word to yourself.": "今週は未達なし。自分との約束を守りました。",
+  "Same as last week. Aim for one fewer.": "先週と同じ。あと1つ減らしましょう。",
+  "You missed {n} plans this week. Make today count.": "今週の未達：{n}件。今日を大切に。",
+  "plans missed this week": "件 今週の未達",
+  "{n} fewer than last week. That’s discipline growing.": "先週より{n}件少ない。規律が育っています。",
+  "{n} more than last week. Plan fewer, and do every one.": "先週より{n}件多い。予定を絞って、全部やり切ろう。",
 };
 
 export default d;

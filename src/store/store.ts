@@ -13,7 +13,7 @@ import { DEFAULT_GOAL_FOLDERS, DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, D
  * write through the action modules in `src/store/actions/*`.
  */
 
-const SCHEMA_VERSION = 10;
+const SCHEMA_VERSION = 11;
 type Slice = Exclude<keyof AppState, 'hydrated'>;
 const SLICES: Slice[] = ['tasks', 'habits', 'countdowns', 'settings', 'stats', 'timer', 'sessions', 'goals', 'goalFolders', 'lists', 'reminders', 'notes'];
 
@@ -320,6 +320,7 @@ function fromSaved(version: number, saved: Partial<Record<Slice, unknown>>): App
       date: text(r.date),
       completedDates: strings(r.completedDates),
       ...(r.skippedDates !== undefined ? { skippedDates: strings(r.skippedDates) } : {}),
+      ...(r.missedDates !== undefined ? { missedDates: strings(r.missedDates) } : {}),
       ...safeRepeat(r.repeat, r.repeatDays),
       reminder: typeof r.reminder === 'number' ? r.reminder : null,
     })),
@@ -427,6 +428,7 @@ function migrate(from: number, s: AppState): AppState {
     const old = st.logoFont === OLD_DEFAULT_FONTS.logo && st.displayFont === OLD_DEFAULT_FONTS.display && st.textFont === OLD_DEFAULT_FONTS.text;
     if (old) next = { ...next, settings: { ...st, logoFont: DEFAULT_FONTS.logo, displayFont: DEFAULT_FONTS.display, textFont: DEFAULT_FONTS.text } };
   }
+  // v11 adds missedDates to tasks (optional, starts empty): nothing to change.
   return next;
 }
 

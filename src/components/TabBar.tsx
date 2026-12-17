@@ -24,9 +24,6 @@ export const TAB_META: Record<string, { title: string; icon: IconName }> = {
   focus: { title: t('Focus'), icon: 'timer-outline' },
 };
 
-/** Screens that aren't in the bar light up the tab they belong to. */
-const TAB_OF: Record<string, string> = { countdowns: 'goals' };
-
 const LABEL = 10.5;
 
 /**
@@ -128,7 +125,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const visible = state.routes.map((r, i) => ({ r, i })).filter(({ r }) => TAB_META[r.name]);
   const n = visible.length;
   const currentName = state.routes[state.index]?.name ?? '';
-  const ownerName = TAB_OF[currentName] ?? currentName;
+  const ownerName = currentName;
   const at = visible.findIndex(({ r }) => r.name === ownerName);
   // Worked out rather than measured, so the folding animation runs without layout passes.
   const fullW = Math.min(screenW - 32, 520);

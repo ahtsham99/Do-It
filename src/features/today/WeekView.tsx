@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Card, Press, Text } from '@/components/ui';
-import { occurrencesOn, type Occurrence } from '@/features/tasks/logic';
+import { isOpen, occurrencesOn, type Occurrence } from '@/features/tasks/logic';
 import { fromKey, formatTime, nowTime, todayKey, weekdayShort, type DayKey } from '@/lib/dates';
 import { t } from '@/lib/i18n';
 import { useSettings } from '@/store/hooks';
@@ -75,7 +75,7 @@ export function WeekView({ days, tasks, onOpenDay }: { days: DayKey[]; tasks: Ta
   const cols = useMemo(
     () =>
       days.map((d) => {
-        const all = occurrencesOn(tasks, d).filter((o) => showCompleted || !o.done);
+        const all = occurrencesOn(tasks, d).filter((o) => showCompleted || isOpen(o));
         return { d, timed: all.filter((o) => o.task.time), anytime: all.filter((o) => !o.task.time) };
       }),
     [days, tasks, showCompleted],
@@ -225,7 +225,9 @@ function Event({ placed, colW, faded }: { placed: Placed; colW: number; faded: b
   const { c, paint } = useTheme();
   const { use24h } = useSettings();
   const { occ, top, height, lane, lanes } = placed;
-  const { task, day, done } = occ;
+  const { task, day } = occ;
+  // Missed plans fade like done ones, without the strike-through.
+  const done = occ.done || occ.missed;
   const w = (colW - 4) / lanes;
   const tint = task.color ? paint(task.color) : c.accent;
   const solid = !!task.color && !done;
@@ -250,7 +252,7 @@ function Event({ placed, colW, faded }: { placed: Placed; colW: number; faded: b
         },
         faded && !done && { opacity: 0.6 },
       ]}>
-      <Text color={ink} numberOfLines={titleLines} style={[{ fontSize: 11.5, lineHeight: 14, fontWeight: '600' }, done && { textDecorationLine: 'line-through' }]}>
+      <Text color={ink} numberOfLines={titleLines} style={[{ fontSize: 11.5, lineHeight: 14, fontWeight: '600' }, occ.done && { textDecorationLine: 'line-through' }]}>
         {task.title}
       </Text>
       {showTime && (
@@ -265,7 +267,9 @@ function Event({ placed, colW, faded }: { placed: Placed; colW: number; faded: b
 /** A plan without a time, in the Anytime row. */
 function Chip({ occ }: { occ: Occurrence }) {
   const { c, paint } = useTheme();
-  const { task, day, done } = occ;
+  const { task, day } = occ;
+  // Missed plans fade like done ones, without the strike-through.
+  const done = occ.done || occ.missed;
   const tint = task.color ? paint(task.color) : null;
   const solid = !!tint && !done;
   return (
@@ -274,7 +278,7 @@ function Chip({ occ }: { occ: Occurrence }) {
       onPress={() => router.push({ pathname: '/task', params: { id: task.id, day } })}
       accessibilityLabel={task.title}
       style={[styles.chip, { backgroundColor: solid ? tint! : c.surfaceAlt }]}>
-      <Text numberOfLines={1} color={done ? c.textFaint : solid ? textOn(tint!) : c.text} style={[{ fontSize: 11, fontWeight: '500' }, done && { textDecorationLine: 'line-through' }]}>
+      <Text numberOfLines={1} color={done ? c.textFaint : solid ? textOn(tint!) : c.text} style={[{ fontSize: 11, fontWeight: '500' }, occ.done && { textDecorationLine: 'line-through' }]}>
         {task.title}
       </Text>
     </Press>

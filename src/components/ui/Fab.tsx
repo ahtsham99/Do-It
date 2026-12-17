@@ -23,7 +23,10 @@ export function Fab({
   side = 'right',
   tour,
   menu,
+  page = false,
 }: {
+  /** On a page with no tab bar under it (Countdowns): sits near the bottom instead of above the bar. */
+  page?: boolean;
   onPress: () => void;
   icon?: IconName;
   label: string;
@@ -40,7 +43,7 @@ export function Fab({
   const typing = useKeyboardVisible();
   const { width } = useWindowDimensions();
   if (typing) return null;
-  const bottom = TAB_BAR_SPACE + tabBottom - 4 + lift;
+  const bottom = (page ? 6 : TAB_BAR_SPACE - 4) + tabBottom + lift;
   const onLongPress = menu
     ? () => showQuickMenu({ items: menu(), anchorX: side === 'left' ? 20 + 30 : width - 20 - 30, bottom: bottom + 60 + 10 })
     : undefined;

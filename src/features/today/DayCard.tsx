@@ -123,7 +123,7 @@ export function DayCard({
                   ]}
                   color={o.done ? c.textMuted : c.text}
                 >
-                  {o.done ? "✓ " : ""}
+                  {o.done ? "✓ " : o.missed ? "✕ " : ""}
                   {o.task.title}
                 </Text>
               </View>
@@ -206,7 +206,7 @@ export function DayCard({
                           fontWeight: "600",
                         }}
                       >
-                        {o.done ? "✓ " : ""}
+                        {o.done ? "✓ " : o.missed ? "✕ " : ""}
                         {o.task.title}
                       </Text>
                     )}

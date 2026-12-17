@@ -17,10 +17,7 @@ export default function TabLayout() {
       {Object.entries(TAB_META).map(([name, meta]) => (
         <Tabs.Screen key={name} name={name} options={{ title: t(meta.title) }} />
       ))}
-      {/* Not in the tab bar; opened from your avatar on Today. */}
-      <Tabs.Screen name="settings" options={{ title: t('Settings') }} />
-      {/* All countdowns; opened from Goals (the Goals tab stays lit). */}
-      <Tabs.Screen name="countdowns" options={{ title: t('Countdowns') }} />
+      {/* Settings, Countdowns and Your progress are pages that slide in over the tabs (app/_layout). */}
     </Tabs>
   );
 }

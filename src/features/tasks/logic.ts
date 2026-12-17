@@ -119,15 +119,30 @@ export function isDone(task: Task, day: DayKey): boolean {
   return task.completedDates.includes(task.repeat === 'none' ? task.date : day);
 }
 
+/** The user said they missed this occurrence (and hasn't since ticked it). */
+export function isMissed(task: Task, day: DayKey): boolean {
+  return !!task.missedDates?.includes(task.repeat === 'none' ? task.date : day) && !isDone(task, day);
+}
+
+/** Done or missed: nothing left to do, so no more nudges, alerts or chasing. */
+export function isClosed(task: Task, day: DayKey): boolean {
+  return isDone(task, day) || isMissed(task, day);
+}
+
 export interface Occurrence {
   task: Task;
   day: DayKey;
   done: boolean;
+  /** Marked as missed (never true together with done). */
+  missed: boolean;
 }
+
+/** Still to do: neither done nor missed. */
+export const isOpen = (o: Occurrence) => !o.done && !o.missed;
 
 export function sortOccurrences(a: Occurrence, b: Occurrence) {
   if (a.day !== b.day) return a.day < b.day ? -1 : 1;
-  if (a.done !== b.done) return a.done ? 1 : -1;
+  if (isOpen(a) !== isOpen(b)) return isOpen(a) ? -1 : 1;
   const at = a.task.time ?? '';
   const bt = b.task.time ?? '';
   if (at !== bt) return at === '' ? -1 : bt === '' ? 1 : at < bt ? -1 : 1;
@@ -137,7 +152,7 @@ export function sortOccurrences(a: Occurrence, b: Occurrence) {
 export function occurrencesOn(tasks: Task[], day: DayKey): Occurrence[] {
   return tasks
     .filter((t) => occursOn(t, day))
-    .map((task) => ({ task, day, done: isDone(task, day) }))
+    .map((task) => ({ task, day, done: isDone(task, day), missed: isMissed(task, day) }))
     .sort(sortOccurrences);
 }
 
@@ -151,7 +166,7 @@ export function occurrencesInRange(tasks: Task[], start: DayKey, days: number): 
 export function nextOccurrence(task: Task, from: DayKey = todayKey()): DayKey | null {
   if (task.repeat === 'none') return task.date >= from ? task.date : null;
   let d = from < task.date ? task.date : from;
-  for (let i = 0; i < 400; i++, d = addDays(d, 1)) if (occursOn(task, d) && !isDone(task, d)) return d;
+  for (let i = 0; i < 400; i++, d = addDays(d, 1)) if (occursOn(task, d) && !isClosed(task, d)) return d;
   return null;
 }
 
@@ -165,12 +180,12 @@ export function overdue(tasks: Task[], today = todayKey(), now = nowTime()): Occ
   for (const task of tasks) {
     if (task.deletedAt) continue;
     if (task.repeat === 'none') {
-      if (isDone(task, task.date)) continue;
+      if (isClosed(task, task.date)) continue;
       if (task.date < today || (task.date === today && task.time && task.time < now)) {
-        out.push({ task, day: task.date, done: false });
+        out.push({ task, day: task.date, done: false, missed: false });
       }
-    } else if (occursOn(task, today) && !isDone(task, today) && task.time && task.time < now) {
-      out.push({ task, day: today, done: false });
+    } else if (occursOn(task, today) && !isClosed(task, today) && task.time && task.time < now) {
+      out.push({ task, day: today, done: false, missed: false });
     }
   }
   return out.sort(sortOccurrences);

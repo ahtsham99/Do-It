@@ -1369,6 +1369,20 @@ const d: Dictionary = {
   "Widget style": "وجٹ کا انداز",
   "How your Home Screen widgets look: filled with your app colour, or on your app background.": "آپ کے ہوم اسکرین وجٹس کیسے دکھیں: پوری طرح ایپ کے رنگ میں، یا ایپ کے پس منظر پر۔",
   "That was deleted.": "یہ حذف کر دیا گیا تھا۔",
+  "Didn’t do a plan? Swipe it left and tap Missed. Owning it is how you get better.": "کوئی منصوبہ نہیں کیا؟ اسے بائیں سوائپ کریں اور چھوٹ گیا پر ٹیپ کریں۔ اسے ماننا ہی بہتر بننے کا راستہ ہے۔",
+  "I missed this": "یہ مجھ سے چھوٹ گیا",
+  "Last week: {n}": "پچھلا ہفتہ: {n}",
+  "Marked as missed. Own it, then plan the next one better.": "چھوٹا ہوا نشان زد کیا۔ اسے مانیں، پھر اگلا بہتر منصوبہ بنائیں۔",
+  "Missed": "چھوٹ گیا",
+  "Missed: {title}. Tap if you did it after all": "چھوٹ گیا: {title}۔ اگر آپ نے کر لیا تھا تو ٹیپ کریں",
+  "No longer marked as missed.": "اب چھوٹا ہوا نشان زد نہیں۔",
+  "Not missed": "نہیں چھوٹا",
+  "Nothing missed this week. You kept your word to yourself.": "اس ہفتے کچھ نہیں چھوٹا۔ آپ نے خود سے کیا وعدہ نبھایا۔",
+  "Same as last week. Aim for one fewer.": "پچھلے ہفتے جتنے ہی۔ ایک کم کا ہدف رکھیں۔",
+  "You missed {n} plans this week. Make today count.": "اس ہفتے چھوٹے: {n}۔ آج کو اہم بنائیں۔",
+  "plans missed this week": "اس ہفتے چھوٹے",
+  "{n} fewer than last week. That’s discipline growing.": "پچھلے ہفتے سے {n} کم۔ آپ کا نظم و ضبط بڑھ رہا ہے۔",
+  "{n} more than last week. Plan fewer, and do every one.": "پچھلے ہفتے سے {n} زیادہ۔ کم منصوبے بنائیں، اور سب پورے کریں۔",
 };
 
 export default d;

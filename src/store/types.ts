@@ -25,6 +25,13 @@ export interface Task extends SyncMeta {
   completedDates: DayKey[];
   /** Occurrences of a repeating task the user removed ("delete this one"). */
   skippedDates?: DayKey[];
+  /**
+   * Days the user said they missed it (swipe left → Missed, or Missed on the
+   * Due now card). Like completedDates: the task's own date for a one-off,
+   * one entry per missed occurrence for a repeating task. A missed occurrence
+   * is closed (no more nudges) and counts in "missed this week".
+   */
+  missedDates?: DayKey[];
   /** Snoozed reminder: show/notify again at this epoch ms. */
   snoozedUntil?: number | null;
   /** Relentless: when "I'm on it" was tapped (epoch ms). Stops that day's follow-ups. */

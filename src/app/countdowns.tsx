@@ -2,13 +2,13 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { EdgeSwipeBack, Empty, Fab, Field, Icon, IconButton, Press, Screen, Section, Segmented, Text, showDialog } from '@/components/ui';
+import { Empty, Fab, Field, Icon, IconButton, Press, Screen, Section, Segmented, Text, showDialog } from '@/components/ui';
 import { useTabBarBottom } from '@/hooks/useTopInset';
 import { CountdownCard } from '@/features/countdowns/CountdownCard';
 import { groupCountdowns, isUpcoming } from '@/features/countdowns/logic';
 import { todayKey } from '@/lib/dates';
 import { useCountdowns } from '@/store/hooks';
-import { TAB_BAR_SPACE, cardShadow, radius, space, useTheme } from '@/theme';
+import { cardShadow, radius, space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 import { addItem } from '@/features/tabbar/tabMenus';
 
@@ -51,12 +51,14 @@ export default function CountdownsScreen() {
   const close = () => (router.canGoBack() ? router.back() : router.replace('/goals'));
 
   return (
-    // Swipe in from the edge to close, like the close button.
-    <EdgeSwipeBack onBack={close}>
+    // A page over Goals: iOS's swipe back (or ‹ Goals) returns to it.
+    <View style={{ flex: 1 }}>
       <Screen
+        onBack={close}
+        backLabel={t('Goals')}
         title={t('Countdowns')}
         subtitle={t('The days worth watching')}
-        contentStyle={{ paddingBottom: TAB_BAR_SPACE + tabBottom + 160 }}
+        contentStyle={{ paddingBottom: tabBottom + 160 }}
         right={
           <>
             <IconButton
@@ -68,7 +70,6 @@ export default function CountdownsScreen() {
                 setQuery('');
               }}
             />
-            <IconButton icon="close" label={t('Close')} size={20} onPress={close} />
           </>
         }>
         {searching && <Field placeholder={t('Search countdowns…')} value={query} onChangeText={setQuery} autoFocus />}
@@ -105,9 +106,9 @@ export default function CountdownsScreen() {
         )}
       </Screen>
 
-      <Fab label={t('Add countdown')} onPress={add} lift={items.length > 0 ? 62 : 0} menu={() => [addItem('countdown', t('New countdown'), 'hourglass-outline', add), addItem('goal', t('New goal'), 'flag-outline', () => router.push('/goal'))]} />
+      <Fab page label={t('Add countdown')} onPress={add} lift={items.length > 0 ? 62 : 0} menu={() => [addItem('countdown', t('New countdown'), 'hourglass-outline', add), addItem('goal', t('New goal'), 'flag-outline', () => router.push('/goal'))]} />
       {items.length > 0 && (
-        <View pointerEvents="box-none" style={[styles.when, { bottom: TAB_BAR_SPACE + tabBottom - 2 }]}>
+        <View pointerEvents="box-none" style={[styles.when, { bottom: tabBottom + 8 }]}>
           <View style={{ width: '100%', maxWidth: 600 }}>
             <Segmented
               tone="ink"
@@ -122,7 +123,7 @@ export default function CountdownsScreen() {
           </View>
         </View>
       )}
-    </EdgeSwipeBack>
+    </View>
   );
 }
 

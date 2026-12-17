@@ -1369,6 +1369,20 @@ const d: Dictionary = {
   "Widget style": "위젯 스타일",
   "How your Home Screen widgets look: filled with your app colour, or on your app background.": "홈 화면 위젯의 모양: 앱 색상으로 가득 채우거나 앱 배경 위에 표시합니다.",
   "That was deleted.": "삭제된 항목이에요.",
+  "Didn’t do a plan? Swipe it left and tap Missed. Owning it is how you get better.": "계획을 못 지켰나요? 왼쪽으로 밀고 놓침을 탭하세요. 인정하는 것이 나아지는 길입니다.",
+  "I missed this": "이건 놓쳤어요",
+  "Last week: {n}": "지난주: {n}",
+  "Marked as missed. Own it, then plan the next one better.": "놓침으로 표시했어요. 인정하고 다음 계획은 더 잘 세워요.",
+  "Missed": "놓침",
+  "Missed: {title}. Tap if you did it after all": "놓침: {title}. 결국 했다면 탭하세요",
+  "No longer marked as missed.": "더 이상 놓침으로 표시되지 않아요.",
+  "Not missed": "놓치지 않음",
+  "Nothing missed this week. You kept your word to yourself.": "이번 주에 놓친 게 없어요. 자신과의 약속을 지켰어요.",
+  "Same as last week. Aim for one fewer.": "지난주와 같아요. 하나 줄이는 걸 목표로 해요.",
+  "You missed {n} plans this week. Make today count.": "이번 주에 놓친 계획: {n}개. 오늘을 의미 있게.",
+  "plans missed this week": "이번 주 놓친 계획",
+  "{n} fewer than last week. That’s discipline growing.": "지난주보다 {n}개 적어요. 자제력이 자라고 있어요.",
+  "{n} more than last week. Plan fewer, and do every one.": "지난주보다 {n}개 많아요. 계획은 줄이고 전부 해내요.",
 };
 
 export default d;

@@ -56,6 +56,8 @@ export function toggleTask(task: Task, day: DayKey) {
   const done = task.completedDates.includes(key);
   updateTask(task.id, {
     completedDates: done ? task.completedDates.filter((d) => d !== key) : [...task.completedDates, key],
+    // Ticking a missed one means it got done after all: it's no longer missed.
+    ...(!done && task.missedDates?.includes(key) ? { missedDates: task.missedDates.filter((d) => d !== key) } : {}),
     snoozedUntil: null,
   });
   if (!done) markActive(todayKey());
@@ -102,4 +104,20 @@ export function moveToDay(ids: string[], date: DayKey): [string, DayKey][] {
 export function restoreDates(moved: [string, DayKey][]) {
   const map = new Map(moved);
   setState((s) => ({ tasks: s.tasks.map((x) => (map.has(x.id) ? { ...x, date: map.get(x.id)!, updatedAt: Date.now() } : x)) }));
+}
+
+/**
+ * Mark one occurrence as missed (or not missed again). A missed plan stays on
+ * its day, closed: no more nudges or Due now alerts, and it counts in
+ * "missed this week". Marking it missed takes away a tick it had.
+ * Returns whether it's missed now.
+ */
+export function setMissed(task: Task, day: DayKey, missed: boolean): boolean {
+  const key = task.repeat === 'none' ? task.date : day;
+  const list = task.missedDates ?? [];
+  updateTask(task.id, {
+    missedDates: missed ? (list.includes(key) ? list : [...list, key]) : list.filter((d) => d !== key),
+    ...(missed ? { completedDates: task.completedDates.filter((d) => d !== key), snoozedUntil: null } : {}),
+  });
+  return missed;
 }

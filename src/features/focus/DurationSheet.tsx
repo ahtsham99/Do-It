@@ -1,9 +1,9 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { useState } from 'react';
-import { Animated, Modal, Platform, Pressable, StyleSheet } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, EdgeSwipeBack, Text, useDragToClose } from '@/components/ui';
+import { Button, Text, useDragToClose, useEdgeSwipeBack } from '@/components/ui';
 import { radius, space, useTheme } from '@/theme';
 import { formatDuration } from '@/lib/dates';
 import { t } from '@/lib/i18n';
@@ -17,6 +17,11 @@ export function DurationSheet({ visible, minutes, onClose, onSet }: { visible: b
   const insets = useSafeAreaInsets();
   // Drag the sheet down, or swipe in from the edge, to close it.
   const drag = useDragToClose(onClose);
+  const swipe = useEdgeSwipeBack({ onBack: onClose });
+  // This sheet stays mounted: put it back in place for the next time it opens.
+  useEffect(() => {
+    if (visible) swipe.x.setValue(0);
+  }, [visible, swipe.x]);
   // The countdown wheel reads hours and minutes from a date's time of day.
   const [value, setValue] = useState(() => {
     const d = new Date();
@@ -27,9 +32,9 @@ export function DurationSheet({ visible, minutes, onClose, onSet }: { visible: b
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <EdgeSwipeBack onBack={onClose} follow={false}>
+      <View {...swipe.panHandlers} style={{ flex: 1 }}>
         <Pressable style={[styles.backdrop, { backgroundColor: c.overlay }]} onPress={onClose}>
-          <Animated.View {...drag.panHandlers} style={[{ width: '100%' }, drag.style]}>
+          <Animated.View {...drag.panHandlers} style={[{ width: '100%' }, { transform: [{ translateY: drag.y }, swipe.transform] }]}>
             <Pressable style={[styles.sheet, { backgroundColor: c.surface, paddingBottom: space.lg + insets.bottom }]}>
               <Text variant="heading" style={{ textAlign: 'center' }}>
                 {t('Focus length')}
@@ -52,7 +57,7 @@ export function DurationSheet({ visible, minutes, onClose, onSet }: { visible: b
             </Pressable>
           </Animated.View>
         </Pressable>
-      </EdgeSwipeBack>
+      </View>
     </Modal>
   );
 }

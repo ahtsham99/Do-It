@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { isDone, occurrencesOn, overdue, type Occurrence } from '@/features/tasks/logic';
+import { isClosed, isOpen, occurrencesOn, overdue, type Occurrence } from '@/features/tasks/logic';
 import { combine, timeFromDate, toKey } from '@/lib/dates';
 import { hasStreakGrace, streakInfo } from '@/store/actions/stats';
 import { useSettings, useTasks } from '@/store/hooks';
@@ -36,11 +36,11 @@ export function useNudges(): NudgeState {
     const today = toKey(now);
     const time = timeFromDate(now);
     const todays = occurrencesOn(tasks, today);
-    const open = todays.filter((o) => !o.done);
+    const open = todays.filter(isOpen);
     const late = overdue(tasks, today, time);
     const nowMs = now.getTime();
     const dueReminders = open.filter((o) => {
-      if (isDone(o.task, today)) return false;
+      if (isClosed(o.task, today)) return false;
       const snooze = o.task.snoozedUntil;
       // Snoozed: hidden until the snooze ends, then it comes back even without a reminder set.
       if (snooze && snooze > nowMs) return false;

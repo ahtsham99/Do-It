@@ -1369,6 +1369,20 @@ const d: Dictionary = {
   "Widget style": "Widget-Stil",
   "How your Home Screen widgets look: filled with your app colour, or on your app background.": "So sehen deine Home-Bildschirm-Widgets aus: ganz in deiner App-Farbe oder auf deinem App-Hintergrund.",
   "That was deleted.": "Das wurde gelöscht.",
+  "Didn’t do a plan? Swipe it left and tap Missed. Owning it is how you get better.": "Einen Plan nicht gemacht? Wisch ihn nach links und tippe auf Verpasst. Dazu zu stehen macht dich besser.",
+  "I missed this": "Hab ich verpasst",
+  "Last week: {n}": "Letzte Woche: {n}",
+  "Marked as missed. Own it, then plan the next one better.": "Als verpasst markiert. Steh dazu und plane den nächsten besser.",
+  "Missed": "Verpasst",
+  "Missed: {title}. Tap if you did it after all": "Verpasst: {title}. Tippe, falls du es doch gemacht hast",
+  "No longer marked as missed.": "Nicht mehr als verpasst markiert.",
+  "Not missed": "Nicht verpasst",
+  "Nothing missed this week. You kept your word to yourself.": "Diese Woche nichts verpasst. Du hast dein Wort gehalten.",
+  "Same as last week. Aim for one fewer.": "Genauso viele wie letzte Woche. Ziel: einer weniger.",
+  "You missed {n} plans this week. Make today count.": "Diese Woche verpasst: {n}. Mach heute zählen.",
+  "plans missed this week": "diese Woche verpasst",
+  "{n} fewer than last week. That’s discipline growing.": "{n} weniger als letzte Woche. Deine Disziplin wächst.",
+  "{n} more than last week. Plan fewer, and do every one.": "{n} mehr als letzte Woche. Plane weniger und zieh alles durch.",
 };
 
 export default d;

@@ -6,7 +6,7 @@ import { fromKey, monthGrid, todayKey, weekdayLetters, type DayKey } from '@/lib
 import type { Task } from '@/store/types';
 import { useTheme } from '@/theme';
 
-import { occurrencesOn } from './logic';
+import { isOpen, occurrencesOn } from './logic';
 
 export function MonthGrid({
   month,
@@ -27,7 +27,7 @@ export function MonthGrid({
     const m = new Map<DayKey, { open: number; done: number }>();
     for (const d of days) {
       const occ = occurrencesOn(tasks, d);
-      m.set(d, { open: occ.filter((o) => !o.done).length, done: occ.filter((o) => o.done).length });
+      m.set(d, { open: occ.filter(isOpen).length, done: occ.filter((o) => o.done).length });
     }
     return m;
   }, [days, tasks]);

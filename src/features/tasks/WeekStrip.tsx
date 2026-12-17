@@ -7,7 +7,7 @@ import type { Task } from '@/store/types';
 import { useTheme } from '@/theme';
 import { layoutRTL } from '@/lib/i18n';
 
-import { occurrencesOn } from './logic';
+import { isOpen, occurrencesOn } from './logic';
 
 export function WeekStrip({
   selected,
@@ -46,7 +46,7 @@ export function WeekStrip({
       {...(onSwipe ? pan.panHandlers : null)}>
       {range(startOfWeek(selected, weekStartsOn), 7).map((d, i) => {
         const sel = d === selected;
-        const open = occurrencesOn(tasks, d).some((o) => !o.done);
+        const open = occurrencesOn(tasks, d).some(isOpen);
         // Plain numbers; only the chosen day gets a filled circle.
         return (
           <Press key={d} haptic={false} onPress={() => onSelect(d)} accessibilityRole="button" accessibilityState={{ selected: sel }} accessibilityLabel={`${weekdayShort(d)} ${fromKey(d).getDate()}`} style={styles.day}>

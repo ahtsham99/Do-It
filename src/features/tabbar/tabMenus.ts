@@ -24,12 +24,12 @@ export function tabMenu(name: string, open: () => void): { title?: string; items
 
   switch (name) {
     case 'index': {
-      const mode = recall<string>('main.mode', 'plan');
       return {
         items: [
-          { key: 'today', label: t('Today'), icon: 'sunny-outline', selected: mode !== 'stats', onPress: go('today', 'today') },
+          { key: 'today', label: t('Today'), icon: 'sunny-outline', onPress: go('today', 'today') },
           { key: 'tomorrow', label: t('Tomorrow'), icon: 'moon-outline', onPress: go('today', 'tomorrow') },
-          { key: 'stats', label: t('Your progress'), icon: 'stats-chart-outline', selected: mode === 'stats', onPress: go('today', 'stats') },
+          // Its own page over Today, so swipe back returns to the plan.
+          { key: 'stats', label: t('Your progress'), icon: 'stats-chart-outline', onPress: () => (open(), router.push('/progress')) },
           // Last, so it sits nearest your thumb (the menu opens just above the bar).
           { key: 'plan', label: t('New plan'), icon: 'add', onPress: () => (open(), router.push('/task')) },
         ],
@@ -38,8 +38,9 @@ export function tabMenu(name: string, open: () => void): { title?: string; items
     case 'habits':
       return {
         items: [
-          { key: 'new', label: t('New habit'), icon: 'add', onPress: () => (open(), router.push('/habit')) },
           { key: 'streaks', label: t('Streaks'), icon: 'flame-outline', onPress: () => (open(), router.push('/streaks')) },
+          // Last, so it sits nearest your thumb (like New plan on Today).
+          { key: 'new', label: t('New habit'), icon: 'add', onPress: () => (open(), router.push('/habit')) },
         ],
       };
     case 'goals': {
@@ -59,7 +60,7 @@ export function tabMenu(name: string, open: () => void): { title?: string; items
             selected: picked === f.id,
             onPress: go('goals', f.id),
           })),
-          { key: 'countdowns', label: t('Countdowns'), icon: 'hourglass-outline', onPress: () => router.navigate('/countdowns') },
+          { key: 'countdowns', label: t('Countdowns'), icon: 'hourglass-outline', onPress: () => (open(), router.push('/countdowns')) },
         ],
       };
     }

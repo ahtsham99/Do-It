@@ -5,10 +5,11 @@ import { Platform, ScrollView, TextInput, View } from 'react-native';
 import { useGoneItem } from '@/hooks/useGoneItem';
 import { ColorPicker, DateTimeField, PremiumColorDots } from '@/components/pickers';
 import { Button, Card, Chip, Field, Icon, Label, Press, SheetHeader, Text, Toggle, showDialog, SheetScreen, resolveFont } from '@/components/ui';
-import { REMINDER_OPTIONS, repeatFromDays, repeatSummary, repeatWeekdays } from '@/features/tasks/logic';
+import { REMINDER_OPTIONS, isMissed, repeatFromDays, repeatSummary, repeatWeekdays } from '@/features/tasks/logic';
 import { addDays, formatDay, formatDuration, minutesBetween, todayKey, weekdayLetters, weekdayLong, type DayKey } from '@/lib/dates';
 import { formatTimeRange } from '@/lib/timeRange';
 import { addTask, deleteTask, skipOccurrence, updateTask } from '@/store/actions/tasks';
+import { missTask, unmissTask } from '@/features/nudges/missed';
 import { useSettings } from '@/store/hooks';
 import { useStore } from '@/store/store';
 import { SWATCHES, space, useTheme } from '@/theme';
@@ -317,6 +318,20 @@ export default function TaskEditor() {
             onPress={() => {
               close();
               router.push({ pathname: '/focus', params: { taskId: existing.id } });
+            }}
+          />
+        )}
+        {existing && (
+          // Own it instead of deleting it: stays on its day, counted in "missed this week".
+          <Button
+            kind="secondary"
+            icon={isMissed(existing, params.day ?? existing.date) ? 'arrow-undo' : 'close-circle-outline'}
+            label={isMissed(existing, params.day ?? existing.date) ? t('Not missed') : t('I missed this')}
+            onPress={() => {
+              const day = params.day ?? existing.date;
+              if (isMissed(existing, day)) unmissTask(existing, day);
+              else missTask(existing, day);
+              close();
             }}
           />
         )}

@@ -3,12 +3,16 @@ import { StyleSheet, View } from 'react-native';
 
 import { space, useTheme } from '@/theme';
 
+import { Icon } from './Icon';
 import { Press } from './Pressable';
 import { useSheetClose } from './SheetScreen';
 import { Text } from './Text';
 import { t } from '@/lib/i18n';
 
-/** Header for modal editor screens: Cancel · Title · Save. */
+/**
+ * Header for editor sheets: Cancel · Title · Save. Without `onSave` it's the
+ * header of a page (Profile, Fonts, Widgets…): a back arrow · Title, like iOS.
+ */
 export function SheetHeader({
   title,
   onSave,
@@ -24,11 +28,18 @@ export function SheetHeader({
 }) {
   const { c } = useTheme();
   const sheetClose = useSheetClose();
+  const leave = () => (sheetClose ? sheetClose() : router.canGoBack() ? router.back() : router.replace('/'));
   return (
     <View style={[styles.wrap, { borderBottomColor: c.border }]}>
-      <Press onPress={() => (sheetClose ? sheetClose() : router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={10} style={styles.side}>
-        <Text tone="muted">{t(cancelLabel)}</Text>
-      </Press>
+      {onSave ? (
+        <Press onPress={leave} hitSlop={10} style={styles.side}>
+          <Text tone="muted">{t(cancelLabel)}</Text>
+        </Press>
+      ) : (
+        <Press onPress={leave} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('Back')} style={[styles.side, styles.back]}>
+          <Icon name="chevron-back" size={26} color={c.accent} />
+        </Press>
+      )}
       <Text variant="bodyStrong">{t(title)}</Text>
       <Press onPress={onSave} disabled={!canSave || !onSave} hitSlop={10} style={[styles.side, { alignItems: 'flex-end' }]}>
         <Text tone="accent" style={{ fontWeight: '600', opacity: canSave ? 1 : 0.35 }}>
@@ -49,4 +60,5 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   side: { minWidth: 64 },
+  back: { marginLeft: -8 },
 });
