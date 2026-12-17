@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { DialogHost, ToastHost, showDialog } from '@/components/ui';
+import { DialogHost, EdgeSwipeBack, ToastHost, showDialog } from '@/components/ui';
 import { QuickMenuHost } from '@/features/tabbar/QuickMenu';
 import { DayDoneHost } from '@/features/today/DayDoneHost';
 import { SaveWatcher } from '@/features/data/SaveWatcher';
@@ -112,6 +112,13 @@ function Blank() {
 /** Editors slide up as sheets over the page behind (SheetScreen animates them). */
 const SHEET = { presentation: 'transparentModal', animation: 'none', contentStyle: { backgroundColor: 'transparent' } } as const;
 
+/**
+ * Pages shown as modals: besides swiping down, swipe in from the edge to close
+ * them, like going back from a pushed page (their Done/Close button does the same).
+ */
+const SWIPE_BACK = new Set(['suggestions', 'streaks', 'history', 'profile', 'profile-photo', 'privacy-policy', 'language', 'share-day', 'fonts', 'widgets', 'color', 'icons']);
+const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
 function Navigator() {
   const { dark, c } = useTheme();
   const navTheme = dark ? DarkTheme : DefaultTheme;
@@ -122,7 +129,9 @@ function Navigator() {
         colors: { ...navTheme.colors, background: c.bg, card: c.surface, text: c.text, border: c.border, primary: c.accent },
       }}>
       <StatusBar style={dark ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
+      <Stack
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}
+        screenLayout={({ route, children }) => (SWIPE_BACK.has(route.name) ? <EdgeSwipeBack onBack={goBack}>{children}</EdgeSwipeBack> : children)}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="task" options={SHEET} />
         <Stack.Screen name="reminder" options={SHEET} />

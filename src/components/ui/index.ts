@@ -13,6 +13,7 @@ export { SlideToConfirm } from './SlideToConfirm';
 export { Screen, MAX_WIDTH } from './Screen';
 export { Section } from './Section';
 export { Segmented } from './Segmented';
+export { EdgeSwipeBack, useDragToClose } from './EdgeSwipeBack';
 export { SheetHeader } from './SheetHeader';
 export { SheetScreen, useKeyboardHeight, useSheetClose } from './SheetScreen';
 export { Text, resolveFont } from './Text';

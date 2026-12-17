@@ -1,9 +1,9 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useState } from 'react';
-import { Modal, Platform, Pressable, StyleSheet } from 'react-native';
+import { Animated, Modal, Platform, Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Text } from '@/components/ui';
+import { Button, EdgeSwipeBack, Text, useDragToClose } from '@/components/ui';
 import { radius, space, useTheme } from '@/theme';
 import { formatDuration } from '@/lib/dates';
 import { t } from '@/lib/i18n';
@@ -15,6 +15,8 @@ export const nativeDurationWheel = Platform.OS === 'ios';
 export function DurationSheet({ visible, minutes, onClose, onSet }: { visible: boolean; minutes: number; onClose: () => void; onSet: (m: number) => void }) {
   const { c, dark } = useTheme();
   const insets = useSafeAreaInsets();
+  // Drag the sheet down, or swipe in from the edge, to close it.
+  const drag = useDragToClose(onClose);
   // The countdown wheel reads hours and minutes from a date's time of day.
   const [value, setValue] = useState(() => {
     const d = new Date();
@@ -25,28 +27,32 @@ export function DurationSheet({ visible, minutes, onClose, onSet }: { visible: b
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={[styles.backdrop, { backgroundColor: c.overlay }]} onPress={onClose}>
-        <Pressable style={[styles.sheet, { backgroundColor: c.surface, paddingBottom: space.lg + insets.bottom }]}>
-          <Text variant="heading" style={{ textAlign: 'center' }}>
-            {t('Focus length')}
-          </Text>
-          <DateTimePicker
-            value={value}
-            mode="countdown"
-            display="spinner"
-            themeVariant={dark ? 'dark' : 'light'}
-            onValueChange={(_, d) => setValue(d)}
-          />
-          <Button
-            label={total ? t('Set {length}', { length: formatDuration(total) }) : t('Pick a length')}
-            disabled={!total}
-            onPress={() => {
-              onSet(total);
-              onClose();
-            }}
-          />
+      <EdgeSwipeBack onBack={onClose} follow={false}>
+        <Pressable style={[styles.backdrop, { backgroundColor: c.overlay }]} onPress={onClose}>
+          <Animated.View {...drag.panHandlers} style={[{ width: '100%' }, drag.style]}>
+            <Pressable style={[styles.sheet, { backgroundColor: c.surface, paddingBottom: space.lg + insets.bottom }]}>
+              <Text variant="heading" style={{ textAlign: 'center' }}>
+                {t('Focus length')}
+              </Text>
+              <DateTimePicker
+                value={value}
+                mode="countdown"
+                display="spinner"
+                themeVariant={dark ? 'dark' : 'light'}
+                onValueChange={(_, d) => setValue(d)}
+              />
+              <Button
+                label={total ? t('Set {length}', { length: formatDuration(total) }) : t('Pick a length')}
+                disabled={!total}
+                onPress={() => {
+                  onSet(total);
+                  onClose();
+                }}
+              />
+            </Pressable>
+          </Animated.View>
         </Pressable>
-      </Pressable>
+      </EdgeSwipeBack>
     </Modal>
   );
 }

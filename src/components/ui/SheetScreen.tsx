@@ -6,6 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 
+import { EdgeSwipeBack } from './EdgeSwipeBack';
+
 const SheetClose = createContext<(() => void) | null>(null);
 
 /** Inside a SheetScreen: close with the slide-down animation. */
@@ -17,8 +19,8 @@ const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 /**
  * A screen shown as a sheet that slides up half-way over the page behind it.
- * Drag the top up for the full height; drag it down (or tap outside, or
- * Cancel) to close.
+ * Drag the top up for the full height; drag it down (or swipe in from the
+ * edge, tap outside, or Cancel) to close.
  * The route needs `presentation: 'transparentModal'` (see app/_layout).
  */
 /** How tall the top band is where a vertical swipe moves the sheet (handle + header). */
@@ -109,21 +111,24 @@ export function SheetScreen({ children }: { children: ReactNode }) {
 
   return (
     <SheetClose.Provider value={close}>
-      <View style={styles.root} onLayout={(e) => setAvail(e.nativeEvent.layout.height)}>
-        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.overlay, opacity: dim }]}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel={t('Close')} />
-        </Animated.View>
-        <View style={styles.place} pointerEvents="box-none">
-          <Animated.View {...drag.panHandlers} style={[styles.slide, { transform: [{ translateY: y }] }]}>
-            <Animated.View style={[styles.sheet, { backgroundColor: c.bg, height: h, paddingBottom: kbUp ? 0 : insets.bottom, boxShadow: `0px -8px 30px ${c.shadow}` }]}>
-              <View style={styles.handleArea}>
-                <View style={[styles.grabber, { backgroundColor: c.border }]} />
-              </View>
-              {children}
-            </Animated.View>
+      {/* Swiping in from the edge closes it too, like going back. */}
+      <EdgeSwipeBack onBack={close} follow={false}>
+        <View style={styles.root} onLayout={(e) => setAvail(e.nativeEvent.layout.height)}>
+          <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.overlay, opacity: dim }]}>
+            <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel={t('Close')} />
           </Animated.View>
+          <View style={styles.place} pointerEvents="box-none">
+            <Animated.View {...drag.panHandlers} style={[styles.slide, { transform: [{ translateY: y }] }]}>
+              <Animated.View style={[styles.sheet, { backgroundColor: c.bg, height: h, paddingBottom: kbUp ? 0 : insets.bottom, boxShadow: `0px -8px 30px ${c.shadow}` }]}>
+                <View style={styles.handleArea}>
+                  <View style={[styles.grabber, { backgroundColor: c.border }]} />
+                </View>
+                {children}
+              </Animated.View>
+            </Animated.View>
+          </View>
         </View>
-      </View>
+      </EdgeSwipeBack>
     </SheetClose.Provider>
   );
 }
