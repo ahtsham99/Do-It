@@ -576,6 +576,7 @@ const d: Dictionary = {
   "Mark task as done": "勾選已完成的任務",
   "Marking": "批改",
   "Matte": "啞光",
+  "Navy": "藏青",
   "Max": "最多",
   "Meal prep": "備餐",
   "Meal prep for one week": "準備一週的飯菜",

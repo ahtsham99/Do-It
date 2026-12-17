@@ -576,6 +576,7 @@ const d: Dictionary = {
   "Mark task as done": "완료한 작업 체크하기",
   "Marking": "채점",
   "Matte": "매트",
+  "Navy": "네이비",
   "Max": "최대",
   "Meal prep": "밀프렙 하기",
   "Meal prep for one week": "일주일 치 밀프렙 하기",

@@ -128,7 +128,7 @@ export function SettingsBody() {
           </Text>
           <View style={{ flexDirection: 'row', gap: space.sm }}>
             {(Object.keys(NIGHT_BACKGROUNDS) as NightBackground[]).map((k) => (
-              <BgChoice key={k} label={NIGHT_BACKGROUNDS[k].label} color={NIGHT_BACKGROUNDS[k].bg} card={NIGHT_BACKGROUNDS[k].surface} on={s.nightBackground === k} onPress={() => updateSettings({ nightBackground: k })} />
+              <BgChoice key={k} label={NIGHT_BACKGROUNDS[k].label} color={NIGHT_BACKGROUNDS[k].bg} card={NIGHT_BACKGROUNDS[k].surface} shade={NIGHT_BACKGROUNDS[k].shade} on={s.nightBackground === k} onPress={() => updateSettings({ nightBackground: k })} />
             ))}
           </View>
         </View>
@@ -363,11 +363,23 @@ function RainbowSwatch() {
   );
 }
 
-function BgChoice({ label, color, card, on, onPress }: { label: string; color: string; card: string; on: boolean; onPress: () => void }) {
+function BgChoice({ label, color, card, shade, on, onPress }: { label: string; color: string; card: string; shade?: [string, string, string]; on: boolean; onPress: () => void }) {
   const { c } = useTheme();
   const darkBg = color.startsWith('#0') || color.startsWith('#1');
   return (
-    <Press onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: on }} style={[styles.bg, { backgroundColor: color, borderColor: on ? c.accent : c.border }]}>
+    <Press onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: on }} style={[styles.bg, { backgroundColor: color, borderColor: on ? c.accent : c.border, overflow: 'hidden' }]}>
+      {shade && (
+        <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none">
+          <Defs>
+            <LinearGradient id={`bg-${label}`} x1="0" y1="0" x2="0.4" y2="1">
+              <Stop offset="0" stopColor={shade[0]} />
+              <Stop offset="0.5" stopColor={shade[1]} />
+              <Stop offset="1" stopColor={color} />
+            </LinearGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill={`url(#bg-${label})`} />
+        </Svg>
+      )}
       <View style={{ width: '70%', height: 10, borderRadius: 5, backgroundColor: card }} />
       <Text variant="small" color={darkBg ? '#F4F3EE' : '#1E1C19'} style={{ fontWeight: on ? '700' : '500', fontSize: 12 }}>
         {t(label)}

@@ -576,6 +576,7 @@ const d: Dictionary = {
   "Mark task as done": "完了したタスクをチェック",
   "Marking": "採点",
   "Matte": "マット",
+  "Navy": "ネイビー",
   "Max": "最大",
   "Meal prep": "作り置きをする",
   "Meal prep for one week": "1週間分の作り置きをする",

@@ -576,6 +576,7 @@ const d: Dictionary = {
   "Mark task as done": "पूरे कामों पर टिक करें",
   "Marking": "जाँच",
   "Matte": "मैट",
+  "Navy": "नेवी",
   "Max": "अधिकतम",
   "Meal prep": "खाना पहले से तैयार करें",
   "Meal prep for one week": "हफ़्ते भर का खाना तैयार करें",

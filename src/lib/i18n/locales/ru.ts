@@ -576,6 +576,7 @@ const d: Dictionary = {
   "Mark task as done": "Отмечать выполненные задачи",
   "Marking": "Проверка работ",
   "Matte": "Матовый",
+  "Navy": "Тёмно-синий",
   "Max": "Макс.",
   "Meal prep": "Приготовить еду заранее",
   "Meal prep for one week": "Приготовить еду на неделю",

@@ -576,6 +576,7 @@ const d: Dictionary = {
   "Mark task as done": "Görevi tamamlandı olarak işaretle",
   "Marking": "Not verme",
   "Matte": "Mat",
+  "Navy": "Lacivert",
   "Max": "Tümü",
   "Meal prep": "Yemek hazırlığı",
   "Meal prep for one week": "Bir haftalık yemek hazırla",
