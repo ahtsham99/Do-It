@@ -87,6 +87,17 @@ export function onWidgetTap(fn: () => void) {
 }
 
 let lastActivity = '';
+/** Until when the card shows outside its usual hours (ms), after it's switched on. */
+let showUntil = 0;
+
+/**
+ * The person just switched the Today card on: show it right away, even late
+ * at night when it would normally wait for the morning, so the switch
+ * visibly works. Lasts 2 hours; after that the usual hours apply again.
+ */
+export function showTodayCardNow() {
+  showUntil = Date.now() + 2 * 60 * 60 * 1000;
+}
 
 /** What the running Lock Screen cards show now, including their own taps and page. */
 function activityProps(): Partial<TodayActivityProps>[] {
@@ -112,7 +123,7 @@ async function syncTodayActivity(state: AppState, today: string, force: boolean)
     const now = new Date();
     const hm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     const until = settings.planTomorrowOn ? settings.planTomorrowTime : '22:00';
-    const inWindow = hm >= '04:00' && (until < '05:00' || hm < until);
+    const inWindow = (hm >= '04:00' && (until < '05:00' || hm < until)) || now.getTime() < showUntil;
     const props = settings.todayCardOn !== false && settings.notificationsEnabled && inWindow ? todayActivityProps(state, today, now) : null;
     if (props) props.artDir = await activityArtDir();
     // The stale time is the next change of greeting (afternoon, evening…): iOS
