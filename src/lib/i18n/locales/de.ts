@@ -576,6 +576,7 @@ const d: Dictionary = {
   "Mark task as done": "Aufgabe als erledigt markieren",
   "Marking": "Korrigieren",
   "Matte": "Matt",
+  "Navy": "Marineblau",
   "Max": "Max.",
   "Meal prep": "Essen vorbereiten",
   "Meal prep for one week": "Essen für eine Woche vorbereiten",

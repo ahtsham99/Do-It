@@ -144,7 +144,7 @@ export const FREE_COLORS = (Object.keys(NIGHT_COLORS) as NightColor[]).filter((k
 export const PREMIUM_COLORS = (Object.keys(NIGHT_COLORS) as NightColor[]).filter((k) => NIGHT_COLORS[k].premium);
 
 export type DayBackground = 'paper' | 'sand' | 'latte' | 'peach' | 'blush';
-export type NightBackground = 'jet' | 'black' | 'matte';
+export type NightBackground = 'jet' | 'black' | 'matte' | 'navy';
 
 /** Day backgrounds: from bright paper to a soft beige that's easier on the eyes. */
 export const DAY_BACKGROUNDS: Record<DayBackground, { label: string; bg: string; surface: string; surfaceAlt: string; border: string }> = {
@@ -155,11 +155,17 @@ export const DAY_BACKGROUNDS: Record<DayBackground, { label: string; bg: string;
   blush: { label: 'Blush', bg: '#F9E1E6', surface: '#FFF6F8', surfaceAlt: '#F3D3DB', border: '#EBC8D1' },
 };
 
-/** Night backgrounds: pitch black, classic black, or a soft matte black. */
-export const NIGHT_BACKGROUNDS: Record<NightBackground, { label: string; bg: string; surface: string; surfaceAlt: string; border: string; tabBar: string }> = {
+/**
+ * Night backgrounds: pitch black, classic black, a soft matte black, or navy.
+ * A background with its own `shade` (Navy) uses it in place of the app colour
+ * glow: lighter at the top, fading to deep midnight, like the shaded widgets.
+ */
+export const NIGHT_BACKGROUNDS: Record<NightBackground, { label: string; bg: string; surface: string; surfaceAlt: string; border: string; tabBar: string; shade?: [string, string, string] }> = {
   jet: { label: 'Jet', bg: '#000000', surface: '#0E0E0E', surfaceAlt: '#181818', border: '#1E1E1E', tabBar: 'rgba(22,22,22,0.8)' },
   black: { label: 'Black', bg: '#050505', surface: '#141414', surfaceAlt: '#1F1F1F', border: '#262626', tabBar: 'rgba(30,30,30,0.78)' },
   matte: { label: 'Matte', bg: '#0E0E0D', surface: '#1A1A19', surfaceAlt: '#232322', border: '#2B2B2A', tabBar: 'rgba(36,36,35,0.8)' },
+  // The Streak widget's navy (#13243F), shaded.
+  navy: { label: tk('Navy'), bg: '#0A1222', surface: '#1A2944', surfaceAlt: '#233553', border: '#2B3E5F', tabBar: 'rgba(26,41,68,0.86)', shade: ['#2E3F5E', '#17253F', '#0D182B'] },
 };
 
 // ---------- Custom colour ----------
@@ -300,7 +306,7 @@ export function darkFor(choice: string, custom?: string, bgChoice: NightBackgrou
     shadow: 'rgba(0,0,0,0.5)',
     tag: '#C8FF3D',
     tagText: '#0B0B0B',
-    glow: n.glow,
+    glow: b.shade ?? n.glow,
     glowOpacity: 1,
     dots: '#FFFFFF',
     dotsOpacity: 0.2,
