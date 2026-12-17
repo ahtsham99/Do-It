@@ -13,6 +13,7 @@ import { barFold, foldBar } from '@/features/tabbar/barState';
 import { dragQuickMenu, quickMenuOpen, releaseQuickMenu, showQuickMenu } from '@/features/tabbar/QuickMenu';
 import { tabMenu } from '@/features/tabbar/tabMenus';
 import { subscribeTour, tourStep } from '@/features/tour/tour';
+import { TourSpot } from '@/features/tour/TourSpot';
 import { layoutRTL, t } from '@/lib/i18n';
 
 export const TAB_META: Record<string, { title: string; icon: IconName }> = {
@@ -223,6 +224,8 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
 
   return (
     <View pointerEvents="box-none" style={[styles.outer, { paddingBottom: tabBottom }]}>
+      {/* The app tour lights up the whole bar to show off holding a tab. */}
+      <TourSpot id="tabs.bar">
       <Reanimated.View style={[styles.bar, { borderColor: c.border, boxShadow: `0px 10px 30px ${c.shadow}` }, barStyle]}>
         {/* Frosted glass: blurred content behind a translucent tint. */}
         <BlurView intensity={60} tint={dark ? 'dark' : 'light'} style={[StyleSheet.absoluteFill, styles.glass, { backgroundColor: c.tabBar }]} />
@@ -275,6 +278,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
           );
         })}
       </Reanimated.View>
+      </TourSpot>
     </View>
   );
 }

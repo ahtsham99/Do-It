@@ -226,11 +226,12 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
       {showMonth ? (
         <MonthGrid month={day} selected={day} onSelect={pickFromStrip} tasks={tasks} weekStartsOn={weekStartsOn} />
       ) : span === 'week' ? null : (
-        <FoldableWeek open={display.showWeek} onToggle={() => setDisplay({ showWeek: !display.showWeek })}>
-          <TourSpot id="today.week">
+        // The tour lights up the week and its fold arrow together (just the arrow when it's folded).
+        <TourSpot id="today.week">
+          <FoldableWeek open={display.showWeek} onToggle={() => setDisplay({ showWeek: !display.showWeek })}>
             <WeekStrip selected={day} onSelect={pickFromStrip} onSwipe={swipeWeek} tasks={tasks} weekStartsOn={weekStartsOn} />
-          </TourSpot>
-        </FoldableWeek>
+          </FoldableWeek>
+        </TourSpot>
       )}
 
       {isToday && (!timerIdle ? <FocusNowCard compact /> : nudges[0] ? <NudgeStrip nudge={nudges[0]} more={nudges.length - 1} onMore={() => showDialog({ title: t('Also waiting'), actions: nudges.slice(1).map((x) => ({ label: x.title, onPress: () => x.onPress?.() })) })} /> : null)}

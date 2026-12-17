@@ -20,20 +20,23 @@ export interface TourStep {
   route: TourRoute;
   title: string;
   body: string;
+  /** Lives in the tab bar, so it may sit lower than everything else. */
+  low?: boolean;
 }
 
 // Marked with tk(), translated with t() where they're shown.
 export const TOUR_STEPS: TourStep[] = [
-  { spot: 'today.week', route: '/', title: tk('Pick a day'), body: tk('Tap a day to see its plan, or swipe for other weeks. Tap the big title for the whole month.') },
+  { spot: 'today.week', route: '/', title: tk('Pick a day'), body: tk('Tap a day to see its plan, or swipe for other weeks. The little arrow folds the week away, and the big title opens the month.') },
   { spot: 'today.add', route: '/', title: tk('Plan your day'), body: tk('Tap + Add, or type in the box under your plans, like “Gym at 7am”. Tick the circle when it’s done.') },
   { spot: 'today.count', route: '/', title: tk('Your score'), body: tk('How many of today’s plans you’ve done. Tap it to see your progress.') },
   { spot: 'habits.tick', route: '/habits', title: tk('Tick a habit'), body: tk('Done it today? Tap its icon to tick it off. Tap the name to edit it.') },
-  { spot: 'habits.add', route: '/habits', title: tk('Add a habit'), body: tk('Start with one small thing. Press and hold a habit to move it.') },
+  { spot: 'habits.add', route: '/habits', title: tk('Add a habit'), body: tk('Start with one small thing. Hold the + for ideas, or hold a habit to move it.') },
   { spot: 'goals.folders', route: '/goals', title: tk('Goal folders'), body: tk('Tap the title to switch folders or make a new one, like “2027” or “Gym”.') },
   { spot: 'goals.add', route: '/goals', title: tk('Add a goal'), body: tk('Break a goal into steps, or track a number. Your countdowns live here too.') },
   { spot: 'reminders.switch', route: '/reminders', title: tk('Reminders and notes'), body: tk('Switch between things to remember and your notes and lists.') },
   { spot: 'focus.start', route: '/focus', title: tk('Focus'), body: tk('Pick what you’re working on, then press play. Tap the clock to change the length.') },
-  { spot: 'today.me', route: '/', title: tk('You and your settings'), body: tk('Your profile, look and backups. You can take this tour again from here.') },
+  { spot: 'tabs.bar', route: '/', low: true, title: tk('Hold a tab'), body: tk('Press and hold any tab for shortcuts, like Tomorrow, Notes or the stopwatch. Slide onto one and let go. The bar shrinks while you scroll.') },
+  { spot: 'today.me', route: '/', title: tk('You and your settings'), body: tk('Your profile, look and backups. Open Widgets to style your Lock Screen Today card and Home Screen widgets. You can take this tour again here.') },
 ];
 
 // ---- Spots ----
