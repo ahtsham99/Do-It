@@ -137,7 +137,7 @@ function TourSteps() {
       const r = Date.now() - began > 260 ? await measureSpot(s.spot) : null;
       if (seq.current !== my) return;
       // Only light up a control that's fully in view: not cut off at the top, the sides, or behind the tab bar.
-      const onScreen = r && r.y >= 0 && r.y + r.h <= tabBarTop && r.x >= 0 && r.x + r.w <= width;
+      const onScreen = r && r.y >= 0 && r.y + r.h <= (s.low ? height : tabBarTop) && r.x >= 0 && r.x + r.w <= width;
       if (onScreen) {
         setHole({ x: r.x - PAD, y: r.y - PAD, w: r.w + PAD * 2, h: r.h + PAD * 2 });
         setShown(step);
