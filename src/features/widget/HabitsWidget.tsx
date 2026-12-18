@@ -1,5 +1,5 @@
-import { AccessoryWidgetBackground, Button, Capsule, Gauge, HStack, Image, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
-import { buttonStyle, containerBackground, font, foregroundStyle, frame, gaugeStyle, lineLimit, strikethrough, widgetURL } from '@expo/ui/swift-ui/modifiers';
+import { Button, Capsule, Gauge, HStack, Image, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import { buttonStyle, containerBackground, font, foregroundStyle, frame, gaugeStyle, lineLimit, minimumScaleFactor, strikethrough, widgetURL } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
 import type { HabitsWidgetProps, WidgetItem } from './plan';
@@ -33,12 +33,14 @@ const HabitsWidget = (props: HabitsWidgetProps, env: WidgetEnvironment) => {
 
   if (family === 'accessoryCircular') {
     return (
-      <ZStack modifiers={[widgetURL('doit:///habits')]}>
-        <AccessoryWidgetBackground />
-        <Gauge value={total ? done / total : 0} modifiers={[gaugeStyle('circularCapacity')]}>
-          <Text modifiers={[f(15, 'bold')]}>{`${done}/${total}`}</Text>
-        </Gauge>
-      </ZStack>
+      // See-through: an open ring straight on the wallpaper, no disc behind it.
+      <Gauge
+        value={total ? done / total : 0}
+        modifiers={[gaugeStyle('circular'), widgetURL('doit:///habits')]}
+        currentValueLabel={<Text modifiers={[f(16, 'bold'), lineLimit(1), minimumScaleFactor(0.6)]}>{`${done}/${total}`}</Text>}
+      >
+        <Text>{props.title}</Text>
+      </Gauge>
     );
   }
 

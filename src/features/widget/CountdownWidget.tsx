@@ -1,5 +1,5 @@
-import { AccessoryWidgetBackground, HStack, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
-import { background, containerBackground, font, foregroundStyle, lineLimit, monospacedDigit, opacity, padding, shapes, widgetURL } from '@expo/ui/swift-ui/modifiers';
+import { HStack, Image, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import { background, containerBackground, font, foregroundStyle, lineLimit, minimumScaleFactor, monospacedDigit, opacity, padding, shapes, widgetURL } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
 import type { CountdownWidgetProps } from './plan';
@@ -29,23 +29,29 @@ const CountdownWidget = (props: CountdownWidgetProps, env: WidgetEnvironment) =>
   const url = 'doit:///countdowns';
 
   if (family === 'accessoryInline') {
-    return <Text>{first ? `${first.icon} ${first.title} · ${first.big} ${first.small}` : props.empty}</Text>;
+    return (
+      <HStack spacing={4}>
+        <Image systemName="hourglass" size={12} />
+        <Text>{first ? `${first.title} · ${first.big} ${first.small}` : props.empty}</Text>
+      </HStack>
+    );
   }
   if (family === 'accessoryCircular') {
     return (
-      <ZStack modifiers={[widgetURL(url)]}>
-        <AccessoryWidgetBackground />
-        <VStack spacing={0}>
-          <Text modifiers={[f(12)]}>{first ? first.icon : '⏳'}</Text>
-          <Text modifiers={[f(16, 'bold'), lineLimit(1)]}>{first ? first.big : '–'}</Text>
-        </VStack>
-      </ZStack>
+      <VStack spacing={1} modifiers={[widgetURL(url)]}>
+        <Image systemName="hourglass" size={14} />
+        <Text modifiers={[f(22, 'bold'), lineLimit(1), minimumScaleFactor(0.6)]}>{first ? first.big : '–'}</Text>
+        {first ? <Text modifiers={[f(10, 'semibold'), lineLimit(1)]}>{first.small}</Text> : null}
+      </VStack>
     );
   }
   if (family === 'accessoryRectangular') {
     return (
       <VStack alignment="leading" spacing={1} modifiers={[widgetURL(url)]}>
-        <Text modifiers={[f(14, 'semibold'), lineLimit(1)]}>{first ? `${first.icon} ${first.title}` : props.empty}</Text>
+        <HStack spacing={4}>
+          <Image systemName="hourglass" size={12} />
+          <Text modifiers={[f(14, 'semibold'), lineLimit(1)]}>{first ? first.title : props.empty}</Text>
+        </HStack>
         {first ? <Text modifiers={[f(20, 'bold'), lineLimit(1)]}>{`${first.big} ${first.small}`}</Text> : null}
       </VStack>
     );

@@ -71,6 +71,8 @@ export interface TodayWidgetProps extends Tappable {
   streak: string;
   /** Short "{n} left" for the Lock Screen. */
   leftShort: string[];
+  /** "done", under the Lock Screen ring. */
+  doneLabel: string;
 }
 
 export interface HabitsWidgetProps extends Tappable {
@@ -88,11 +90,15 @@ export interface RemindersWidgetProps extends Tappable {
   open: number;
   /** "New reminder", on the Lock Screen pieces that open a new one. */
   newLabel: string;
+  /** One word under the round Lock Screen button. */
+  short: string;
 }
 
 /** Lock Screen "Add a plan": one tap opens a new plan for today, keyboard up. */
 export interface AddPlanWidgetProps extends Themed {
   label: string;
+  /** One word under the round Lock Screen button. */
+  short: string;
   /** Plans still open today. */
   left: number;
   /** What's left today, e.g. "3 left" or "Nothing planned". */
@@ -131,6 +137,8 @@ export interface NotesWidgetProps extends Themed {
   title: string;
   /** The big "write something" button. */
   newLabel: string;
+  /** One word under the round Lock Screen button. */
+  short: string;
   /** Small text under it on the small widget. */
   hint: string;
   count: number;
@@ -217,6 +225,7 @@ export function widgetPropsFor(state: AppState, day: DayKey, isToday: boolean): 
     left,
     headlines: headlinesUpTo(everything.length),
     leftShort: Array.from({ length: everything.length + 1 }, (_, n) => (n ? t('{n} left', { n }) : '✓')),
+    doneLabel: t('done'),
     items: everything.slice(0, MAX_ROWS),
     moreLabel: t('{n} more', { n: '{n}' }),
     empty: everything.length ? t('All done for today. Enjoy the quiet.') : t('Nothing planned'),
@@ -235,6 +244,7 @@ export function addPlanWidgetProps(state: AppState, day: DayKey): AddPlanWidgetP
   const time = first?.task.time ? formatTime(first.task.time, state.settings.use24h) : '';
   return {
     label: t('Add a plan'),
+    short: t('Plan'),
     left: open.length,
     line: open.length ? t('{n} left', { n: open.length }) : t('Nothing planned'),
     next: first ? (time ? `${time} ${first.task.title}` : first.task.title) : '',
@@ -263,6 +273,7 @@ export function remindersWidgetProps(state: AppState, day: DayKey): RemindersWid
     moreLabel: t('{n} more', { n: '{n}' }),
     open: open.length,
     newLabel: t('New reminder'),
+    short: t('Reminder'),
     items: open.slice(0, MAX_ROWS).map((r) => ({
       id: r.id,
       k: 'reminder',
@@ -358,6 +369,7 @@ export function notesWidgetProps(state: AppState): NotesWidgetProps {
   return {
     title: t('Notes'),
     newLabel: t('New idea'),
+    short: t('Note'),
     hint: t('Tap and start typing'),
     count: live.length,
     notes: live.slice(0, 8).map((n) => {
