@@ -55,8 +55,8 @@ export function Banner({
         )}
       </View>
       {onDismiss && (
-        <Press onPress={onDismiss} hitSlop={14} accessibilityLabel={t('Dismiss')} style={{ padding: 4 }}>
-          <Icon name="close" size={20} color={c.textMuted} />
+        <Press onPress={onDismiss} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('Dismiss')} style={{ padding: 6 }}>
+          <Icon name="close" size={24} color={c.textMuted} />
         </Press>
       )}
     </Press>
