@@ -157,8 +157,8 @@ function AlertView({ alert: a, width }: { alert: Alert; width: number }) {
           </View>
         </Press>
         {a.dismiss && (
-          <Press onPress={a.dismiss} hitSlop={12} accessibilityLabel={t('Dismiss')} style={{ paddingLeft: 6 }}>
-            <Icon name="close" size={18} color={c.textMuted} />
+          <Press onPress={a.dismiss} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('Dismiss')} style={[styles.close, { backgroundColor: dark ? '#3A3A3C' : c.surfaceAlt }]}>
+            <Icon name="close" size={20} color={c.textMuted} />
           </Press>
         )}
       </View>
@@ -191,6 +191,8 @@ const styles = StyleSheet.create({
   card: { borderRadius: radius.xl, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden', paddingBottom: 10 },
   top: { flexDirection: 'row', alignItems: 'flex-start' },
   tap: { flex: 1, flexDirection: 'row', gap: 10 },
+  // Big enough to hit first time: 30pt circle (+10pt slop each side ≈ 50pt target).
+  close: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', marginLeft: 8, marginTop: -2, marginRight: -2 },
   icon: { width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   meta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.sm },
   label: { fontSize: 11.5, fontWeight: '700', letterSpacing: 0.6 },
