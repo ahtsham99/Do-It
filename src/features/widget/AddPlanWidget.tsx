@@ -1,4 +1,4 @@
-import { AccessoryWidgetBackground, HStack, Image, Text, VStack, ZStack } from '@expo/ui/swift-ui';
+import { HStack, Image, Text, VStack } from '@expo/ui/swift-ui';
 import { font, lineLimit, widgetURL } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
@@ -33,16 +33,13 @@ const AddPlanWidget = (props: AddPlanWidgetProps, env: WidgetEnvironment) => {
     );
   }
   return (
-    <ZStack modifiers={[widgetURL(url)]}>
-      <AccessoryWidgetBackground />
-      <VStack spacing={0}>
-        <Image systemName="plus" size={18} />
-        {props.left ? <Text modifiers={[f(12, 'semibold')]}>{String(props.left)}</Text> : null}
-      </VStack>
-    </ZStack>
+    <VStack spacing={2} modifiers={[widgetURL(url)]}>
+      <Image systemName="plus" size={24} />
+      <Text modifiers={[f(11, 'semibold'), lineLimit(1)]}>{props.short || props.label}</Text>
+    </VStack>
   );
 };
 
-const initial: AddPlanWidgetProps = { label: 'Add a plan', left: 0, line: '', next: '' };
+const initial: AddPlanWidgetProps = { label: 'Add a plan', short: 'Plan', left: 0, line: '', next: '' };
 
 export default createWidget('AddPlanWidget', AddPlanWidget, initial);

@@ -9,9 +9,10 @@ import { widgetsDirectory } from 'expo-widgets';
 /*
  * The "Modern" font (Inter) for the widgets and the Lock Screen card. They run
  * in the widget extension, which can't read the app's bundled fonts, so the
- * files are copied once into the shared folder ("…/ExpoWidgets/fonts/"), where
- * the extension registers them (patches/expo-widgets: DoItWidgetFonts). If the
- * copy fails, widgets simply use the phone's font.
+ * files are copied once into the shared folder ("…/ExpoWidgets/fonts/").
+ * The extension does NOT register them: registering fonts in the widget
+ * extension (CTFontManager) left every widget blank on TestFlight builds 17-18,
+ * so widgets use the phone's font. Only turn it back on after a device test.
  */
 
 const FONTS = {

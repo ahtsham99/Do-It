@@ -1,5 +1,5 @@
-import { AccessoryWidgetBackground, HStack, Image, Link, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
-import { background, containerBackground, font, foregroundStyle, frame, lineLimit, monospacedDigit, padding, shapes, widgetURL } from '@expo/ui/swift-ui/modifiers';
+import { HStack, Image, Link, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import { background, containerBackground, font, foregroundStyle, frame, lineLimit, monospacedDigit, multilineTextAlignment, padding, shapes, widgetURL } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
 import type { FocusWidgetProps } from './plan';
@@ -37,14 +37,14 @@ const FocusWidget = (props: FocusWidgetProps, env: WidgetEnvironment) => {
 
   if (family === 'accessoryCircular') {
     return (
-      <ZStack modifiers={[widgetURL(tapUrl)]}>
-        <AccessoryWidgetBackground />
+      <VStack spacing={2} modifiers={[widgetURL(tapUrl)]}>
+        <Image systemName={timer ? 'timer' : 'play.fill'} size={timer ? 14 : 16} />
         {timer ? (
-          <Text timerInterval={timer} countsDown={!props.countsUp} modifiers={[f(13, 'semibold'), monospacedDigit(), frame({ width: 50 })]} />
+          <Text timerInterval={timer} countsDown={!props.countsUp} modifiers={[f(15, 'bold'), monospacedDigit(), multilineTextAlignment('center'), frame({ width: 56 })]} />
         ) : (
-          <Text modifiers={[f(13, 'semibold')]}>{String(props.defaultMinutes)}</Text>
+          <Text modifiers={[f(20, 'bold')]}>{String(props.defaultMinutes)}</Text>
         )}
-      </ZStack>
+      </VStack>
     );
   }
   if (family === 'accessoryRectangular') {

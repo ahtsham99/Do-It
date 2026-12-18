@@ -1,4 +1,4 @@
-import { AccessoryWidgetBackground, HStack, Image, Link, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
+import { HStack, Image, Link, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import { background, containerBackground, font, foregroundStyle, lineLimit, padding, shapes, widgetURL } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
@@ -37,10 +37,10 @@ const NotesWidget = (props: NotesWidgetProps, env: WidgetEnvironment) => {
 
   if (family === 'accessoryCircular') {
     return (
-      <ZStack modifiers={[widgetURL(write)]}>
-        <AccessoryWidgetBackground />
-        <Image systemName="square.and.pencil" size={24} />
-      </ZStack>
+      <VStack spacing={2} modifiers={[widgetURL(write)]}>
+        <Image systemName="square.and.pencil" size={22} />
+        <Text modifiers={[f(11, 'semibold'), lineLimit(1)]}>{props.short || props.newLabel}</Text>
+      </VStack>
     );
   }
   if (family === 'accessoryRectangular') {
@@ -104,6 +104,6 @@ const NotesWidget = (props: NotesWidgetProps, env: WidgetEnvironment) => {
   );
 };
 
-const initial: NotesWidgetProps = { title: 'Notes', newLabel: 'New idea', hint: 'Tap and start typing', count: 0, notes: [] };
+const initial: NotesWidgetProps = { title: 'Notes', newLabel: 'New idea', short: 'Note', hint: 'Tap and start typing', count: 0, notes: [] };
 
 export default createWidget('NotesWidget', NotesWidget, initial);

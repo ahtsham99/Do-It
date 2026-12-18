@@ -1,5 +1,5 @@
-import { AccessoryWidgetBackground, Button, Capsule, HStack, Image, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
-import { buttonStyle, containerBackground, font, foregroundStyle, frame, lineLimit, strikethrough, widgetURL } from '@expo/ui/swift-ui/modifiers';
+import { Button, Capsule, Gauge, HStack, Image, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import { buttonStyle, containerBackground, font, foregroundStyle, frame, gaugeStyle, lineLimit, minimumScaleFactor, strikethrough, widgetURL } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
 import type { TodayWidgetProps, WidgetItem } from './plan';
@@ -41,15 +41,30 @@ const TodayWidget = (props: TodayWidgetProps, env: WidgetEnvironment) => {
   if (family === 'accessoryInline') {
     return <Text>{props.streak ? `${short} · ${props.streak}` : short}</Text>;
   }
+  // Today's plans in all (leftShort has one entry per count, 0 to all) and still open.
+  const total = Math.max(0, (props.leftShort ?? []).length - 1);
+  const left = Math.min(Math.max(0, props.left ?? 0), total);
   if (family === 'accessoryCircular') {
     return (
-      <ZStack modifiers={[widgetURL('doit:///')]}>
-        <AccessoryWidgetBackground />
-        <VStack spacing={0}>
-          <Text modifiers={[f(props.left ? 22 : 20, 'bold')]}>{props.left ? String(props.left) : '✓'}</Text>
-          <Image systemName="checklist" size={11} />
+      // See-through: an open ring of today's plans done, straight on the wallpaper.
+      total ? (
+        <Gauge
+          value={(total - left) / total}
+          modifiers={[gaugeStyle('circular'), widgetURL('doit:///')]}
+          currentValueLabel={
+            <VStack spacing={0}>
+              <Text modifiers={[f(16, 'bold'), lineLimit(1), minimumScaleFactor(0.6)]}>{`${total - left}/${total}`}</Text>
+              {props.doneLabel ? <Text modifiers={[f(9, 'semibold'), lineLimit(1), minimumScaleFactor(0.7)]}>{props.doneLabel}</Text> : null}
+            </VStack>
+          }
+        >
+          <Text>{props.doneLabel || ''}</Text>
+        </Gauge>
+      ) : (
+        <VStack spacing={2} modifiers={[widgetURL('doit:///')]}>
+          <Image systemName="checklist" size={24} />
         </VStack>
-      </ZStack>
+      )
     );
   }
   if (family === 'accessoryRectangular') {
@@ -58,7 +73,11 @@ const TodayWidget = (props: TodayWidgetProps, env: WidgetEnvironment) => {
       <VStack alignment="leading" spacing={1} modifiers={[widgetURL('doit:///')]}>
         <Text modifiers={[f(14, 'semibold'), lineLimit(1)]}>{headline}</Text>
         {next.map((it: WidgetItem, i: number) => (
-          <Text key={i} modifiers={[f(13), lineLimit(1)]}>{`${it.icon ? it.icon + ' ' : '○ '}${it.title}`}</Text>
+          // Emoji turn into grey blobs on the Lock Screen, so a plain circle leads each row.
+          <HStack key={i} spacing={5}>
+            <Image systemName="circle" size={11} />
+            <Text modifiers={[f(13), lineLimit(1)]}>{it.sub ? `${it.sub} ${it.title}` : it.title}</Text>
+          </HStack>
         ))}
         {next.length === 0 && props.streak ? <Text modifiers={[f(13), lineLimit(1)]}>{props.streak}</Text> : null}
       </VStack>
@@ -152,6 +171,7 @@ const initial: TodayWidgetProps = {
   left: 0,
   headlines: ['Open Do It'],
   leftShort: ['Do It'],
+  doneLabel: 'done',
   items: [],
   moreLabel: '',
   empty: '',
