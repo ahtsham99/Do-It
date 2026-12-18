@@ -133,11 +133,19 @@ async function syncTodayActivity(state: AppState, today: string, force: boolean)
     // redraws the card then. Keyed in so each app open re-arms it.
     const staleAt = props ? nextPartChange(props.parts, props.day, now) : null;
     const key = JSON.stringify([props, staleAt?.getTime()]);
-    if (key === lastActivity && !force) return;
-    const running = TodayActivity.getInstances();
+    const again = restartToday;
+    restartToday = false;
+    if (key === lastActivity && !force && !again) return;
+    let running = TodayActivity.getInstances();
+    if (again && props && running.length) {
+      // Keep the page the person was on, then start it fresh after the focus card.
+      props.page = running[0]?.getProps()?.page ?? 0;
+      await Promise.all(running.map((a) => a.end('immediate')));
+      running = [];
+    }
     // Stay on the page the person flipped to on the Lock Screen (the card
     // clamps it if there are fewer pages now).
-    if (props) props.page = running[0]?.getProps()?.page ?? 0;
+    if (props && running.length) props.page = running[0]?.getProps()?.page ?? 0;
     if (!props) {
       await Promise.all(running.map((a) => a.end('immediate')));
     } else if (props.allDone) {
@@ -159,6 +167,8 @@ async function syncTodayActivity(state: AppState, today: string, force: boolean)
 }
 
 let lastFocus = '';
+/** Set when a focus card starts: the Today card is started again after it. */
+let restartToday = false;
 
 /**
  * The focus timer on the Lock Screen and in the Dynamic Island (Live
@@ -184,6 +194,10 @@ async function syncFocusActivity(state: AppState) {
         await Promise.all(running.slice(1).map((a) => a.end('immediate')));
       } else {
         FocusActivity.start(props, 'doit:///focus', stale);
+        // iOS gives the Dynamic Island to whichever of our cards started
+        // first. Start the Today card again behind the new focus card, so the
+        // running clock is the one shown wide (and on top on the Lock Screen).
+        restartToday = true;
       }
     }
     lastFocus = key;
