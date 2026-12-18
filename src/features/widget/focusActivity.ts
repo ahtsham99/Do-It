@@ -5,7 +5,7 @@ import { elapsedSec, remainingSec } from '@/store/actions/timer';
 import type { AppState } from '@/store/types';
 import { colorFor } from '@/theme/colors';
 
-import { mix, shadeOf } from './theme';
+import { mix } from './theme';
 
 /*
  * The focus timer on the Lock Screen and in the Dynamic Island (a Live
@@ -39,7 +39,7 @@ export interface FocusActivityProps {
   /** What the card says once a timer reaches zero before the app is opened. */
   doneTitle: string;
   doneLine: string;
-  /** Card shading (light top left → deep bottom right), from the app colour. */
+  /** Card shading (top left → bottom right): nearly black, tinted with the app colour. */
   bg: [string, string, string];
   /** The clock, bar and icon colour. */
   ring: string;
@@ -76,8 +76,8 @@ export function focusActivityProps(state: AppState, now = Date.now()): FocusActi
     progress: timer.durationSec ? Math.min(1, Math.max(0, left / timer.durationSec)) : 0,
     doneTitle: kind === 'break' ? t('Break’s over') : t('Session complete'),
     doneLine: kind === 'break' ? pick('breakDone', settings.tone, to) : pick('focusDone', settings.tone, to),
-    // The deep night shade of the app colour, like the app in dark mode.
-    bg: shadeOf(c.glow[1]),
+    // Nearly black like the Clock app's timer, with a breath of the app colour.
+    bg: [mix(c.glow[1], '#000000', 0.55), mix(c.glow[1], '#000000', 0.8), '#000000'],
     // The app colour, lifted so it reads on the dark card.
     ring: kind === 'break' ? BREAK_RING : mix(c.swatch[0], '#FFFFFF', 0.3),
     icon: kind === 'break' ? 'cup.and.saucer.fill' : kind === 'stopwatch' ? 'stopwatch.fill' : 'timer',

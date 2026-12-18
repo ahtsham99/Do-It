@@ -1,4 +1,4 @@
-import { HStack, Image, ProgressView, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import { Circle, HStack, Image, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
 import {
   activityBackgroundTint,
   background,
@@ -10,8 +10,6 @@ import {
   monospacedDigit,
   multilineTextAlignment,
   padding,
-  progressViewStyle,
-  tint,
 } from '@expo/ui/swift-ui/modifiers';
 import { createLiveActivity, type LiveActivityEnvironment } from 'expo-widgets';
 
@@ -20,7 +18,7 @@ import type { FocusActivityProps } from './focusActivity';
 /**
  * The focus timer on the Lock Screen and in the Dynamic Island, like the
  * iPhone's Clock timer: what you're focusing on on the left, a big clock on
- * the right, and a bar that empties as the time runs out. iOS draws the clock
+ * the right. iOS draws the clock
  * (a timer text), so it ticks every second without the app. Tapping the card
  * opens the Focus page, where pause and stop are.
  */
@@ -49,42 +47,31 @@ const FocusActivity = (props: FocusActivityProps, env: LiveActivityEnvironment) 
       <Text timerInterval={span} countsDown={!stopwatch} modifiers={[font({ size, weight }), monospacedDigit(), foregroundStyle(color), multilineTextAlignment('trailing'), ...fit(width)]} />
     );
 
-  // The bar empties as the time runs out (a stopwatch has no end, so no bar).
-  const bar = stopwatch ? null : paused ? (
-    <ProgressView value={props.progress} modifiers={[progressViewStyle('linear'), tint(ring)]} />
-  ) : (
-    <ProgressView timerInterval={span} countsDown modifiers={[progressViewStyle('linear'), tint(ring)]} />
-  );
-
   const badge = (size: number) => (
     <Image systemName={(over ? 'checkmark.circle.fill' : paused ? 'pause.circle.fill' : props.icon) as 'timer'} size={size} color={ring} />
   );
 
-  const banner = over ? (
-    <HStack spacing={12} modifiers={[padding({ all: 18 }), frame({ minHeight: 84 }), background({ type: 'linearGradient', colors: props.bg, startPoint: { x: 0, y: 0 }, endPoint: { x: 0.8, y: 1 } }), activityBackgroundTint(props.bg[1])]}>
-      {badge(34)}
-      <VStack alignment="leading" spacing={3}>
-        <Text modifiers={[font({ size: 18, weight: 'bold' }), foregroundStyle(fg), lineLimit(1)]}>{props.doneTitle}</Text>
-        <Text modifiers={[font({ size: 14 }), foregroundStyle(soft), lineLimit(2)]}>{props.doneLine}</Text>
+  // One slim row, like the Clock app's timer: a round badge, what you're
+  // focusing on, and a big clock in your app colour. Nearly black, so it sits
+  // on any wallpaper the way Apple's own timer does.
+  const fill = [background({ type: 'linearGradient', colors: props.bg, startPoint: { x: 0, y: 0 }, endPoint: { x: 1, y: 1 } }), activityBackgroundTint(props.bg[1])];
+  const disc = (
+    <ZStack modifiers={[frame({ width: 46, height: 46 })]}>
+      <Circle modifiers={[foregroundStyle(`${ring}33`)]} />
+      {badge(20)}
+    </ZStack>
+  );
+  const banner = (
+    <HStack alignment="center" spacing={12} modifiers={[padding({ horizontal: 16, vertical: 14 }), ...fill]}>
+      {disc}
+      <VStack alignment="leading" spacing={2}>
+        <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(ring), lineLimit(1)]}>{over ? props.doneTitle.toLocaleUpperCase() : props.title}</Text>
+        <Text modifiers={[font({ size: 16, weight: 'semibold' }), foregroundStyle(fg), lineLimit(1)]}>{over ? props.doneLine : props.label}</Text>
+        {props.round && !over ? <Text modifiers={[font({ size: 12 }), foregroundStyle(soft), lineLimit(1)]}>{props.round}</Text> : null}
       </VStack>
       <Spacer />
+      {over ? null : clock(44, paused ? soft : ring, long ? 150 : 116)}
     </HStack>
-  ) : (
-    <VStack alignment="leading" spacing={12} modifiers={[padding({ horizontal: 18, vertical: 16 }), background({ type: 'linearGradient', colors: props.bg, startPoint: { x: 0, y: 0 }, endPoint: { x: 0.8, y: 1 } }), activityBackgroundTint(props.bg[1])]}>
-      <HStack alignment="center" spacing={10}>
-        <VStack alignment="leading" spacing={4}>
-          <HStack spacing={5}>
-            {badge(13)}
-            <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(ring), lineLimit(1)]}>{props.title}</Text>
-          </HStack>
-          <Text modifiers={[font({ size: 18, weight: 'semibold' }), foregroundStyle(fg), lineLimit(1)]}>{props.label}</Text>
-          {props.round ? <Text modifiers={[font({ size: 13 }), foregroundStyle(soft), lineLimit(1)]}>{props.round}</Text> : null}
-        </VStack>
-        <Spacer />
-        {clock(48, paused ? soft : fg, long ? 160 : 124)}
-      </HStack>
-      {bar}
-    </VStack>
   );
 
   return {
@@ -110,7 +97,7 @@ const FocusActivity = (props: FocusActivityProps, env: LiveActivityEnvironment) 
     expandedBottom: (
       <VStack alignment="leading" spacing={6} modifiers={[padding({ horizontal: 4, bottom: 4 })]}>
         {props.round ? <Text modifiers={[font({ size: 13 }), foregroundStyle(soft), lineLimit(1)]}>{props.round}</Text> : null}
-        {over ? <Text modifiers={[font({ size: 13 }), foregroundStyle(soft), lineLimit(1)]}>{props.doneLine}</Text> : bar}
+        {over ? <Text modifiers={[font({ size: 13 }), foregroundStyle(soft), lineLimit(1)]}>{props.doneLine}</Text> : null}
       </VStack>
     ),
   };
