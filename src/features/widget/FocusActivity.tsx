@@ -6,6 +6,7 @@ import {
   foregroundStyle,
   frame,
   lineLimit,
+  minimumScaleFactor,
   monospacedDigit,
   multilineTextAlignment,
   padding,
@@ -37,15 +38,15 @@ const FocusActivity = (props: FocusActivityProps, env: LiveActivityEnvironment) 
   // The clock's width: iOS sizes a timer text for its longest value.
   const long = (stopwatch ? props.to - props.from : props.to - now) >= 3600000;
 
+  // Every clock has a fixed width (a timer text would otherwise take all the
+  // room) sized for its longest value, and shrinks to fit rather than cut off
+  // (Dynamic Island in landscape is only 28 pt wide).
+  const fit = (width?: number) => [lineLimit(1), minimumScaleFactor(0.5), ...(width ? [frame({ width, alignment: 'trailing' as const })] : [])];
   const clock = (size: number, color: string, width?: number, weight: 'light' | 'semibold' = 'light') =>
     paused ? (
-      <Text modifiers={[font({ size, weight }), monospacedDigit(), foregroundStyle(color), ...(width ? [frame({ width, alignment: 'trailing' })] : [])]}>{props.shown}</Text>
+      <Text modifiers={[font({ size, weight }), monospacedDigit(), foregroundStyle(color), ...fit(width)]}>{props.shown}</Text>
     ) : (
-      <Text
-        timerInterval={span}
-        countsDown={!stopwatch}
-        modifiers={[font({ size, weight }), monospacedDigit(), foregroundStyle(color), multilineTextAlignment('trailing'), ...(width ? [frame({ width, alignment: 'trailing' })] : [])]}
-      />
+      <Text timerInterval={span} countsDown={!stopwatch} modifiers={[font({ size, weight }), monospacedDigit(), foregroundStyle(color), multilineTextAlignment('trailing'), ...fit(width)]} />
     );
 
   // The bar empties as the time runs out (a stopwatch has no end, so no bar).
@@ -60,7 +61,7 @@ const FocusActivity = (props: FocusActivityProps, env: LiveActivityEnvironment) 
   );
 
   const banner = over ? (
-    <HStack spacing={12} modifiers={[padding({ all: 18 }), background({ type: 'linearGradient', colors: props.bg, startPoint: { x: 0, y: 0 }, endPoint: { x: 0.8, y: 1 } }), activityBackgroundTint(props.bg[1])]}>
+    <HStack spacing={12} modifiers={[padding({ all: 18 }), frame({ minHeight: 84 }), background({ type: 'linearGradient', colors: props.bg, startPoint: { x: 0, y: 0 }, endPoint: { x: 0.8, y: 1 } }), activityBackgroundTint(props.bg[1])]}>
       {badge(34)}
       <VStack alignment="leading" spacing={3}>
         <Text modifiers={[font({ size: 18, weight: 'bold' }), foregroundStyle(fg), lineLimit(1)]}>{props.doneTitle}</Text>
@@ -80,7 +81,7 @@ const FocusActivity = (props: FocusActivityProps, env: LiveActivityEnvironment) 
           {props.round ? <Text modifiers={[font({ size: 13 }), foregroundStyle(soft), lineLimit(1)]}>{props.round}</Text> : null}
         </VStack>
         <Spacer />
-        {clock(48, paused ? soft : fg, long ? 170 : 130)}
+        {clock(48, paused ? soft : fg, long ? 160 : 124)}
       </HStack>
       {bar}
     </VStack>
@@ -92,9 +93,10 @@ const FocusActivity = (props: FocusActivityProps, env: LiveActivityEnvironment) 
     compactTrailing: over ? (
       <Image systemName="checkmark" size={14} color={ring} />
     ) : (
-      clock(15, ring, long ? 64 : 48, 'semibold')
+      clock(15, ring, long ? 52 : 46, 'semibold')
     ),
-    minimal: badge(16),
+    // Like the Clock timer: the time itself, small, when other activities share the island.
+    minimal: over || paused ? badge(16) : clock(12, ring, 40, 'semibold'),
     expandedLeading: (
       <VStack alignment="leading" spacing={4} modifiers={[padding({ leading: 4, top: 4 })]}>
         <HStack spacing={5}>
@@ -104,7 +106,7 @@ const FocusActivity = (props: FocusActivityProps, env: LiveActivityEnvironment) 
         <Text modifiers={[font({ size: 16, weight: 'semibold' }), foregroundStyle(fg), lineLimit(1)]}>{props.label}</Text>
       </VStack>
     ),
-    expandedTrailing: over ? null : <VStack modifiers={[padding({ trailing: 4, top: 4 })]}>{clock(34, paused ? soft : ring, long ? 130 : 100, 'semibold')}</VStack>,
+    expandedTrailing: over ? null : <VStack modifiers={[padding({ trailing: 4, top: 4 })]}>{clock(34, paused ? soft : ring, long ? 122 : 92, 'semibold')}</VStack>,
     expandedBottom: (
       <VStack alignment="leading" spacing={6} modifiers={[padding({ horizontal: 4, bottom: 4 })]}>
         {props.round ? <Text modifiers={[font({ size: 13 }), foregroundStyle(soft), lineLimit(1)]}>{props.round}</Text> : null}
