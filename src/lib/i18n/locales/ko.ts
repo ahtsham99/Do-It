@@ -1397,6 +1397,7 @@ const d: Dictionary = {
   "Gentle at first. Firmer each time you put it off. You choose how pushy.": "처음엔 부드럽게. 미룰 때마다 더 단호하게. 얼마나 끈질길지는 직접 고르세요.",
   "We won’t let": "놓치게",
   "it slip.": "두지 않을게요.",
+  "Book the dentist": "치과 예약하기",
 };
 
 export default d;

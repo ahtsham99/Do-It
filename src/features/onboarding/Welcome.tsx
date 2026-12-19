@@ -51,7 +51,7 @@ const SLIDES = [
   },
   {
     key: 'promise',
-    glow: ['#33285A', '#17183A', '#0A0F22'],
+    glow: ['#2E3F7C', '#172150', '#0A0F22'],
     title: [tk('“I’ll stop putting'), tk('things off.”')],
     body: tk('Make the promise to yourself. Do It will nudge you and count every day you keep it.'),
   },
@@ -251,7 +251,7 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
             <HoldButton hold={hold} onPressIn={startHold} onPressOut={endHold} onA11y={onA11y} />
           ) : (
             <Press onPress={next} accessibilityRole="button" style={[styles.btn, { backgroundColor: INK }]}>
-              <Text style={[styles.btnText, OB_FONTS.textBold]} color="#fff">
+              <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.btnText, OB_FONTS.textBold]} color="#fff">
                 {page === 0 ? t('Get started') : t('Continue')}
               </Text>
             </Press>
@@ -260,7 +260,7 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
             {restoring ? (
               <ActivityIndicator color={INK} />
             ) : (
-              <Text style={[styles.btnText, OB_FONTS.textMedium]} color={INK}>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.btnText, OB_FONTS.textMedium]} color={INK}>
                 {t('Restore from a backup')}
               </Text>
             )}
@@ -341,7 +341,7 @@ function HoldButton({
         <Animated.View style={[styles.btnFill, fill]} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Icon name="flame" size={18} color="#fff" />
-          <Text style={[styles.btnText, OB_FONTS.textBold]} color="#fff">
+          <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.btnText, OB_FONTS.textBold]} color="#fff">
             {t('Hold to promise')}
           </Text>
         </View>
@@ -503,18 +503,45 @@ function Dot({ x, w, index }: { x: SharedValue<number>; w: number; index: number
 
 /** Full-bleed radial colour wash, brightest up and to the right. */
 export function Glow({ id, colors, cy = '8%' }: { id: string; colors: readonly [string, string, string] | readonly string[]; cy?: string }) {
+  const stops = easedStops(colors);
   return (
     <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none">
       <Defs>
         <RadialGradient id={`ob-${id}`} cx="70%" cy={cy} rx="95%" ry="70%" fx="70%" fy={cy}>
-          <Stop offset="0" stopColor={colors[0]} />
-          <Stop offset="0.42" stopColor={colors[1]} />
-          <Stop offset="1" stopColor={colors[2]} />
+          {stops.map(([o, c]) => (
+            <Stop key={o} offset={o} stopColor={c} />
+          ))}
         </RadialGradient>
       </Defs>
       <Rect x="0" y="0" width="100%" height="100%" fill={`url(#ob-${id})`} />
     </Svg>
   );
+}
+
+/**
+ * A gradient with extra in-between stops on an ease-in-out curve, so the
+ * colour bands melt into each other instead of meeting at visible rings.
+ */
+function easedStops(colors: readonly string[]): [number, string][] {
+  const legs: [number, number, string, string][] = [
+    [0, 0.42, colors[0], colors[1]],
+    [0.42, 1, colors[1], colors[2]],
+  ];
+  const out: [number, string][] = [];
+  for (const [from, to, a, b] of legs) {
+    for (let i = out.length ? 1 : 0; i <= 6; i++) {
+      const k = i / 6;
+      const e = k * k * (3 - 2 * k); // smoothstep
+      out.push([+(from + (to - from) * k).toFixed(3), mix(a, b, e)]);
+    }
+  }
+  return out;
+}
+
+function mix(a: string, b: string, k: number) {
+  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * k).toString(16).padStart(2, '0')).join('');
 }
 
 function Tilt({ deg, style, children }: { deg: number; style?: object; children: React.ReactNode }) {
@@ -532,7 +559,7 @@ function PlanHero({ x, w }: { x: SharedValue<number>; w: number }) {
     { text: tk('Pack bag for tomorrow'), on: true },
     { text: tk('Drink 2L of water'), on: true },
     { text: tk('Clear inbox to zero'), on: true },
-    { text: tk('Call someone you love'), on: false },
+    { text: tk('Book the dentist'), on: false },
   ];
   return (
     <View style={{ flex: 1 }}>
@@ -602,7 +629,7 @@ function PlanHero({ x, w }: { x: SharedValue<number>; w: number }) {
             <Text style={[{ fontSize: 22, lineHeight: 24 }, OB_FONTS.display]} color="#fff">
               18:42
             </Text>
-            <Text style={[{ fontSize: 12 }, OB_FONTS.textMedium]} color="rgba(255,255,255,0.7)">
+            <Text style={[{ fontSize: 13 }, OB_FONTS.textMedium]} color="rgba(255,255,255,0.75)">
               {t('Focus')}
             </Text>
           </View>
@@ -677,7 +704,7 @@ const styles = StyleSheet.create({
     padding: 14,
     justifyContent: 'space-between',
   },
-  kicker: { fontSize: 11, letterSpacing: 0.6, marginBottom: 2 },
+  kicker: { fontSize: 12, letterSpacing: 0.6, marginBottom: 2 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

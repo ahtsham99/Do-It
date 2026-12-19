@@ -1397,6 +1397,7 @@ const d: Dictionary = {
   "Gentle at first. Firmer each time you put it off. You choose how pushy.": "Gentile all’inizio. Più deciso ogni volta che rimandi. Scegli tu quanto insistere.",
   "We won’t let": "Non lo lasceremo",
   "it slip.": "scappare.",
+  "Book the dentist": "Prenotare il dentista",
 };
 
 export default d;

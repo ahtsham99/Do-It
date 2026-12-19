@@ -31,7 +31,7 @@ const MILESTONES = [
 ] as const;
 
 const SAMPLES = 64;
-const RUN_MS = 3200;
+const RUN_MS = 4800;
 
 /** Where a day sits along the road: early days get more room than late ones. */
 const dayToT = (day: number) => Math.sqrt((day - 1) / 99);

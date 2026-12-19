@@ -1397,6 +1397,7 @@ const d: Dictionary = {
   "Gentle at first. Firmer each time you put it off. You choose how pushy.": "最初はやさしく。先延ばしするたびに強めに。どこまで押すかはあなたが決められます。",
   "We won’t let": "うっかり忘れは",
   "it slip.": "させません。",
+  "Book the dentist": "歯医者を予約する",
 };
 
 export default d;

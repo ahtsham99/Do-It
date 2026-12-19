@@ -69,13 +69,13 @@ export function NudgeStack({ active, reduce }: { active: boolean; reduce: boolea
   return (
     <View style={styles.wrap}>
       {NUDGES.map((n, i) => (
-        <Nudge key={n.time} n={n} p={p[i]} shake={i === 2 ? shake : undefined} index={i} />
+        <Nudge key={n.time} n={n} p={p[i]} shake={i === 2 ? shake : undefined} />
       ))}
     </View>
   );
 }
 
-function Nudge({ n, p, shake, index }: { n: (typeof NUDGES)[number]; p: SharedValue<number>; shake?: SharedValue<number>; index: number }) {
+function Nudge({ n, p, shake }: { n: (typeof NUDGES)[number]; p: SharedValue<number>; shake?: SharedValue<number> }) {
   const style = useAnimatedStyle(() => ({
     opacity: interpolate(p.value, [0, 0.5, 1], [0, 1, 1], 'clamp'),
     transform: [
@@ -86,14 +86,14 @@ function Nudge({ n, p, shake, index }: { n: (typeof NUDGES)[number]; p: SharedVa
     ],
   }));
   return (
-    <Animated.View style={[styles.card, { marginLeft: index * 10, marginRight: (2 - index) * 10 }, style]}>
+    <Animated.View style={[styles.card, style]}>
       <View style={styles.icon}>
         <Icon name="checkmark" size={16} color="#fff" />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <View style={styles.top}>
           <Text numberOfLines={1} style={[styles.title, OB_FONTS.textBold]} color="#111">
-            {t('Call someone you love')}
+            {t('Book the dentist')}
           </Text>
           <Text style={[styles.time, OB_FONTS.textMedium]} color="#6B6B6B">
             {n.time}
@@ -126,8 +126,8 @@ const styles = StyleSheet.create({
   icon: { width: 34, height: 34, borderRadius: 9, backgroundColor: '#EF8A3B', alignItems: 'center', justifyContent: 'center' },
   top: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   title: { flex: 1, fontSize: 15 },
-  time: { fontSize: 13 },
+  time: { fontSize: 13, fontVariant: ['tabular-nums'] },
   body: { fontSize: 14, lineHeight: 19 },
   tone: { alignSelf: 'flex-start', marginTop: 5, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 },
-  toneText: { fontSize: 12 },
+  toneText: { fontSize: 13 },
 });

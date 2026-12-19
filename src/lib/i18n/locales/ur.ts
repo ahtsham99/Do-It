@@ -1397,6 +1397,7 @@ const d: Dictionary = {
   "Gentle at first. Firmer each time you put it off. You choose how pushy.": "پہلے نرمی سے۔ ہر بار ٹالنے پر اور سختی سے۔ کتنا زور دینا ہے، آپ چنیں۔",
   "We won’t let": "ہم اسے",
   "it slip.": "چھوٹنے نہیں دیں گے۔",
+  "Book the dentist": "ڈینٹسٹ کی اپوائنٹمنٹ لیں",
 };
 
 export default d;
