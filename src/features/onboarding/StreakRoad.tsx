@@ -1,0 +1,194 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, {
+  Easing,
+  cancelAnimation,
+  interpolate,
+  useAnimatedProps,
+  useAnimatedReaction,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
+import { scheduleOnRN } from 'react-native-worklets';
+
+import { Icon, Text, tap } from '@/components/ui';
+import { t, tk } from '@/lib/i18n';
+
+import { OB_FONTS } from './fonts';
+import { EMBER, FlameArt } from './PromiseFlame';
+
+/** Day 66 is the average time a new daily habit takes to feel automatic (Lally et al., 2010). */
+const MILESTONES = [
+  { day: 7, label: tk('First week') },
+  { day: 66, label: tk('It’s a habit') },
+  { day: 100, label: tk('The new you') },
+] as const;
+
+const SAMPLES = 64;
+const RUN_MS = 3200;
+
+/** Where a day sits along the road: early days get more room than late ones. */
+const dayToT = (day: number) => Math.sqrt((day - 1) / 99);
+
+/**
+ * The streak as a winding road. When `active` turns on, a flame travels from
+ * Day 1 at the bottom to Day 100 at the top, lighting the road behind it; the
+ * big counter runs with it and each milestone lights up as it's passed.
+ */
+export function StreakRoad({ width, height, active, reduce }: { width: number; height: number; active: boolean; reduce: boolean }) {
+  const roadTop = 112; // room for the big counter
+  const H = height - roadTop;
+  const W = width;
+
+  // Sample the road once: x zig-zags three times while y climbs.
+  const road = useMemo(() => {
+    const ts: number[] = [];
+    const xs: number[] = [];
+    const ys: number[] = [];
+    const cum: number[] = [];
+    let len = 0;
+    for (let i = 0; i <= SAMPLES; i++) {
+      const tt = i / SAMPLES;
+      const x = W * 0.5 - W * 0.36 * Math.cos(tt * Math.PI * 2.5);
+      const y = H - 18 - tt * (H - 36);
+      if (i > 0) len += Math.hypot(x - xs[i - 1], y - ys[i - 1]);
+      ts.push(tt);
+      xs.push(x);
+      ys.push(y);
+      cum.push(len);
+    }
+    const d = xs.map((x, i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${ys[i].toFixed(1)}`).join(' ');
+    return { ts, xs, ys, cum, len, d };
+  }, [W, H]);
+
+  const p = useSharedValue(reduce ? 1 : 0);
+  const [day, setDay] = useState(reduce ? 100 : 1);
+
+  useEffect(() => {
+    if (!active) return;
+    cancelAnimation(p);
+    if (reduce) {
+      p.set(1);
+      return;
+    }
+    // Start over each time the slide comes back into view.
+    p.set(0);
+    p.set(withDelay(350, withTiming(1, { duration: RUN_MS, easing: Easing.inOut(Easing.cubic) })));
+  }, [active, reduce, p]);
+
+  // The counter follows the flame; a tap as each milestone lights up.
+  const onDay = useCallback(
+    (d: number, prev: number) => {
+      setDay(d);
+      if (reduce || d <= prev) return;
+      const hit = MILESTONES.find((m) => prev < m.day && d >= m.day);
+      if (hit) tap(hit.day === 100 ? 'success' : 'light');
+    },
+    [reduce],
+  );
+  useAnimatedReaction(
+    () => Math.round(1 + 99 * p.value * p.value),
+    (d, prev) => {
+      if (d !== prev) scheduleOnRN(onDay, d, prev ?? d);
+    },
+  );
+
+  const litProps = useAnimatedProps(() => ({
+    strokeDashoffset: road.len - interpolate(p.value, road.ts, road.cum),
+  }));
+  const marker = useAnimatedStyle(() => ({
+    transform: [{ translateX: interpolate(p.value, road.ts, road.xs) - 22 }, { translateY: interpolate(p.value, road.ts, road.ys) - 46 }],
+  }));
+
+  return (
+    <View style={{ width: W, height }}>
+      <View style={styles.counter} accessible accessibilityRole="text" accessibilityLabel={t('Day {n}', { n: day })}>
+        <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.dayNum, OB_FONTS.display, { fontVariant: ['tabular-nums'] }]} color="#fff">
+          {t('Day {n}', { n: day })}
+        </Text>
+      </View>
+
+      <View
+        style={{
+          position: 'absolute',
+          left: 0,
+          top: roadTop,
+          width: W,
+          height: H,
+        }}>
+        <Svg width={W} height={H}>
+          <Path d={road.d} stroke="rgba(143,160,214,0.35)" strokeWidth={3} strokeDasharray="1 9" strokeLinecap="round" fill="none" />
+          <AnimatedPath
+            d={road.d}
+            stroke={EMBER}
+            strokeWidth={4}
+            strokeLinecap="round"
+            fill="none"
+            strokeDasharray={`${road.len} ${road.len}`}
+            animatedProps={litProps}
+          />
+        </Svg>
+
+        {MILESTONES.map((m) => {
+          const i = Math.round(dayToT(m.day) * SAMPLES);
+          const x = road.xs[i];
+          const y = road.ys[i];
+          const on = day >= m.day;
+          const last = m.day === 100;
+          const left = x > W / 2;
+          return (
+            <View key={m.day} style={[styles.milestone, { left: x - 13, top: y - 13 }]} pointerEvents="none">
+              <View
+                style={[
+                  styles.stop,
+                  on && {
+                    backgroundColor: last ? '#FFD23F' : EMBER,
+                    borderColor: last ? '#FFD23F' : EMBER,
+                  },
+                ]}>
+                {on && <Icon name={last ? 'trophy' : 'checkmark'} size={14} color="#121B36" />}
+              </View>
+              <View style={[styles.label, left ? { right: 34 } : { left: 34 }]}>
+                <Text style={[styles.labelDay, OB_FONTS.textBold, left && { textAlign: 'right' }]} color={on ? (last ? '#FFD23F' : EMBER) : '#8A97C2'}>
+                  {t('Day {n}', { n: m.day })}
+                </Text>
+                <Text numberOfLines={1} style={[styles.labelText, OB_FONTS.textMedium, left && { textAlign: 'right' }]} color={on ? '#fff' : '#8A97C2'}>
+                  {t(m.label)}
+                </Text>
+              </View>
+            </View>
+          );
+        })}
+
+        <Animated.View pointerEvents="none" style={[styles.marker, marker]}>
+          <FlameArt size={44} />
+        </Animated.View>
+      </View>
+    </View>
+  );
+}
+
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+
+const styles = StyleSheet.create({
+  counter: { height: 96, justifyContent: 'center' },
+  dayNum: { fontSize: 76, lineHeight: 84, letterSpacing: -3 },
+  milestone: { position: 'absolute', width: 26, height: 26 },
+  stop: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    borderWidth: 2,
+    borderColor: '#4A5A8C',
+    backgroundColor: '#121B36',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  label: { position: 'absolute', top: -6, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 8, backgroundColor: 'rgba(14,21,46,0.85)' },
+  labelDay: { fontSize: 13 },
+  labelText: { fontSize: 13 },
+  marker: { position: 'absolute', left: 0, top: 0 },
+});

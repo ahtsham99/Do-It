@@ -1383,6 +1383,17 @@ const d: Dictionary = {
   "plans missed this week": "terlewat minggu ini",
   "{n} fewer than last week. That’s discipline growing.": "{n} lebih sedikit dari minggu lalu. Disiplinmu tumbuh.",
   "{n} more than last week. Plan fewer, and do every one.": "{n} lebih banyak dari minggu lalu. Rencanakan lebih sedikit, jalankan semuanya.",
+  "Day {n}": "Hari {n}",
+  "First week": "Minggu pertama",
+  "Hold the flame to promise": "Tahan api untuk berjanji",
+  "Hold to promise": "Tahan untuk berjanji",
+  "It’s a habit": "Sudah jadi kebiasaan",
+  "Make the promise to yourself. Do It will nudge you and count every day you keep it.": "Berjanjilah pada dirimu. Do It akan mengingatkanmu dan menghitung setiap hari kamu menepatinya.",
+  "Around day 66, it becomes a habit. Miss a day? That’s fine. Just never miss two in a row.": "Sekitar hari ke-66, itu jadi kebiasaan. Terlewat sehari? Tidak apa-apa. Asal jangan dua hari berturut-turut.",
+  "The new you": "Dirimu yang baru",
+  "Things you put off get forgotten. Do It keeps them in front of you until they’re done.": "Yang kamu tunda akan terlupa. Do It menjaganya tetap terlihat sampai selesai.",
+  "things off.”": "menunda-nunda.”",
+  "“I’ll stop putting": "“Aku akan berhenti",
 };
 
 export default d;

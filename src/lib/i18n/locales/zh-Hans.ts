@@ -1383,6 +1383,17 @@ const d: Dictionary = {
   "plans missed this week": "个计划本周错过",
   "{n} fewer than last week. That’s discipline growing.": "比上周少 {n} 个。自律在增长。",
   "{n} more than last week. Plan fewer, and do every one.": "比上周多 {n} 个。少做计划，全部完成。",
+  "Day {n}": "第 {n} 天",
+  "First week": "第一周",
+  "Hold the flame to promise": "长按火焰许下承诺",
+  "Hold to promise": "长按许下承诺",
+  "It’s a habit": "已成习惯",
+  "Make the promise to yourself. Do It will nudge you and count every day you keep it.": "向自己许个承诺。Do It 会督促你，并记下你守住承诺的每一天。",
+  "Around day 66, it becomes a habit. Miss a day? That’s fine. Just never miss two in a row.": "大约第 66 天会成为习惯。错过一天？没关系。只是别连着错过两天。",
+  "The new you": "全新的你",
+  "Things you put off get forgotten. Do It keeps them in front of you until they’re done.": "拖着的事总会被忘掉。Do It 会把它摆在你眼前，直到完成。",
+  "things off.”": "不再拖延。”",
+  "“I’ll stop putting": "“从今天起，",
 };
 
 export default d;

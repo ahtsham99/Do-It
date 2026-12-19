@@ -1383,6 +1383,17 @@ const d: Dictionary = {
   "plans missed this week": "件 今週の未達",
   "{n} fewer than last week. That’s discipline growing.": "先週より{n}件少ない。規律が育っています。",
   "{n} more than last week. Plan fewer, and do every one.": "先週より{n}件多い。予定を絞って、全部やり切ろう。",
+  "Day {n}": "{n}日目",
+  "First week": "最初の1週間",
+  "Hold the flame to promise": "炎を長押しして約束する",
+  "Hold to promise": "長押しで約束",
+  "It’s a habit": "もう習慣",
+  "Make the promise to yourself. Do It will nudge you and count every day you keep it.": "自分に約束しよう。Do It が背中を押し、守れた日を毎日数えます。",
+  "Around day 66, it becomes a habit. Miss a day? That’s fine. Just never miss two in a row.": "66日目ごろには習慣に。1日休んでも大丈夫。ただ、2日続けて休まないこと。",
+  "The new you": "新しい自分",
+  "Things you put off get forgotten. Do It keeps them in front of you until they’re done.": "先延ばしにしたことは忘れてしまう。Do It は終わるまで目の前に置いておきます。",
+  "things off.”": "もうやめる。」",
+  "“I’ll stop putting": "「先延ばしは",
 };
 
 export default d;
