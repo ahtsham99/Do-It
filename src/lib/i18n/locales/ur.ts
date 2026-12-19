@@ -1383,6 +1383,17 @@ const d: Dictionary = {
   "plans missed this week": "اس ہفتے چھوٹے",
   "{n} fewer than last week. That’s discipline growing.": "پچھلے ہفتے سے {n} کم۔ آپ کا نظم و ضبط بڑھ رہا ہے۔",
   "{n} more than last week. Plan fewer, and do every one.": "پچھلے ہفتے سے {n} زیادہ۔ کم منصوبے بنائیں، اور سب پورے کریں۔",
+  "Day {n}": "دن {n}",
+  "First week": "پہلا ہفتہ",
+  "Hold the flame to promise": "وعدہ کرنے کے لیے شعلے کو دبائے رکھیں",
+  "Hold to promise": "وعدہ کرنے کے لیے دبائے رکھیں",
+  "It’s a habit": "اب یہ عادت ہے",
+  "Make the promise to yourself. Do It will nudge you and count every day you keep it.": "خود سے وعدہ کریں۔ Do It آپ کو یاد دلائے گا اور ہر وہ دن گنے گا جب آپ وعدہ نبھائیں گے۔",
+  "Around day 66, it becomes a habit. Miss a day? That’s fine. Just never miss two in a row.": "تقریباً 66ویں دن یہ عادت بن جاتی ہے۔ ایک دن چھوٹ گیا؟ کوئی بات نہیں۔ بس لگاتار دو دن مت چھوڑیں۔",
+  "The new you": "نئے آپ",
+  "Things you put off get forgotten. Do It keeps them in front of you until they’re done.": "جو ٹالتے ہیں وہ بھول جاتا ہے۔ Do It اسے مکمل ہونے تک آپ کے سامنے رکھتا ہے۔",
+  "things off.”": "بند کروں گا۔”",
+  "“I’ll stop putting": "“میں چیزیں ٹالنا",
 };
 
 export default d;
