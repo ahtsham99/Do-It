@@ -1394,6 +1394,9 @@ const d: Dictionary = {
   "Things you put off get forgotten. Do It keeps them in front of you until they’re done.": "जो टालते हैं, वह भूल जाता है। Do It उसे पूरा होने तक आपके सामने रखता है।",
   "things off.”": "बंद करूँगा।”",
   "“I’ll stop putting": "“मैं चीज़ें टालना",
+  "Gentle at first. Firmer each time you put it off. You choose how pushy.": "पहले नरमी से। हर बार टालने पर और सख़्ती से। कितना ज़ोर देना है, आप चुनें।",
+  "We won’t let": "हम इसे",
+  "it slip.": "छूटने नहीं देंगे।",
 };
 
 export default d;

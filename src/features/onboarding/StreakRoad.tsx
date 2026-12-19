@@ -9,6 +9,9 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withDelay,
+  withRepeat,
+  withSequence,
+  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
@@ -96,6 +99,13 @@ export function StreakRoad({ width, height, active, reduce }: { width: number; h
     },
   );
 
+  // The little flame flickers as it travels.
+  const flick = useSharedValue(0);
+  useEffect(() => {
+    if (reduce) return;
+    flick.set(withRepeat(withSequence(withTiming(1, { duration: 220 }), withTiming(-0.8, { duration: 260 }), withTiming(0.4, { duration: 200 })), -1, true));
+  }, [reduce, flick]);
+
   const litProps = useAnimatedProps(() => ({
     strokeDashoffset: road.len - interpolate(p.value, road.ts, road.cum),
   }));
@@ -124,6 +134,16 @@ export function StreakRoad({ width, height, active, reduce }: { width: number; h
           <AnimatedPath
             d={road.d}
             stroke={EMBER}
+            strokeOpacity={0.22}
+            strokeWidth={14}
+            strokeLinecap="round"
+            fill="none"
+            strokeDasharray={`${road.len} ${road.len}`}
+            animatedProps={litProps}
+          />
+          <AnimatedPath
+            d={road.d}
+            stroke={EMBER}
             strokeWidth={4}
             strokeLinecap="round"
             fill="none"
@@ -141,16 +161,18 @@ export function StreakRoad({ width, height, active, reduce }: { width: number; h
           const left = x > W / 2;
           return (
             <View key={m.day} style={[styles.milestone, { left: x - 13, top: y - 13 }]} pointerEvents="none">
-              <View
-                style={[
-                  styles.stop,
-                  on && {
-                    backgroundColor: last ? '#FFD23F' : EMBER,
-                    borderColor: last ? '#FFD23F' : EMBER,
-                  },
-                ]}>
-                {on && <Icon name={last ? 'trophy' : 'checkmark'} size={14} color="#121B36" />}
-              </View>
+              <Pop on={on && !reduce}>
+                <View
+                  style={[
+                    styles.stop,
+                    on && {
+                      backgroundColor: last ? '#FFD23F' : EMBER,
+                      borderColor: last ? '#FFD23F' : EMBER,
+                    },
+                  ]}>
+                  {on && <Icon name={last ? 'trophy' : 'checkmark'} size={14} color="#121B36" />}
+                </View>
+              </Pop>
               <View style={[styles.label, left ? { right: 34 } : { left: 34 }]}>
                 <Text style={[styles.labelDay, OB_FONTS.textBold, left && { textAlign: 'right' }]} color={on ? (last ? '#FFD23F' : EMBER) : '#8A97C2'}>
                   {t('Day {n}', { n: m.day })}
@@ -164,7 +186,7 @@ export function StreakRoad({ width, height, active, reduce }: { width: number; h
         })}
 
         <Animated.View pointerEvents="none" style={[styles.marker, marker]}>
-          <FlameArt size={44} />
+          <FlameArt size={44} flick={flick} />
         </Animated.View>
       </View>
     </View>
@@ -172,6 +194,28 @@ export function StreakRoad({ width, height, active, reduce }: { width: number; h
 }
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
+
+/** Springs a milestone up with a ring of light when the flame reaches it. */
+function Pop({ on, children }: { on: boolean; children: React.ReactNode }) {
+  const v = useSharedValue(0);
+  useEffect(() => {
+    if (on) {
+      v.set(0);
+      v.set(withSpring(1, { damping: 9, stiffness: 220 }));
+    } else v.set(0);
+  }, [on, v]);
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: on ? interpolate(v.value, [0, 0.5, 1], [0.6, 1.35, 1]) : 1 }] }));
+  const ring = useAnimatedStyle(() => ({
+    opacity: on ? interpolate(v.value, [0, 0.3, 1], [0.8, 0.6, 0], 'clamp') : 0,
+    transform: [{ scale: 1 + v.value * 1.2 }],
+  }));
+  return (
+    <View>
+      <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: 20, borderWidth: 2, borderColor: EMBER }, ring]} />
+      <Animated.View style={style}>{children}</Animated.View>
+    </View>
+  );
+}
 
 const styles = StyleSheet.create({
   counter: { height: 96, justifyContent: 'center' },

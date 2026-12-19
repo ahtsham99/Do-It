@@ -1394,6 +1394,9 @@ const d: Dictionary = {
   "Things you put off get forgotten. Do It keeps them in front of you until they’re done.": "Was du aufschiebst, gerät in Vergessenheit. Do It behält es im Blick, bis es erledigt ist.",
   "things off.”": "nicht mehr auf.“",
   "“I’ll stop putting": "„Ich schiebe Dinge",
+  "Gentle at first. Firmer each time you put it off. You choose how pushy.": "Erst sanft. Strenger, je öfter du es aufschiebst. Du bestimmst, wie hartnäckig.",
+  "We won’t let": "Wir lassen es",
+  "it slip.": "nicht schleifen.",
 };
 
 export default d;

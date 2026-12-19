@@ -1394,6 +1394,9 @@ const d: Dictionary = {
   "Things you put off get forgotten. Do It keeps them in front of you until they’re done.": "拖著的事總會被忘掉。Do It 會把它擺在你眼前，直到完成。",
   "things off.”": "不再拖延。」",
   "“I’ll stop putting": "「從今天起，",
+  "Gentle at first. Firmer each time you put it off. You choose how pushy.": "一開始溫和提醒。每拖一次就更堅決。催得多緊由你決定。",
+  "We won’t let": "我們不會讓它",
+  "it slip.": "溜走。",
 };
 
 export default d;

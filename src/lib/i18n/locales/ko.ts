@@ -1394,6 +1394,9 @@ const d: Dictionary = {
   "Things you put off get forgotten. Do It keeps them in front of you until they’re done.": "미룬 일은 잊히기 마련이에요. Do It이 끝날 때까지 눈앞에 두게 해 줘요.",
   "things off.”": "이제 그만.”",
   "“I’ll stop putting": "“미루는 건",
+  "Gentle at first. Firmer each time you put it off. You choose how pushy.": "처음엔 부드럽게. 미룰 때마다 더 단호하게. 얼마나 끈질길지는 직접 고르세요.",
+  "We won’t let": "놓치게",
+  "it slip.": "두지 않을게요.",
 };
 
 export default d;

@@ -1394,6 +1394,9 @@ const d: Dictionary = {
   "Things you put off get forgotten. Do It keeps them in front of you until they’re done.": "先延ばしにしたことは忘れてしまう。Do It は終わるまで目の前に置いておきます。",
   "things off.”": "もうやめる。」",
   "“I’ll stop putting": "「先延ばしは",
+  "Gentle at first. Firmer each time you put it off. You choose how pushy.": "最初はやさしく。先延ばしするたびに強めに。どこまで押すかはあなたが決められます。",
+  "We won’t let": "うっかり忘れは",
+  "it slip.": "させません。",
 };
 
 export default d;

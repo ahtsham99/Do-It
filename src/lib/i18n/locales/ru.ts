@@ -1394,6 +1394,9 @@ const d: Dictionary = {
   "Things you put off get forgotten. Do It keeps them in front of you until they’re done.": "То, что откладываешь, забывается. Do It держит это перед глазами, пока дело не сделано.",
   "things off.”": "на потом.”",
   "“I’ll stop putting": "“Я перестану откладывать",
+  "Gentle at first. Firmer each time you put it off. You choose how pushy.": "Сначала мягко. Твёрже каждый раз, когда вы откладываете. Вы выбираете, насколько настойчиво.",
+  "We won’t let": "Мы не дадим",
+  "it slip.": "этому забыться.",
 };
 
 export default d;

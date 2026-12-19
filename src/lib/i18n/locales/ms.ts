@@ -1394,6 +1394,9 @@ const d: Dictionary = {
   "Things you put off get forgotten. Do It keeps them in front of you until they’re done.": "Perkara yang ditangguhkan akan dilupakan. Do It memastikannya kekal di depan anda sehingga selesai.",
   "things off.”": "bertangguh.”",
   "“I’ll stop putting": "“Saya akan berhenti",
+  "Gentle at first. Firmer each time you put it off. You choose how pushy.": "Lembut pada mulanya. Lebih tegas setiap kali anda menangguhkannya. Anda pilih betapa gigih.",
+  "We won’t let": "Kami tak akan",
+  "it slip.": "biarkan ia terlepas.",
 };
 
 export default d;

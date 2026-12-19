@@ -1394,6 +1394,9 @@ const d: Dictionary = {
   "Things you put off get forgotten. Do It keeps them in front of you until they’re done.": "ما تؤجله يُنسى. يبقيه Do It أمامك حتى يُنجز.",
   "things off.”": "الأشياء.”",
   "“I’ll stop putting": "“سأتوقف عن تأجيل",
+  "Gentle at first. Firmer each time you put it off. You choose how pushy.": "بلطف في البداية. وبحزم أكبر كلما أجّلته. أنت تختار مدى الإلحاح.",
+  "We won’t let": "لن نتركه",
+  "it slip.": "يفلت منك.",
 };
 
 export default d;

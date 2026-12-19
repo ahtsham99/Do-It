@@ -73,7 +73,8 @@ const TodayActivity = (props: TodayActivityProps, env: LiveActivityEnvironment) 
   };
   const sky = props.look !== 'app';
   const fill = skyFill[part.art ?? 'night'] ?? skyFill.night;
-  const bg = sky ? fill[0] : props.bg;
+  // iOS shows the tint as a thin rim where the card meets its edge, so match the bottom of the sky.
+  const bg = sky ? fill[1] : props.bg;
   const skyBg = sky ? [background({ type: 'linearGradient', colors: fill, startPoint: { x: 0.5, y: 0 }, endPoint: { x: 0.5, y: 1 } })] : [];
   const accent = sky ? '#FFD24A' : props.ring;
   const layer = (name: string, extra: ReturnType<typeof offset>[] = []) => (

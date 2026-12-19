@@ -11,6 +11,7 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
@@ -21,18 +22,26 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Icon, Press, Text, tap } from '@/components/ui';
 import { useTopInset } from '@/hooks/useTopInset';
 import { t, tk } from '@/lib/i18n';
+import { useTheme } from '@/theme';
 
 import { OB_FONTS } from './fonts';
+import { NudgeStack } from './NudgeStack';
 import { EMBER, PromiseFlame } from './PromiseFlame';
 import { StreakRoad } from './StreakRoad';
 
-/** Each slide has its own colour: light centre, strong middle, deep edge. */
+/** Each slide has its own colour: light centre, strong middle, deep edge (all one hue). */
 const SLIDES = [
   {
     key: 'plan',
     glow: ['#3FD68A', '#14965A', '#0B3D2A'],
     title: [tk('Remember it.'), tk('Start it.')],
     body: tk('Things you put off get forgotten. Do It keeps them in front of you until they’re done.'),
+  },
+  {
+    key: 'nudge',
+    glow: ['#A98BFF', '#5B36C9', '#170A3D'],
+    title: [tk('We won’t let'), tk('it slip.')],
+    body: tk('Gentle at first. Firmer each time you put it off. You choose how pushy.'),
   },
   {
     key: 'streak',
@@ -42,48 +51,75 @@ const SLIDES = [
   },
   {
     key: 'promise',
-    glow: ['#5A2A1E', '#231A3C', '#0A0F22'],
+    glow: ['#33285A', '#17183A', '#0A0F22'],
     title: [tk('“I’ll stop putting'), tk('things off.”')],
     body: tk('Make the promise to yourself. Do It will nudge you and count every day you keep it.'),
   },
 ] as const;
+const LAST = SLIDES.length - 1;
 
 const INK = '#111111';
-const CARD_SHADOW = { boxShadow: '0px 14px 32px rgba(0,0,0,0.28)' } as const;
 /** How long the flame must be held to make the promise. */
 const HOLD_MS = 1300;
-/** How long the fire plays before setup starts. */
-const FIRE_MS = 1700;
+/** How long the fire plays before setup starts, and the fade into it. */
+const FIRE_MS = 1500;
+const LEAVE_MS = 380;
+/** Natural heights of the pictures; they shrink to fit shorter screens. */
+const PLAN_H = 340;
+const NUDGE_H = 330;
+const FLAME_H = 270;
+const QUOTES = /^[“"„«「『]/;
+/** Card shadows on the green slide are tinted green, not grey. */
+const CARD_SHADOW = { boxShadow: '0px 14px 32px rgba(4,38,22,0.5)' } as const;
 
 /**
- * First thing a new person sees: three slides that move together as you swipe,
- * every piece drifting at its own speed. The plan, the streak road from Day 1
- * to Day 100, and finally a promise made by holding the flame until it catches.
+ * First thing a new person sees: four slides that come apart smoothly as you
+ * swipe, every piece drifting at its own pace. The plan, the nudges that won't
+ * let it slip, the streak road from Day 1 to Day 100, and finally a promise
+ * made by holding the flame until it catches.
  */
 export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void; onRestore: () => void; restoring: boolean }) {
   const insets = useSafeAreaInsets();
   const top = useTopInset();
-  const { width: winW } = useWindowDimensions();
-  const [width, setWidth] = useState(0);
-  const w = width || winW;
+  const { c } = useTheme();
+  const win = useWindowDimensions();
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  const w = size.w || win.width;
+  const h = size.h || win.height;
+  const [bottomH, setBottomH] = useState(330);
+  // Room left for the pictures between the top and the words, on any screen.
+  const heroH = Math.max(200, h - bottomH - top - 24);
+
   const [page, setPage] = useState(0);
+  const [settled, setSettled] = useState(0);
   const reduce = useReducedMotion();
   const scroller = useAnimatedRef<Animated.ScrollView>();
 
   const x = useSharedValue(0);
-  const onScroll = useAnimatedScrollHandler({
-    onScroll: (e) => (x.value = e.contentOffset.x),
-  });
+  const onScroll = useAnimatedScrollHandler({ onScroll: (e) => x.set(e.contentOffset.x) });
   useAnimatedReaction(
-    () => (w ? Math.max(0, Math.min(SLIDES.length - 1, Math.round(x.value / w))) : 0),
+    () => (w ? Math.max(0, Math.min(LAST, Math.round(x.value / w))) : 0),
     (p, prev) => {
       if (p !== prev) scheduleOnRN(setPage, p);
     },
   );
+  // A slide only counts as arrived once the swipe has come to rest on it, so
+  // its animation never starts halfway through a swipe.
+  useAnimatedReaction(
+    () => {
+      if (!w) return 0;
+      const i = x.value / w;
+      return Math.abs(i - Math.round(i)) < 0.01 ? Math.round(i) : -1;
+    },
+    (p, prev) => {
+      if (p !== prev) scheduleOnRN(setSettled, p);
+    },
+  );
 
-  // The promise: `hold` fills while pressed, `lit` plays the fire once it's made.
+  // The promise: `hold` fills while pressed, `lit` plays the fire, `leave` fades into setup.
   const hold = useSharedValue(0);
   const lit = useSharedValue(0);
+  const leave = useSharedValue(0);
   const done = useRef(false);
   const [promised, setPromised] = useState(false);
 
@@ -92,19 +128,22 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
     done.current = true;
     setPromised(true);
     tap('success');
-    lit.set(withTiming(1, {
-      duration: reduce ? 1 : 900,
-      easing: Easing.out(Easing.cubic),
-    }));
-    setTimeout(onStart, reduce ? 300 : FIRE_MS);
-  }, [lit, onStart, reduce]);
+    if (reduce) {
+      lit.set(1);
+      setTimeout(onStart, 300);
+      return;
+    }
+    lit.set(withTiming(1, { duration: 1100, easing: Easing.out(Easing.cubic) }));
+    leave.set(withDelay(FIRE_MS - LEAVE_MS, withTiming(1, { duration: LEAVE_MS, easing: Easing.in(Easing.quad) })));
+    setTimeout(onStart, FIRE_MS);
+  }, [lit, leave, onStart, reduce]);
 
   const startHold = useCallback(() => {
     if (done.current) return;
     tap('light');
     cancelAnimation(hold);
     hold.set(
-      withTiming(1, { duration: HOLD_MS * (1 - hold.get()), easing: Easing.linear }, (ok) => {
+      withTiming(1, { duration: HOLD_MS * (1 - hold.get()), easing: Easing.in(Easing.sin) }, (ok) => {
         if (ok) scheduleOnRN(finish);
       }),
     );
@@ -113,10 +152,10 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
   const endHold = useCallback(() => {
     if (done.current) return;
     cancelAnimation(hold);
-    hold.set(withTiming(0, { duration: 350, easing: Easing.out(Easing.quad) }));
+    hold.set(withTiming(0, { duration: 420, easing: Easing.out(Easing.cubic) }));
   }, [hold]);
 
-  // A soft buzz as the fire climbs, quicker towards the top.
+  // Soft buzzes as the fire climbs.
   useAnimatedReaction(
     () => Math.floor(hold.value * 6),
     (n, prev) => {
@@ -135,20 +174,22 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
       SLIDES.map((s) => s.glow[2]),
     ),
   }));
-  const warm = useAnimatedStyle(() => ({ opacity: lit.value }));
+  // When the flame catches, a warm light spreads from it. The navy stays.
+  const warm = useAnimatedStyle(() => ({ opacity: lit.value, transform: [{ scale: 0.7 + lit.value * 0.3 }] }));
+  const fadeOut = useAnimatedStyle(() => ({ opacity: leave.value }));
 
-  const last = page === SLIDES.length - 1;
+  const last = page === LAST;
+  const fit = (natural: number) => Math.min(1, heroH / natural);
 
   return (
-    <Animated.View style={[{ flex: 1 }, base]} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+    <Animated.View style={[{ flex: 1 }, base]} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
       {SLIDES.map((s, i) => (
         <Fade key={s.key} x={x} index={i} w={w} style={StyleSheet.absoluteFill}>
           <Glow id={s.key} colors={s.glow} />
         </Fade>
       ))}
-      {/* The whole screen warms up when the flame catches. */}
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, warm]}>
-        <Glow id="fire" colors={['#FFB347', '#E8461C', '#3A0D06']} cy="52%" />
+        <WarmLight cy={(top + 20 + (FLAME_H * fit(FLAME_H)) / 2) / h} />
       </Animated.View>
 
       <Animated.ScrollView
@@ -161,22 +202,27 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
         scrollEventThrottle={16}
         scrollEnabled={!promised}
         style={StyleSheet.absoluteFill}>
-        <View
-          style={{
-            width: w,
-            paddingTop: top + 28,
-            paddingHorizontal: 24,
-            height: 420 + top,
-          }}>
-          <PlanHero x={x} w={w} />
-        </View>
-        <View style={{ width: w, paddingTop: top + 20, paddingHorizontal: 24 }}>
-          <Drift x={x} index={1} w={w} depth={0.3}>
-            <StreakRoad width={w - 48} height={380} active={page === 1} reduce={reduce} />
+        <Page w={w} top={top + 20} heroH={heroH}>
+          <Fade x={x} index={0} w={w}>
+            <Fit scale={fit(PLAN_H)} natural={PLAN_H}>
+              <PlanHero x={x} w={w} />
+            </Fit>
+          </Fade>
+        </Page>
+        <Page w={w} top={top + 20} heroH={heroH}>
+          <Drift x={x} index={1} w={w} depth={0.35} fade>
+            <Fit scale={fit(NUDGE_H)} natural={NUDGE_H}>
+              <NudgeStack active={settled === 1} reduce={reduce} />
+            </Fit>
           </Drift>
-        </View>
-        <View style={{ width: w, paddingTop: top + 34, alignItems: 'center' }}>
-          <Drift x={x} index={2} w={w} depth={0.45}>
+        </Page>
+        <Page w={w} top={top + 12} heroH={heroH}>
+          <Drift x={x} index={2} w={w} depth={0.3} fade>
+            <StreakRoad width={w - 48} height={Math.min(400, heroH)} active={settled === 2} reduce={reduce} />
+          </Drift>
+        </Page>
+        <Page w={w} top={top + 20} heroH={heroH} center>
+          <Drift x={x} index={3} w={w} depth={0.45} fade touch>
             <Pressable
               onPressIn={startHold}
               onPressOut={endHold}
@@ -185,42 +231,87 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
               accessibilityActions={[{ name: 'activate' }]}
               onAccessibilityAction={onA11y}
               style={{ alignItems: 'center' }}>
-              <PromiseFlame size={112} hold={hold} lit={lit} reduce={reduce} />
-              <Text style={[styles.hint, OB_FONTS.textBold]} color="rgba(255,255,255,0.8)">
+              <Fit scale={fit(FLAME_H)} natural={FLAME_H} center>
+                <PromiseFlame size={112} hold={hold} lit={lit} reduce={reduce} invite={settled === LAST} />
+              </Fit>
+              <Text style={[styles.hint, OB_FONTS.textBold]} color="rgba(255,255,255,0.85)">
                 {t('Hold the flame to promise')}
               </Text>
             </Pressable>
           </Drift>
-        </View>
+        </Page>
       </Animated.ScrollView>
 
       <View pointerEvents="none" style={{ flex: 1 }} />
-      <Words x={x} w={w} />
+      <View pointerEvents="box-none" onLayout={(e) => setBottomH(e.nativeEvent.layout.height)}>
+        <Words x={x} w={w} />
 
-      <View style={[styles.sheet, { marginBottom: Math.max(insets.bottom, 12) }]}>
-        {last ? (
-          <HoldButton hold={hold} onPressIn={startHold} onPressOut={endHold} onA11y={onA11y} />
-        ) : (
-          <Press onPress={next} accessibilityRole="button" style={[styles.btn, { backgroundColor: INK }]}>
-            <Text style={[styles.btnText, OB_FONTS.textBold]} color="#fff">
-              {page === 0 ? t('Get started') : t('Continue')}
-            </Text>
-          </Press>
-        )}
-        <Press onPress={onRestore} disabled={restoring} accessibilityRole="button" style={[styles.btn, styles.btnOutline]}>
-          {restoring ? (
-            <ActivityIndicator color={INK} />
+        <View style={[styles.sheet, { marginBottom: Math.max(insets.bottom, 12) }]}>
+          {last ? (
+            <HoldButton hold={hold} onPressIn={startHold} onPressOut={endHold} onA11y={onA11y} />
           ) : (
-            <Text style={[styles.btnText, OB_FONTS.textMedium]} color={INK}>
-              {t('Restore from a backup')}
-            </Text>
+            <Press onPress={next} accessibilityRole="button" style={[styles.btn, { backgroundColor: INK }]}>
+              <Text style={[styles.btnText, OB_FONTS.textBold]} color="#fff">
+                {page === 0 ? t('Get started') : t('Continue')}
+              </Text>
+            </Press>
           )}
-        </Press>
-        <Text style={[styles.note, OB_FONTS.text]} color="#8A8A8A">
-          {t('No account. Everything stays on this phone.')}
-        </Text>
+          <Press onPress={onRestore} disabled={restoring} accessibilityRole="button" style={[styles.btn, styles.btnOutline]}>
+            {restoring ? (
+              <ActivityIndicator color={INK} />
+            ) : (
+              <Text style={[styles.btnText, OB_FONTS.textMedium]} color={INK}>
+                {t('Restore from a backup')}
+              </Text>
+            )}
+          </Press>
+          <Text style={[styles.note, OB_FONTS.textMedium]} color="#6E6E6E">
+            {t('No account. Everything stays on this phone.')}
+          </Text>
+        </View>
       </View>
+
+      {/* Fades into the setup screens once the promise is made. */}
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }, fadeOut]} />
     </Animated.View>
+  );
+}
+
+/** One slide's picture area: full width, from the top down to just above the words. */
+function Page({ w, top, heroH, center, children }: { w: number; top: number; heroH: number; center?: boolean; children: React.ReactNode }) {
+  return <View style={{ width: w, paddingTop: top, paddingHorizontal: 24, height: top + heroH, alignItems: center ? 'center' : undefined }}>{children}</View>;
+}
+
+/** Shrinks a picture drawn for `natural` height so it fits a shorter screen. */
+function Fit({ scale, natural, center, children }: { scale: number; natural: number; center?: boolean; children: React.ReactNode }) {
+  if (scale >= 1) return <>{children}</>;
+  return (
+    <View style={{ height: natural * scale, alignItems: center ? 'center' : undefined }}>
+      <View style={{ height: natural, transformOrigin: 'top', transform: [{ scale }] }}>{children}</View>
+    </View>
+  );
+}
+
+/** A warm, soft light around the flame: eased stops so there's no visible ring. */
+function WarmLight({ cy }: { cy: number }) {
+  const stops = [
+    [0, 0.55],
+    [0.18, 0.42],
+    [0.38, 0.22],
+    [0.6, 0.08],
+    [1, 0],
+  ];
+  return (
+    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none">
+      <Defs>
+        <RadialGradient id="ob-warm" cx="50%" cy={`${Math.round(cy * 100)}%`} rx="75%" ry="48%" fx="50%" fy={`${Math.round(cy * 100)}%`}>
+          {stops.map(([o, a]) => (
+            <Stop key={o} offset={o} stopColor={o < 0.3 ? '#FF9A3C' : '#E8611C'} stopOpacity={a} />
+          ))}
+        </RadialGradient>
+      </Defs>
+      <Rect x="0" y="0" width="100%" height="100%" fill="url(#ob-warm)" />
+    </Svg>
   );
 }
 
@@ -237,6 +328,7 @@ function HoldButton({
   onA11y: (e: AccessibilityActionEvent) => void;
 }) {
   const fill = useAnimatedStyle(() => ({ width: `${hold.value * 100}%` }));
+  const press = useAnimatedStyle(() => ({ transform: [{ scale: 1 - Math.min(hold.value, 0.25) * 0.12 }] }));
   return (
     <Pressable
       onPressIn={onPressIn}
@@ -244,20 +336,21 @@ function HoldButton({
       accessibilityRole="button"
       accessibilityLabel={t('Hold to promise')}
       accessibilityActions={[{ name: 'activate' }]}
-      onAccessibilityAction={onA11y}
-      style={[styles.btn, { backgroundColor: INK, overflow: 'hidden' }]}>
-      <Animated.View style={[styles.btnFill, fill]} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Icon name="flame" size={18} color="#fff" />
-        <Text style={[styles.btnText, OB_FONTS.textBold]} color="#fff">
-          {t('Hold to promise')}
-        </Text>
-      </View>
+      onAccessibilityAction={onA11y}>
+      <Animated.View style={[styles.btn, { backgroundColor: INK, overflow: 'hidden' }, press]}>
+        <Animated.View style={[styles.btnFill, fill]} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Icon name="flame" size={18} color="#fff" />
+          <Text style={[styles.btnText, OB_FONTS.textBold]} color="#fff">
+            {t('Hold to promise')}
+          </Text>
+        </View>
+      </Animated.View>
     </Pressable>
   );
 }
 
-/** Fades a layer in as its slide arrives and out as it leaves. */
+/** Fades a whole group in as its slide arrives and out as it leaves, so overlapping pieces never show through each other. */
 function Fade({ x, index, w, style, children }: { x: SharedValue<number>; index: number; w: number; style?: object; children: React.ReactNode }) {
   const st = useAnimatedStyle(() => ({
     opacity: interpolate(x.value, [(index - 1) * w, index * w, (index + 1) * w], [0, 1, 0], 'clamp'),
@@ -271,8 +364,8 @@ function Fade({ x, index, w, style, children }: { x: SharedValue<number>; index:
 
 /**
  * Moves a piece at its own pace while its slide is swiped: `depth` above 0 lags
- * behind the page, below 0 runs ahead of it. It also fades and tilts a touch on
- * the way out, so each slide comes apart smoothly instead of sliding as a block.
+ * behind the page, below 0 runs ahead of it, with a touch of tilt and shrink on
+ * the way out. With `fade`, the piece also fades as one group.
  */
 function Drift({
   x,
@@ -280,6 +373,8 @@ function Drift({
   w,
   depth,
   spin = 0,
+  fade,
+  touch,
   style,
   children,
 }: {
@@ -288,49 +383,73 @@ function Drift({
   w: number;
   depth: number;
   spin?: number;
+  fade?: boolean;
+  touch?: boolean;
   style?: object;
   children: React.ReactNode;
 }) {
   const st = useAnimatedStyle(() => {
     const o = w ? (x.value - index * w) / w : 0; // -1 … 1 around this slide
+    // Ease the travel so pieces start slowly and pick up speed as they leave.
+    const e = Math.sign(o) * Math.pow(Math.abs(o), 1.4);
     return {
-      opacity: interpolate(o, [-0.85, 0, 0.85], [0, 1, 0], 'clamp'),
+      opacity: fade ? interpolate(o, [-0.8, 0, 0.8], [0, 1, 0], 'clamp') : 1,
       transform: [
-        { translateX: o * w * depth },
-        { translateY: Math.abs(o) * 30 * Math.sign(depth || 1) },
-        { rotate: `${o * spin}deg` },
-        { scale: 1 - Math.abs(o) * 0.08 },
+        { translateX: e * w * depth },
+        { translateY: Math.abs(e) * 26 * Math.sign(depth || 1) },
+        { rotate: `${e * spin}deg` },
+        { scale: 1 - Math.abs(e) * 0.08 },
       ],
     };
   });
-  return <Animated.View style={[style, st]}>{children}</Animated.View>;
+  return (
+    <Animated.View pointerEvents={touch ? 'box-none' : 'none'} style={[style, st]}>
+      {children}
+    </Animated.View>
+  );
 }
 
-/** The headline and text for every slide, stacked, each sliding and fading with the swipe. */
+/** The headline and text for every slide, stacked; the headline and the text travel at different speeds. */
 function Words({ x, w }: { x: SharedValue<number>; w: number }) {
   const [heights, setHeights] = useState<number[]>([]);
-  const h = Math.max(0, ...heights);
+  const hh = Math.max(0, ...heights);
   return (
     <View pointerEvents="none" style={{ paddingHorizontal: 24, paddingBottom: 18 }}>
-      <View style={{ height: h || undefined }}>
-        {SLIDES.map((s, i) => (
-          <WordsBlock
-            key={s.key}
-            x={x}
-            w={w}
-            index={i}
-            first={i === 0 && !h}
-            onHeight={(v) => setHeights((old) => (old[i] === v ? old : Object.assign([...old], { [i]: v })))}>
-            <Text style={[styles.headline, OB_FONTS.display]} color="#fff">
-              {t(s.title[0])}
-              {'\n'}
-              {t(s.title[1])}
-            </Text>
-            <Text style={[styles.body, OB_FONTS.text]} color="rgba(255,255,255,0.86)">
-              {t(s.body)}
-            </Text>
-          </WordsBlock>
-        ))}
+      <View style={{ height: hh || undefined }}>
+        {SLIDES.map((s, i) => {
+          const first = t(s.title[0]);
+          // Hang an opening quote mark in the margin so the letters line up.
+          const quote = QUOTES.test(first) ? first[0] : '';
+          return (
+            <WordsBlock
+              key={s.key}
+              x={x}
+              w={w}
+              index={i}
+              first={i === 0 && !hh}
+              onHeight={(v) => setHeights((old) => (old[i] === v ? old : Object.assign([...old], { [i]: v })))}
+              headline={
+                <View>
+                  {quote ? (
+                    <Text style={[styles.headline, OB_FONTS.display, styles.hang]} color="#fff">
+                      {quote}
+                    </Text>
+                  ) : null}
+                  <Text style={[styles.headline, OB_FONTS.display]} color="#fff">
+                    {first.slice(quote.length)}
+                    {'\n'}
+                    {t(s.title[1])}
+                  </Text>
+                </View>
+              }
+              body={
+                <Text style={[styles.body, OB_FONTS.text]} color="rgba(255,255,255,0.86)">
+                  {t(s.body)}
+                </Text>
+              }
+            />
+          );
+        })}
       </View>
       <View style={styles.dots}>
         {SLIDES.map((s, i) => (
@@ -347,26 +466,30 @@ function WordsBlock({
   index,
   first,
   onHeight,
-  children,
+  headline,
+  body,
 }: {
   x: SharedValue<number>;
   w: number;
   index: number;
   first: boolean;
   onHeight: (h: number) => void;
-  children: React.ReactNode;
+  headline: React.ReactNode;
+  body: React.ReactNode;
 }) {
-  const st = useAnimatedStyle(() => {
+  const head = useAnimatedStyle(() => {
     const o = w ? (x.value - index * w) / w : 0;
-    return {
-      opacity: interpolate(o, [-0.6, 0, 0.6], [0, 1, 0], 'clamp'),
-      transform: [{ translateX: -o * w * 0.45 }],
-    };
+    return { opacity: interpolate(o, [-0.55, 0, 0.55], [0, 1, 0], 'clamp'), transform: [{ translateX: -o * w * 0.35 }] };
+  });
+  const text = useAnimatedStyle(() => {
+    const o = w ? (x.value - index * w) / w : 0;
+    return { opacity: interpolate(o, [-0.4, 0, 0.4], [0, 1, 0], 'clamp'), transform: [{ translateX: -o * w * 0.6 }] };
   });
   return (
-    <Animated.View onLayout={(e) => onHeight(e.nativeEvent.layout.height)} style={[first ? null : { position: 'absolute', left: 0, right: 0, bottom: 0 }, st]}>
-      {children}
-    </Animated.View>
+    <View onLayout={(e) => onHeight(e.nativeEvent.layout.height)} style={first ? null : { position: 'absolute', left: 0, right: 0, bottom: 0 }}>
+      <Animated.View style={head}>{headline}</Animated.View>
+      <Animated.View style={text}>{body}</Animated.View>
+    </View>
   );
 }
 
@@ -537,7 +660,8 @@ const styles = StyleSheet.create({
   },
   btnOutline: { borderWidth: 1.5, borderColor: '#E2E2E2' },
   btnText: { fontSize: 17 },
-  note: { fontSize: 12, textAlign: 'center', marginTop: 2 },
+  note: { fontSize: 13, textAlign: 'center', marginTop: 2 },
+  hang: { position: 'absolute', right: '100%', top: 0 },
   btnFill: {
     position: 'absolute',
     left: 0,
@@ -545,7 +669,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     backgroundColor: EMBER,
   },
-  hint: { fontSize: 14, marginTop: 6, letterSpacing: 0.2 },
+  hint: { fontSize: 15, marginTop: 6, letterSpacing: 0.2 },
   card: { backgroundColor: '#fff', borderRadius: 22 },
   square: {
     width: 124,

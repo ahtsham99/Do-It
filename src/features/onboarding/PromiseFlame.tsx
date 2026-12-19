@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
+  cancelAnimation,
   interpolate,
   useAnimatedProps,
   useAnimatedStyle,
@@ -83,7 +84,19 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
  * `lit` goes 0 → 1 once the promise is made: the flame flares, flickers and
  * throws embers.
  */
-export function PromiseFlame({ size, hold, lit, reduce }: { size: number; hold: SharedValue<number>; lit: SharedValue<number>; reduce: boolean }) {
+export function PromiseFlame({
+  size,
+  hold,
+  lit,
+  reduce,
+  invite = false,
+}: {
+  size: number;
+  hold: SharedValue<number>;
+  lit: SharedValue<number>;
+  reduce: boolean;
+  invite?: boolean;
+}) {
   const h = size * 1.3;
   const box = size * 2.1;
   const ringR = box / 2 - 8;
@@ -106,6 +119,27 @@ export function PromiseFlame({ size, hold, lit, reduce }: { size: number; hold: 
   }, [flick, reduce]);
   // Only let the flicker show once there's some fire.
   const flickLive = useDerivedValue(() => flick.value * Math.min(1, hold.value * 1.6 + lit.value));
+
+  // Until it's held, the ring breathes slowly to invite a press.
+  const breathe = useSharedValue(0);
+  useEffect(() => {
+    cancelAnimation(breathe);
+    if (!invite || reduce) {
+      breathe.set(0);
+      return;
+    }
+    breathe.set(withRepeat(withTiming(1, { duration: 1400, easing: Easing.inOut(Easing.sin) }), -1, true));
+  }, [invite, reduce, breathe]);
+  const breatheStyle = useAnimatedStyle(() => ({
+    opacity: (1 - hold.value) * (1 - lit.value) * (0.15 + breathe.value * 0.35),
+    transform: [{ scale: 0.92 + breathe.value * 0.1 }],
+  }));
+
+  // A ring of light bursts outward the moment the flame catches.
+  const wave = useAnimatedStyle(() => ({
+    opacity: interpolate(lit.value, [0, 0.05, 0.6], [0, 0.9, 0], 'clamp'),
+    transform: [{ scale: interpolate(lit.value, [0, 0.6], [0.5, 2.2], 'clamp') }],
+  }));
 
   const ringProps = useAnimatedProps(() => ({
     strokeDashoffset: ringLen * (1 - hold.value),
@@ -159,6 +193,11 @@ export function PromiseFlame({ size, hold, lit, reduce }: { size: number; hold: 
         </Svg>
       </Animated.View>
 
+      <Animated.View pointerEvents="none" style={[styles.halo, { width: box - 4, height: box - 4, borderRadius: box }, breatheStyle]} />
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.halo, { width: box * 0.7, height: box * 0.7, borderRadius: box, borderColor: '#FFD9A0', borderWidth: 3 }, wave]}
+      />
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, ringStyle]}>
         <Svg width={box} height={box}>
           <Circle cx={box / 2} cy={box / 2} r={ringR} stroke="rgba(255,255,255,0.1)" strokeWidth={6} fill="none" />
@@ -276,4 +315,5 @@ const styles = StyleSheet.create({
     bottom: 0,
     overflow: 'hidden',
   },
+  halo: { position: 'absolute', borderWidth: 2, borderColor: EMBER },
 });

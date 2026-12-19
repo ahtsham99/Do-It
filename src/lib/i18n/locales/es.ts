@@ -1394,6 +1394,9 @@ const d: Dictionary = {
   "Things you put off get forgotten. Do It keeps them in front of you until they’re done.": "Lo que pospones se olvida. Do It lo mantiene a la vista hasta que esté hecho.",
   "things off.”": "las cosas.”",
   "“I’ll stop putting": "“Voy a dejar de posponer",
+  "Gentle at first. Firmer each time you put it off. You choose how pushy.": "Suave al principio. Más firme cada vez que lo pospones. Tú eliges cuánto insistir.",
+  "We won’t let": "No dejaremos",
+  "it slip.": "que se te escape.",
 };
 
 export default d;

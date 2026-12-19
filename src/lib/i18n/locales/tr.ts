@@ -1394,6 +1394,9 @@ const d: Dictionary = {
   "Things you put off get forgotten. Do It keeps them in front of you until they’re done.": "Ertelediğin şeyler unutulur. Do It onları bitene kadar gözünün önünde tutar.",
   "things off.”": "bırakıyorum.”",
   "“I’ll stop putting": "“İşleri ertelemeyi",
+  "Gentle at first. Firmer each time you put it off. You choose how pushy.": "Önce nazik. Her ertelediğinde daha kararlı. Ne kadar ısrarcı olacağını sen seçersin.",
+  "We won’t let": "Unutup",
+  "it slip.": "gitmene izin vermeyiz.",
 };
 
 export default d;
