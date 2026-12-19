@@ -1397,7 +1397,7 @@ const d: Dictionary = {
   "Gentle at first. Firmer each time you put it off. You choose how pushy.": "一开始温和提醒。每拖一次就更坚决。催得多紧由你决定。",
   "We won’t let": "我们不会让它",
   "it slip.": "溜走。",
-  "Book the dentist": "预约看牙医",
+  "Reply to that email": "回复那封邮件",
 };
 
 export default d;

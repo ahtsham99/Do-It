@@ -14,7 +14,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Defs, G, Mask, Path } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Icon, Text, tap } from '@/components/ui';
@@ -22,6 +22,10 @@ import { t, tk } from '@/lib/i18n';
 
 import { OB_FONTS } from './fonts';
 import { EMBER, FlameArt } from './PromiseFlame';
+import { glowLayers } from './softGlow';
+
+/** How far the light spreads either side of the lit road. */
+const GLOW_REACH = 18;
 
 /** Day 66 is the average time a new daily habit takes to feel automatic (Lally et al., 2010). */
 const MILESTONES = [
@@ -106,6 +110,8 @@ export function StreakRoad({ width, height, active, reduce }: { width: number; h
     flick.set(withRepeat(withSequence(withTiming(1, { duration: 220 }), withTiming(-0.8, { duration: 260 }), withTiming(0.4, { duration: 200 })), -1, true));
   }, [reduce, flick]);
 
+  const glow = useMemo(() => glowLayers(4, GLOW_REACH, 16, 0.5), []);
+
   const litProps = useAnimatedProps(() => ({
     strokeDashoffset: road.len - interpolate(p.value, road.ts, road.cum),
   }));
@@ -131,25 +137,35 @@ export function StreakRoad({ width, height, active, reduce }: { width: number; h
         }}>
         <Svg width={W} height={H}>
           <Path d={road.d} stroke="rgba(143,160,214,0.35)" strokeWidth={3} strokeDasharray="1 9" strokeLinecap="round" fill="none" />
-          <AnimatedPath
-            d={road.d}
-            stroke={EMBER}
-            strokeOpacity={0.22}
-            strokeWidth={14}
-            strokeLinecap="round"
-            fill="none"
-            strokeDasharray={`${road.len} ${road.len}`}
-            animatedProps={litProps}
-          />
-          <AnimatedPath
-            d={road.d}
-            stroke={EMBER}
-            strokeWidth={4}
-            strokeLinecap="round"
-            fill="none"
-            strokeDasharray={`${road.len} ${road.len}`}
-            animatedProps={litProps}
-          />
+          <Defs>
+            {/* Only the part of the road the flame has covered shows: one animated path reveals the whole glow. */}
+            <Mask id="road-lit" maskUnits="userSpaceOnUse" x={0} y={0} width={W} height={H}>
+              <AnimatedPath
+                d={road.d}
+                stroke="#fff"
+                strokeWidth={GLOW_REACH * 2 + 4}
+                strokeLinecap="round"
+                fill="none"
+                strokeDasharray={`${road.len} ${road.len}`}
+                animatedProps={litProps}
+              />
+            </Mask>
+          </Defs>
+          <G mask="url(#road-lit)">
+            {glow.map((l) => (
+              <Path
+                key={l.width}
+                d={road.d}
+                stroke={EMBER}
+                strokeOpacity={l.opacity}
+                strokeWidth={l.width}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+              />
+            ))}
+            <Path d={road.d} stroke="#FFB36B" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          </G>
         </Svg>
 
         {MILESTONES.map((m) => {

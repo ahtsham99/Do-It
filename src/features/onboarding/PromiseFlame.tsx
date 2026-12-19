@@ -14,7 +14,9 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
-import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, G, LinearGradient, Mask, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+
+import { gaussianStops, glowLayers } from './softGlow';
 
 /** Flame shapes on a 100 × 130 grid: outer body, middle tongue and the hot core. */
 const OUTER = 'M50 2C55 20 66 30 76 44C88 60 94 74 91 92C88 114 70 128 50 128C29 128 11 114 9 93C7 76 15 61 25 51C26 62 31 70 39 73C33 54 38 26 50 2Z';
@@ -99,8 +101,10 @@ export function PromiseFlame({
 }) {
   const h = size * 1.3;
   const box = size * 2.1;
-  const ringR = box / 2 - 8;
+  const ringR = box / 2 - RING_REACH - RING;
   const ringLen = 2 * Math.PI * ringR;
+  const ringLayers = useMemo(() => glowLayers(RING, RING_REACH, 14, 0.5), []);
+  const waveLayers = useMemo(() => glowLayers(2, 16, 12, 0.7), []);
 
   // A gentle flicker while holding, then a stronger one once lit.
   const flick = useSharedValue(0);
@@ -131,14 +135,14 @@ export function PromiseFlame({
     breathe.set(withRepeat(withTiming(1, { duration: 1400, easing: Easing.inOut(Easing.sin) }), -1, true));
   }, [invite, reduce, breathe]);
   const breatheStyle = useAnimatedStyle(() => ({
-    opacity: (1 - hold.value) * (1 - lit.value) * (0.15 + breathe.value * 0.35),
-    transform: [{ scale: 0.92 + breathe.value * 0.1 }],
+    opacity: (1 - hold.value) * (1 - lit.value) * (0.35 + breathe.value * 0.65),
+    transform: [{ scale: 0.85 + breathe.value * 0.15 }],
   }));
 
   // A ring of light bursts outward the moment the flame catches.
   const wave = useAnimatedStyle(() => ({
-    opacity: interpolate(lit.value, [0, 0.05, 0.6], [0, 0.9, 0], 'clamp'),
-    transform: [{ scale: interpolate(lit.value, [0, 0.6], [0.5, 2.2], 'clamp') }],
+    opacity: interpolate(lit.value, [0, 0.06, 0.7], [0, 1, 0], 'clamp'),
+    transform: [{ scale: interpolate(lit.value, [0, 0.7], [0.6, 2.4], 'clamp') }],
   }));
 
   const ringProps = useAnimatedProps(() => ({
@@ -168,8 +172,8 @@ export function PromiseFlame({
   const cold = useAnimatedStyle(() => ({ opacity: 1 - lit.value }));
 
   const glow = useAnimatedStyle(() => ({
-    opacity: Math.min(1, hold.value * 0.55 + lit.value * 0.9),
-    transform: [{ scale: 0.6 + hold.value * 0.3 + lit.value * 0.9 }],
+    opacity: Math.min(1, hold.value * 0.6 + lit.value * 0.8),
+    transform: [{ scale: 0.8 + hold.value * 0.1 + lit.value * 0.1 }],
   }));
 
   return (
@@ -180,39 +184,47 @@ export function PromiseFlame({
         alignItems: 'center',
         justifyContent: 'center',
       }}>
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, glow]}>
+      {/* Warm light behind the flame: Gaussian falloff, so it has no edge. */}
+      <Animated.View pointerEvents="none" style={[styles.center, { width: box * 1.15, height: box * 1.15 }, glow]}>
+        <SoftDisc id="pf-glow" size={box * 1.15} color={EMBER} peak={0.6} />
+      </Animated.View>
+      {/* Until it's held, a faint light breathes around the flame. */}
+      <Animated.View pointerEvents="none" style={[styles.center, { width: box * 1.15, height: box * 1.15 }, breatheStyle]}>
+        <SoftDisc id="pf-breathe" size={box * 1.15} color={EMBER} peak={0.35} />
+      </Animated.View>
+      {/* The moment it catches, a soft ring of light rolls outward. */}
+      <Animated.View pointerEvents="none" style={[styles.center, { width: box, height: box }, wave]}>
         <Svg width={box} height={box}>
-          <Defs>
-            <RadialGradient id="pf-glow" cx="50%" cy="55%" r="50%">
-              <Stop offset="0" stopColor={EMBER} stopOpacity={0.75} />
-              <Stop offset="0.5" stopColor="#FF5A1F" stopOpacity={0.25} />
-              <Stop offset="1" stopColor="#FF5A1F" stopOpacity={0} />
-            </RadialGradient>
-          </Defs>
-          <Ellipse cx={box / 2} cy={box / 2} rx={box / 2} ry={box / 2} fill="url(#pf-glow)" />
+          {waveLayers.map((l) => (
+            <Circle key={l.width} cx={box / 2} cy={box / 2} r={box * 0.3} stroke="#FFC27A" strokeOpacity={l.opacity} strokeWidth={l.width} fill="none" />
+          ))}
         </Svg>
       </Animated.View>
-
-      <Animated.View pointerEvents="none" style={[styles.halo, { width: box - 4, height: box - 4, borderRadius: box }, breatheStyle]} />
-      <Animated.View
-        pointerEvents="none"
-        style={[styles.halo, { width: box * 0.7, height: box * 0.7, borderRadius: box, borderColor: '#FFD9A0', borderWidth: 3 }, wave]}
-      />
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, ringStyle]}>
         <Svg width={box} height={box}>
-          <Circle cx={box / 2} cy={box / 2} r={ringR} stroke="rgba(255,255,255,0.1)" strokeWidth={6} fill="none" />
-          <AnimatedCircle
-            cx={box / 2}
-            cy={box / 2}
-            r={ringR}
-            stroke={EMBER}
-            strokeWidth={6}
-            fill="none"
-            strokeLinecap="round"
-            strokeDasharray={`${ringLen} ${ringLen}`}
-            animatedProps={ringProps}
-            transform={`rotate(-90 ${box / 2} ${box / 2})`}
-          />
+          <Circle cx={box / 2} cy={box / 2} r={ringR} stroke="rgba(255,255,255,0.08)" strokeWidth={RING} fill="none" />
+          <Defs>
+            <Mask id="pf-ring" maskUnits="userSpaceOnUse" x={0} y={0} width={box} height={box}>
+              <AnimatedCircle
+                cx={box / 2}
+                cy={box / 2}
+                r={ringR}
+                stroke="#fff"
+                strokeWidth={RING + RING_REACH * 2}
+                fill="none"
+                strokeDasharray={`${ringLen} ${ringLen}`}
+                animatedProps={ringProps}
+                transform={`rotate(-90 ${box / 2} ${box / 2})`}
+              />
+            </Mask>
+          </Defs>
+          {/* The filled part of the ring glows like the Focus ring. */}
+          <G mask="url(#pf-ring)">
+            {ringLayers.map((l) => (
+              <Circle key={l.width} cx={box / 2} cy={box / 2} r={ringR} stroke={EMBER} strokeOpacity={l.opacity} strokeWidth={l.width} fill="none" />
+            ))}
+            <Circle cx={box / 2} cy={box / 2} r={ringR} stroke="#FFB36B" strokeWidth={RING} fill="none" />
+          </G>
         </Svg>
       </Animated.View>
 
@@ -229,6 +241,27 @@ export function PromiseFlame({
         </Animated.View>
       </Animated.View>
     </View>
+  );
+}
+
+/** Ring stroke and how far its light spreads. */
+const RING = 5;
+const RING_REACH = 12;
+
+/** A round light that fades out like a Gaussian: bright in the middle, no visible edge. */
+function SoftDisc({ id, size, color, peak, cy = 0.5 }: { id: string; size: number; color: string; peak: number; cy?: number }) {
+  const stops = useMemo(() => gaussianStops(peak), [peak]);
+  return (
+    <Svg width={size} height={size}>
+      <Defs>
+        <RadialGradient id={id} cx="50%" cy={`${cy * 100}%`} r="50%" fx="50%" fy={`${cy * 100}%`}>
+          {stops.map(([o, a]) => (
+            <Stop key={o} offset={o} stopColor={color} stopOpacity={a} />
+          ))}
+        </RadialGradient>
+      </Defs>
+      <Rect x={0} y={0} width={size} height={size} fill={`url(#${id})`} />
+    </Svg>
   );
 }
 
@@ -315,5 +348,5 @@ const styles = StyleSheet.create({
     bottom: 0,
     overflow: 'hidden',
   },
-  halo: { position: 'absolute', borderWidth: 2, borderColor: EMBER },
+  center: { position: 'absolute', alignSelf: 'center' },
 });

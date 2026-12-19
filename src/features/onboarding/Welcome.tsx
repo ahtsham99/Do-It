@@ -27,6 +27,7 @@ import { useTheme } from '@/theme';
 import { OB_FONTS } from './fonts';
 import { NudgeStack } from './NudgeStack';
 import { EMBER, PromiseFlame } from './PromiseFlame';
+import { gaussianStops } from './softGlow';
 import { StreakRoad } from './StreakRoad';
 
 /** Each slide has its own colour: light centre, strong middle, deep edge (all one hue). */
@@ -175,7 +176,7 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
     ),
   }));
   // When the flame catches, a warm light spreads from it. The navy stays.
-  const warm = useAnimatedStyle(() => ({ opacity: lit.value, transform: [{ scale: 0.7 + lit.value * 0.3 }] }));
+  const warm = useAnimatedStyle(() => ({ opacity: lit.value }));
   const fadeOut = useAnimatedStyle(() => ({ opacity: leave.value }));
 
   const last = page === LAST;
@@ -294,13 +295,7 @@ function Fit({ scale, natural, center, children }: { scale: number; natural: num
 
 /** A warm, soft light around the flame: eased stops so there's no visible ring. */
 function WarmLight({ cy }: { cy: number }) {
-  const stops = [
-    [0, 0.55],
-    [0.18, 0.42],
-    [0.38, 0.22],
-    [0.6, 0.08],
-    [1, 0],
-  ];
+  const stops = gaussianStops(0.7, 16, 0.5);
   return (
     <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none">
       <Defs>
@@ -541,7 +536,16 @@ function easedStops(colors: readonly string[]): [number, string][] {
 function mix(a: string, b: string, k: number) {
   const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
   const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
-  return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * k).toString(16).padStart(2, '0')).join('');
+  return (
+    '#' +
+    pa
+      .map((v, i) =>
+        Math.round(v + (pb[i] - v) * k)
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')
+  );
 }
 
 function Tilt({ deg, style, children }: { deg: number; style?: object; children: React.ReactNode }) {
@@ -559,7 +563,7 @@ function PlanHero({ x, w }: { x: SharedValue<number>; w: number }) {
     { text: tk('Pack bag for tomorrow'), on: true },
     { text: tk('Drink 2L of water'), on: true },
     { text: tk('Clear inbox to zero'), on: true },
-    { text: tk('Book the dentist'), on: false },
+    { text: tk('Reply to that email'), on: false },
   ];
   return (
     <View style={{ flex: 1 }}>
