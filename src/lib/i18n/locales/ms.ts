@@ -1402,6 +1402,21 @@ const d: Dictionary = {
   "Your plans, habits, reminders, countdowns, goals, focus sessions, settings, name and profile picture are stored on this device. On iPhone, a backup copy is also kept in your own iCloud Drive, which only your Apple ID can reach. Nothing is ever sent to us or anyone else.": "Pelan, tabiat, peringatan, kiraan detik, matlamat, sesi fokus, tetapan, nama dan gambar profil anda disimpan pada peranti ini. Pada iPhone, salinan sandaran juga disimpan dalam iCloud Drive anda sendiri, yang hanya boleh dicapai oleh Apple ID anda. Tiada apa-apa dihantar kepada kami atau sesiapa.",
   "iCloud backup": "Sandaran iCloud",
   "iCloud · {when}": "iCloud · {when}",
+  "Day {n}": "Hari {n}",
+  "First week": "Minggu pertama",
+  "Hold the flame to promise": "Tahan api untuk berjanji",
+  "Hold to promise": "Tahan untuk berjanji",
+  "It’s a habit": "Sudah jadi tabiat",
+  "Make the promise to yourself. Do It will nudge you and count every day you keep it.": "Berjanjilah pada diri sendiri. Do It akan mengingatkan anda dan mengira setiap hari anda menepatinya.",
+  "Around day 66, it becomes a habit. Miss a day? That’s fine. Just never miss two in a row.": "Sekitar hari ke-66, ia jadi tabiat. Terlepas sehari? Tidak mengapa. Cuma jangan dua hari berturut-turut.",
+  "The new you": "Diri anda yang baharu",
+  "Things you put off get forgotten. Do It keeps them in front of you until they’re done.": "Perkara yang ditangguhkan akan dilupakan. Do It memastikannya kekal di depan anda sehingga selesai.",
+  "things off.”": "bertangguh.”",
+  "“I’ll stop putting": "“Saya akan berhenti",
+  "Gentle at first. Firmer each time you put it off. You choose how pushy.": "Lembut pada mulanya. Lebih tegas setiap kali anda menangguhkannya. Anda pilih betapa gigih.",
+  "We won’t let": "Kami tak akan",
+  "it slip.": "biarkan ia terlepas.",
+  "Answer emails": "Balas e-mel",
 };
 
 export default d;

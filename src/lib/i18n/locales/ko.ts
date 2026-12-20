@@ -1402,6 +1402,21 @@ const d: Dictionary = {
   "Your plans, habits, reminders, countdowns, goals, focus sessions, settings, name and profile picture are stored on this device. On iPhone, a backup copy is also kept in your own iCloud Drive, which only your Apple ID can reach. Nothing is ever sent to us or anyone else.": "계획, 습관, 미리 알림, 카운트다운, 목표, 집중 세션, 설정, 이름, 프로필 사진은 이 기기에 저장돼요. iPhone에서는 내 Apple ID만 접근할 수 있는 나만의 iCloud Drive에도 백업 사본이 보관돼요. 우리나 다른 누구에게도 보내지 않아요.",
   "iCloud backup": "iCloud 백업",
   "iCloud · {when}": "iCloud · {when}",
+  "Day {n}": "{n}일째",
+  "First week": "첫 주",
+  "Hold the flame to promise": "불꽃을 길게 눌러 약속하기",
+  "Hold to promise": "길게 눌러 약속하기",
+  "It’s a habit": "이제 습관이에요",
+  "Make the promise to yourself. Do It will nudge you and count every day you keep it.": "스스로에게 약속하세요. Do It이 계속 챙겨 주고 약속을 지킨 날을 하루하루 세어 줄게요.",
+  "Around day 66, it becomes a habit. Miss a day? That’s fine. Just never miss two in a row.": "66일쯤이면 습관이 돼요. 하루 놓쳤나요? 괜찮아요. 이틀 연속만 피하세요.",
+  "The new you": "새로운 나",
+  "Things you put off get forgotten. Do It keeps them in front of you until they’re done.": "미룬 일은 잊히기 마련이에요. Do It이 끝날 때까지 눈앞에 두게 해 줘요.",
+  "things off.”": "이제 그만.”",
+  "“I’ll stop putting": "“미루는 건",
+  "Gentle at first. Firmer each time you put it off. You choose how pushy.": "처음엔 부드럽게. 미룰 때마다 더 단호하게. 얼마나 끈질길지는 직접 고르세요.",
+  "We won’t let": "놓치게",
+  "it slip.": "두지 않을게요.",
+  "Answer emails": "이메일 답장하기",
 };
 
 export default d;

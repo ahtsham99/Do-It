@@ -1402,6 +1402,21 @@ const d: Dictionary = {
   "Your plans, habits, reminders, countdowns, goals, focus sessions, settings, name and profile picture are stored on this device. On iPhone, a backup copy is also kept in your own iCloud Drive, which only your Apple ID can reach. Nothing is ever sent to us or anyone else.": "Tes plans, habitudes, rappels, comptes à rebours, objectifs, séances de concentration, réglages, nom et photo de profil sont enregistrés sur cet appareil. Sur iPhone, une copie de sauvegarde est aussi gardée dans ton propre iCloud Drive, accessible seulement avec ton identifiant Apple. Rien n’est jamais envoyé à nous ni à personne.",
   "iCloud backup": "Sauvegarde iCloud",
   "iCloud · {when}": "iCloud · {when}",
+  "Day {n}": "Jour {n}",
+  "First week": "Première semaine",
+  "Hold the flame to promise": "Maintiens la flamme pour promettre",
+  "Hold to promise": "Maintiens pour promettre",
+  "It’s a habit": "C’est une habitude",
+  "Make the promise to yourself. Do It will nudge you and count every day you keep it.": "Fais-toi la promesse. Do It te relancera et comptera chaque jour où tu la tiens.",
+  "Around day 66, it becomes a habit. Miss a day? That’s fine. Just never miss two in a row.": "Vers le jour 66, ça devient une habitude. Un jour raté ? Pas grave. Juste jamais deux de suite.",
+  "The new you": "Le nouveau toi",
+  "Things you put off get forgotten. Do It keeps them in front of you until they’re done.": "Ce que tu repousses finit oublié. Do It le garde sous tes yeux jusqu’à ce que ce soit fait.",
+  "things off.”": "les choses à plus tard.”",
+  "“I’ll stop putting": "“J’arrête de remettre",
+  "Gentle at first. Firmer each time you put it off. You choose how pushy.": "Doux au début. Plus ferme chaque fois que tu repousses. Tu choisis à quel point insister.",
+  "We won’t let": "On ne le laissera",
+  "it slip.": "pas filer.",
+  "Answer emails": "Répondre aux e-mails",
 };
 
 export default d;

@@ -1402,6 +1402,21 @@ const d: Dictionary = {
   "Your plans, habits, reminders, countdowns, goals, focus sessions, settings, name and profile picture are stored on this device. On iPhone, a backup copy is also kept in your own iCloud Drive, which only your Apple ID can reach. Nothing is ever sent to us or anyone else.": "Ваши планы, привычки, напоминания, отсчёты, цели, сессии фокуса, настройки, имя и фото профиля хранятся на этом устройстве. На iPhone резервная копия также хранится в вашем собственном iCloud Drive, доступном только по вашему Apple ID. Ничего никогда не отправляется нам или кому-либо ещё.",
   "iCloud backup": "Копия в iCloud",
   "iCloud · {when}": "iCloud · {when}",
+  "Day {n}": "День {n}",
+  "First week": "Первая неделя",
+  "Hold the flame to promise": "Удерживайте пламя, чтобы дать обещание",
+  "Hold to promise": "Удерживайте, чтобы пообещать",
+  "It’s a habit": "Это уже привычка",
+  "Make the promise to yourself. Do It will nudge you and count every day you keep it.": "Дайте обещание себе. Do It будет напоминать и считать каждый день, когда вы его держите.",
+  "Around day 66, it becomes a habit. Miss a day? That’s fine. Just never miss two in a row.": "Примерно к 66-му дню это становится привычкой. Пропустили день? Ничего. Главное — не пропускать два подряд.",
+  "The new you": "Новый вы",
+  "Things you put off get forgotten. Do It keeps them in front of you until they’re done.": "То, что откладываешь, забывается. Do It держит это перед глазами, пока дело не сделано.",
+  "things off.”": "на потом.”",
+  "“I’ll stop putting": "“Я перестану откладывать",
+  "Gentle at first. Firmer each time you put it off. You choose how pushy.": "Сначала мягко. Твёрже каждый раз, когда вы откладываете. Вы выбираете, насколько настойчиво.",
+  "We won’t let": "Мы не дадим",
+  "it slip.": "этому забыться.",
+  "Answer emails": "Ответить на письма",
 };
 
 export default d;

@@ -1402,6 +1402,21 @@ const d: Dictionary = {
   "Your plans, habits, reminders, countdowns, goals, focus sessions, settings, name and profile picture are stored on this device. On iPhone, a backup copy is also kept in your own iCloud Drive, which only your Apple ID can reach. Nothing is ever sent to us or anyone else.": "プラン、習慣、リマインダー、カウントダウン、目標、集中セッション、設定、名前、プロフィール写真はこのデバイスに保存されます。iPhoneでは、あなたのApple IDだけがアクセスできるあなた自身のiCloud Driveにもバックアップが保存されます。私たちや他の誰かに送られることはありません。",
   "iCloud backup": "iCloudバックアップ",
   "iCloud · {when}": "iCloud · {when}",
+  "Day {n}": "{n}日目",
+  "First week": "最初の1週間",
+  "Hold the flame to promise": "炎を長押しして約束する",
+  "Hold to promise": "長押しで約束",
+  "It’s a habit": "もう習慣",
+  "Make the promise to yourself. Do It will nudge you and count every day you keep it.": "自分に約束しよう。Do It が背中を押し、守れた日を毎日数えます。",
+  "Around day 66, it becomes a habit. Miss a day? That’s fine. Just never miss two in a row.": "66日目ごろには習慣に。1日休んでも大丈夫。ただ、2日続けて休まないこと。",
+  "The new you": "新しい自分",
+  "Things you put off get forgotten. Do It keeps them in front of you until they’re done.": "先延ばしにしたことは忘れてしまう。Do It は終わるまで目の前に置いておきます。",
+  "things off.”": "もうやめる。」",
+  "“I’ll stop putting": "「先延ばしは",
+  "Gentle at first. Firmer each time you put it off. You choose how pushy.": "最初はやさしく。先延ばしするたびに強めに。どこまで押すかはあなたが決められます。",
+  "We won’t let": "うっかり忘れは",
+  "it slip.": "させません。",
+  "Answer emails": "メールに返信する",
 };
 
 export default d;

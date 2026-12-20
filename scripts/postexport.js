@@ -23,7 +23,7 @@ if (fs.existsSync(sw)) {
   const precache = [
     '/',
     ...files(dist).filter(
-      (f) => !/\.(ttf|otf|woff2?|map)$/i.test(f) && !['/index.html', '/sw.js', '/privacy.html', '/metadata.json'].includes(f),
+      (f) => !/\.(ttf|otf|woff2?|map)$/i.test(f) && !['/index.html', '/sw.js', '/privacy.html', '/metadata.json', '/og-image.jpg'].includes(f),
     ),
   ];
   const src = fs.readFileSync(sw, 'utf8');

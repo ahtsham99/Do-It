@@ -1402,6 +1402,21 @@ const d: Dictionary = {
   "Your plans, habits, reminders, countdowns, goals, focus sessions, settings, name and profile picture are stored on this device. On iPhone, a backup copy is also kept in your own iCloud Drive, which only your Apple ID can reach. Nothing is ever sent to us or anyone else.": "你的计划、习惯、提醒事项、倒数日、目标、专注记录、设置、名字和头像都保存在本设备上。在 iPhone 上,还会在只有你的 Apple ID 能访问的 iCloud 云盘中保留一份备份。不会向我们或任何人发送任何内容。",
   "iCloud backup": "iCloud 备份",
   "iCloud · {when}": "iCloud · {when}",
+  "Day {n}": "第 {n} 天",
+  "First week": "第一周",
+  "Hold the flame to promise": "长按火焰许下承诺",
+  "Hold to promise": "长按许下承诺",
+  "It’s a habit": "已成习惯",
+  "Make the promise to yourself. Do It will nudge you and count every day you keep it.": "向自己许个承诺。Do It 会督促你，并记下你守住承诺的每一天。",
+  "Around day 66, it becomes a habit. Miss a day? That’s fine. Just never miss two in a row.": "大约第 66 天会成为习惯。错过一天？没关系。只是别连着错过两天。",
+  "The new you": "全新的你",
+  "Things you put off get forgotten. Do It keeps them in front of you until they’re done.": "拖着的事总会被忘掉。Do It 会把它摆在你眼前，直到完成。",
+  "things off.”": "不再拖延。”",
+  "“I’ll stop putting": "“从今天起，",
+  "Gentle at first. Firmer each time you put it off. You choose how pushy.": "一开始温和提醒。每拖一次就更坚决。催得多紧由你决定。",
+  "We won’t let": "我们不会让它",
+  "it slip.": "溜走。",
+  "Answer emails": "回复邮件",
 };
 
 export default d;

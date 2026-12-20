@@ -1402,6 +1402,21 @@ const d: Dictionary = {
   "Your plans, habits, reminders, countdowns, goals, focus sessions, settings, name and profile picture are stored on this device. On iPhone, a backup copy is also kept in your own iCloud Drive, which only your Apple ID can reach. Nothing is ever sent to us or anyone else.": "آپ کے پلان، عادتیں، یاد دہانیاں، کاؤنٹ ڈاؤن، اہداف، فوکس سیشن، سیٹنگز، نام اور پروفائل تصویر اس آلے پر محفوظ ہیں۔ iPhone پر ایک بیک اپ کاپی آپ کے اپنے iCloud Drive میں بھی رکھی جاتی ہے، جس تک صرف آپ کی Apple ID کی رسائی ہے۔ ہمیں یا کسی اور کو کبھی کچھ نہیں بھیجا جاتا۔",
   "iCloud backup": "iCloud بیک اپ",
   "iCloud · {when}": "iCloud · {when}",
+  "Day {n}": "دن {n}",
+  "First week": "پہلا ہفتہ",
+  "Hold the flame to promise": "وعدہ کرنے کے لیے شعلے کو دبائے رکھیں",
+  "Hold to promise": "وعدہ کرنے کے لیے دبائے رکھیں",
+  "It’s a habit": "اب یہ عادت ہے",
+  "Make the promise to yourself. Do It will nudge you and count every day you keep it.": "خود سے وعدہ کریں۔ Do It آپ کو یاد دلائے گا اور ہر وہ دن گنے گا جب آپ وعدہ نبھائیں گے۔",
+  "Around day 66, it becomes a habit. Miss a day? That’s fine. Just never miss two in a row.": "تقریباً 66ویں دن یہ عادت بن جاتی ہے۔ ایک دن چھوٹ گیا؟ کوئی بات نہیں۔ بس لگاتار دو دن مت چھوڑیں۔",
+  "The new you": "نئے آپ",
+  "Things you put off get forgotten. Do It keeps them in front of you until they’re done.": "جو ٹالتے ہیں وہ بھول جاتا ہے۔ Do It اسے مکمل ہونے تک آپ کے سامنے رکھتا ہے۔",
+  "things off.”": "بند کروں گا۔”",
+  "“I’ll stop putting": "“میں چیزیں ٹالنا",
+  "Gentle at first. Firmer each time you put it off. You choose how pushy.": "پہلے نرمی سے۔ ہر بار ٹالنے پر اور سختی سے۔ کتنا زور دینا ہے، آپ چنیں۔",
+  "We won’t let": "ہم اسے",
+  "it slip.": "چھوٹنے نہیں دیں گے۔",
+  "Answer emails": "ای میلز کا جواب دیں",
 };
 
 export default d;

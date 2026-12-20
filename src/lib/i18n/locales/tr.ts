@@ -1402,6 +1402,21 @@ const d: Dictionary = {
   "Your plans, habits, reminders, countdowns, goals, focus sessions, settings, name and profile picture are stored on this device. On iPhone, a backup copy is also kept in your own iCloud Drive, which only your Apple ID can reach. Nothing is ever sent to us or anyone else.": "Planların, alışkanlıkların, hatırlatıcıların, geri sayımların, hedeflerin, odak seansların, ayarların, adın ve profil fotoğrafın bu cihazda saklanır. iPhone’da ayrıca yalnızca Apple Kimliğinin erişebildiği kendi iCloud Drive’ında bir yedek kopya tutulur. Bize ya da başkasına asla hiçbir şey gönderilmez.",
   "iCloud backup": "iCloud yedeği",
   "iCloud · {when}": "iCloud · {when}",
+  "Day {n}": "{n}. gün",
+  "First week": "İlk hafta",
+  "Hold the flame to promise": "Söz vermek için aleve basılı tut",
+  "Hold to promise": "Söz vermek için basılı tut",
+  "It’s a habit": "Artık bir alışkanlık",
+  "Make the promise to yourself. Do It will nudge you and count every day you keep it.": "Kendine söz ver. Do It seni dürtecek ve sözünü tuttuğun her günü sayacak.",
+  "Around day 66, it becomes a habit. Miss a day? That’s fine. Just never miss two in a row.": "66. gün civarında alışkanlık olur. Bir gün mü kaçırdın? Sorun değil. Yeter ki üst üste iki gün kaçırma.",
+  "The new you": "Yeni sen",
+  "Things you put off get forgotten. Do It keeps them in front of you until they’re done.": "Ertelediğin şeyler unutulur. Do It onları bitene kadar gözünün önünde tutar.",
+  "things off.”": "bırakıyorum.”",
+  "“I’ll stop putting": "“İşleri ertelemeyi",
+  "Gentle at first. Firmer each time you put it off. You choose how pushy.": "Önce nazik. Her ertelediğinde daha kararlı. Ne kadar ısrarcı olacağını sen seçersin.",
+  "We won’t let": "Unutup",
+  "it slip.": "gitmene izin vermeyiz.",
+  "Answer emails": "E-postaları yanıtla",
 };
 
 export default d;

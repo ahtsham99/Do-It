@@ -1402,6 +1402,21 @@ const d: Dictionary = {
   "Your plans, habits, reminders, countdowns, goals, focus sessions, settings, name and profile picture are stored on this device. On iPhone, a backup copy is also kept in your own iCloud Drive, which only your Apple ID can reach. Nothing is ever sent to us or anyone else.": "आपके प्लान, आदतें, रिमाइंडर, काउंटडाउन, लक्ष्य, फ़ोकस सेशन, सेटिंग्स, नाम और प्रोफ़ाइल फ़ोटो इस डिवाइस पर सेव हैं। iPhone पर एक बैकअप कॉपी आपके अपने iCloud Drive में भी रखी जाती है, जिस तक सिर्फ़ आपकी Apple ID की पहुँच है। हमें या किसी और को कभी कुछ नहीं भेजा जाता।",
   "iCloud backup": "iCloud बैकअप",
   "iCloud · {when}": "iCloud · {when}",
+  "Day {n}": "दिन {n}",
+  "First week": "पहला हफ़्ता",
+  "Hold the flame to promise": "वादा करने के लिए लौ को दबाकर रखें",
+  "Hold to promise": "वादा करने के लिए दबाकर रखें",
+  "It’s a habit": "अब यह आदत है",
+  "Make the promise to yourself. Do It will nudge you and count every day you keep it.": "खुद से वादा करें। Do It आपको याद दिलाएगा और हर वह दिन गिनेगा जब आप वादा निभाएँगे।",
+  "Around day 66, it becomes a habit. Miss a day? That’s fine. Just never miss two in a row.": "लगभग 66वें दिन यह आदत बन जाती है। एक दिन छूट गया? कोई बात नहीं। बस लगातार दो दिन मत छोड़ना।",
+  "The new you": "नए आप",
+  "Things you put off get forgotten. Do It keeps them in front of you until they’re done.": "जो टालते हैं, वह भूल जाता है। Do It उसे पूरा होने तक आपके सामने रखता है।",
+  "things off.”": "बंद करूँगा।”",
+  "“I’ll stop putting": "“मैं चीज़ें टालना",
+  "Gentle at first. Firmer each time you put it off. You choose how pushy.": "पहले नरमी से। हर बार टालने पर और सख़्ती से। कितना ज़ोर देना है, आप चुनें।",
+  "We won’t let": "हम इसे",
+  "it slip.": "छूटने नहीं देंगे।",
+  "Answer emails": "ईमेल का जवाब दें",
 };
 
 export default d;
