@@ -21,7 +21,14 @@
         "usesNonExemptEncryption": false
       },
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSUbiquitousContainers": {
+          "iCloud.app.doit.planner": {
+            "NSUbiquitousContainerIsDocumentScopePublic": true,
+            "NSUbiquitousContainerName": "Do It",
+            "NSUbiquitousContainerSupportedFolderLevels": "Any"
+          }
+        }
       },
       "privacyManifests": {
         "NSPrivacyTracking": false,
@@ -59,7 +66,8 @@
       },
       "entitlements": {
         "com.apple.developer.usernotifications.time-sensitive": true
-      }
+      },
+      "usesIcloudStorage": true
     },
     "android": {
       "package": "app.doit.planner",
@@ -229,6 +237,12 @@
           "photosPermission": "Do It uses your photos only to set your profile picture.",
           "cameraPermission": false,
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-document-picker",
+        {
+          "iCloudContainerEnvironment": "Production"
         }
       ]
     ],

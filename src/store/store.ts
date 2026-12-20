@@ -226,6 +226,18 @@ export async function takeDailySnapshot() {
   await snapshot('daily', backupJson(data), data);
 }
 
+/**
+ * What an automatic iCloud backup saves, or null when nothing should be saved:
+ * still loading, some data couldn't be read (so a backup would be missing it),
+ * or nothing has been made yet (so an empty app never replaces a good backup).
+ */
+export function backupForCloud(): { json: string; tasks: number; habits: number } | null {
+  if (!state.hydrated || blocked.size) return null;
+  const data = currentData();
+  if (!hasProgress(data)) return null;
+  return { json: backupJson(data), tasks: live(data.tasks), habits: live(data.habits) };
+}
+
 function currentData() {
   const data: Partial<Record<Slice, unknown>> = {};
   for (const s of SLICES) data[s] = state[s];
