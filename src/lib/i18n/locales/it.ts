@@ -1383,6 +1383,21 @@ const d: Dictionary = {
   "plans missed this week": "mancati questa settimana",
   "{n} fewer than last week. That’s discipline growing.": "{n} in meno della settimana scorsa. La disciplina cresce.",
   "{n} more than last week. Plan fewer, and do every one.": "{n} in più della settimana scorsa. Pianifica meno e fallo tutto.",
+  "Day {n}": "Giorno {n}",
+  "First week": "Prima settimana",
+  "Hold the flame to promise": "Tieni premuta la fiamma per promettere",
+  "Hold to promise": "Tieni premuto per promettere",
+  "It’s a habit": "Ora è un’abitudine",
+  "Make the promise to yourself. Do It will nudge you and count every day you keep it.": "Fai una promessa a te stesso. Do It ti spronerà e conterà ogni giorno in cui la mantieni.",
+  "Around day 66, it becomes a habit. Miss a day? That’s fine. Just never miss two in a row.": "Verso il giorno 66 diventa un’abitudine. Salti un giorno? Va bene. Basta non saltarne mai due di fila.",
+  "The new you": "Il nuovo te",
+  "Things you put off get forgotten. Do It keeps them in front of you until they’re done.": "Quello che rimandi finisce dimenticato. Do It lo tiene davanti a te finché non è fatto.",
+  "things off.”": "le cose.”",
+  "“I’ll stop putting": "“Smetto di rimandare",
+  "Gentle at first. Firmer each time you put it off. You choose how pushy.": "Gentile all’inizio. Più deciso ogni volta che rimandi. Scegli tu quanto insistere.",
+  "We won’t let": "Non lo lasceremo",
+  "it slip.": "scappare.",
+  "Answer emails": "Rispondere alle email",
 };
 
 export default d;

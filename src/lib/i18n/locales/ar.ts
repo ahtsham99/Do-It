@@ -1383,6 +1383,21 @@ const d: Dictionary = {
   "plans missed this week": "فائتة هذا الأسبوع",
   "{n} fewer than last week. That’s discipline growing.": "أقل من الأسبوع الماضي بـ {n}. انضباطك ينمو.",
   "{n} more than last week. Plan fewer, and do every one.": "أكثر من الأسبوع الماضي بـ {n}. خطّط لأقل، وأنجز كل شيء.",
+  "Day {n}": "اليوم {n}",
+  "First week": "الأسبوع الأول",
+  "Hold the flame to promise": "اضغط مطولًا على اللهب لتعِد",
+  "Hold to promise": "اضغط مطولًا لتعِد",
+  "It’s a habit": "أصبح عادة",
+  "Make the promise to yourself. Do It will nudge you and count every day you keep it.": "عِد نفسك. سيذكّرك Do It ويحسب كل يوم تفي فيه بوعدك.",
+  "Around day 66, it becomes a habit. Miss a day? That’s fine. Just never miss two in a row.": "قرابة اليوم 66 يصبح عادة. فاتك يوم؟ لا بأس. فقط لا تفوّت يومين متتاليين.",
+  "The new you": "أنت الجديد",
+  "Things you put off get forgotten. Do It keeps them in front of you until they’re done.": "ما تؤجله يُنسى. يبقيه Do It أمامك حتى يُنجز.",
+  "things off.”": "الأشياء.”",
+  "“I’ll stop putting": "“سأتوقف عن تأجيل",
+  "Gentle at first. Firmer each time you put it off. You choose how pushy.": "بلطف في البداية. وبحزم أكبر كلما أجّلته. أنت تختار مدى الإلحاح.",
+  "We won’t let": "لن نتركه",
+  "it slip.": "يفلت منك.",
+  "Answer emails": "الرد على الرسائل",
 };
 
 export default d;
