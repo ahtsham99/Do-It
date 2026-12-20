@@ -1397,7 +1397,7 @@ const d: Dictionary = {
   "Gentle at first. Firmer each time you put it off. You choose how pushy.": "Önce nazik. Her ertelediğinde daha kararlı. Ne kadar ısrarcı olacağını sen seçersin.",
   "We won’t let": "Unutup",
   "it slip.": "gitmene izin vermeyiz.",
-  "Reply to that email": "O e-postayı yanıtla",
+  "Answer emails": "E-postaları yanıtla",
 };
 
 export default d;

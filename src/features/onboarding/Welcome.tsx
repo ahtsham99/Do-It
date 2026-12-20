@@ -563,7 +563,7 @@ function PlanHero({ x, w }: { x: SharedValue<number>; w: number }) {
     { text: tk('Pack bag for tomorrow'), on: true },
     { text: tk('Drink 2L of water'), on: true },
     { text: tk('Clear inbox to zero'), on: true },
-    { text: tk('Reply to that email'), on: false },
+    { text: tk('Answer emails'), on: false },
   ];
   return (
     <View style={{ flex: 1 }}>

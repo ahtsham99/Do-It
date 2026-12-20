@@ -93,7 +93,7 @@ function Nudge({ n, p, shake }: { n: (typeof NUDGES)[number]; p: SharedValue<num
       <View style={{ flex: 1, gap: 2 }}>
         <View style={styles.top}>
           <Text numberOfLines={1} style={[styles.title, OB_FONTS.textBold]} color="#111">
-            {t('Reply to that email')}
+            {t('Answer emails')}
           </Text>
           <Text style={[styles.time, OB_FONTS.textMedium]} color="#6B6B6B">
             {n.time}
