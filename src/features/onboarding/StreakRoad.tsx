@@ -35,6 +35,8 @@ const MILESTONES = [
 ] as const;
 
 const SAMPLES = 64;
+/** Room for a milestone label ("Day 100" / "The new you", longer in some languages). */
+const LABEL_W = 150;
 const RUN_MS = 4800;
 
 /** Where a day sits along the road: early days get more room than late ones. */
@@ -189,13 +191,16 @@ export function StreakRoad({ width, height, active, reduce }: { width: number; h
                   {on && <Icon name={last ? 'trophy' : 'checkmark'} size={14} color="#121B36" />}
                 </View>
               </Pop>
-              <View style={[styles.label, left ? { right: 34 } : { left: 34 }]}>
-                <Text style={[styles.labelDay, OB_FONTS.textBold, left && { textAlign: 'right' }]} color={on ? (last ? '#FFD23F' : EMBER) : '#8A97C2'}>
-                  {t('Day {n}', { n: m.day })}
-                </Text>
-                <Text numberOfLines={1} style={[styles.labelText, OB_FONTS.textMedium, left && { textAlign: 'right' }]} color={on ? '#fff' : '#8A97C2'}>
-                  {t(m.label)}
-                </Text>
+              {/* A fixed-width slot beside the 26 pt stop, so the pill sizes to its text instead of the stop's width. */}
+              <View style={[styles.labelSlot, left ? { right: 34, alignItems: 'flex-end' } : { left: 34, alignItems: 'flex-start' }]}>
+                <View style={styles.label}>
+                  <Text numberOfLines={1} style={[styles.labelDay, OB_FONTS.textBold, left && { textAlign: 'right' }]} color={on ? (last ? '#FFD23F' : EMBER) : '#8A97C2'}>
+                    {t('Day {n}', { n: m.day })}
+                  </Text>
+                  <Text numberOfLines={1} style={[styles.labelText, OB_FONTS.textMedium, left && { textAlign: 'right' }]} color={on ? '#fff' : '#8A97C2'}>
+                    {t(m.label)}
+                  </Text>
+                </View>
               </View>
             </View>
           );
@@ -247,7 +252,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  label: { position: 'absolute', top: -6, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 8, backgroundColor: 'rgba(14,21,46,0.85)' },
+  labelSlot: { position: 'absolute', top: -6, width: LABEL_W },
+  label: { maxWidth: LABEL_W, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 8, backgroundColor: 'rgba(14,21,46,0.85)' },
   labelDay: { fontSize: 13 },
   labelText: { fontSize: 13 },
   marker: { position: 'absolute', left: 0, top: 0 },

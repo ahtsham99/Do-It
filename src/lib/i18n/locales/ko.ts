@@ -523,7 +523,7 @@ const d: Dictionary = {
   "In the web app, this shows on your main page when it’s time.": "웹 앱에서는 시간이 되면 홈 페이지에 표시돼요.",
   "Install it: tap the Share button in Safari, then “Add to Home Screen”. It opens full-screen like a real app.": "설치: Safari에서 공유 버튼을 누르고 “홈 화면에 추가”를 선택하세요. 진짜 앱처럼 전체 화면으로 열려요.",
   "Inter": "Inter",
-  "It’s time for this.": "시간이 됐어요.",
+  "It’s time for:": "이제 할 시간이에요:",
   "Jet": "칠흑",
   "Job hunting": "구직 중",
   "Journal": "일기",

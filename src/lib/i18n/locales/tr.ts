@@ -523,7 +523,7 @@ const d: Dictionary = {
   "In the web app, this shows on your main page when it’s time.": "Web uygulamasında bu, zamanı geldiğinde ana sayfanda görünür.",
   "Install it: tap the Share button in Safari, then “Add to Home Screen”. It opens full-screen like a real app.": "Yükle: Safari’de Paylaş düğmesine, ardından “Ana Ekrana Ekle”ye dokun. Gerçek bir uygulama gibi tam ekran açılır.",
   "Inter": "Inter",
-  "It’s time for this.": "Bunun zamanı geldi.",
+  "It’s time for:": "Şimdi zamanı:",
   "Jet": "Simsiyah",
   "Job hunting": "İş arıyor",
   "Journal": "Günlük",

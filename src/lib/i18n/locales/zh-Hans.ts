@@ -523,7 +523,7 @@ const d: Dictionary = {
   "In the web app, this shows on your main page when it’s time.": "在网页版中，时间到了会显示在你的首页上。",
   "Install it: tap the Share button in Safari, then “Add to Home Screen”. It opens full-screen like a real app.": "安装：在 Safari 中轻点“共享”按钮，然后选择“添加到主屏幕”。它会像真正的应用一样全屏打开。",
   "Inter": "Inter",
-  "It’s time for this.": "时间到了。",
+  "It’s time for:": "现在该做：",
   "Jet": "漆黑",
   "Job hunting": "求职中",
   "Journal": "写日记",

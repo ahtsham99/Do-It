@@ -14,13 +14,14 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { Icon, Text, tap } from '@/components/ui';
+import { headed } from '@/features/nudges/messages';
 import { t, tk } from '@/lib/i18n';
 
 import { OB_FONTS } from './fonts';
 
 /** The same plan, getting firmer as the day goes on and it still isn't done. */
 const NUDGES = [
-  { time: '09:00', tone: tk('Gentle'), color: '#3FD68A', body: 'It’s time for this.' },
+  { time: '09:00', tone: tk('Gentle'), color: '#3FD68A', body: 'It’s time for:' },
   { time: '13:00', tone: tk('Firm'), color: '#FFB25C', body: 'You said you’d do this. Keep your word to yourself.' },
   { time: '18:00', tone: tk('Relentless'), color: '#FF5A4E', body: 'Putting it off is how it gets forgotten. Do it now.' },
 ] as const;
@@ -85,6 +86,8 @@ function Nudge({ n, p, shake }: { n: (typeof NUDGES)[number]; p: SharedValue<num
       { rotate: `${(shake?.value ?? 0) * 1.2}deg` },
     ],
   }));
+  // Same layout as the real notification: "It’s time for:" leads into the plan's name.
+  const { title, body } = headed(t('Answer emails'), t(n.body));
   return (
     <Animated.View style={[styles.card, style]}>
       <View style={styles.icon}>
@@ -93,14 +96,14 @@ function Nudge({ n, p, shake }: { n: (typeof NUDGES)[number]; p: SharedValue<num
       <View style={{ flex: 1, gap: 2 }}>
         <View style={styles.top}>
           <Text numberOfLines={1} style={[styles.title, OB_FONTS.textBold]} color="#111">
-            {t('Answer emails')}
+            {title}
           </Text>
           <Text style={[styles.time, OB_FONTS.textMedium]} color="#6B6B6B">
             {n.time}
           </Text>
         </View>
         <Text numberOfLines={2} style={[styles.body, OB_FONTS.text]} color="#2A2A2A">
-          {t(n.body)}
+          {body}
         </Text>
         <View style={[styles.tone, { backgroundColor: n.color }]}>
           <Text style={[styles.toneText, OB_FONTS.textBold]} color="#111">

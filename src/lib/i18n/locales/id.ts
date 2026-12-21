@@ -523,7 +523,7 @@ const d: Dictionary = {
   "In the web app, this shows on your main page when it’s time.": "Di aplikasi web, ini muncul di halaman utamamu saat waktunya tiba.",
   "Install it: tap the Share button in Safari, then “Add to Home Screen”. It opens full-screen like a real app.": "Pasang: ketuk tombol Bagikan di Safari, lalu “Tambahkan ke Layar Utama”. Aplikasi terbuka layar penuh seperti aplikasi sungguhan.",
   "Inter": "Inter",
-  "It’s time for this.": "Sudah waktunya untuk ini.",
+  "It’s time for:": "Sudah waktunya:",
   "Jet": "Legam",
   "Job hunting": "Mencari kerja",
   "Journal": "Jurnal",

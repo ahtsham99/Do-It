@@ -8,7 +8,7 @@ import { Icon, Press, Text, type IconName } from '@/components/ui';
 import { completeTask } from '@/features/nudges/celebrate';
 import { missTask } from '@/features/nudges/missed';
 import { laterTask } from '@/features/nudges/later';
-import { pick } from '@/features/nudges/messages';
+import { headed, pick } from '@/features/nudges/messages';
 import { useNudges } from '@/features/nudges/useNudges';
 import { laterReminder, useDueReminders } from '@/features/reminders/DueReminders';
 import { whenLabel } from '@/features/reminders/logic';
@@ -45,11 +45,13 @@ function useDueAlerts(): Alert[] {
     for (const o of n.dueReminders) {
       const key = `${o.task.id}:${n.today}`;
       if (closed.has(key)) continue;
+      // "It’s time for:" on top, then the plan's name.
+      const { title, body } = headed(o.task.title, pick(o.task.time ? 'remindNow' : 'remindToday', tone, o.task.id));
       out.push({
         key,
         icon: 'alarm-outline',
-        title: `⏳ ${o.task.title}`,
-        body: pick(o.task.time ? 'remindNow' : 'remindToday', tone, o.task.id),
+        title: `⏳ ${title}`,
+        body,
         when: o.task.time ? formatTime(o.task.time, use24h) : t('Today'),
         open: () => router.push({ pathname: '/task', params: { id: o.task.id, day: o.day } }),
         done: () => completeTask(o.task, o.day),

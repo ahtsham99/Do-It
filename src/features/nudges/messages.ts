@@ -7,6 +7,17 @@ import { t, tn } from '@/lib/i18n';
  */
 type Bank = Record<Tone, string[]>;
 
+/**
+ * A line that leads into the plan's name ("It’s time for:" / "Answer emails"),
+ * so where it's picked the line becomes the title and the name goes under it.
+ */
+export const TIME_FOR = 'It’s time for:';
+
+/** Title and body for a plan nudge: the name on top, unless the line leads into it. */
+export function headed(name: string, line: string) {
+  return line === t(TIME_FOR) ? { title: line, body: name } : { title: name, body: line };
+}
+
 export const MESSAGES = {
   // ---- Morning: plan your day (notification body) ----
   planPrompt: {
@@ -90,8 +101,8 @@ export const MESSAGES = {
   // ---- Reminders: plain for Gentle and Firm, pushy for Relentless ----
   /** A timed plan, at its time. */
   remindNow: {
-    gentle: ['It’s time for this.'],
-    balanced: ['It’s time for this.', 'You said you’d do this. Keep your word to yourself.', 'Putting it off is how it gets forgotten. Do it now.', '5 minutes on this beats an hour of worrying about it.'],
+    gentle: [TIME_FOR],
+    balanced: [TIME_FOR, 'You said you’d do this. Keep your word to yourself.', 'Putting it off is how it gets forgotten. Do it now.', '5 minutes on this beats an hour of worrying about it.'],
     savage: [
       'Now. Not later. Go!',
       'Stop thinking about it. Start it.',

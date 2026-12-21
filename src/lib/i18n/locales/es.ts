@@ -523,7 +523,7 @@ const d: Dictionary = {
   "In the web app, this shows on your main page when it’s time.": "En la app web, esto aparece en tu página principal cuando sea la hora.",
   "Install it: tap the Share button in Safari, then “Add to Home Screen”. It opens full-screen like a real app.": "Instálala: toca el botón Compartir en Safari y luego «Añadir a pantalla de inicio». Se abre a pantalla completa como una app de verdad.",
   "Inter": "Inter",
-  "It’s time for this.": "Es la hora de esto.",
+  "It’s time for:": "Es hora de:",
   "Jet": "Azabache",
   "Job hunting": "Buscando trabajo",
   "Journal": "Diario",

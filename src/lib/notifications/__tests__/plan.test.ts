@@ -23,6 +23,16 @@ const state = (over: Partial<AppState> = {}): AppState => ({
 });
 
 describe('planNotifications', () => {
+  it('Gentle: "It’s time for:" on top, the plan’s name underneath', () => {
+    const now = new Date(2026, 0, 5, 8, 0);
+    const today = toKey(now);
+    const task = { id: 'w', title: 'work', date: today, time: '09:00', reminder: 0, repeat: 'none', completedDates: [], createdAt: 0, updatedAt: 0 } as unknown as Task;
+    const plan = planNotifications(state({ tasks: [task], settings: { ...DEFAULT_SETTINGS, onboarded: true, tone: 'gentle' } }), now);
+    const n = plan.find((x) => x.id === `task-w-${today}`)!;
+    expect(n.title).toBe('It’s time for:');
+    expect(n.body).toBe('work');
+  });
+
   it('only plans notifications in the future, in time order', () => {
     const now = new Date();
     const plan = planNotifications(state(), now);
