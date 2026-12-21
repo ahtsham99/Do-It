@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View, useWindowDimensions, type AccessibilityActionEvent } from 'react-native';
 import Animated, {
   Easing,
@@ -58,6 +58,8 @@ const SLIDES = [
   },
 ] as const;
 const LAST = SLIDES.length - 1;
+/** Each slide's deepest colour, blended into the next as you swipe. */
+const SLIDE_BASES = SLIDES.map((s) => s.glow[2]);
 
 const INK = '#111111';
 /** How long the flame must be held to make the promise. */
@@ -168,12 +170,11 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
 
   const next = () => scroller.current?.scrollTo({ x: (page + 1) * w, animated: true });
 
+  // Built here, not inside the worklet: calling a function (like .map's
+  // callback) inside a worklet crashed the release app on its first frame.
+  const stops = useMemo(() => SLIDES.map((_, i) => i * w), [w]);
   const base = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(
-      x.value,
-      SLIDES.map((_, i) => i * w),
-      SLIDES.map((s) => s.glow[2]),
-    ),
+    backgroundColor: interpolateColor(x.value, stops, SLIDE_BASES),
   }));
   // When the flame catches, a warm light spreads from it. The navy stays.
   const warm = useAnimatedStyle(() => ({ opacity: lit.value }));
