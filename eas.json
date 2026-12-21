@@ -16,6 +16,13 @@
       "channel": "preview",
       "distribution": "internal"
     },
+    "simulator": {
+      "extends": "preview",
+      "channel": "simulator",
+      "ios": {
+        "simulator": true
+      }
+    },
     "production": {
       "channel": "production",
       "autoIncrement": true
