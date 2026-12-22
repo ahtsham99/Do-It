@@ -500,8 +500,26 @@ function Dot({ x, w, index }: { x: SharedValue<number>; w: number; index: number
 /** Full-bleed radial colour wash, brightest up and to the right. */
 export function Glow({ id, colors, cy = '8%' }: { id: string; colors: readonly [string, string, string] | readonly string[]; cy?: string }) {
   const stops = easedStops(colors);
+  // Sized in points from its own layout: a "100%" SVG on iOS can keep the size
+  // it first had, so a title that wraps to a second line ran past the colour.
+  const [size, setSize] = useState({ w: 0, h: 0 });
   return (
-    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none">
+    <View
+      pointerEvents="none"
+      // The darkest colour underneath, so no frame ever shows the header uncoloured.
+      style={[StyleSheet.absoluteFill, { backgroundColor: colors[colors.length - 1] }]}
+      onLayout={(e) => {
+        const { width: w, height: h } = e.nativeEvent.layout;
+        setSize((o) => (o.w === w && o.h === h ? o : { w, h }));
+      }}>
+      {size.h > 0 && <GlowSvg id={id} stops={stops} cy={cy} w={size.w} h={size.h} />}
+    </View>
+  );
+}
+
+function GlowSvg({ id, stops, cy, w, h }: { id: string; stops: ReturnType<typeof easedStops>; cy: string; w: number; h: number }) {
+  return (
+    <Svg width={w} height={h} preserveAspectRatio="none">
       <Defs>
         <RadialGradient id={`ob-${id}`} cx="70%" cy={cy} rx="95%" ry="70%" fx="70%" fy={cy}>
           {stops.map(([o, c]) => (
