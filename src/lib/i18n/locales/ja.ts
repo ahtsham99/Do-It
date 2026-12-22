@@ -523,7 +523,7 @@ const d: Dictionary = {
   "In the web app, this shows on your main page when it’s time.": "Web版では、時間になるとホームページに表示されます。",
   "Install it: tap the Share button in Safari, then “Add to Home Screen”. It opens full-screen like a real app.": "インストール：Safariの共有ボタンをタップし、「ホーム画面に追加」を選択。本物のアプリのように全画面で開きます。",
   "Inter": "Inter",
-  "It’s time for this.": "時間です。",
+  "It’s time for:": "次はこれの時間です：",
   "Jet": "漆黒",
   "Job hunting": "求職中",
   "Journal": "日記",
