@@ -181,7 +181,7 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
             {dateLabel}
           </Text>
         }
-        actions={<IconButton icon="ellipsis-horizontal" label={t('More')} size={18} diameter={36} onPress={menu} />}
+        actions={<IconButton icon="ellipsis-horizontal" label={t('More')} size={18} diameter={36} onPress={menu} glass />}
       />
 
       {/* The day (or week, or month) in big type, and the one big number */}

@@ -168,6 +168,7 @@ export default function RemindersScreen() {
             icon={searching ? 'close' : 'search'}
             label={t('Search')}
             size={20}
+            glass
             onPress={() => {
               setSearching(!searching);
               setQuery('');
