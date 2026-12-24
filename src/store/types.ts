@@ -249,7 +249,7 @@ export interface Settings {
   /** Used when nightColor is 'custom'. */
   customColor: string;
   dayBackground: 'paper' | 'sand' | 'latte' | 'peach' | 'blush';
-  nightBackground: 'jet' | 'black' | 'navy';
+  nightBackground: 'black' | 'matte' | 'navy';
   /** Home-screen widgets: filled with the app colour ('colour', the default) or the app background with colour accents ('theme'). */
   widgetStyle?: 'theme' | 'colour';
   /** Full-colour widgets: soft 'shaded' gradient (the default) or a 'flat' fill. */

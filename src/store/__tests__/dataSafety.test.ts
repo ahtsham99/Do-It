@@ -447,14 +447,14 @@ describe('v11: missed plans', () => {
     expect(store.getState().tasks[0].missedDates).toEqual(['2026-12-02']);
   });
 
-  it('moves anyone on the removed Matte night background to Jet, keeping the rest', async () => {
+  it('moves anyone on the removed Jet night background to Black, keeping the rest', async () => {
     const env = makeDriver();
     env.mem.set('doit:schemaVersion', '11');
-    env.mem.set('doit:settings', JSON.stringify({ onboarded: true, name: 'Sam', nightBackground: 'matte', nightColor: 'violet' }));
+    env.mem.set('doit:settings', JSON.stringify({ onboarded: true, name: 'Sam', nightBackground: 'jet', nightColor: 'violet' }));
     const { store } = launch(env.driver);
     await store.hydrate();
     const st = store.getState().settings;
-    expect(st.nightBackground).toBe('jet');
+    expect(st.nightBackground).toBe('black');
     expect(st.name).toBe('Sam');
     expect(st.nightColor).toBe('violet');
   });
