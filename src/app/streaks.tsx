@@ -1,8 +1,8 @@
+import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Animated, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 
-import { useSheetTopInset } from '@/hooks/useTopInset';
-import { Card, Glyph, Press, Section, SheetHeader, Text } from '@/components/ui';
+import { Card, Glyph, Press, Screen, Section, Text } from '@/components/ui';
 import { bestHabitStreak, habitStreak, streakLabel } from '@/features/habits/logic';
 import { StreakFlame, landStyle, useStreakFlare } from '@/features/nudges/StreakFlame';
 import { useNudges } from '@/features/nudges/useNudges';
@@ -18,10 +18,11 @@ import { SERIF, space, useTheme } from '@/theme';
 import { t, tn } from '@/lib/i18n';
 
 
+const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
 /** Your streak: how many days in a row you've shown up. */
 export default function StreaksScreen() {
   const { c, paint } = useTheme();
-  const sheetTop = useSheetTopInset();
   const n = useNudges();
   // Flame flares, day lands: on open, and again on every tap.
   const { flare, embers, land, play } = useStreakFlare();
@@ -43,7 +44,10 @@ export default function StreaksScreen() {
       : HISTORY_RANGES.find((x) => x.id === r)!.weeks;
   const first = addDays(startOfWeek(n.today, weekStartsOn), -(weeks - 1) * 7);
   const inRange = useMemo(() => {
-    const days = diffDays(first, n.today) + 1;
+    // Count from the day you started, not from before you had the app (a new
+    // user sees 1/1, not 1/32).
+    const started = [...stats.activeDays, ...stats.plannedDays].filter((d) => d <= n.today).sort()[0] ?? n.today;
+    const days = diffDays(started > first ? started : first, n.today) + 1;
     const act = stats.activeDays.filter((d) => d >= first && d <= n.today).sort();
     return { days, active: act.length, best: longestStreak(act, grace), planned: stats.plannedDays.filter((d) => d >= first && d <= n.today).length };
   }, [first, n.today, stats.activeDays, stats.plannedDays, grace]);
@@ -59,11 +63,7 @@ export default function StreaksScreen() {
       : t('Plan your day or tick off one thing to start a streak.');
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <View style={{ paddingTop: sheetTop }}>
-        <SheetHeader title={t('Streak')} cancelLabel={t('Close')} />
-      </View>
-      <ScrollView contentContainerStyle={styles.content}>
+    <Screen onBack={close} backLabel={t('Back')} title={t('Streak')} contentStyle={styles.content}>
         <View style={{ alignItems: 'center', gap: space.sm, paddingVertical: space.lg }}>
           <Press accessibilityLabel={t('{streak} day streak', { streak: n.streak })} onPress={() => play()} haptic>
             <View style={{ alignItems: 'center', gap: space.sm }}>
@@ -154,8 +154,7 @@ export default function StreaksScreen() {
             </Card>
           </Section>
         )}
-      </ScrollView>
-    </View>
+    </Screen>
   );
 }
 
@@ -171,7 +170,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: space.xl - 4, gap: space.xl, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' },
+  content: { gap: space.xl, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' },
   week: { flexDirection: 'row' },
   cell: { flex: 1, alignItems: 'center', paddingVertical: 3 },
   dot: { width: 34, height: 34, borderRadius: 17, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },

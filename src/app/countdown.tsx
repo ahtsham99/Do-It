@@ -135,7 +135,7 @@ export default function CountdownEditor() {
           </Press>
           <View style={{ flex: 1 }}>
             <TextInput
-              placeholder={t('What are you counting down to?')}
+              placeholder={t('Counting down to…')}
               placeholderTextColor={c.textFaint}
               value={title}
               onChangeText={setTitle}

@@ -2,14 +2,13 @@ import { router } from 'expo-router';
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
-import { Card, Glow, Icon, Label, ListRow, Press, SheetHeader, Text, showDialog, showToast } from '@/components/ui';
+import { Card, Icon, Label, ListRow, Press, Screen, Text, showDialog, showToast } from '@/components/ui';
 import { useNudges } from '@/features/nudges/useNudges';
 import { PERSONAS } from '@/features/onboarding/suggestions';
 import { AboutYou } from '@/features/profile/AboutYou';
 import { AVATAR_EMOJIS, Avatar, isPhoto } from '@/features/profile/Avatar';
 import { milestones } from '@/features/profile/milestones';
 import { pickProfilePhoto } from '@/features/profile/pickPhoto';
-import { useSheetTopInset } from '@/hooks/useTopInset';
 import { pickBackup, saveBackup } from '@/lib/backup';
 import { PREMIUM_AVAILABLE, useEntitlements } from '@/lib/premium';
 import { updateSettings } from '@/store/actions/settings';
@@ -23,9 +22,10 @@ import { t } from '@/lib/i18n';
 /** One photo picker at a time (a double tap mustn't open two). */
 let pickingPhoto = false;
 
+const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
 export default function ProfileScreen() {
   const { c, fonts } = useTheme();
-  const sheetTop = useSheetTopInset();
   const s = useSettings();
   const n = useNudges();
   const tasks = useTasks();
@@ -157,11 +157,8 @@ export default function ProfileScreen() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View ref={rootRef} collapsable={false} style={StyleSheet.absoluteFill} pointerEvents="none" />
-      <Glow height={420} />
-      <View style={{ paddingTop: sheetTop }}>
-        <SheetHeader title={t('Profile')} cancelLabel={t('Close')} />
-      </View>
-      <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+      {/* A page like Settings and Your progress: ‹ Back, then the big title. */}
+      <Screen onBack={close} backLabel={t('Back')} title={t('Profile')} contentStyle={styles.content}>
         {/* Who you are */}
         <View style={{ alignItems: 'center', gap: space.sm }}>
           <View ref={avatarRef} collapsable={false}>
@@ -301,7 +298,7 @@ export default function ProfileScreen() {
             {Platform.OS === 'web' ? t('Everything lives on this device. A backup keeps it safe if you switch phones or clear your browser.') : t('Everything lives on this phone. A backup keeps it safe if you switch phones.')}
           </Text>
         </View>
-      </ScrollView>
+      </Screen>
       {emojiOpen && (
         <>
           {/* Tap anywhere outside the picker to close it. */}
@@ -337,14 +334,14 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: space.xl - 4, gap: space.xl, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' },
+  content: { gap: space.xl, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' },
   edit: { position: 'absolute', right: 2, bottom: 2, width: 32, height: 32, borderRadius: 16, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
   emojiPop: { position: 'absolute', left: 0, right: 0, paddingHorizontal: space.xl - 4, maxWidth: 640, width: '100%', alignSelf: 'center' },
   emojis: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4, padding: space.sm },
   emoji: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   name: { fontSize: 40, lineHeight: 48, textAlign: 'center', minWidth: 200, paddingVertical: 0 },
   pill: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: radius.pill },
-  why: { fontSize: 22, lineHeight: 28, fontStyle: 'italic', minHeight: 56, paddingVertical: 0, textAlignVertical: 'top' },
+  why: { fontSize: 22, lineHeight: 28, fontStyle: 'italic', minHeight: 84, paddingVertical: 0, textAlignVertical: 'top' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   stat: { flexBasis: '45%', flexGrow: 1, gap: 2 },
   badges: { gap: space.md, padding: space.lg },
