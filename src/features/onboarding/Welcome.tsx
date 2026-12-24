@@ -1,12 +1,5 @@
-import { useCallback, useMemo, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  View,
-  useWindowDimensions,
-  type AccessibilityActionEvent,
-} from "react-native";
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View, useWindowDimensions, type AccessibilityActionEvent } from 'react-native';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -21,62 +14,54 @@ import Animated, {
   withDelay,
   withTiming,
   type SharedValue,
-} from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
-import { scheduleOnRN } from "react-native-worklets";
+} from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { scheduleOnRN } from 'react-native-worklets';
 
-import { Icon, Press, Text, tap } from "@/components/ui";
-import { useTopInset } from "@/hooks/useTopInset";
-import { t, tk } from "@/lib/i18n";
-import { useTheme } from "@/theme";
+import { Icon, Press, Text, tap } from '@/components/ui';
+import { useTopInset } from '@/hooks/useTopInset';
+import { t, tk } from '@/lib/i18n';
+import { useTheme } from '@/theme';
 
-import { OB_FONTS } from "./fonts";
-import { NudgeStack } from "./NudgeStack";
-import { EMBER, PromiseFlame } from "./PromiseFlame";
-import { gaussianStops } from "./softGlow";
-import { StreakRoad } from "./StreakRoad";
+import { OB_FONTS } from './fonts';
+import { NudgeStack } from './NudgeStack';
+import { EMBER, PromiseFlame } from './PromiseFlame';
+import { gaussianStops } from './softGlow';
+import { StreakRoad } from './StreakRoad';
 
 /** Each slide has its own colour: light centre, strong middle, deep edge (all one hue). */
 const SLIDES = [
   {
-    key: "plan",
-    glow: ["#3FD68A", "#14965A", "#0B3D2A"],
-    title: [tk("Remember it."), tk("Start it.")],
-    body: tk(
-      "Things you put off get forgotten. Do It keeps them in front of you until they’re done.",
-    ),
+    key: 'plan',
+    glow: ['#3FD68A', '#14965A', '#0B3D2A'],
+    title: [tk('Remember it.'), tk('Start it.')],
+    body: tk('Things you put off get forgotten. Do It keeps them in front of you until they’re done.'),
   },
   {
-    key: "nudge",
-    glow: ["#4FD8C9", "#10808A", "#052A33"],
-    title: [tk("We won’t let"), tk("it slip.")],
-    body: tk(
-      "Gentle at first. Firmer each time you put it off. You choose how pushy.",
-    ),
+    key: 'nudge',
+    glow: ['#FFB067', '#D9541E', '#3D1205'],
+    title: [tk('We won’t let'), tk('it slip.')],
+    body: tk('Gentle at first. Firmer each time you put it off. You choose how pushy.'),
   },
   {
-    key: "streak",
-    glow: ["#2C3F78", "#17224A", "#0A0F22"],
-    title: [tk("Small steps."), tk("Big streaks.")],
-    body: tk(
-      "Around day 66, it becomes a habit. Miss a day? That’s fine. Just never miss two in a row.",
-    ),
+    key: 'streak',
+    glow: ['#2C3F78', '#17224A', '#0A0F22'],
+    title: [tk('Small steps.'), tk('Big streaks.')],
+    body: tk('Around day 66, it becomes a habit. Miss a day? That’s fine. Just never miss two in a row.'),
   },
   {
-    key: "promise",
-    glow: ["#2E3F7C", "#172150", "#0A0F22"],
-    title: [tk("“I’ll stop putting"), tk("things off.”")],
-    body: tk(
-      "Make the promise to yourself. Do It will nudge you and count every day you keep it.",
-    ),
+    key: 'promise',
+    glow: ['#2E3F7C', '#172150', '#0A0F22'],
+    title: [tk('“I’ll stop putting'), tk('things off.”')],
+    body: tk('Make the promise to yourself. Do It will nudge you and count every day you keep it.'),
   },
 ] as const;
 const LAST = SLIDES.length - 1;
 /** Each slide's deepest colour, blended into the next as you swipe. */
 const SLIDE_BASES = SLIDES.map((s) => s.glow[2]);
 
-const INK = "#111111";
+const INK = '#111111';
 /** How long the flame must be held to make the promise. */
 const HOLD_MS = 1300;
 /** How long the fire plays before setup starts, and the fade into it. */
@@ -88,7 +73,7 @@ const NUDGE_H = 250;
 const FLAME_H = 270;
 const QUOTES = /^[“"„«「『]/;
 /** Card shadows on the green slide are tinted green, not grey. */
-const CARD_SHADOW = { boxShadow: "0px 14px 32px rgba(4,38,22,0.5)" } as const;
+const CARD_SHADOW = { boxShadow: '0px 14px 32px rgba(4,38,22,0.5)' } as const;
 
 /**
  * First thing a new person sees: four slides that come apart smoothly as you
@@ -96,15 +81,7 @@ const CARD_SHADOW = { boxShadow: "0px 14px 32px rgba(4,38,22,0.5)" } as const;
  * let it slip, the streak road from Day 1 to Day 100, and finally a promise
  * made by holding the flame until it catches.
  */
-export function Welcome({
-  onStart,
-  onRestore,
-  restoring,
-}: {
-  onStart: () => void;
-  onRestore: () => void;
-  restoring: boolean;
-}) {
+export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void; onRestore: () => void; restoring: boolean }) {
   const insets = useSafeAreaInsets();
   const top = useTopInset();
   const { c } = useTheme();
@@ -122,9 +99,7 @@ export function Welcome({
   const scroller = useAnimatedRef<Animated.ScrollView>();
 
   const x = useSharedValue(0);
-  const onScroll = useAnimatedScrollHandler({
-    onScroll: (e) => x.set(e.contentOffset.x),
-  });
+  const onScroll = useAnimatedScrollHandler({ onScroll: (e) => x.set(e.contentOffset.x) });
   useAnimatedReaction(
     () => (w ? Math.max(0, Math.min(LAST, Math.round(x.value / w))) : 0),
     (p, prev) => {
@@ -155,63 +130,45 @@ export function Welcome({
     if (done.current) return;
     done.current = true;
     setPromised(true);
-    tap("success");
+    tap('success');
     if (reduce) {
       lit.set(1);
       setTimeout(onStart, 300);
       return;
     }
-    lit.set(
-      withTiming(1, { duration: 1100, easing: Easing.out(Easing.cubic) }),
-    );
-    leave.set(
-      withDelay(
-        FIRE_MS - LEAVE_MS,
-        withTiming(1, { duration: LEAVE_MS, easing: Easing.in(Easing.quad) }),
-      ),
-    );
+    lit.set(withTiming(1, { duration: 1100, easing: Easing.out(Easing.cubic) }));
+    leave.set(withDelay(FIRE_MS - LEAVE_MS, withTiming(1, { duration: LEAVE_MS, easing: Easing.in(Easing.quad) })));
     setTimeout(onStart, FIRE_MS);
   }, [lit, leave, onStart, reduce]);
 
   const startHold = useCallback(() => {
     if (done.current) return;
-    tap("light");
+    tap('light');
     cancelAnimation(hold);
     hold.set(
-      withTiming(
-        1,
-        { duration: HOLD_MS * (1 - hold.get()), easing: Easing.in(Easing.sin) },
-        (ok) => {
-          if (ok) scheduleOnRN(finish);
-        },
-      ),
+      withTiming(1, { duration: HOLD_MS * (1 - hold.get()), easing: Easing.in(Easing.sin) }, (ok) => {
+        if (ok) scheduleOnRN(finish);
+      }),
     );
   }, [hold, finish]);
 
   const endHold = useCallback(() => {
     if (done.current) return;
     cancelAnimation(hold);
-    hold.set(
-      withTiming(0, { duration: 420, easing: Easing.out(Easing.cubic) }),
-    );
+    hold.set(withTiming(0, { duration: 420, easing: Easing.out(Easing.cubic) }));
   }, [hold]);
 
   // Soft buzzes as the fire climbs.
   useAnimatedReaction(
     () => Math.floor(hold.value * 6),
     (n, prev) => {
-      if (prev !== null && n > prev && n < 6) scheduleOnRN(tap, "light");
+      if (prev !== null && n > prev && n < 6) scheduleOnRN(tap, 'light');
     },
   );
 
-  const onA11y = useCallback(
-    (e: AccessibilityActionEvent) =>
-      e.nativeEvent.actionName === "activate" && finish(),
-    [finish],
-  );
+  const onA11y = useCallback((e: AccessibilityActionEvent) => e.nativeEvent.actionName === 'activate' && finish(), [finish]);
 
-  const next = () =>
-    scroller.current?.scrollTo({ x: (page + 1) * w, animated: true });
+  const next = () => scroller.current?.scrollTo({ x: (page + 1) * w, animated: true });
 
   // Built here, not inside the worklet: calling a function (like .map's
   // callback) inside a worklet crashed the release app on its first frame.
@@ -222,32 +179,18 @@ export function Welcome({
   // When the flame catches, a warm light spreads from it. The navy stays.
   const warm = useAnimatedStyle(() => ({ opacity: lit.value }));
   const fadeOut = useAnimatedStyle(() => ({ opacity: leave.value }));
-  const firstOnly = useAnimatedStyle(() => ({
-    opacity: interpolate(x.value, [0, w * 0.6], [1, 0], "clamp"),
-  }));
 
   const last = page === LAST;
   const fit = (natural: number) => Math.min(1, heroH / natural);
 
   return (
-    <Animated.View
-      style={[{ flex: 1 }, base]}
-      onLayout={(e) =>
-        setSize({
-          w: e.nativeEvent.layout.width,
-          h: e.nativeEvent.layout.height,
-        })
-      }
-    >
+    <Animated.View style={[{ flex: 1 }, base]} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
       {SLIDES.map((s, i) => (
         <Fade key={s.key} x={x} index={i} w={w} style={StyleSheet.absoluteFill}>
           <Glow id={s.key} colors={s.glow} />
         </Fade>
       ))}
-      <Animated.View
-        pointerEvents="none"
-        style={[StyleSheet.absoluteFill, warm]}
-      >
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, warm]}>
         <WarmLight cy={(top + 20 + (FLAME_H * fit(FLAME_H)) / 2) / h} />
       </Animated.View>
 
@@ -260,8 +203,7 @@ export function Welcome({
         onScroll={onScroll}
         scrollEventThrottle={16}
         scrollEnabled={!promised}
-        style={StyleSheet.absoluteFill}
-      >
+        style={StyleSheet.absoluteFill}>
         <Page w={w} top={top + 20} heroH={heroH}>
           <Fade x={x} index={0} w={w}>
             <Fit scale={fit(PLAN_H)} natural={PLAN_H}>
@@ -278,12 +220,7 @@ export function Welcome({
         </Page>
         <Page w={w} top={top + 12} heroH={heroH}>
           <Drift x={x} index={2} w={w} depth={0.3} fade>
-            <StreakRoad
-              width={w - 48}
-              height={Math.min(400, heroH)}
-              active={settled === 2}
-              reduce={reduce}
-            />
+            <StreakRoad width={w - 48} height={Math.min(400, heroH)} active={settled === 2} reduce={reduce} />
           </Drift>
         </Page>
         <Page w={w} top={top + 20} heroH={heroH} center>
@@ -292,25 +229,15 @@ export function Welcome({
               onPressIn={startHold}
               onPressOut={endHold}
               accessibilityRole="button"
-              accessibilityLabel={t("Hold the flame to promise")}
-              accessibilityActions={[{ name: "activate" }]}
+              accessibilityLabel={t('Hold the flame to promise')}
+              accessibilityActions={[{ name: 'activate' }]}
               onAccessibilityAction={onA11y}
-              style={{ alignItems: "center" }}
-            >
+              style={{ alignItems: 'center' }}>
               <Fit scale={fit(FLAME_H)} natural={FLAME_H} center>
-                <PromiseFlame
-                  size={112}
-                  hold={hold}
-                  lit={lit}
-                  reduce={reduce}
-                  invite={settled === LAST}
-                />
+                <PromiseFlame size={112} hold={hold} lit={lit} reduce={reduce} invite={settled === LAST} />
               </Fit>
-              <Text
-                style={[styles.hint, OB_FONTS.textBold]}
-                color="rgba(255,255,255,0.85)"
-              >
-                {t("Hold the flame to promise")}
+              <Text style={[styles.hint, OB_FONTS.textBold]} color="rgba(255,255,255,0.85)">
+                {t('Hold the flame to promise')}
               </Text>
             </Pressable>
           </Drift>
@@ -318,142 +245,51 @@ export function Welcome({
       </Animated.ScrollView>
 
       <View pointerEvents="none" style={{ flex: 1 }} />
-      <View
-        pointerEvents="box-none"
-        onLayout={(e) => setBottomH(e.nativeEvent.layout.height)}
-      >
+      <View pointerEvents="box-none" onLayout={(e) => setBottomH(e.nativeEvent.layout.height)}>
         <Words x={x} w={w} />
 
-        <View
-          style={[
-            styles.actions,
-            { marginBottom: Math.max(insets.bottom, 12) },
-          ]}
-        >
+        <View style={[styles.actions, { marginBottom: Math.max(insets.bottom, 12) }]}>
           {last ? (
-            <HoldButton
-              hold={hold}
-              onPressIn={startHold}
-              onPressOut={endHold}
-              onA11y={onA11y}
-            />
+            <HoldButton hold={hold} onPressIn={startHold} onPressOut={endHold} onA11y={onA11y} />
           ) : (
-            <Press
-              onPress={next}
-              accessibilityRole="button"
-              style={[styles.btn, { backgroundColor: "#fff" }]}
-            >
-              <Text
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                style={[styles.btnText, OB_FONTS.textBold]}
-                color={INK}
-              >
-                {page === 0 ? t("Get started") : t("Continue")}
+            <Press onPress={next} accessibilityRole="button" style={[styles.btn, { backgroundColor: '#fff' }]}>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.btnText, OB_FONTS.textBold]} color={INK}>
+                {page === 0 ? t('Get started') : t('Continue')}
               </Text>
             </Press>
           )}
-          {/* Only the first slide offers a restore. It fades rather than leaving, so nothing above it jumps. */}
-          <Animated.View
-            style={firstOnly}
-            pointerEvents={page === 0 ? "auto" : "none"}
-          >
-            <Press
-              onPress={onRestore}
-              disabled={restoring}
-              accessibilityRole="button"
-              style={styles.link}
-            >
-              {restoring ? (
-                <ActivityIndicator color="#fff" />
-              ) : (
-                <Text
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  style={[styles.linkText, OB_FONTS.textBold]}
-                  color="rgba(255,255,255,0.85)"
-                >
-                  {t("Restore from a backup")}
-                </Text>
-              )}
-            </Press>
-            <Text
-              style={[styles.note, OB_FONTS.textMedium]}
-              color="rgba(255,255,255,0.55)"
-            >
-              {t("No account. Everything stays on this phone.")}
-            </Text>
-          </Animated.View>
+          <Press onPress={onRestore} disabled={restoring} accessibilityRole="button" style={styles.link}>
+            {restoring ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.linkText, OB_FONTS.textBold]} color="rgba(255,255,255,0.85)">
+                {t('Restore from a backup')}
+              </Text>
+            )}
+          </Press>
+          <Text style={[styles.note, OB_FONTS.textMedium]} color="rgba(255,255,255,0.55)">
+            {t('No account. Everything stays on this phone.')}
+          </Text>
         </View>
       </View>
 
       {/* Fades into the setup screens once the promise is made. */}
-      <Animated.View
-        pointerEvents="none"
-        style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }, fadeOut]}
-      />
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }, fadeOut]} />
     </Animated.View>
   );
 }
 
 /** One slide's picture area: full width, from the top down to just above the words. */
-function Page({
-  w,
-  top,
-  heroH,
-  center,
-  children,
-}: {
-  w: number;
-  top: number;
-  heroH: number;
-  center?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <View
-      style={{
-        width: w,
-        paddingTop: top,
-        paddingHorizontal: 24,
-        height: top + heroH,
-        alignItems: center ? "center" : undefined,
-      }}
-    >
-      {children}
-    </View>
-  );
+function Page({ w, top, heroH, center, children }: { w: number; top: number; heroH: number; center?: boolean; children: React.ReactNode }) {
+  return <View style={{ width: w, paddingTop: top, paddingHorizontal: 24, height: top + heroH, alignItems: center ? 'center' : undefined }}>{children}</View>;
 }
 
 /** Shrinks a picture drawn for `natural` height so it fits a shorter screen. */
-function Fit({
-  scale,
-  natural,
-  center,
-  children,
-}: {
-  scale: number;
-  natural: number;
-  center?: boolean;
-  children: React.ReactNode;
-}) {
+function Fit({ scale, natural, center, children }: { scale: number; natural: number; center?: boolean; children: React.ReactNode }) {
   if (scale >= 1) return <>{children}</>;
   return (
-    <View
-      style={{
-        height: natural * scale,
-        alignItems: center ? "center" : undefined,
-      }}
-    >
-      <View
-        style={{
-          height: natural,
-          transformOrigin: "top",
-          transform: [{ scale }],
-        }}
-      >
-        {children}
-      </View>
+    <View style={{ height: natural * scale, alignItems: center ? 'center' : undefined }}>
+      <View style={{ height: natural, transformOrigin: 'top', transform: [{ scale }] }}>{children}</View>
     </View>
   );
 }
@@ -462,29 +298,11 @@ function Fit({
 function WarmLight({ cy }: { cy: number }) {
   const stops = gaussianStops(0.7, 16, 0.5);
   return (
-    <Svg
-      style={StyleSheet.absoluteFill}
-      width="100%"
-      height="100%"
-      preserveAspectRatio="none"
-    >
+    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none">
       <Defs>
-        <RadialGradient
-          id="ob-warm"
-          cx="50%"
-          cy={`${Math.round(cy * 100)}%`}
-          rx="75%"
-          ry="48%"
-          fx="50%"
-          fy={`${Math.round(cy * 100)}%`}
-        >
+        <RadialGradient id="ob-warm" cx="50%" cy={`${Math.round(cy * 100)}%`} rx="75%" ry="48%" fx="50%" fy={`${Math.round(cy * 100)}%`}>
           {stops.map(([o, a]) => (
-            <Stop
-              key={o}
-              offset={o}
-              stopColor={o < 0.3 ? "#FF9A3C" : "#E8611C"}
-              stopOpacity={a}
-            />
+            <Stop key={o} offset={o} stopColor={o < 0.3 ? '#FF9A3C' : '#E8611C'} stopOpacity={a} />
           ))}
         </RadialGradient>
       </Defs>
@@ -506,35 +324,21 @@ function HoldButton({
   onA11y: (e: AccessibilityActionEvent) => void;
 }) {
   const fill = useAnimatedStyle(() => ({ width: `${hold.value * 100}%` }));
-  const press = useAnimatedStyle(() => ({
-    transform: [{ scale: 1 - Math.min(hold.value, 0.25) * 0.12 }],
-  }));
+  const press = useAnimatedStyle(() => ({ transform: [{ scale: 1 - Math.min(hold.value, 0.25) * 0.12 }] }));
   return (
     <Pressable
       onPressIn={onPressIn}
       onPressOut={onPressOut}
       accessibilityRole="button"
-      accessibilityLabel={t("Hold to promise")}
-      accessibilityActions={[{ name: "activate" }]}
-      onAccessibilityAction={onA11y}
-    >
-      <Animated.View
-        style={[
-          styles.btn,
-          { backgroundColor: "#fff", overflow: "hidden" },
-          press,
-        ]}
-      >
+      accessibilityLabel={t('Hold to promise')}
+      accessibilityActions={[{ name: 'activate' }]}
+      onAccessibilityAction={onA11y}>
+      <Animated.View style={[styles.btn, { backgroundColor: '#fff', overflow: 'hidden' }, press]}>
         <Animated.View style={[styles.btnFill, fill]} />
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Icon name="flame" size={18} color={INK} />
-          <Text
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            style={[styles.btnText, OB_FONTS.textBold]}
-            color={INK}
-          >
-            {t("Hold to promise")}
+          <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.btnText, OB_FONTS.textBold]} color={INK}>
+            {t('Hold to promise')}
           </Text>
         </View>
       </Animated.View>
@@ -543,26 +347,9 @@ function HoldButton({
 }
 
 /** Fades a whole group in as its slide arrives and out as it leaves, so overlapping pieces never show through each other. */
-function Fade({
-  x,
-  index,
-  w,
-  style,
-  children,
-}: {
-  x: SharedValue<number>;
-  index: number;
-  w: number;
-  style?: object;
-  children: React.ReactNode;
-}) {
+function Fade({ x, index, w, style, children }: { x: SharedValue<number>; index: number; w: number; style?: object; children: React.ReactNode }) {
   const st = useAnimatedStyle(() => ({
-    opacity: interpolate(
-      x.value,
-      [(index - 1) * w, index * w, (index + 1) * w],
-      [0, 1, 0],
-      "clamp",
-    ),
+    opacity: interpolate(x.value, [(index - 1) * w, index * w, (index + 1) * w], [0, 1, 0], 'clamp'),
   }));
   return (
     <Animated.View pointerEvents="none" style={[style, st]}>
@@ -602,7 +389,7 @@ function Drift({
     // Ease the travel so pieces start slowly and pick up speed as they leave.
     const e = Math.sign(o) * Math.pow(Math.abs(o), 1.4);
     return {
-      opacity: fade ? interpolate(o, [-0.8, 0, 0.8], [0, 1, 0], "clamp") : 1,
+      opacity: fade ? interpolate(o, [-0.8, 0, 0.8], [0, 1, 0], 'clamp') : 1,
       transform: [
         { translateX: e * w * depth },
         { translateY: Math.abs(e) * 26 * Math.sign(depth || 1) },
@@ -612,10 +399,7 @@ function Drift({
     };
   });
   return (
-    <Animated.View
-      pointerEvents={touch ? "box-none" : "none"}
-      style={[style, st]}
-    >
+    <Animated.View pointerEvents={touch ? 'box-none' : 'none'} style={[style, st]}>
       {children}
     </Animated.View>
   );
@@ -626,15 +410,12 @@ function Words({ x, w }: { x: SharedValue<number>; w: number }) {
   const [heights, setHeights] = useState<number[]>([]);
   const hh = Math.max(0, ...heights);
   return (
-    <View
-      pointerEvents="none"
-      style={{ paddingHorizontal: 24, paddingBottom: 18 }}
-    >
+    <View pointerEvents="none" style={{ paddingHorizontal: 24, paddingBottom: 18 }}>
       <View style={{ height: hh || undefined }}>
         {SLIDES.map((s, i) => {
           const first = t(s.title[0]);
           // Hang an opening quote mark in the margin so the letters line up.
-          const quote = QUOTES.test(first) ? first[0] : "";
+          const quote = QUOTES.test(first) ? first[0] : '';
           return (
             <WordsBlock
               key={s.key}
@@ -642,36 +423,23 @@ function Words({ x, w }: { x: SharedValue<number>; w: number }) {
               w={w}
               index={i}
               first={i === 0 && !hh}
-              onHeight={(v) =>
-                setHeights((old) =>
-                  old[i] === v ? old : Object.assign([...old], { [i]: v }),
-                )
-              }
+              onHeight={(v) => setHeights((old) => (old[i] === v ? old : Object.assign([...old], { [i]: v })))}
               headline={
                 <View>
                   {quote ? (
-                    <Text
-                      style={[styles.headline, OB_FONTS.display, styles.hang]}
-                      color="#fff"
-                    >
+                    <Text style={[styles.headline, OB_FONTS.display, styles.hang]} color="#fff">
                       {quote}
                     </Text>
                   ) : null}
-                  <Text
-                    style={[styles.headline, OB_FONTS.display]}
-                    color="#fff"
-                  >
+                  <Text style={[styles.headline, OB_FONTS.display]} color="#fff">
                     {first.slice(quote.length)}
-                    {"\n"}
+                    {'\n'}
                     {t(s.title[1])}
                   </Text>
                 </View>
               }
               body={
-                <Text
-                  style={[styles.body, OB_FONTS.text]}
-                  color="rgba(255,255,255,0.86)"
-                >
+                <Text style={[styles.body, OB_FONTS.text]} color="rgba(255,255,255,0.86)">
                   {t(s.body)}
                 </Text>
               }
@@ -707,40 +475,21 @@ function WordsBlock({
 }) {
   const head = useAnimatedStyle(() => {
     const o = w ? (x.value - index * w) / w : 0;
-    return {
-      opacity: interpolate(o, [-0.55, 0, 0.55], [0, 1, 0], "clamp"),
-      transform: [{ translateX: -o * w * 0.35 }],
-    };
+    return { opacity: interpolate(o, [-0.55, 0, 0.55], [0, 1, 0], 'clamp'), transform: [{ translateX: -o * w * 0.35 }] };
   });
   const text = useAnimatedStyle(() => {
     const o = w ? (x.value - index * w) / w : 0;
-    return {
-      opacity: interpolate(o, [-0.4, 0, 0.4], [0, 1, 0], "clamp"),
-      transform: [{ translateX: -o * w * 0.6 }],
-    };
+    return { opacity: interpolate(o, [-0.4, 0, 0.4], [0, 1, 0], 'clamp'), transform: [{ translateX: -o * w * 0.6 }] };
   });
   return (
-    <View
-      onLayout={(e) => onHeight(e.nativeEvent.layout.height)}
-      style={
-        first ? null : { position: "absolute", left: 0, right: 0, bottom: 0 }
-      }
-    >
+    <View onLayout={(e) => onHeight(e.nativeEvent.layout.height)} style={first ? null : { position: 'absolute', left: 0, right: 0, bottom: 0 }}>
       <Animated.View style={head}>{headline}</Animated.View>
       <Animated.View style={text}>{body}</Animated.View>
     </View>
   );
 }
 
-function Dot({
-  x,
-  w,
-  index,
-}: {
-  x: SharedValue<number>;
-  w: number;
-  index: number;
-}) {
+function Dot({ x, w, index }: { x: SharedValue<number>; w: number; index: number }) {
   const st = useAnimatedStyle(() => {
     const d = w ? Math.min(1, Math.abs(x.value / w - index)) : index ? 1 : 0;
     return { width: 6 + 16 * (1 - d), opacity: 0.4 + 0.6 * (1 - d) };
@@ -749,15 +498,7 @@ function Dot({
 }
 
 /** Full-bleed radial colour wash, brightest up and to the right. */
-export function Glow({
-  id,
-  colors,
-  cy = "8%",
-}: {
-  id: string;
-  colors: readonly [string, string, string] | readonly string[];
-  cy?: string;
-}) {
+export function Glow({ id, colors, cy = '8%' }: { id: string; colors: readonly [string, string, string] | readonly string[]; cy?: string }) {
   const stops = easedStops(colors);
   // Sized in points from its own layout: a "100%" SVG on iOS can keep the size
   // it first had, so a title that wraps to a second line ran past the colour.
@@ -766,47 +507,21 @@ export function Glow({
     <View
       pointerEvents="none"
       // The darkest colour underneath, so no frame ever shows the header uncoloured.
-      style={[
-        StyleSheet.absoluteFill,
-        { backgroundColor: colors[colors.length - 1] },
-      ]}
+      style={[StyleSheet.absoluteFill, { backgroundColor: colors[colors.length - 1] }]}
       onLayout={(e) => {
         const { width: w, height: h } = e.nativeEvent.layout;
         setSize((o) => (o.w === w && o.h === h ? o : { w, h }));
-      }}
-    >
-      {size.h > 0 && (
-        <GlowSvg id={id} stops={stops} cy={cy} w={size.w} h={size.h} />
-      )}
+      }}>
+      {size.h > 0 && <GlowSvg id={id} stops={stops} cy={cy} w={size.w} h={size.h} />}
     </View>
   );
 }
 
-function GlowSvg({
-  id,
-  stops,
-  cy,
-  w,
-  h,
-}: {
-  id: string;
-  stops: ReturnType<typeof easedStops>;
-  cy: string;
-  w: number;
-  h: number;
-}) {
+function GlowSvg({ id, stops, cy, w, h }: { id: string; stops: ReturnType<typeof easedStops>; cy: string; w: number; h: number }) {
   return (
     <Svg width={w} height={h} preserveAspectRatio="none">
       <Defs>
-        <RadialGradient
-          id={`ob-${id}`}
-          cx="70%"
-          cy={cy}
-          rx="95%"
-          ry="70%"
-          fx="70%"
-          fy={cy}
-        >
+        <RadialGradient id={`ob-${id}`} cx="70%" cy={cy} rx="95%" ry="70%" fx="70%" fy={cy}>
           {stops.map(([o, c]) => (
             <Stop key={o} offset={o} stopColor={c} />
           ))}
@@ -841,69 +556,37 @@ function mix(a: string, b: string, k: number) {
   const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
   const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
   return (
-    "#" +
+    '#' +
     pa
       .map((v, i) =>
         Math.round(v + (pb[i] - v) * k)
           .toString(16)
-          .padStart(2, "0"),
+          .padStart(2, '0'),
       )
-      .join("")
+      .join('')
   );
 }
 
-function Tilt({
-  deg,
-  style,
-  children,
-}: {
-  deg: number;
-  style?: object;
-  children: React.ReactNode;
-}) {
-  return (
-    <View
-      style={[
-        { position: "absolute", transform: [{ rotate: `${deg}deg` }] },
-        CARD_SHADOW,
-        style,
-      ]}
-    >
-      {children}
-    </View>
-  );
+function Tilt({ deg, style, children }: { deg: number; style?: object; children: React.ReactNode }) {
+  return <View style={[{ position: 'absolute', transform: [{ rotate: `${deg}deg` }] }, CARD_SHADOW, style]}>{children}</View>;
 }
 
 function Tick({ on, color }: { on: boolean; color: string }) {
   return (
-    <View
-      style={[
-        styles.tick,
-        on ? { backgroundColor: color, borderColor: color } : null,
-      ]}
-    >
-      {on && <Icon name="checkmark" size={14} color="#fff" />}
-    </View>
+    <View style={[styles.tick, on ? { backgroundColor: color, borderColor: color } : null]}>{on && <Icon name="checkmark" size={14} color="#fff" />}</View>
   );
 }
 
 function PlanHero({ x, w }: { x: SharedValue<number>; w: number }) {
   const rows = [
-    { text: tk("Pack bag for tomorrow"), on: true },
-    { text: tk("Drink 2L of water"), on: true },
-    { text: tk("Clear inbox to zero"), on: true },
-    { text: tk("Answer emails"), on: false },
+    { text: tk('Pack bag for tomorrow'), on: true },
+    { text: tk('Drink 2L of water'), on: true },
+    { text: tk('Clear inbox to zero'), on: true },
+    { text: tk('Answer emails'), on: false },
   ];
   return (
     <View style={{ flex: 1 }}>
-      <Drift
-        x={x}
-        index={0}
-        w={w}
-        depth={0.5}
-        spin={-6}
-        style={StyleSheet.absoluteFill}
-      >
+      <Drift x={x} index={0} w={w} depth={0.5} spin={-6} style={StyleSheet.absoluteFill}>
         <Tilt
           deg={-5}
           style={[
@@ -915,61 +598,35 @@ function PlanHero({ x, w }: { x: SharedValue<number>; w: number }) {
               paddingVertical: 12,
               paddingHorizontal: 16,
             },
-          ]}
-        >
+          ]}>
           <Text style={[styles.kicker, OB_FONTS.textBold]} color="#14965A">
-            {t("Today · {done} of {total}", {
+            {t('Today · {done} of {total}', {
               done: 3,
               total: 4,
             }).toUpperCase()}
           </Text>
           {rows.map((r, i) => (
-            <View
-              key={r.text}
-              style={[styles.row, i < rows.length - 1 && styles.rowLine]}
-            >
+            <View key={r.text} style={[styles.row, i < rows.length - 1 && styles.rowLine]}>
               <Tick on={r.on} color="#14965A" />
               <Text
                 numberOfLines={1}
-                style={[
-                  { fontSize: 14, flex: 1 },
-                  OB_FONTS.textMedium,
-                  r.on && { textDecorationLine: "line-through" },
-                ]}
-                color={r.on ? "#9A9A9A" : INK}
-              >
+                style={[{ fontSize: 14, flex: 1 }, OB_FONTS.textMedium, r.on && { textDecorationLine: 'line-through' }]}
+                color={r.on ? '#9A9A9A' : INK}>
                 {t(r.text)}
               </Text>
             </View>
           ))}
         </Tilt>
       </Drift>
-      <Drift
-        x={x}
-        index={0}
-        w={w}
-        depth={-0.35}
-        spin={10}
-        style={StyleSheet.absoluteFill}
-      >
-        <Tilt
-          deg={7}
-          style={[
-            styles.card,
-            styles.square,
-            { right: 0, top: 168, backgroundColor: "#FFD43B" },
-          ]}
-        >
+      <Drift x={x} index={0} w={w} depth={-0.35} spin={10} style={StyleSheet.absoluteFill}>
+        <Tilt deg={7} style={[styles.card, styles.square, { right: 0, top: 168, backgroundColor: '#FFD43B' }]}>
           <Text style={{ fontSize: 28 }}>🔥</Text>
           <View>
-            <Text
-              style={[{ fontSize: 44, lineHeight: 46 }, OB_FONTS.display]}
-              color={INK}
-            >
+            <Text style={[{ fontSize: 44, lineHeight: 46 }, OB_FONTS.display]} color={INK}>
               12
             </Text>
             <Text style={[{ fontSize: 13 }, OB_FONTS.textBold]} color={INK}>
-              {t("day streak")}
+              {t('day streak')}
             </Text>
           </View>
         </Tilt>
@@ -983,60 +640,60 @@ const styles = StyleSheet.create({
     fontSize: 46,
     lineHeight: 47,
     letterSpacing: -1.6,
-    fontWeight: "800",
+    fontWeight: '800',
   },
   body: { fontSize: 16, lineHeight: 22, marginTop: 10, maxWidth: 360 },
-  dots: { flexDirection: "row", gap: 6, marginTop: 16 },
-  dot: { height: 6, borderRadius: 3, backgroundColor: "#fff" },
+  dots: { flexDirection: 'row', gap: 6, marginTop: 16 },
+  dot: { height: 6, borderRadius: 3, backgroundColor: '#fff' },
   actions: { marginHorizontal: 20, marginTop: 22, gap: 4 },
   btn: {
     height: 54,
     borderRadius: 27,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  link: { height: 44, alignItems: "center", justifyContent: "center" },
+  link: { height: 44, alignItems: 'center', justifyContent: 'center' },
   linkText: { fontSize: 15 },
   btnText: { fontSize: 17 },
-  note: { fontSize: 13, textAlign: "center" },
-  hang: { position: "absolute", right: "100%", top: 0 },
+  note: { fontSize: 13, textAlign: 'center' },
+  hang: { position: 'absolute', right: '100%', top: 0 },
   btnFill: {
-    position: "absolute",
+    position: 'absolute',
     left: 0,
     top: 0,
     bottom: 0,
     backgroundColor: EMBER,
   },
   hint: { fontSize: 15, marginTop: 6, letterSpacing: 0.2 },
-  card: { backgroundColor: "#fff", borderRadius: 22 },
+  card: { backgroundColor: '#fff', borderRadius: 22 },
   square: {
     width: 124,
     height: 124,
     padding: 14,
-    justifyContent: "space-between",
+    justifyContent: 'space-between',
   },
   kicker: { fontSize: 12, letterSpacing: 0.6, marginBottom: 2 },
   row: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 10,
     paddingVertical: 8,
   },
-  rowLine: { borderBottomWidth: 1, borderBottomColor: "#EFEFEF" },
+  rowLine: { borderBottomWidth: 1, borderBottomColor: '#EFEFEF' },
   tick: {
     width: 22,
     height: 22,
     borderRadius: 7,
     borderWidth: 2,
-    borderColor: "#CFCFCF",
-    alignItems: "center",
-    justifyContent: "center",
+    borderColor: '#CFCFCF',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   emoji: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

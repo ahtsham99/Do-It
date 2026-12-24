@@ -29,6 +29,7 @@ const GLOW_REACH = 18;
 
 /** Day 66 is the average time a new daily habit takes to feel automatic (Lally et al., 2010). */
 const MILESTONES = [
+  { day: 1, label: tk('Today') },
   { day: 7, label: tk('First week') },
   { day: 66, label: tk('It’s a habit') },
   { day: 100, label: tk('The new you') },
