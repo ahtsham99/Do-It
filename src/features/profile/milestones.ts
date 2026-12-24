@@ -61,9 +61,11 @@ export interface Milestone {
   done: boolean;
   /** 0–1 towards it. */
   progress: number;
+  /** A big one: gold ring once earned. */
+  special?: boolean;
 }
 
-type Def = { id: string; icon: string; label: string; tint: string; group: MilestoneGroup; value: (t: Totals) => number; target: number };
+type Def = { id: string; icon: string; label: string; tint: string; group: MilestoneGroup; special?: boolean; value: (t: Totals) => number; target: number };
 
 // Ids are kept forever (old ones keep their meaning); add new ones anywhere.
 const M: Def[] = [
@@ -78,12 +80,12 @@ const M: Def[] = [
   { id: 'streak3', icon: '✨', label: '3-day streak', tint: '#FBF0D9', group: 'show', value: (t) => t.bestStreak, target: 3 },
   { id: 'streak7', icon: '🔥', label: '7-day streak', tint: '#FBE7DD', group: 'show', value: (t) => t.bestStreak, target: 7 },
   { id: 'streak14', icon: '⚡', label: '2-week streak', tint: '#FBF3D6', group: 'show', value: (t) => t.bestStreak, target: 14 },
-  { id: 'streak30', icon: '🏔️', label: '30-day streak', tint: '#E5ECF2', group: 'show', value: (t) => t.bestStreak, target: 30 },
+  { id: 'streak30', icon: '🌕', label: '30-day streak', tint: '#E5ECF2', group: 'show', value: (t) => t.bestStreak, target: 30 },
   { id: 'streak66', icon: '💪', label: '66-day streak', tint: '#F3E4DC', group: 'show', value: (t) => t.bestStreak, target: 66 },
   { id: 'streak100', icon: '💎', label: '100-day streak', tint: '#E0EEF6', group: 'show', value: (t) => t.bestStreak, target: 100 },
   { id: 'streak365', icon: '👑', label: 'A year without stopping', tint: '#F6ECD8', group: 'show', value: (t) => t.bestStreak, target: 365 },
   { id: 'days50', icon: '📅', label: 'Showed up 50 days', tint: '#E8EEF3', group: 'show', value: (t) => t.activeDays, target: 50 },
-  { id: 'days200', icon: '🗻', label: 'Showed up 200 days', tint: '#E5ECF2', group: 'show', value: (t) => t.activeDays, target: 200 },
+  { id: 'days200', icon: '🌠', label: 'Showed up 200 days', tint: '#E5ECF2', group: 'show', value: (t) => t.activeDays, target: 200 },
 
   // Keeping your word
   { id: 'planned7', icon: '📝', label: 'Planned 7 days', tint: '#EDE7F7', group: 'word', value: (t) => t.plannedDays, target: 7 },
@@ -130,7 +132,7 @@ export const MILESTONE_COUNT = M.length;
 function build(t: Totals): Milestone[] {
   return M.map((m) => {
     const v = m.value(t);
-    return { id: m.id, icon: m.icon, label: m.label, tint: m.tint, group: m.group, done: v >= m.target, progress: Math.max(0, Math.min(1, v / m.target)) };
+    return { id: m.id, icon: m.icon, label: m.label, tint: m.tint, group: m.group, special: m.special, done: v >= m.target, progress: Math.max(0, Math.min(1, v / m.target)) };
   });
 }
 

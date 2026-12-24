@@ -30,7 +30,7 @@ export default function MilestonesScreen() {
           <Card style={styles.grid}>
             {g.items.map((m) => (
               <View key={m.id} style={styles.item} accessibilityLabel={`${t(m.label)}${m.done ? t(', earned') : t(', not yet')}`}>
-                <View style={[styles.icon, { backgroundColor: m.done ? m.tint : c.surfaceAlt, opacity: m.done ? 1 : 0.55 }]}>
+                <View style={[styles.icon, { backgroundColor: m.done ? m.tint : c.surfaceAlt, opacity: m.done ? 1 : 0.55 }, m.special && m.done && { borderWidth: 2, borderColor: '#D9A441' }]}>
                   <Text style={{ fontSize: 26, opacity: m.done ? 1 : 0.35 }}>{m.icon}</Text>
                 </View>
                 {!m.done && (
