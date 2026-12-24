@@ -62,6 +62,37 @@ function makePieces(width: number, height: number): Piece[] {
   return out;
 }
 
+/**
+ * The green wash behind the burst. Sized in points from its own layout: a
+ * "100%" SVG on iOS can keep the size it had when the modal first laid out,
+ * which left a band of the plain dark green down the right-hand side.
+ */
+function AllSetGlow() {
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  return (
+    <View
+      pointerEvents="none"
+      style={StyleSheet.absoluteFill}
+      onLayout={(e) => {
+        const { width: w, height: h } = e.nativeEvent.layout;
+        setSize((o) => (o.w === w && o.h === h ? o : { w, h }));
+      }}>
+      {size.h > 0 && (
+        <Svg width={size.w} height={size.h}>
+          <Defs>
+            <RadialGradient id="allset" cx={size.w * 0.5} cy={size.h * 0.4} rx={size.w * 1.3} ry={size.h * 0.62} gradientUnits="userSpaceOnUse">
+              <Stop offset="0" stopColor={GLOW[0]} stopOpacity={0.9} />
+              <Stop offset="0.5" stopColor={GLOW[1]} stopOpacity={0.6} />
+              <Stop offset="1" stopColor={GLOW[2]} stopOpacity={0} />
+            </RadialGradient>
+          </Defs>
+          <Rect x={0} y={0} width={size.w} height={size.h} fill="url(#allset)" />
+        </Svg>
+      )}
+    </View>
+  );
+}
+
 const INPUT = Array.from({ length: SAMPLES + 1 }, (_, i) => i / SAMPLES);
 
 /**
@@ -127,16 +158,7 @@ export function AllSetHost() {
     <Modal visible={open} transparent animationType="none" onRequestClose={close} statusBarTranslucent>
       <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityRole="button" accessibilityLabel={t('Continue')}>
         <Animated.View style={[styles.wrap, { backgroundColor: GLOW[2], opacity: fade }]}>
-          <Svg pointerEvents="none" style={StyleSheet.absoluteFill} width="100%" height="100%">
-            <Defs>
-              <RadialGradient id="allset" cx="50%" cy="40%" rx="130%" ry="62%">
-                <Stop offset="0" stopColor={GLOW[0]} stopOpacity={0.9} />
-                <Stop offset="0.5" stopColor={GLOW[1]} stopOpacity={0.6} />
-                <Stop offset="1" stopColor={GLOW[2]} stopOpacity={0} />
-              </RadialGradient>
-            </Defs>
-            <Rect x="0" y="0" width="100%" height="100%" fill="url(#allset)" />
-          </Svg>
+          <AllSetGlow />
 
           {!reduce && (
             <View pointerEvents="none" style={[styles.origin, { top: height * 0.4 }]}>
