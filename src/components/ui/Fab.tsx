@@ -8,7 +8,7 @@ import { TAB_BAR_SPACE, useTheme } from '@/theme';
 
 import { t } from '@/lib/i18n';
 
-import { GlassFill, liquidGlass } from './Glass';
+import { ScreenGlass, liquidGlass } from './Glass';
 import { Icon, type IconName } from './Icon';
 import { Press } from './Pressable';
 
@@ -61,9 +61,10 @@ export function Fab({
         accessibilityHint={menu ? t('Press and hold for shortcuts') : undefined}
         accessibilityLabel={label}
         accessibilityRole="button"
+        fade={!liquidGlass}
         style={[styles.fab, { backgroundColor: liquidGlass ? undefined : c.accent, boxShadow: `0px 8px 20px ${c.shadow}` }]}>
         {/* iOS 26+: Liquid Glass tinted with the app colour, which wobbles and lights up under your finger. */}
-        {liquidGlass && <GlassFill radius={30} tint={c.accent} interactive fallbackColor={c.accent} />}
+        {liquidGlass && <ScreenGlass radius={30} tint={c.accent} interactive fallbackColor={c.accent} />}
         <Icon name={icon} size={28} color={c.accentText} />
       </Press>
     </TourSpot>

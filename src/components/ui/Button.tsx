@@ -2,7 +2,7 @@ import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } f
 
 import { cardShadow, radius, space, useTheme } from '@/theme';
 
-import { GlassFill, liquidGlass } from './Glass';
+import { ScreenGlass, liquidGlass } from './Glass';
 import { Icon, type IconName } from './Icon';
 import { Press } from './Pressable';
 import { Text } from './Text';
@@ -90,6 +90,7 @@ export function IconButton({
       accessibilityLabel={t(label)}
       accessibilityRole="button"
       hitSlop={8}
+      fade={!isGlass}
       style={[
         styles.icon,
         {
@@ -99,7 +100,7 @@ export function IconButton({
           ...(isGlass ? { borderColor: 'transparent' } : { backgroundColor: bg ?? c.surface, borderColor: c.border, ...cardShadow(c) }),
         },
       ]}>
-      {isGlass && <GlassFill radius={diameter / 2} clear interactive fallbackColor={c.surface} />}
+      {isGlass && <ScreenGlass radius={diameter / 2} clear interactive fallbackColor={c.surface} />}
       <Icon name={icon} size={size} color={color ?? c.text} />
     </Press>
   );

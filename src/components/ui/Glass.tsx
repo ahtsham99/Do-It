@@ -1,5 +1,7 @@
 import { BlurView } from 'expo-blur';
 import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-effect';
+import { useIsFocused } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/theme';
@@ -16,6 +18,25 @@ export const liquidGlass: boolean = (() => {
     return false;
   }
 })();
+
+/**
+ * Glass on a screen (tab bar, + button, top buttons). Liquid Glass stops drawing if it appears while a parent is
+ * see-through, which happens during the tab switch fade and page pushes, and then can stay blank. So the glass is
+ * hidden while the screen isn't focused and materialises again just after the screen has finished coming in.
+ * Must be inside a screen; use GlassFill with `visible` elsewhere (the hold menu host).
+ */
+export function ScreenGlass(props: Parameters<typeof GlassFill>[0]) {
+  const focused = useIsFocused();
+  // Starts off too: a screen can first appear under a fade (opening animation, setup finishing).
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!liquidGlass) return;
+    // Off as soon as the screen leaves; back on a little after the tab 'shift' fade (150ms) or page push ends.
+    const id = setTimeout(() => setReady(focused), focused ? 380 : 0);
+    return () => clearTimeout(id);
+  }, [focused]);
+  return <GlassFill {...props} visible={(props.visible ?? true) && focused && ready} />;
+}
 
 /**
  * A glass background layer. Put it first inside a rounded, absolutely sized box; it fills the box.
