@@ -8,6 +8,7 @@ import { PERSONAS } from '@/features/onboarding/suggestions';
 import { AboutYou } from '@/features/profile/AboutYou';
 import { AVATAR_EMOJIS, Avatar, isPhoto } from '@/features/profile/Avatar';
 import { milestones } from '@/features/profile/milestones';
+import { MilestoneIcon } from '@/features/profile/MilestoneIcon';
 import { useMilestoneTotals } from '@/features/profile/useMilestoneTotals';
 import { pickProfilePhoto } from '@/features/profile/pickPhoto';
 import { useSheetTopInset } from '@/hooks/useTopInset';
@@ -226,8 +227,9 @@ export default function ProfileScreen() {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.badges}>
               {badges.map((b) => (
                 <View key={b.id} style={styles.badge} accessibilityLabel={`${t(b.label)}${b.done ? t(', earned') : t(', not yet')}`}>
-                  <View style={[styles.badgeIcon, { backgroundColor: b.done ? b.tint : c.surfaceAlt, opacity: b.done ? 1 : 0.55 }, b.special && b.done && { borderWidth: 2, borderColor: '#D9A441' }]}>
-                    <Text style={{ fontSize: 26, opacity: b.done ? 1 : 0.35 }}>{b.icon}</Text>
+                  <View style={[styles.badgeIcon, { backgroundColor: b.done ? b.tint : c.surfaceAlt, opacity: b.done ? 1 : 0.55 }]}>
+                    <MilestoneIcon icon={b.icon} size={60} radius={20} dim={!b.done} />
+                    {b.special && b.done && <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.goldRing]} />}
                   </View>
                   {!b.done && (
                     <View style={[styles.track, { backgroundColor: c.surfaceAlt }]}>
@@ -347,6 +349,8 @@ const styles = StyleSheet.create({
   badge: { width: 76, alignItems: 'center', gap: 6 },
   badgeIcon: { width: 60, height: 60, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   track: { width: 44, height: 4, borderRadius: 2, overflow: 'hidden' },
+  /** The year-long streak, once earned. */
+  goldRing: { borderRadius: 20, borderWidth: 2.5, borderColor: '#D9A441' },
   plan: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.xl },
   planBtn: { paddingHorizontal: 14, height: 36, borderRadius: 18, justifyContent: 'center' },
 });

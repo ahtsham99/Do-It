@@ -1437,6 +1437,8 @@ const d: Dictionary = {
   "Showed up 50 days": "50일 함께함",
   "Showing up": "꾸준히 나타나기",
   "{earned} of {n} earned. Small wins, every day.": "{n}개 중 {earned}개 달성. 매일의 작은 승리.",
+  "Fresh start": "새로운 시작",
+  "Perfect week": "완벽한 한 주",
 };
 
 export default d;

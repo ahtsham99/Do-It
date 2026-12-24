@@ -27,6 +27,10 @@ export interface Totals {
   focusFinished: number;
   /** Days with 3+ plans done and none missed. */
   perfectDays: number;
+  /** Longest run of perfect days in a row. */
+  perfectRun: number;
+  /** Showed up on 1 January (any year). */
+  newYearDays: number;
   /** Plans you marked as missed (owning it, not hiding it). */
   missesOwned: number;
   /** Longest run of daily check-ins on one habit. */
@@ -61,7 +65,7 @@ export interface Milestone {
   done: boolean;
   /** 0–1 towards it. */
   progress: number;
-  /** A big one: gold ring once earned. */
+  /** The big one (a year, the only mountain): gold ring once earned. */
   special?: boolean;
 }
 
@@ -80,12 +84,12 @@ const M: Def[] = [
   { id: 'streak3', icon: '✨', label: '3-day streak', tint: '#FBF0D9', group: 'show', value: (t) => t.bestStreak, target: 3 },
   { id: 'streak7', icon: '🔥', label: '7-day streak', tint: '#FBE7DD', group: 'show', value: (t) => t.bestStreak, target: 7 },
   { id: 'streak14', icon: '⚡', label: '2-week streak', tint: '#FBF3D6', group: 'show', value: (t) => t.bestStreak, target: 14 },
-  { id: 'streak30', icon: '🌕', label: '30-day streak', tint: '#E5ECF2', group: 'show', value: (t) => t.bestStreak, target: 30 },
+  { id: 'streak30', icon: '🏅', label: '30-day streak', tint: '#E5ECF2', group: 'show', value: (t) => t.bestStreak, target: 30 },
   { id: 'streak66', icon: '💪', label: '66-day streak', tint: '#F3E4DC', group: 'show', value: (t) => t.bestStreak, target: 66 },
   { id: 'streak100', icon: '💎', label: '100-day streak', tint: '#E0EEF6', group: 'show', value: (t) => t.bestStreak, target: 100 },
-  { id: 'streak365', icon: '👑', label: 'A year without stopping', tint: '#F6ECD8', group: 'show', value: (t) => t.bestStreak, target: 365 },
+  { id: 'streak365', icon: 'art:summit', label: 'A year without stopping', tint: '#F6ECD8', special: true, group: 'show', value: (t) => t.bestStreak, target: 365 },
   { id: 'days50', icon: '📅', label: 'Showed up 50 days', tint: '#E8EEF3', group: 'show', value: (t) => t.activeDays, target: 50 },
-  { id: 'days200', icon: '🌠', label: 'Showed up 200 days', tint: '#E5ECF2', group: 'show', value: (t) => t.activeDays, target: 200 },
+  { id: 'days200', icon: 'art:shooting-star', label: 'Showed up 200 days', tint: '#24346B', group: 'show', value: (t) => t.activeDays, target: 200 },
 
   // Keeping your word
   { id: 'planned7', icon: '📝', label: 'Planned 7 days', tint: '#EDE7F7', group: 'word', value: (t) => t.plannedDays, target: 7 },
@@ -96,6 +100,7 @@ const M: Def[] = [
   { id: 'plans1000', icon: '🏆', label: '1,000 plans done', tint: '#F6ECD8', group: 'word', value: (t) => t.plansDone, target: 1000 },
   { id: 'perfect1', icon: '🌟', label: 'A perfect day', tint: '#FBF0D9', group: 'word', value: (t) => t.perfectDays, target: 1 },
   { id: 'perfect10', icon: '🎯', label: '10 perfect days', tint: '#F7E3E8', group: 'word', value: (t) => t.perfectDays, target: 10 },
+  { id: 'perfectWeek', icon: '🌈', label: 'Perfect week', tint: '#E6EFDF', group: 'word', value: (t) => t.perfectRun, target: 7 },
 
   // Habits
   { id: 'check100', icon: '💯', label: '100 check-ins', tint: '#F6ECD8', group: 'habits', value: (t) => t.checkIns, target: 100 },
@@ -125,7 +130,9 @@ const M: Def[] = [
   { id: 'bounce1', icon: '🔁', label: 'Never missed twice', tint: '#E0EEF6', group: 'back', value: (t) => t.bounceBacks, target: 1 },
   { id: 'bounce10', icon: '🛡️', label: 'Bounced back 10 times', tint: '#E6ECF6', group: 'back', value: (t) => t.bounceBacks, target: 10 },
   { id: 'comeback', icon: '🌅', label: 'Came back after time away', tint: '#FBE7DD', group: 'back', value: (t) => t.comebacks, target: 1 },
+  { id: 'freshStart', icon: '🎆', label: 'Fresh start', tint: '#EAE6F8', group: 'back', value: (t) => t.newYearDays, target: 1 },
 ];
+
 
 export const MILESTONE_COUNT = M.length;
 
@@ -183,8 +190,8 @@ export function computeTotals(x: {
     for (const d of t.missedDates ?? []) missedOn.add(d);
     missesOwned += t.missedDates?.length ?? 0;
   }
-  let perfectDays = 0;
-  for (const [d, n] of doneOn) if (n >= 3 && !missedOn.has(d)) perfectDays++;
+  const perfect: DayKey[] = [];
+  for (const [d, n] of doneOn) if (n >= 3 && !missedOn.has(d)) perfect.push(d);
 
   // Habits: longest daily run on one habit, most habits checked in one day.
   const habitsOn = new Map<DayKey, number>();
@@ -219,7 +226,9 @@ export function computeTotals(x: {
     longestFocus: focus.reduce((m, s) => Math.max(m, s.minutes), 0),
     focusDays: new Set(focus.filter((s) => s.minutes > 0).map((s) => s.day)).size,
     focusFinished: focus.filter((s) => s.completed).length,
-    perfectDays,
+    perfectDays: perfect.length,
+    perfectRun: longestRun(perfect),
+    newYearDays: active.filter((d) => d.endsWith('-01-01')).length,
     missesOwned,
     bestHabitRun,
     mostHabitsInDay: Math.max(0, ...habitsOn.values()),

@@ -24,6 +24,8 @@ describe('milestones', () => {
     expect(t.comebacks).toBe(1); // 4 → 10
     expect(t.activeDays).toBe(5);
     expect(t.plannedDays).toBe(1);
+    expect(t.newYearDays).toBe(0);
+    expect(computeTotals({ ...base, stats: { activeDays: ['2026-01-01'], plannedDays: [] } }).newYearDays).toBe(1);
   });
 
   it('finds perfect days, owned misses and the longest habit run', () => {
@@ -37,6 +39,7 @@ describe('milestones', () => {
       ],
     });
     expect(t.perfectDays).toBe(1); // the 2nd had a miss
+    expect(t.perfectRun).toBe(1);
     expect(t.missesOwned).toBe(1);
     expect(t.plansDone).toBe(6);
     expect(t.bestHabitRun).toBe(3);

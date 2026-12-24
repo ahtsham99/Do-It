@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Card, Label, Screen, Text } from '@/components/ui';
 import { MILESTONE_COUNT, milestonesByGroup } from '@/features/profile/milestones';
+import { MilestoneIcon } from '@/features/profile/MilestoneIcon';
 import { useMilestoneTotals } from '@/features/profile/useMilestoneTotals';
 import { t } from '@/lib/i18n';
 import { space, useTheme } from '@/theme';
@@ -30,8 +31,9 @@ export default function MilestonesScreen() {
           <Card style={styles.grid}>
             {g.items.map((m) => (
               <View key={m.id} style={styles.item} accessibilityLabel={`${t(m.label)}${m.done ? t(', earned') : t(', not yet')}`}>
-                <View style={[styles.icon, { backgroundColor: m.done ? m.tint : c.surfaceAlt, opacity: m.done ? 1 : 0.55 }, m.special && m.done && { borderWidth: 2, borderColor: '#D9A441' }]}>
-                  <Text style={{ fontSize: 26, opacity: m.done ? 1 : 0.35 }}>{m.icon}</Text>
+                <View style={[styles.icon, { backgroundColor: m.done ? m.tint : c.surfaceAlt, opacity: m.done ? 1 : 0.55 }]}>
+                  <MilestoneIcon icon={m.icon} size={60} radius={20} dim={!m.done} />
+                    {m.special && m.done && <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.goldRing]} />}
                 </View>
                 {!m.done && (
                   <View style={[styles.track, { backgroundColor: c.surfaceAlt }]}>
@@ -55,4 +57,6 @@ const styles = StyleSheet.create({
   item: { width: '33.33%', alignItems: 'center', gap: 6, paddingHorizontal: 4 },
   icon: { width: 60, height: 60, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   track: { width: 44, height: 4, borderRadius: 2, overflow: 'hidden' },
+  /** The year-long streak, once earned. */
+  goldRing: { borderRadius: 20, borderWidth: 2.5, borderColor: '#D9A441' },
 });

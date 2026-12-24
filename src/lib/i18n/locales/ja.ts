@@ -1437,6 +1437,8 @@ const d: Dictionary = {
   "Showed up 50 days": "50日続けた",
   "Showing up": "毎日向き合う",
   "{earned} of {n} earned. Small wins, every day.": "{n}個中{earned}個達成。毎日の小さな勝利。",
+  "Fresh start": "新しいスタート",
+  "Perfect week": "パーフェクトな1週間",
 };
 
 export default d;

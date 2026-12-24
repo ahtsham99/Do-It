@@ -1437,6 +1437,8 @@ const d: Dictionary = {
   "Showed up 50 days": "Presente 50 días",
   "Showing up": "Estar presente",
   "{earned} of {n} earned. Small wins, every day.": "{earned} de {n} conseguidos. Pequeñas victorias, cada día.",
+  "Fresh start": "Nuevo comienzo",
+  "Perfect week": "Semana perfecta",
 };
 
 export default d;

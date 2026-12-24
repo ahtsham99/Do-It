@@ -1437,6 +1437,8 @@ const d: Dictionary = {
   "Showed up 50 days": "堅持 50 天",
   "Showing up": "每天出現",
   "{earned} of {n} earned. Small wins, every day.": "已獲得 {earned}/{n}。每天一點小勝利。",
+  "Fresh start": "新的開始",
+  "Perfect week": "完美的一週",
 };
 
 export default d;
