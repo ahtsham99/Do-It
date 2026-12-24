@@ -2,7 +2,7 @@ import { BlurView } from 'expo-blur';
 import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { AppState, Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/theme';
 
@@ -35,7 +35,17 @@ export function ScreenGlass(props: Parameters<typeof GlassFill>[0]) {
     const id = setTimeout(() => setReady(focused), focused ? 380 : 0);
     return () => clearTimeout(id);
   }, [focused]);
-  return <GlassFill {...props} visible={(props.visible ?? true) && focused && ready} />;
+  // Coming back from the background is the other moment it can go blank: build it again then too.
+  const [gen, setGen] = useState(0);
+  useEffect(() => {
+    if (!liquidGlass) return;
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && setGen((g) => g + 1));
+    return () => sub.remove();
+  }, []);
+  if (!liquidGlass) return <GlassFill {...props} />;
+  // Mounted fresh each time (rather than toggled), so it's always created while nothing above it is see-through.
+  if (!((props.visible ?? true) && focused && ready)) return null;
+  return <GlassFill key={gen} {...props} />;
 }
 
 /**
