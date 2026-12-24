@@ -8,12 +8,13 @@ import { PERSONAS } from '@/features/onboarding/suggestions';
 import { AboutYou } from '@/features/profile/AboutYou';
 import { AVATAR_EMOJIS, Avatar, isPhoto } from '@/features/profile/Avatar';
 import { milestones } from '@/features/profile/milestones';
+import { useMilestoneTotals } from '@/features/profile/useMilestoneTotals';
 import { pickProfilePhoto } from '@/features/profile/pickPhoto';
 import { useSheetTopInset } from '@/hooks/useTopInset';
 import { pickBackup, saveBackup } from '@/lib/backup';
 import { PREMIUM_AVAILABLE, useEntitlements } from '@/lib/premium';
 import { updateSettings } from '@/store/actions/settings';
-import { useGoals, useHabits, useReminders, useSettings, useTasks } from '@/store/hooks';
+import { useSettings, useTasks } from '@/store/hooks';
 import { listSnapshots, readSnapshot } from '@/store/snapshots';
 import { NotABackupError, restoreAll, useStore } from '@/store/store';
 import { SERIF, radius, space, useTheme } from '@/theme';
@@ -29,10 +30,6 @@ export default function ProfileScreen() {
   const s = useSettings();
   const n = useNudges();
   const tasks = useTasks();
-  const habits = useHabits();
-  const goals = useGoals();
-  const reminders = useReminders();
-  const sessions = useStore((x) => x.sessions);
   const activeDays = useStore((x) => x.stats.activeDays);
   const { isPremium } = useEntitlements();
   // Where the emoji picker sits (just under your picture), or null while it's closed.
@@ -46,17 +43,7 @@ export default function ProfileScreen() {
   const rootRef = useRef<ComponentRef<typeof View>>(null);
   const avatarRef = useRef<ComponentRef<typeof View>>(null);
 
-  const totals = useMemo(
-    () => ({
-      plansDone: tasks.reduce((sum, t) => sum + t.completedDates.length, 0),
-      checkIns: habits.reduce((sum, h) => sum + h.history.length, 0),
-      focusMin: sessions.filter((x) => x.mode === 'focus' && !x.deletedAt).reduce((m, x) => m + x.minutes, 0),
-      remindersDone: reminders.filter((r) => r.done).length,
-      bestStreak: n.bestStreak,
-      goalsDone: goals.filter((g) => g.completedAt).length,
-    }),
-    [tasks, habits, sessions, reminders, goals, n.bestStreak],
-  );
+  const totals = useMilestoneTotals();
   const badges = useMemo(() => milestones(totals), [totals]);
   const earned = badges.filter((b) => b.done).length;
 
@@ -226,7 +213,15 @@ export default function ProfileScreen() {
 
         {/* Milestones */}
         <View style={{ gap: space.sm }}>
-          <Label>{t('Milestones · {earned} of {n}', { earned, n: badges.length })}</Label>
+          <Pressable onPress={() => router.push('/milestones')} accessibilityRole="button" style={styles.milestonesHead} hitSlop={8}>
+            <Label>{t('Milestones · {earned} of {n}', { earned, n: badges.length })}</Label>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+              <Text variant="small" color={c.accent} style={{ fontWeight: '600' }}>
+                {t('See all')}
+              </Text>
+              <Icon name="chevron-forward" size={14} color={c.accent} />
+            </View>
+          </Pressable>
           <Card padded={false}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.badges}>
               {badges.map((b) => (
@@ -348,6 +343,7 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   stat: { flexBasis: '45%', flexGrow: 1, gap: 2 },
   badges: { gap: space.md, padding: space.lg },
+  milestonesHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   badge: { width: 76, alignItems: 'center', gap: 6 },
   badgeIcon: { width: 60, height: 60, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   track: { width: 44, height: 4, borderRadius: 2, overflow: 'hidden' },

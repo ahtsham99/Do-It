@@ -160,6 +160,7 @@ function Navigator() {
         <Stack.Screen name="streaks" options={PAGE} />
         <Stack.Screen name="history" options={PAGE} />
         <Stack.Screen name="profile" options={PAGE} />
+        <Stack.Screen name="milestones" options={PAGE} />
         <Stack.Screen name="profile-photo" options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: '#000' } }} />
         <Stack.Screen name="privacy-policy" options={PAGE} />
         <Stack.Screen name="language" options={PAGE} />
