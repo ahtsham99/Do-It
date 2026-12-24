@@ -46,4 +46,28 @@ describe('milestones', () => {
     expect(t.mostHabitsInDay).toBe(2);
     expect(t.checkIns).toBe(5); // archived habits still count
   });
+
+  it('counts the milestones saved from v12 on', () => {
+    const t = computeTotals({
+      ...base,
+      tasks: [
+        { ...meta, id: 'a', title: 'a', date: '2026-12-05', reminder: null, repeat: 'none', completedDates: ['2026-12-05'], pushedBack: 3 },
+        { ...meta, id: 'b', title: 'b', date: '2026-12-05', reminder: null, repeat: 'none', completedDates: [], pushedBack: 5 },
+      ],
+      stats: {
+        activeDays: ['2026-11-01', '2026-12-02'],
+        plannedDays: [],
+        earlyDays: ['2026-12-01'],
+        plannedAheadDays: ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-05'],
+        promiseDay: '2026-11-01',
+      },
+    });
+    expect(t.finallyDone).toBe(1);
+    expect(t.earlyDays).toBe(1);
+    expect(t.plannedAheadRun).toBe(3);
+    expect(t.keptPromise).toBe(1);
+    // Older data without them: nothing earned, nothing breaks.
+    const old = computeTotals(base);
+    expect([old.finallyDone, old.earlyDays, old.plannedAheadRun, old.keptPromise]).toEqual([0, 0, 0, 0]);
+  });
 });

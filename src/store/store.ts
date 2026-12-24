@@ -13,7 +13,7 @@ import { DEFAULT_GOAL_FOLDERS, DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, D
  * write through the action modules in `src/store/actions/*`.
  */
 
-const SCHEMA_VERSION = 11;
+const SCHEMA_VERSION = 12;
 type Slice = Exclude<keyof AppState, 'hydrated'>;
 const SLICES: Slice[] = ['tasks', 'habits', 'countdowns', 'settings', 'stats', 'timer', 'sessions', 'goals', 'goalFolders', 'lists', 'reminders', 'notes'];
 
@@ -429,6 +429,8 @@ function migrate(from: number, s: AppState): AppState {
     if (old) next = { ...next, settings: { ...st, logoFont: DEFAULT_FONTS.logo, displayFont: DEFAULT_FONTS.display, textFont: DEFAULT_FONTS.text } };
   }
   // v11 adds missedDates to tasks (optional, starts empty): nothing to change.
+  // v12 adds tasks' pushedBack and stats' earlyDays, plannedAheadDays and promiseDay
+  // for milestones (all optional, counted from now on): nothing to change.
   return next;
 }
 

@@ -1439,6 +1439,10 @@ const d: Dictionary = {
   "{earned} of {n} earned. Small wins, every day.": "已获得 {earned}/{n}。每天一点小胜利。",
   "Fresh start": "新的开始",
   "Perfect week": "完美的一周",
+  "Before 8am": "早上 8 点前",
+  "Night-before planner": "前一晚做计划",
+  "Kept the promise": "信守承诺",
+  "Finally did it": "终于做到了",
 };
 
 export default d;

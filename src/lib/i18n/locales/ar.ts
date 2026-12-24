@@ -1439,6 +1439,10 @@ const d: Dictionary = {
   "{earned} of {n} earned. Small wins, every day.": "{earned} من {n} محققة. انتصارات صغيرة كل يوم.",
   "Fresh start": "بداية جديدة",
   "Perfect week": "أسبوع مثالي",
+  "Before 8am": "قبل الثامنة صباحًا",
+  "Night-before planner": "مخطِّط الليلة السابقة",
+  "Kept the promise": "وفيت بالوعد",
+  "Finally did it": "أخيرًا أنجزتها",
 };
 
 export default d;

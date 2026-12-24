@@ -1439,6 +1439,10 @@ const d: Dictionary = {
   "{earned} of {n} earned. Small wins, every day.": "{earned} dari {n} diraih. Kemenangan kecil, setiap hari.",
   "Fresh start": "Awal baru",
   "Perfect week": "Minggu sempurna",
+  "Before 8am": "Sebelum jam 8",
+  "Night-before planner": "Perencana malam sebelumnya",
+  "Kept the promise": "Janji ditepati",
+  "Finally did it": "Akhirnya selesai",
 };
 
 export default d;

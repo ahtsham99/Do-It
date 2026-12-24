@@ -31,6 +31,14 @@ export interface Totals {
   perfectRun: number;
   /** Showed up on 1 January (any year). */
   newYearDays: number;
+  /** One-off plans finished after being pushed back 3+ times. */
+  finallyDone: number;
+  /** Days a plan was finished before 8am. */
+  earlyDays: number;
+  /** Longest run of nights in a row you planned the next day. */
+  plannedAheadRun: number;
+  /** Still showing up 30+ days after holding the flame on the welcome screen (1 or 0). */
+  keptPromise: number;
   /** Plans you marked as missed (owning it, not hiding it). */
   missesOwned: number;
   /** Longest run of daily check-ins on one habit. */
@@ -88,6 +96,7 @@ const M: Def[] = [
   { id: 'streak66', icon: '💪', label: '66-day streak', tint: '#F3E4DC', group: 'show', value: (t) => t.bestStreak, target: 66 },
   { id: 'streak100', icon: '💎', label: '100-day streak', tint: '#E0EEF6', group: 'show', value: (t) => t.bestStreak, target: 100 },
   { id: 'streak365', icon: 'art:summit', label: 'A year without stopping', tint: '#F6ECD8', special: true, group: 'show', value: (t) => t.bestStreak, target: 365 },
+  { id: 'promise30', icon: '🤝', label: 'Kept the promise', tint: '#FBE7DD', group: 'show', value: (t) => t.keptPromise, target: 1 },
   { id: 'days50', icon: '📅', label: 'Showed up 50 days', tint: '#E8EEF3', group: 'show', value: (t) => t.activeDays, target: 50 },
   { id: 'days200', icon: 'art:shooting-star', label: 'Showed up 200 days', tint: '#24346B', group: 'show', value: (t) => t.activeDays, target: 200 },
 
@@ -100,6 +109,8 @@ const M: Def[] = [
   { id: 'plans1000', icon: '🏆', label: '1,000 plans done', tint: '#F6ECD8', group: 'word', value: (t) => t.plansDone, target: 1000 },
   { id: 'perfect1', icon: '🌟', label: 'A perfect day', tint: '#FBF0D9', group: 'word', value: (t) => t.perfectDays, target: 1 },
   { id: 'perfect10', icon: '🎯', label: '10 perfect days', tint: '#F7E3E8', group: 'word', value: (t) => t.perfectDays, target: 10 },
+  { id: 'early1', icon: '☕', label: 'Before 8am', tint: '#F3E4DC', group: 'word', value: (t) => t.earlyDays, target: 1 },
+  { id: 'nightBefore7', icon: '🦉', label: 'Night-before planner', tint: '#E6ECF6', group: 'word', value: (t) => t.plannedAheadRun, target: 7 },
   { id: 'perfectWeek', icon: '🌈', label: 'Perfect week', tint: '#E6EFDF', group: 'word', value: (t) => t.perfectRun, target: 7 },
 
   // Habits
@@ -126,6 +137,7 @@ const M: Def[] = [
   { id: 'rem100', icon: '📬', label: '100 reminders done', tint: '#F3E4DC', group: 'goals', value: (t) => t.remindersDone, target: 100 },
 
   // Bouncing back
+  { id: 'finally1', icon: '🥊', label: 'Finally did it', tint: '#F7E3E8', group: 'back', value: (t) => t.finallyDone, target: 1 },
   { id: 'owned1', icon: '🙋', label: 'Owned up to a miss', tint: '#F3E4DC', group: 'back', value: (t) => t.missesOwned, target: 1 },
   { id: 'bounce1', icon: '🔁', label: 'Never missed twice', tint: '#E0EEF6', group: 'back', value: (t) => t.bounceBacks, target: 1 },
   { id: 'bounce10', icon: '🛡️', label: 'Bounced back 10 times', tint: '#E6ECF6', group: 'back', value: (t) => t.bounceBacks, target: 10 },
@@ -155,6 +167,8 @@ export function milestonesByGroup(t: Totals): { id: MilestoneGroup; label: strin
   return GROUPS.map((g) => ({ ...g, items: all.filter((m) => m.group === g.id) }));
 }
 
+const list = (v: unknown): DayKey[] => (Array.isArray(v) ? v.filter((d): d is DayKey => typeof d === 'string') : []);
+
 /** Longest run of consecutive days in a list of day keys. */
 function longestRun(days: Iterable<DayKey>): number {
   const set = new Set(days);
@@ -175,7 +189,7 @@ export function computeTotals(x: {
   sessions: FocusSession[];
   reminders: ReminderItem[];
   goals: Goal[];
-  stats: Pick<Stats, 'activeDays' | 'plannedDays'>;
+  stats: Pick<Stats, 'activeDays' | 'plannedDays' | 'earlyDays' | 'plannedAheadDays' | 'promiseDay'>;
   bestStreak: number;
 }): Totals {
   const focus = x.sessions.filter((s) => s.mode === 'focus' && !s.deletedAt);
@@ -184,8 +198,10 @@ export function computeTotals(x: {
   const doneOn = new Map<DayKey, number>();
   const missedOn = new Set<DayKey>();
   let missesOwned = 0;
+  let finallyDone = 0;
   for (const t of x.tasks) {
     if (t.deletedAt) continue;
+    if (t.repeat === 'none' && (t.pushedBack ?? 0) >= 3 && t.completedDates.length) finallyDone++;
     for (const d of t.completedDates) doneOn.set(d, (doneOn.get(d) ?? 0) + 1);
     for (const d of t.missedDates ?? []) missedOn.add(d);
     missesOwned += t.missedDates?.length ?? 0;
@@ -229,6 +245,10 @@ export function computeTotals(x: {
     perfectDays: perfect.length,
     perfectRun: longestRun(perfect),
     newYearDays: active.filter((d) => d.endsWith('-01-01')).length,
+    finallyDone,
+    earlyDays: list(x.stats.earlyDays).length,
+    plannedAheadRun: longestRun(list(x.stats.plannedAheadDays)),
+    keptPromise: x.stats.promiseDay && active.some((d) => d >= addDays(x.stats.promiseDay!, 30)) ? 1 : 0,
     missesOwned,
     bestHabitRun,
     mostHabitsInDay: Math.max(0, ...habitsOn.values()),

@@ -1439,6 +1439,10 @@ const d: Dictionary = {
   "{earned} of {n} earned. Small wins, every day.": "{n} میں سے {earned} حاصل۔ ہر دن چھوٹی جیتیں۔",
   "Fresh start": "نئی شروعات",
   "Perfect week": "بہترین ہفتہ",
+  "Before 8am": "صبح 8 بجے سے پہلے",
+  "Night-before planner": "رات پہلے منصوبہ ساز",
+  "Kept the promise": "وعدہ نبھایا",
+  "Finally did it": "آخرکار کر دیا",
 };
 
 export default d;

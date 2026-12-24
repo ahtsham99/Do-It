@@ -1439,6 +1439,10 @@ const d: Dictionary = {
   "{earned} of {n} earned. Small wins, every day.": "{earned} su {n} ottenuti. Piccole vittorie, ogni giorno.",
   "Fresh start": "Nuovo inizio",
   "Perfect week": "Settimana perfetta",
+  "Before 8am": "Prima delle 8",
+  "Night-before planner": "Pianificato la sera prima",
+  "Kept the promise": "Promessa mantenuta",
+  "Finally did it": "Finalmente fatto",
 };
 
 export default d;

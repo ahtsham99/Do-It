@@ -1439,6 +1439,10 @@ const d: Dictionary = {
   "{earned} of {n} earned. Small wins, every day.": "{n}個中{earned}個達成。毎日の小さな勝利。",
   "Fresh start": "新しいスタート",
   "Perfect week": "パーフェクトな1週間",
+  "Before 8am": "朝8時前",
+  "Night-before planner": "前の晩に計画",
+  "Kept the promise": "約束を守った",
+  "Finally did it": "ついにやり遂げた",
 };
 
 export default d;

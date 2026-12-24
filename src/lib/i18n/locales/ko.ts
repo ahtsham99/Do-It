@@ -1439,6 +1439,10 @@ const d: Dictionary = {
   "{earned} of {n} earned. Small wins, every day.": "{n}개 중 {earned}개 달성. 매일의 작은 승리.",
   "Fresh start": "새로운 시작",
   "Perfect week": "완벽한 한 주",
+  "Before 8am": "오전 8시 전",
+  "Night-before planner": "전날 밤 계획",
+  "Kept the promise": "약속을 지킴",
+  "Finally did it": "드디어 해냄",
 };
 
 export default d;
