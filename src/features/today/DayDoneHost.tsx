@@ -1,9 +1,8 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Animated, Modal, StyleSheet, View } from 'react-native';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import { Icon, Press, Text, tap } from '@/components/ui';
+import { Icon, ModalGlow, Press, Text, tap } from '@/components/ui';
 import { useNudges } from '@/features/nudges/useNudges';
 import { occurrencesOn } from '@/features/tasks/logic';
 import { formatDuration } from '@/lib/dates';
@@ -62,16 +61,18 @@ export function DayDoneHost() {
     <Modal visible={open} transparent animationType="fade" onRequestClose={hideDayDone} statusBarTranslucent>
       <View style={[styles.wrap, { backgroundColor: glow[2] }]}>
         {/* A soft glow from the top, in your night colour. */}
-        <Svg pointerEvents="none" style={StyleSheet.absoluteFill} width="100%" height="100%">
-          <Defs>
-            <RadialGradient id="dd" cx="50%" cy="0%" rx="90%" ry="60%">
-              <Stop offset="0" stopColor={glow[0]} stopOpacity={0.75} />
-              <Stop offset="0.55" stopColor={glow[1]} stopOpacity={0.45} />
-              <Stop offset="1" stopColor={glow[2]} stopOpacity={0} />
-            </RadialGradient>
-          </Defs>
-          <Rect x="0" y="0" width="100%" height="100%" fill="url(#dd)" />
-        </Svg>
+        <ModalGlow
+          id="dd"
+          cx={0.5}
+          cy={0}
+          rx={0.9}
+          ry={0.6}
+          stops={[
+            { offset: 0, color: glow[0], opacity: 0.75 },
+            { offset: 0.55, color: glow[1], opacity: 0.45 },
+            { offset: 1, color: glow[2], opacity: 0 },
+          ]}
+        />
         <Animated.View style={[styles.ring, { borderColor: glow[0], transform: [{ scale }] }]}>
           <Icon name="checkmark" size={58} color="#FFFFFF" />
         </Animated.View>
