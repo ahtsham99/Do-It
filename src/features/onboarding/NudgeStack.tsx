@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { PanResponder, Pressable, StyleSheet, View } from 'react-native';
+import { Image, PanResponder, Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -15,11 +15,14 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { Icon, Text, tap } from '@/components/ui';
+import { Text, tap } from '@/components/ui';
 import { headed } from '@/features/nudges/messages';
 import { t, tk } from '@/lib/i18n';
 
 import { OB_FONTS } from './fonts';
+
+/** The real app icon, as it shows on a notification. */
+const APP_ICON = require('../../../assets/images/welcome/app-icon.png');
 
 /** The same plan, getting firmer as the day goes on and it still isn't done. */
 const NUDGES = [
@@ -200,9 +203,7 @@ function Nudge({ n, index, pos, shake }: { n: (typeof NUDGES)[number]; index: nu
   const { title, body } = headed(t('Answer emails'), t(n.body));
   return (
     <Animated.View style={[styles.card, style]}>
-      <View style={styles.icon}>
-        <Icon name="checkmark" size={16} color="#fff" />
-      </View>
+      <Image source={APP_ICON} style={styles.icon} />
       <View style={{ flex: 1, gap: 2 }}>
         <View style={styles.top}>
           <Text numberOfLines={1} style={[styles.title, OB_FONTS.textBold]} color="#111">
@@ -235,6 +236,8 @@ const styles = StyleSheet.create({
     top: 0,
     height: CARD_H,
     flexDirection: 'row',
+    // Wide screens fit the body on one line; keep the content centred, not floating at the top.
+    alignItems: 'center',
     gap: 11,
     padding: 13,
     borderRadius: 22,
@@ -246,9 +249,6 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 9,
-    backgroundColor: '#EF8A3B',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   top: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   title: { flex: 1, fontSize: 15 },
@@ -269,6 +269,8 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1.5,
     borderColor: 'rgba(255,255,255,0.35)',
+    // Dark glass, so the words read over the light sky of the Everest print.
+    backgroundColor: 'rgba(10,60,110,0.7)',
   },
   pillText: { fontSize: 13 },
 });

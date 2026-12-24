@@ -1,5 +1,14 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View, useWindowDimensions, type AccessibilityActionEvent } from 'react-native';
+import {
+  ActivityIndicator,
+  Image,
+  Pressable,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+  type AccessibilityActionEvent,
+  type ImageSourcePropType,
+} from 'react-native';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -16,7 +25,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Icon, Press, Text, tap } from '@/components/ui';
@@ -30,29 +39,40 @@ import { EMBER, PromiseFlame } from './PromiseFlame';
 import { gaussianStops } from './softGlow';
 import { StreakRoad } from './StreakRoad';
 
-/** Each slide has its own colour: light centre, strong middle, deep edge (all one hue). */
+/**
+ * Each slide has its own colour: light centre, strong middle, deep edge (all one hue).
+ * The deep edge is also the ink of the slide's two-colour mountain print, so the
+ * print fades into it under the words.
+ *
+ * `peak` is the print: its size in pixels, and the pixel that's pinned to a spot
+ * in the slide (`ay` rows down; `ax`, when set, is centred across the screen).
+ */
 const SLIDES = [
   {
     key: 'plan',
-    glow: ['#3FD68A', '#14965A', '#0B3D2A'],
+    glow: ['#3FD68A', '#14965A', '#0A4834'],
+    peak: { src: require('../../../assets/images/welcome/peak-1.webp'), w: 1320, h: 2476, ay: 1508 },
     title: [tk('Remember it.'), tk('Start it.')],
     body: tk('Things you put off get forgotten. Do It keeps them in front of you until they’re done.'),
   },
   {
     key: 'nudge',
-    glow: ['#9FDCFF', '#3D9BE0', '#0C2C4F'],
+    glow: ['#9FDCFF', '#3D9BE0', '#16609F'],
+    peak: { src: require('../../../assets/images/welcome/peak-2.webp'), w: 1320, h: 2921, ay: 1411 },
     title: [tk('We won’t let'), tk('it slip.')],
     body: tk('Gentle at first. Firmer each time you put it off. You choose how pushy.'),
   },
   {
     key: 'streak',
-    glow: ['#2C3F78', '#17224A', '#0A0F22'],
+    glow: ['#2C3F78', '#17224A', '#0E183A'],
+    peak: { src: require('../../../assets/images/welcome/peak-3.webp'), w: 1320, h: 2594, ax: 631, ay: 739 },
     title: [tk('Small steps.'), tk('Big streaks.')],
     body: tk('Around day 66, it becomes a habit. Miss a day? That’s fine. Just never miss two in a row.'),
   },
   {
     key: 'promise',
-    glow: ['#2E3F7C', '#172150', '#0A0F22'],
+    glow: ['#2E3F7C', '#172150', '#0E183A'],
+    peak: { src: require('../../../assets/images/welcome/peak-4.webp'), w: 1320, h: 2472, ay: 1404 },
     title: [tk('“I’ll stop putting'), tk('things off.”')],
     body: tk('Make the promise to yourself. Do It will nudge you and count every day you keep it.'),
   },
@@ -69,6 +89,8 @@ const FIRE_MS = 1500;
 const LEAVE_MS = 380;
 /** Natural heights of the pictures; they shrink to fit shorter screens. */
 const PLAN_H = 340;
+/** Slide 1's cards are drawn a little smaller than natural, to leave room for the mountain. */
+const PLAN_SCALE = 0.84;
 const NUDGE_H = 250;
 const FLAME_H = 270;
 const QUOTES = /^[“"„«「『]/;
@@ -182,12 +204,22 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
 
   const last = page === LAST;
   const fit = (natural: number) => Math.min(1, heroH / natural);
+  // The cards sit a little smaller, so Nanga Parbat and the hiker show beneath them.
+  const planScale = Math.min(PLAN_SCALE, heroH / PLAN_H);
+  // Where each print's pinned pixel goes: Nanga Parbat's summit just under the
+  // cards, Everest's under the tone pills, K2's summit exactly at the road's
+  // Day 100 stop (StreakRoad puts it 112 + 18 below its top), and the far
+  // horizon of the summit picture under the "hold the flame" hint.
+  const peakAt = [top + 20 + PLAN_H * planScale - 6, top + 20 + NUDGE_H * fit(NUDGE_H) + 60, top + 12 + 112 + 18, top + 20 + FLAME_H * fit(FLAME_H) + 50];
+  const wordsTop = h - bottomH;
 
   return (
     <Animated.View style={[{ flex: 1 }, base]} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
       {SLIDES.map((s, i) => (
         <Fade key={s.key} x={x} index={i} w={w} style={StyleSheet.absoluteFill}>
           <Glow id={s.key} colors={s.glow} />
+          <Peak peak={s.peak} w={w} at={peakAt[i]} />
+          <Shade id={s.key} color={s.glow[2]} w={w} h={h} from={wordsTop - 20} to={wordsTop + 170} />
         </Fade>
       ))}
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, warm]}>
@@ -206,7 +238,7 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
         style={StyleSheet.absoluteFill}>
         <Page w={w} top={top + 20} heroH={heroH}>
           <Fade x={x} index={0} w={w}>
-            <Fit scale={fit(PLAN_H)} natural={PLAN_H}>
+            <Fit scale={planScale} natural={PLAN_H}>
               <PlanHero x={x} w={w} />
             </Fit>
           </Fade>
@@ -276,6 +308,38 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
       {/* Fades into the setup screens once the promise is made. */}
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }, fadeOut]} />
     </Animated.View>
+  );
+}
+
+type PeakArt = { src: ImageSourcePropType; w: number; h: number; ax?: number; ay: number };
+
+/**
+ * A slide's mountain print, filling the width and pinned so the pixel at
+ * (`ax`, `ay`) lands at `at` points down (and the middle, when `ax` is set). Drawn
+ * at its exact size, never stretched, so the dots stay round.
+ */
+function Peak({ peak, w, at }: { peak: PeakArt; w: number; at: number }) {
+  // Scale up just enough that a centred `ax` still leaves no gap at either edge.
+  const k = peak.ax == null ? w / peak.w : Math.max(w / peak.w, w / 2 / Math.min(peak.ax, peak.w - peak.ax));
+  const left = peak.ax == null ? (w - peak.w * k) / 2 : w / 2 - peak.ax * k;
+  // The sky runs well above the peaks, so the print always reaches the top edge.
+  const top = Math.min(0, at - peak.ay * k);
+  return <Image source={peak.src} style={{ position: 'absolute', left, top, width: peak.w * k, height: peak.h * k }} accessibilityIgnoresInvertColors />;
+}
+
+/** Fades the print into the slide's colour behind the words, so they always read. */
+function Shade({ id, color, w, h, from, to }: { id: string; color: string; w: number; h: number; from: number; to: number }) {
+  return (
+    <Svg width={w} height={h} style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Defs>
+        <LinearGradient id={`shade-${id}`} x1="0" y1={from} x2="0" y2={to} gradientUnits="userSpaceOnUse">
+          <Stop offset="0" stopColor={color} stopOpacity={0} />
+          <Stop offset="0.45" stopColor={color} stopOpacity={0.85} />
+          <Stop offset="1" stopColor={color} stopOpacity={1} />
+        </LinearGradient>
+      </Defs>
+      <Rect x={0} y={from} width={w} height={h - from} fill={`url(#shade-${id})`} />
+    </Svg>
   );
 }
 
@@ -685,7 +749,16 @@ const styles = StyleSheet.create({
     bottom: 0,
     backgroundColor: EMBER,
   },
-  hint: { fontSize: 15, marginTop: 6, letterSpacing: 0.2 },
+  hint: {
+    fontSize: 15,
+    marginTop: 6,
+    letterSpacing: 0.2,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 10,
+    overflow: 'hidden',
+    backgroundColor: 'rgba(14,24,58,0.75)',
+  },
   card: { backgroundColor: '#fff', borderRadius: 22 },
   square: {
     width: 124,
