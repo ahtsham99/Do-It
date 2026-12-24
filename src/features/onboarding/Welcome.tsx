@@ -40,7 +40,7 @@ const SLIDES = [
   },
   {
     key: 'nudge',
-    glow: ['#FFB067', '#D9541E', '#3D1205'],
+    glow: ['#9FDCFF', '#3D9BE0', '#0C2C4F'],
     title: [tk('We won’t let'), tk('it slip.')],
     body: tk('Gentle at first. Firmer each time you put it off. You choose how pushy.'),
   },
@@ -297,17 +297,38 @@ function Fit({ scale, natural, center, children }: { scale: number; natural: num
 /** A warm, soft light around the flame: eased stops so there's no visible ring. */
 function WarmLight({ cy }: { cy: number }) {
   const stops = gaussianStops(0.7, 16, 0.5);
+  // Sized in points from its own layout, like Glow: a "100%" SVG on iOS can keep
+  // the size it first had, and then its edges showed as a faint square when the
+  // flame caught.
+  const [size, setSize] = useState({ w: 0, h: 0 });
   return (
-    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none">
-      <Defs>
-        <RadialGradient id="ob-warm" cx="50%" cy={`${Math.round(cy * 100)}%`} rx="75%" ry="48%" fx="50%" fy={`${Math.round(cy * 100)}%`}>
-          {stops.map(([o, a]) => (
-            <Stop key={o} offset={o} stopColor={o < 0.3 ? '#FF9A3C' : '#E8611C'} stopOpacity={a} />
-          ))}
-        </RadialGradient>
-      </Defs>
-      <Rect x="0" y="0" width="100%" height="100%" fill="url(#ob-warm)" />
-    </Svg>
+    <View
+      style={StyleSheet.absoluteFill}
+      onLayout={(e) => {
+        const { width: w, height: h } = e.nativeEvent.layout;
+        setSize((o) => (o.w === w && o.h === h ? o : { w, h }));
+      }}>
+      {size.h > 0 && (
+        <Svg width={size.w} height={size.h}>
+          <Defs>
+            <RadialGradient
+              id="ob-warm"
+              gradientUnits="userSpaceOnUse"
+              cx={size.w / 2}
+              cy={size.h * cy}
+              rx={size.w * 0.75}
+              ry={size.h * 0.48}
+              fx={size.w / 2}
+              fy={size.h * cy}>
+              {stops.map(([o, a]) => (
+                <Stop key={o} offset={o} stopColor={o < 0.3 ? '#FF9A3C' : '#E8611C'} stopOpacity={a} />
+              ))}
+            </RadialGradient>
+          </Defs>
+          <Rect x={0} y={0} width={size.w} height={size.h} fill="url(#ob-warm)" />
+        </Svg>
+      )}
+    </View>
   );
 }
 

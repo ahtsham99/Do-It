@@ -239,8 +239,8 @@ const styles = StyleSheet.create({
     padding: 13,
     borderRadius: 22,
     backgroundColor: '#fff',
-    // Shadow tinted with the slide's ember, not grey.
-    boxShadow: '0px 12px 28px rgba(70,16,2,0.45)',
+    // Shadow tinted with the slide's blue, not grey.
+    boxShadow: '0px 12px 28px rgba(6,30,62,0.45)',
   },
   icon: {
     width: 34,
