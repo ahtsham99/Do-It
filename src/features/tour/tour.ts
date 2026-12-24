@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import type { HostInstance } from 'react-native';
 
 import { tk } from '@/lib/i18n';
@@ -89,6 +90,13 @@ export function subscribeTour(fn: () => void) {
   return () => {
     listeners.delete(fn);
   };
+}
+
+const tourOpen = () => step >= 0 || offering;
+
+/** True while the tour, or its "Want a quick tour?" card, is on screen. */
+export function useTourOpen() {
+  return useSyncExternalStore(subscribeTour, tourOpen, tourOpen);
 }
 
 export function startTour() {
