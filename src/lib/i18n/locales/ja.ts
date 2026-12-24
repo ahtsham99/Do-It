@@ -1398,6 +1398,13 @@ const d: Dictionary = {
   "We won’t let": "うっかり忘れは",
   "it slip.": "させません。",
   "Answer emails": "メールに返信する",
+  "All clear": "すべて完了",
+  "Break a goal into steps, or track a number.": "目標をステップに分けるか、数値で記録しましょう。",
+  "General": "一般",
+  "Past countdowns": "過去のカウントダウン",
+  "Reminders and countdowns": "リマインダーとカウントダウン",
+  "Switch between things to remember and the days you’re counting down to. Your notes are at the top.": "覚えておくことと、カウントダウン中の日を切り替えられます。メモは上にあります。",
+  "What you’re working towards": "目指していること",
 };
 
 export default d;

@@ -1398,6 +1398,13 @@ const d: Dictionary = {
   "We won’t let": "ہم اسے",
   "it slip.": "چھوٹنے نہیں دیں گے۔",
   "Answer emails": "ای میلز کا جواب دیں",
+  "All clear": "سب مکمل",
+  "Break a goal into steps, or track a number.": "ہدف کو مراحل میں بانٹیں، یا کوئی عدد ٹریک کریں۔",
+  "General": "عام",
+  "Past countdowns": "پچھلی الٹی گنتیاں",
+  "Reminders and countdowns": "یاد دہانیاں اور الٹی گنتی",
+  "Switch between things to remember and the days you’re counting down to. Your notes are at the top.": "یاد رکھنے والی چیزوں اور جن دنوں کی الٹی گنتی ہے، ان کے درمیان بدلیں۔ آپ کے نوٹس اوپر ہیں۔",
+  "What you’re working towards": "جس کے لیے آپ محنت کر رہے ہیں",
 };
 
 export default d;

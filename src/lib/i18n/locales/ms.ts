@@ -1398,6 +1398,13 @@ const d: Dictionary = {
   "We won’t let": "Kami tak akan",
   "it slip.": "biarkan ia terlepas.",
   "Answer emails": "Balas e-mel",
+  "All clear": "Semua beres",
+  "Break a goal into steps, or track a number.": "Pecahkan matlamat kepada langkah, atau jejak nombor.",
+  "General": "Umum",
+  "Past countdowns": "Kira detik lepas",
+  "Reminders and countdowns": "Peringatan dan kira detik",
+  "Switch between things to remember and the days you’re counting down to. Your notes are at the top.": "Tukar antara perkara untuk diingat dan hari yang anda kira detik. Nota anda di bahagian atas.",
+  "What you’re working towards": "Apa yang anda usahakan",
 };
 
 export default d;

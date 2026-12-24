@@ -1398,6 +1398,13 @@ const d: Dictionary = {
   "We won’t let": "No dejaremos",
   "it slip.": "que se te escape.",
   "Answer emails": "Responder correos",
+  "All clear": "Todo listo",
+  "Break a goal into steps, or track a number.": "Divide una meta en pasos o sigue un número.",
+  "General": "General",
+  "Past countdowns": "Cuentas atrás pasadas",
+  "Reminders and countdowns": "Recordatorios y cuentas atrás",
+  "Switch between things to remember and the days you’re counting down to. Your notes are at the top.": "Cambia entre lo que quieres recordar y los días que estás esperando. Tus notas están arriba.",
+  "What you’re working towards": "Lo que estás persiguiendo",
 };
 
 export default d;
