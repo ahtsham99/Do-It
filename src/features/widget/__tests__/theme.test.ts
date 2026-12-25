@@ -18,7 +18,7 @@ describe('widgetTheme', () => {
   });
 
   it('uses the app background and the app colour as accent in the theme style', () => {
-    const th = widgetTheme(settings({ widgetStyle: 'theme', nightColor: 'violet', dayBackground: 'sand', nightBackground: 'jet' }));
+    const th = widgetTheme(settings({ widgetStyle: 'theme', nightColor: 'violet', dayBackground: 'sand', nightBackground: 'black' }));
     expect(th.filled).toBe(false);
     expect(th.light.bg).toBe('#EFE3CE');
     expect(th.light.accent).toBe(NIGHT_COLORS.violet.day.accent);

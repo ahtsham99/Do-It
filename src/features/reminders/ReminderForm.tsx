@@ -13,6 +13,7 @@ import { space } from '@/theme';
 import { AISLES, aisleFor, type AisleId } from './aisles';
 import { parseReminder } from './logic';
 import { t } from '@/lib/i18n';
+import { listLabel } from '@/features/reminders/listLabel';
 
 /** 6pm today, or 9am tomorrow if it's already late in the day. */
 function laterToday() {
@@ -124,7 +125,7 @@ export function ReminderForm({
           <Label>{t('List')}</Label>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
             {lists.map((l) => (
-              <Chip key={l.id} label={`${l.icon}  ${t(l.name)}`} selected={listId === l.id} onPress={() => setListId(l.id)} />
+              <Chip key={l.id} label={`${l.icon}  ${listLabel(l)}`} selected={listId === l.id} onPress={() => setListId(l.id)} />
             ))}
           </View>
         </View>

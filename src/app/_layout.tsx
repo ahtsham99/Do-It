@@ -15,6 +15,7 @@ import { AllSetHost } from '@/features/intro/AllSetHost';
 import { OpeningIntro } from '@/features/intro/OpeningIntro';
 import { FocusMode } from '@/features/focus/FocusMode';
 import { TimerWatcher } from '@/features/focus/TimerWatcher';
+import { SummitWatcher } from '@/features/profile/SummitWatcher';
 import { NotificationSync } from '@/features/nudges/NotificationSync';
 import { WidgetSync } from '@/features/widget/WidgetSync';
 import { applyLanguage, isLanguageLoaded, loadLanguage, resolveVariant, t } from '@/lib/i18n';
@@ -155,11 +156,14 @@ function Navigator() {
         <Stack.Screen name="note" options={PAGE} />
         <Stack.Screen name="settings" options={PAGE} />
         <Stack.Screen name="countdowns" options={PAGE} />
+        <Stack.Screen name="notes" options={PAGE} />
         <Stack.Screen name="progress" options={PAGE} />
         <Stack.Screen name="suggestions" options={PAGE} />
         <Stack.Screen name="streaks" options={PAGE} />
         <Stack.Screen name="history" options={PAGE} />
         <Stack.Screen name="profile" options={PAGE} />
+        <Stack.Screen name="milestones" options={PAGE} />
+        <Stack.Screen name="summit" options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false, contentStyle: { backgroundColor: '#0E183A' } }} />
         <Stack.Screen name="profile-photo" options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: '#000' } }} />
         <Stack.Screen name="privacy-policy" options={PAGE} />
         <Stack.Screen name="language" options={PAGE} />
@@ -175,6 +179,7 @@ function Navigator() {
       <NotificationSync />
       <WidgetSync />
       <TimerWatcher />
+      <SummitWatcher />
       <FocusMode />
       <ToastHost />
       <DialogHost />

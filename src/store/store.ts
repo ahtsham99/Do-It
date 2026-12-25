@@ -13,7 +13,7 @@ import { DEFAULT_GOAL_FOLDERS, DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, D
  * write through the action modules in `src/store/actions/*`.
  */
 
-const SCHEMA_VERSION = 11;
+const SCHEMA_VERSION = 12;
 type Slice = Exclude<keyof AppState, 'hydrated'>;
 const SLICES: Slice[] = ['tasks', 'habits', 'countdowns', 'settings', 'stats', 'timer', 'sessions', 'goals', 'goalFolders', 'lists', 'reminders', 'notes'];
 
@@ -302,6 +302,8 @@ const text = (v: unknown, d = '') => (typeof v === 'string' ? v : d);
  * every time the app opens.
  */
 function safeSettings(s: AppState['settings']): AppState['settings'] {
+  // Jet was removed as a night background (almost the same as Black): it's now Black.
+  if ((s.nightBackground as string) === 'jet') s = { ...s, nightBackground: 'black' };
   const a = typeof s.avatar === 'string' ? s.avatar : '';
   const ok = a === '' || /^data:image\/(png|jpe?g|webp|gif);base64,/.test(a) || a.startsWith('file:') || (a.length <= 16 && !/[:/]/.test(a));
   return ok ? s : { ...s, avatar: '' };
@@ -429,6 +431,8 @@ function migrate(from: number, s: AppState): AppState {
     if (old) next = { ...next, settings: { ...st, logoFont: DEFAULT_FONTS.logo, displayFont: DEFAULT_FONTS.display, textFont: DEFAULT_FONTS.text } };
   }
   // v11 adds missedDates to tasks (optional, starts empty): nothing to change.
+  // v12 adds tasks' pushedBack and stats' earlyDays, plannedAheadDays, promiseDay and summitShownAt
+  // for milestones (all optional, counted from now on): nothing to change.
   return next;
 }
 

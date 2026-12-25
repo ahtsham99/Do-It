@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from '@jest/globals';
 
 import { setStorageDriver, type StorageDriver } from '@/lib/storage';
 
+import { addTask, moveToDay, restoreDates, updateTask } from '../actions/tasks';
 import { completeTimer, startTimer } from '../actions/timer';
 import { exportAll, flush, getState, NotABackupError, restoreAll, setState } from '../store';
 
@@ -84,5 +85,20 @@ describe('focus timer', () => {
     const s = getState();
     expect(s.sessions.at(-1)).toMatchObject({ day, completed: true, minutes: 25 });
     expect(s.habits[0].history).toEqual([day]);
+  });
+});
+
+describe('pushed back (Finally did it milestone)', () => {
+  it('counts moves to a later day, and an undo takes one back', () => {
+    const task = addTask({ title: 'Call the bank', date: '2026-12-01', repeat: 'none', reminder: null });
+    const get = () => getState().tasks.find((t) => t.id === task.id)!;
+    moveToDay([task.id], '2026-12-02');
+    updateTask(task.id, { date: '2026-12-05' });
+    updateTask(task.id, { date: '2026-12-03' }); // earlier: not pushed back
+    expect(get().pushedBack).toBe(2);
+    const moved = moveToDay([task.id], '2026-12-09');
+    expect(get().pushedBack).toBe(3);
+    restoreDates(moved);
+    expect(get()).toMatchObject({ pushedBack: 2, date: '2026-12-03' });
   });
 });
