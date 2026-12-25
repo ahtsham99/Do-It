@@ -166,6 +166,7 @@ function Navigator() {
         <Stack.Screen name="summit" options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false, contentStyle: { backgroundColor: '#0E183A' } }} />
         <Stack.Screen name="profile-photo" options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: '#000' } }} />
         <Stack.Screen name="privacy-policy" options={PAGE} />
+        <Stack.Screen name="licences" options={PAGE} />
         <Stack.Screen name="language" options={PAGE} />
         <Stack.Screen name="share-day" options={PAGE} />
         <Stack.Screen name="fonts" options={PAGE} />

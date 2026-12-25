@@ -1465,6 +1465,10 @@ const d: Dictionary = {
   "Consistency": "継続率",
   "{length} in a row": "{length}連続",
   "Focus on it for 5 minutes": "5分だけ集中しよう",
+  "Open-source licences": "オープンソースライセンス",
+  "The icons in Do It come from these open-source projects. Thank you to the people who make them.": "Do Itのアイコンは、これらのオープンソースプロジェクトのものです。作者の皆さんに感謝します。",
+  "Glossy 3D icons": "つやのある3Dアイコン",
+  "Line icons": "線画アイコン",
 };
 
 export default d;

@@ -1465,6 +1465,10 @@ const d: Dictionary = {
   "Consistency": "Tutarlılık",
   "{length} in a row": "{length} üst üste",
   "Focus on it for 5 minutes": "Ona 5 dakika odaklan",
+  "Open-source licences": "Açık kaynak lisansları",
+  "The icons in Do It come from these open-source projects. Thank you to the people who make them.": "Do It’teki simgeler bu açık kaynak projelerden geliyor. Yapanlara teşekkürler.",
+  "Glossy 3D icons": "Parlak 3D simgeler",
+  "Line icons": "Çizgi simgeler",
 };
 
 export default d;

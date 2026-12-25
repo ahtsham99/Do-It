@@ -1465,6 +1465,10 @@ const d: Dictionary = {
   "Consistency": "坚持度",
   "{length} in a row": "连续 {length}",
   "Focus on it for 5 minutes": "专注 5 分钟试试",
+  "Open-source licences": "开源许可",
+  "The icons in Do It come from these open-source projects. Thank you to the people who make them.": "Do It 的图标来自这些开源项目。感谢所有制作者。",
+  "Glossy 3D icons": "光泽 3D 图标",
+  "Line icons": "线条图标",
 };
 
 export default d;

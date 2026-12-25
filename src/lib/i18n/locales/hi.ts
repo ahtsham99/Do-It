@@ -1465,6 +1465,10 @@ const d: Dictionary = {
   "Consistency": "नियमितता",
   "{length} in a row": "लगातार {length}",
   "Focus on it for 5 minutes": "5 मिनट उस पर फ़ोकस करें",
+  "Open-source licences": "ओपन-सोर्स लाइसेंस",
+  "The icons in Do It come from these open-source projects. Thank you to the people who make them.": "Do It के आइकन इन ओपन-सोर्स प्रोजेक्ट से आते हैं। इन्हें बनाने वालों का धन्यवाद।",
+  "Glossy 3D icons": "चमकदार 3D आइकन",
+  "Line icons": "लाइन आइकन",
 };
 
 export default d;

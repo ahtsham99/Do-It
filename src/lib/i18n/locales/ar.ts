@@ -1465,6 +1465,10 @@ const d: Dictionary = {
   "Consistency": "الاستمرارية",
   "{length} in a row": "سلسلة {length}",
   "Focus on it for 5 minutes": "ركّز عليه 5 دقائق",
+  "Open-source licences": "تراخيص المصادر المفتوحة",
+  "The icons in Do It come from these open-source projects. Thank you to the people who make them.": "أيقونات Do It مأخوذة من هذه المشاريع مفتوحة المصدر. شكرًا لمن يصنعونها.",
+  "Glossy 3D icons": "أيقونات لامعة ثلاثية الأبعاد",
+  "Line icons": "أيقونات خطية",
 };
 
 export default d;

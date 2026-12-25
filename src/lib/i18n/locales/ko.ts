@@ -1465,6 +1465,10 @@ const d: Dictionary = {
   "Consistency": "꾸준함",
   "{length} in a row": "{length} 연속",
   "Focus on it for 5 minutes": "5분만 집중해 봐요",
+  "Open-source licences": "오픈 소스 라이선스",
+  "The icons in Do It come from these open-source projects. Thank you to the people who make them.": "Do It의 아이콘은 이 오픈 소스 프로젝트에서 가져왔어요. 만들어 주신 분들께 감사드려요.",
+  "Glossy 3D icons": "반짝이는 3D 아이콘",
+  "Line icons": "선 아이콘",
 };
 
 export default d;

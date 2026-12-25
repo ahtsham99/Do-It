@@ -338,9 +338,16 @@ export function SettingsBody() {
         )}
       </Card>
 
-      <Text variant="small" tone="faint" style={{ textAlign: 'center' }}>
-        Do It · Version {APP_VERSION}
-      </Text>
+      <View style={{ alignItems: 'center' }}>
+        <Text variant="small" tone="faint" style={{ textAlign: 'center' }}>
+          Do It · Version {APP_VERSION}
+        </Text>
+        <Press onPress={() => router.push('/licences')} accessibilityRole="link" style={styles.licences}>
+          <Text variant="small" tone="muted" style={{ textDecorationLine: 'underline' }}>
+            {t('Open-source licences')}
+          </Text>
+        </Press>
+      </View>
     </>
   );
 }
@@ -427,5 +434,6 @@ const styles = StyleSheet.create({
   swatch: { width: 44, height: 44, borderRadius: 14, borderWidth: 2, padding: 3 },
   bg: { flex: 1, height: 64, borderRadius: radius.md, borderWidth: 2, alignItems: 'center', justifyContent: 'center', gap: 6 },
   swatchInner: { flex: 1, borderRadius: 12, overflow: 'hidden' },
+  licences: { minHeight: 44, paddingHorizontal: space.lg, justifyContent: 'center' },
   fontsRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderTopWidth: 1, paddingTop: space.lg, marginTop: space.xs, minHeight: 56 },
 });
