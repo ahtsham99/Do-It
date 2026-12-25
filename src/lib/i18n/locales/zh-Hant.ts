@@ -1174,6 +1174,7 @@ const d: Dictionary = {
   "What’s here now is saved as a copy first, so you can switch back.": "目前的內容會先儲存為副本，你可以隨時切換回來。",
   "Yes, erase everything": "是的，全部清除",
   "Your data and its automatic copies will be gone for good.": "你的資料及其自動副本將被永久刪除。",
+  "Everything on this iPhone will be erased for good. Any iCloud backup stays: to remove it too, delete the Do It folder in iCloud Drive (Files app).": "這部 iPhone 上的所有內容將被永久清除。iCloud 備份（如有）會保留：如要一併移除，請在 iCloud 雲碟（「檔案」App）中刪除 Do It 檔案夾。",
   "Plans: {tasks}, habits: {habits}": "計劃：{tasks} 個，習慣：{habits} 個",
   "Back to today": "返回今天",
   "Celebrate a finished day": "完成一天時慶祝一下",

@@ -1174,6 +1174,7 @@ const d: Dictionary = {
   "What’s here now is saved as a copy first, so you can switch back.": "Apa yang ada sekarang disimpan sebagai salinan dahulu, jadi anda boleh kembali.",
   "Yes, erase everything": "Ya, padam semua",
   "Your data and its automatic copies will be gone for good.": "Data anda dan salinan automatiknya akan hilang buat selamanya.",
+  "Everything on this iPhone will be erased for good. Any iCloud backup stays: to remove it too, delete the Do It folder in iCloud Drive (Files app).": "Semua yang ada pada iPhone ini akan dipadam buat selamanya. Sandaran iCloud, jika ada, akan kekal: untuk membuangnya juga, padam folder Do It dalam iCloud Drive (app Fail).",
   "Plans: {tasks}, habits: {habits}": "Rancangan: {tasks}, tabiat: {habits}",
   "Back to today": "Kembali ke hari ini",
   "Celebrate a finished day": "Raikan hari yang selesai",
