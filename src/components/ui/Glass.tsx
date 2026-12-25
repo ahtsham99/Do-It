@@ -20,22 +20,21 @@ export const liquidGlass: boolean = (() => {
 })();
 
 /**
- * Glass on a screen (+ button, top buttons). Liquid Glass that appears while a parent is see-through (the tab switch
- * fade, a page push) can stay blank, and so can a new glass put where an old one was removed. So the glass view stays
- * put, its effect is switched off when the screen loses focus, and on again just after the screen has come back in.
+ * Glass on a screen (+ button, top buttons). Appears just after the screen has first come in, then stays.
+ * Never fade a parent of it: Liquid Glass inside a see-through parent goes blank and stays blank, even after the parent
+ * is solid again. That's why the tabs don't fade into each other when Liquid Glass is on (see app/(tabs)/_layout).
  * Must be inside a screen; use GlassFill with `visible` elsewhere (the hold menu host).
  */
 export function ScreenGlass({ visible = true, ...props }: Parameters<typeof GlassFill>[0]) {
   const focused = useIsFocused();
-  // Starts off too: a screen can first appear under a fade (opening animation, setup finishing).
-  const [ready, setReady] = useState(false);
+  // Waits a moment the first time: a screen can first appear under a fade (opening animation, setup finishing).
+  const [ready, setReady] = useState(!liquidGlass);
   useEffect(() => {
-    if (!liquidGlass) return;
-    // Off as soon as the screen leaves; back on a little after the tab 'shift' fade (150ms) or page push ends.
-    const id = setTimeout(() => setReady(focused), focused ? 380 : 0);
+    if (ready || !focused) return;
+    const id = setTimeout(() => setReady(true), 380);
     return () => clearTimeout(id);
-  }, [focused]);
-  return <GlassFill {...props} visible={visible && (!liquidGlass || (focused && ready))} />;
+  }, [focused, ready]);
+  return <GlassFill {...props} visible={visible && ready} />;
 }
 
 /**
