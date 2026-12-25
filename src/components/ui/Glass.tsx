@@ -2,7 +2,7 @@ import { BlurView } from 'expo-blur';
 import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { AppState, Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/theme';
 
@@ -20,12 +20,12 @@ export const liquidGlass: boolean = (() => {
 })();
 
 /**
- * Glass on a screen (tab bar, + button, top buttons). Liquid Glass stops drawing if it appears while a parent is
- * see-through, which happens during the tab switch fade and page pushes, and then can stay blank. So the glass is
- * hidden while the screen isn't focused and materialises again just after the screen has finished coming in.
+ * Glass on a screen (+ button, top buttons). Liquid Glass that appears while a parent is see-through (the tab switch
+ * fade, a page push) can stay blank, and so can a new glass put where an old one was removed. So the glass view stays
+ * put, its effect is switched off when the screen loses focus, and on again just after the screen has come back in.
  * Must be inside a screen; use GlassFill with `visible` elsewhere (the hold menu host).
  */
-export function ScreenGlass(props: Parameters<typeof GlassFill>[0]) {
+export function ScreenGlass({ visible = true, ...props }: Parameters<typeof GlassFill>[0]) {
   const focused = useIsFocused();
   // Starts off too: a screen can first appear under a fade (opening animation, setup finishing).
   const [ready, setReady] = useState(false);
@@ -35,17 +35,7 @@ export function ScreenGlass(props: Parameters<typeof GlassFill>[0]) {
     const id = setTimeout(() => setReady(focused), focused ? 380 : 0);
     return () => clearTimeout(id);
   }, [focused]);
-  // Coming back from the background is the other moment it can go blank: build it again then too.
-  const [gen, setGen] = useState(0);
-  useEffect(() => {
-    if (!liquidGlass) return;
-    const sub = AppState.addEventListener('change', (s) => s === 'active' && setGen((g) => g + 1));
-    return () => sub.remove();
-  }, []);
-  if (!liquidGlass) return <GlassFill {...props} />;
-  // Mounted fresh each time (rather than toggled), so it's always created while nothing above it is see-through.
-  if (!((props.visible ?? true) && focused && ready)) return null;
-  return <GlassFill key={gen} {...props} />;
+  return <GlassFill {...props} visible={visible && (!liquidGlass || (focused && ready))} />;
 }
 
 /**
@@ -57,7 +47,6 @@ export function GlassFill({
   radius,
   tint,
   interactive = false,
-  clear = false,
   fallback = 'blur',
   fallbackColor,
   intensity = 60,
@@ -71,8 +60,6 @@ export function GlassFill({
   tint?: string;
   /** Glass that reacts to touch (wobbles and lights up), for buttons. */
   interactive?: boolean;
-  /** More see-through glass, for small things over a colourful background. */
-  clear?: boolean;
   fallback?: 'blur' | 'solid';
   fallbackColor: string;
   intensity?: number;
@@ -84,7 +71,7 @@ export function GlassFill({
     return (
       <GlassView
         pointerEvents={interactive ? 'auto' : 'none'}
-        glassEffectStyle={{ style: visible ? (clear ? 'clear' : 'regular') : 'none', animate: true }}
+        glassEffectStyle={{ style: visible ? 'regular' : 'none', animate: true }}
         colorScheme={dark ? 'dark' : 'light'}
         tintColor={tint}
         isInteractive={interactive}

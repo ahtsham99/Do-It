@@ -33,8 +33,8 @@ export function StreakPill({ streak, activeToday }: { streak: number; activeToda
         setTimeout(() => router.push('/streaks'), 140);
       }}
       style={[styles.pill, liquidGlass ? styles.glass : { backgroundColor: c.surface, borderColor: c.border, ...cardShadow(c) }]}>
-      {/* iOS 26+: clear Liquid Glass over the colour glow. */}
-      {liquidGlass && <ScreenGlass radius={radius.pill} clear interactive fallbackColor={c.surface} />}
+      {/* iOS 26+: Liquid Glass over the colour glow. */}
+      {liquidGlass && <ScreenGlass radius={radius.pill} interactive fallbackColor={c.surface} />}
       <StreakFlame size={20} color={c.flame} lit={lit} flare={flare} embers={embers} idle />
       <Animated.View style={landStyle(land, 10)}>
         <Text variant="bodyStrong">{streak}</Text>

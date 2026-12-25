@@ -71,7 +71,7 @@ export function IconButton({
   glass = false,
 }: {
   keepKeyboard?: boolean;
-  /** iOS 26+: a clear Liquid Glass button (for buttons floating over the colour glow). Ignored when `bg` is set. */
+  /** iOS 26+: a Liquid Glass button (for buttons floating over the colour glow). Ignored when `bg` is set. */
   glass?: boolean;
   icon: IconName;
   onPress?: () => void;
@@ -100,7 +100,7 @@ export function IconButton({
           ...(isGlass ? { borderColor: 'transparent' } : { backgroundColor: bg ?? c.surface, borderColor: c.border, ...cardShadow(c) }),
         },
       ]}>
-      {isGlass && <ScreenGlass radius={diameter / 2} clear interactive fallbackColor={c.surface} />}
+      {isGlass && <ScreenGlass radius={diameter / 2} interactive fallbackColor={c.surface} />}
       <Icon name={icon} size={size} color={color ?? c.text} />
     </Press>
   );

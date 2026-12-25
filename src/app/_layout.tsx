@@ -4,7 +4,7 @@ import { reloadAppAsync } from 'expo';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { DialogHost, EdgeSwipeBack, ToastHost, showDialog } from '@/components/ui';
@@ -13,7 +13,7 @@ import { DayDoneHost } from '@/features/today/DayDoneHost';
 import { SaveWatcher } from '@/features/data/SaveWatcher';
 import { AllSetHost } from '@/features/intro/AllSetHost';
 import { OpeningIntro } from '@/features/intro/OpeningIntro';
-import { FocusMode } from '@/features/focus/FocusMode';
+import { FocusMode, useFocusModeOpen } from '@/features/focus/FocusMode';
 import { TimerWatcher } from '@/features/focus/TimerWatcher';
 import { SummitWatcher } from '@/features/profile/SummitWatcher';
 import { NotificationSync } from '@/features/nudges/NotificationSync';
@@ -134,9 +134,16 @@ const PAGE = { animation: 'default', gestureEnabled: true } as const;
 const SWIPE_BACK = new Set(['profile-photo', 'icons']);
 const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
+/** White clock, for screens that are dark whatever the theme. */
+const LIGHT_CLOCK = Platform.OS === 'ios' ? ({ statusBarStyle: 'light' } as const) : {};
+
 function Navigator() {
   const { dark, c } = useTheme();
   const navTheme = dark ? DarkTheme : DefaultTheme;
+  // On iOS each page says what colour the clock at the top is (iOS 27 ignores <StatusBar style>). Without it the
+  // clock follows the phone's day/night setting, not the app's. Full-screen focus is always dark, over any page.
+  const focusOpen = useFocusModeOpen();
+  const clock = Platform.OS === 'ios' ? ({ statusBarStyle: dark || focusOpen ? 'light' : 'dark' } as const) : {};
   return (
     <ThemeProvider
       value={{
@@ -145,7 +152,7 @@ function Navigator() {
       }}>
       <StatusBar style={dark ? 'light' : 'dark'} />
       <Stack
-        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, ...clock }}
         screenLayout={({ route, children }) => (SWIPE_BACK.has(route.name) ? <EdgeSwipeBack onBack={goBack}>{children}</EdgeSwipeBack> : children)}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="task" options={SHEET} />
@@ -163,8 +170,8 @@ function Navigator() {
         <Stack.Screen name="history" options={PAGE} />
         <Stack.Screen name="profile" options={PAGE} />
         <Stack.Screen name="milestones" options={PAGE} />
-        <Stack.Screen name="summit" options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false, contentStyle: { backgroundColor: '#0E183A' } }} />
-        <Stack.Screen name="profile-photo" options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: '#000' } }} />
+        <Stack.Screen name="summit" options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false, contentStyle: { backgroundColor: '#0E183A' }, ...LIGHT_CLOCK }} />
+        <Stack.Screen name="profile-photo" options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: '#000' }, ...LIGHT_CLOCK }} />
         <Stack.Screen name="privacy-policy" options={PAGE} />
         <Stack.Screen name="licences" options={PAGE} />
         <Stack.Screen name="language" options={PAGE} />
