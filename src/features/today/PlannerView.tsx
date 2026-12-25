@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { Empty, Icon, IconButton, Press, Section, Text, showDialog, showToast, type IconName } from '@/components/ui';
+import { Empty, Icon, IconButton, Press, Section, Segmented, Text, showDialog, showToast, type IconName } from '@/components/ui';
+import { useWide } from '@/hooks/useWide';
 import { CountdownStack } from '@/features/countdowns/CountdownStack';
 import { FocusNowCard } from '@/features/focus/FocusNowCard';
 import { GoalCard } from '@/features/goals/GoalCard';
@@ -67,7 +68,9 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
   const [monthOpen, setMonthOpen] = useState(false);
   const display = useDisplay();
   const [sheet, setSheet] = useState(false);
-  const layout = display.layout;
+  // Open foldable: Today is a calendar in two columns (the month always shows on the right, so no Month layout).
+  const wide = useWide();
+  const layout = wide && display.layout === 'month' ? 'day' : display.layout;
   // A tapped notification shows its plan's day for a moment, even in the week view (without changing the setting).
   const [peek, setPeek] = useState<string | null>(null);
   const span = layout === 'week' && peek !== layout ? 'week' : 'day';
@@ -89,7 +92,7 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
     go();
     return subscribeSpotlight(go);
   }, [layout]);
-  const showMonth = layout === 'month' || monthOpen;
+  const showMonth = !wide && (layout === 'month' || monthOpen);
   const isToday = day === n.today;
   const items = occurrencesOn(tasks, day);
   const done = items.filter((o) => o.done).length;
@@ -180,7 +183,7 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
       ],
     });
 
-  return (
+  const header = (
     <>
       <BrandRow
         left={
@@ -193,12 +196,24 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
 
       {/* The day (or week, or month) in big type, and the one big number */}
       <View style={styles.titleRow}>
-        <Press haptic={false} disabled={layout === 'month'} onPress={() => setMonthOpen(!monthOpen)} onLayout={(e) => setTitleW(e.nativeEvent.layout.width)} accessibilityRole="button" accessibilityLabel={monthOpen ? t('Hide month') : t('Show month')} style={styles.titleBtn}>
+        <Press haptic={false} disabled={layout === 'month' || wide} onPress={() => setMonthOpen(!monthOpen)} onLayout={(e) => setTitleW(e.nativeEvent.layout.width)} accessibilityRole="button" accessibilityLabel={monthOpen ? t('Hide month') : t('Show month')} style={styles.titleBtn}>
           <Text style={{ fontFamily: SERIF, fontSize: titleSize, lineHeight: titleSize + 6, letterSpacing: -1, flexShrink: 1 }} numberOfLines={1}>
             {titleText}
           </Text>
-          {layout !== 'month' && <Icon name={monthOpen ? 'chevron-up' : 'chevron-down'} size={18} color={c.outline} />}
+          {layout !== 'month' && !wide && <Icon name={monthOpen ? 'chevron-up' : 'chevron-down'} size={18} color={c.outline} />}
         </Press>
+        {wide && (
+          <View style={styles.span}>
+          <Segmented
+            options={[
+              { value: 'day', label: 'Day' },
+              { value: 'week', label: 'Week' },
+            ]}
+            value={span}
+            onChange={(v) => setSpan(v)}
+          />
+          </View>
+        )}
         {!isToday && (
           <Press onPress={() => pick(n.today)} style={[styles.todayPill, { backgroundColor: c.accentSoft }]} accessibilityRole="button">
             <Text variant="small" color={c.accentInk} style={{ fontWeight: '600' }}>
@@ -233,51 +248,11 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
         )}
       </View>
 
-      <DisplaySheet visible={sheet} onClose={() => setSheet(false)} />
-      {showMonth ? (
-        <MonthGrid month={day} selected={day} onSelect={pickFromStrip} tasks={tasks} weekStartsOn={weekStartsOn} />
-      ) : span === 'week' ? null : (
-        // The tour lights up the week and its fold arrow together (just the arrow when it's folded).
-        <TourSpot id="today.week">
-          <FoldableWeek open={display.showWeek} onToggle={() => setDisplay({ showWeek: !display.showWeek })}>
-            <WeekStrip selected={day} onSelect={pickFromStrip} onSwipe={swipeWeek} tasks={tasks} weekStartsOn={weekStartsOn} />
-          </FoldableWeek>
-        </TourSpot>
-      )}
+    </>
+  );
 
-      {isToday && (!timerIdle ? <FocusNowCard compact /> : nudges[0] ? <NudgeStrip nudge={nudges[0]} more={nudges.length - 1} onMore={() => showDialog({ title: t('Also waiting'), actions: nudges.slice(1).map((x) => ({ label: x.title, onPress: () => x.onPress?.() })) })} /> : null)}
-
-      {span === 'week' && !showMonth ? (
-        <>
-          <WeekView days={weekDays} tasks={tasks} onOpenDay={pickFromStrip} />
-          <QuickAdd date={day < weekStart || day > addDays(weekStart, 6) ? weekStart : day} placeholder={t('Add to this week… e.g. Gym friday 7am')} />
-        </>
-      ) : (
-        <>
-        {isToday && <FromEarlier items={n.overdue.filter((o) => o.day < n.today)} />}
-        <Section
-          title={isToday ? t('Your day') : t('Plan for {day}', { day: formatDay(day) })}
-          right={
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
-              <TourSpot id="today.add">
-                <Press onPress={() => router.push({ pathname: '/task', params: { date: day } })} hitSlop={10} accessibilityLabel={t('Add a plan')}>
-                  <Text variant="small" color={c.accentInk} style={{ fontWeight: '600' }}>
-                    {t('+ Add')}
-                  </Text>
-                </Press>
-              </TourSpot>
-            </View>
-          }>
-          <DayPlan day={day} items={items} />
-          {carryOver.length > 0 && (
-            <Offer icon="arrow-forward-circle-outline" label={tn(carryOver.length, 'Move {n} unfinished plan to tomorrow', 'Move {n} unfinished plans to tomorrow')} onPress={moveUnfinished} />
-          )}
-          <QuickAdd date={day} placeholder={isToday ? t('Add to today… e.g. Gym at {time}', { time: use24h ? '07:00' : '7am' }) : t('Add to {day}… e.g. Call mum {time}', { day: formatDay(day), time: use24h ? '18:00' : '6pm' })} />
-          {isToday && n.open.length > 0 && timerIdle && <Offer icon="timer-outline" label={t('Putting something off?')} detail={t('Focus on it for 5 minutes')} onPress={startFive} />}
-        </Section>
-        </>
-      )}
-
+  const rest = (
+    <>
       {!display.showHabits ? null : habits.length === 0 ? (
         <Empty icon="flame-outline" title={t('Start one small habit')} body={t('Something you can do in two minutes, every day.')} action={t('Add a habit')} onAction={() => router.push('/habit')} />
       ) : (
@@ -349,6 +324,96 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
       <CountdownStack items={upcoming} />
     </>
   );
+
+  // Open foldable: the day (or week) as an hour-by-hour calendar, with the month and the rest of Today beside it.
+  if (wide) {
+    const nudge = isToday && (!timerIdle ? <FocusNowCard compact /> : nudges[0] ? <NudgeStrip nudge={nudges[0]} more={nudges.length - 1} onMore={() => showDialog({ title: t('Also waiting'), actions: nudges.slice(1).map((x) => ({ label: x.title, onPress: () => x.onPress?.() })) })} /> : null);
+    const carry = carryOver.length > 0 && (
+      <Offer icon="arrow-forward-circle-outline" label={tn(carryOver.length, 'Move {n} unfinished plan to tomorrow', 'Move {n} unfinished plans to tomorrow')} onPress={moveUnfinished} />
+    );
+    return (
+      <>
+        {header}
+        <DisplaySheet visible={sheet} onClose={() => setSheet(false)} />
+        {span === 'week' ? (
+          <>
+            {nudge}
+            <WeekView days={weekDays} tasks={tasks} onOpenDay={pickFromStrip} />
+            <QuickAdd date={day < weekStart || day > addDays(weekStart, 6) ? weekStart : day} placeholder={t('Add to this week… e.g. Gym friday 7am')} />
+            <View style={styles.cols}>
+              <View style={styles.col}>{rest}</View>
+            </View>
+          </>
+        ) : (
+          <View style={styles.cols}>
+            <View style={[styles.col, { flex: 1.2 }]}>
+              {nudge}
+              <WeekView days={[day]} tasks={tasks} onOpenDay={pickFromStrip} hideHead />
+              {carry}
+              <QuickAdd date={day} placeholder={isToday ? t('Add to today… e.g. Gym at {time}', { time: use24h ? '07:00' : '7am' }) : t('Add to {day}… e.g. Call mum {time}', { day: formatDay(day), time: use24h ? '18:00' : '6pm' })} />
+            </View>
+            <View style={styles.col}>
+              <MonthGrid month={day} selected={day} onSelect={pickFromStrip} tasks={tasks} weekStartsOn={weekStartsOn} />
+              {isToday && <FromEarlier items={n.overdue.filter((o) => o.day < n.today)} />}
+              {rest}
+            </View>
+          </View>
+        )}
+      </>
+    );
+  }
+
+  return (
+    <>
+      {header}
+      <DisplaySheet visible={sheet} onClose={() => setSheet(false)} />
+      {showMonth ? (
+        <MonthGrid month={day} selected={day} onSelect={pickFromStrip} tasks={tasks} weekStartsOn={weekStartsOn} />
+      ) : span === 'week' ? null : (
+        // The tour lights up the week and its fold arrow together (just the arrow when it's folded).
+        <TourSpot id="today.week">
+          <FoldableWeek open={display.showWeek} onToggle={() => setDisplay({ showWeek: !display.showWeek })}>
+            <WeekStrip selected={day} onSelect={pickFromStrip} onSwipe={swipeWeek} tasks={tasks} weekStartsOn={weekStartsOn} />
+          </FoldableWeek>
+        </TourSpot>
+      )}
+
+      {isToday && (!timerIdle ? <FocusNowCard compact /> : nudges[0] ? <NudgeStrip nudge={nudges[0]} more={nudges.length - 1} onMore={() => showDialog({ title: t('Also waiting'), actions: nudges.slice(1).map((x) => ({ label: x.title, onPress: () => x.onPress?.() })) })} /> : null)}
+
+      {span === 'week' && !showMonth ? (
+        <>
+          <WeekView days={weekDays} tasks={tasks} onOpenDay={pickFromStrip} />
+          <QuickAdd date={day < weekStart || day > addDays(weekStart, 6) ? weekStart : day} placeholder={t('Add to this week… e.g. Gym friday 7am')} />
+        </>
+      ) : (
+        <>
+        {isToday && <FromEarlier items={n.overdue.filter((o) => o.day < n.today)} />}
+        <Section
+          title={isToday ? t('Your day') : t('Plan for {day}', { day: formatDay(day) })}
+          right={
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
+              <TourSpot id="today.add">
+                <Press onPress={() => router.push({ pathname: '/task', params: { date: day } })} hitSlop={10} accessibilityLabel={t('Add a plan')}>
+                  <Text variant="small" color={c.accentInk} style={{ fontWeight: '600' }}>
+                    {t('+ Add')}
+                  </Text>
+                </Press>
+              </TourSpot>
+            </View>
+          }>
+          <DayPlan day={day} items={items} />
+          {carryOver.length > 0 && (
+            <Offer icon="arrow-forward-circle-outline" label={tn(carryOver.length, 'Move {n} unfinished plan to tomorrow', 'Move {n} unfinished plans to tomorrow')} onPress={moveUnfinished} />
+          )}
+          <QuickAdd date={day} placeholder={isToday ? t('Add to today… e.g. Gym at {time}', { time: use24h ? '07:00' : '7am' }) : t('Add to {day}… e.g. Call mum {time}', { day: formatDay(day), time: use24h ? '18:00' : '6pm' })} />
+          {isToday && n.open.length > 0 && timerIdle && <Offer icon="timer-outline" label={t('Putting something off?')} detail={t('Focus on it for 5 minutes')} onPress={startFive} />}
+        </Section>
+        </>
+      )}
+
+      {rest}
+    </>
+  );
 }
 
 /** One helpful next step, as a quiet pill the full width of the page. */
@@ -379,4 +444,7 @@ const styles = StyleSheet.create({
   offer: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 46, paddingVertical: space.sm, paddingHorizontal: space.lg, borderRadius: 23, borderWidth: 1 },
   count: { alignItems: 'flex-end', marginLeft: 'auto', paddingLeft: space.sm },
   charge: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: -2 },
+  span: { width: 170, flexShrink: 0 },
+  cols: { flexDirection: 'row', alignItems: 'flex-start', gap: space.xl },
+  col: { flex: 1, minWidth: 0, gap: space.md + 2 },
 });

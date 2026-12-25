@@ -61,7 +61,7 @@ function place(items: Occurrence[], startHour: number): Placed[] {
  * When seven columns don't fit, the days slide sideways and open on today.
  * Tap a day's header to open it, a plan to edit it, or an empty slot to add one there.
  */
-export function WeekView({ days, tasks, onOpenDay }: { days: DayKey[]; tasks: Task[]; onOpenDay: (d: DayKey) => void }) {
+export function WeekView({ days, tasks, onOpenDay, hideHead }: { days: DayKey[]; tasks: Task[]; onOpenDay: (d: DayKey) => void; /** One day under its own big title: no weekday header. */ hideHead?: boolean }) {
   const { c } = useTheme();
   const { use24h } = useSettings();
   const { showCompleted } = useDisplay();
@@ -99,8 +99,10 @@ export function WeekView({ days, tasks, onOpenDay }: { days: DayKey[]; tasks: Ta
   const anytimeH = anytimeRows ? anytimeRows * (CHIP_H + 3) + 8 : 0;
 
   const avail = Math.max(0, width - GUTTER);
-  const fits = avail / 7 >= MIN_COL;
-  const colW = fits ? avail / 7 : Math.max(MIN_COL, avail / 3.5);
+  const n = days.length;
+  const fits = avail / n >= MIN_COL;
+  const colW = fits ? avail / n : Math.max(MIN_COL, avail / 3.5);
+  const headH = hideHead ? 0 : HEAD_H;
 
   // Open on today (or the start of the week).
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -121,7 +123,7 @@ export function WeekView({ days, tasks, onOpenDay }: { days: DayKey[]; tasks: Ta
       <View style={{ flexDirection: 'row' }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {/* Hour labels stay put while the days slide. */}
         <View style={{ width: GUTTER }}>
-          <View style={{ height: HEAD_H, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border }} />
+          {headH > 0 && <View style={{ height: headH, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border }} />}
           {anytimeH > 0 && (
             <View style={[styles.anytimeLabel, { height: anytimeH, borderBottomColor: c.border }]}>
               <Text variant="small" tone="faint" style={{ fontSize: 10, textAlign: 'center' }} numberOfLines={2}>
@@ -144,7 +146,7 @@ export function WeekView({ days, tasks, onOpenDay }: { days: DayKey[]; tasks: Ta
           <ScrollView ref={scroller} horizontal scrollEnabled={!fits} showsHorizontalScrollIndicator={false} style={{ flex: 1 }}>
             <View>
               {/* Weekday and date */}
-              <View style={{ flexDirection: 'row', height: HEAD_H, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border }}>
+              {headH > 0 && <View style={{ flexDirection: 'row', height: HEAD_H, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border }}>
                 {cols.map(({ d }) => {
                   const isToday = d === today;
                   return (
@@ -160,7 +162,7 @@ export function WeekView({ days, tasks, onOpenDay }: { days: DayKey[]; tasks: Ta
                     </Press>
                   );
                 })}
-              </View>
+              </View>}
 
               {/* Anytime: plans without a time */}
               {anytimeH > 0 && (

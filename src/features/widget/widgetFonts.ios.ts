@@ -47,7 +47,7 @@ async function copyFonts(): Promise<boolean> {
     const asset = Asset.fromModule(mod);
     if (!asset.localUri) await asset.downloadAsync();
     if (!asset.localUri) return false;
-    new File(asset.localUri).copy(target);
+    await new File(asset.localUri).copy(target);
   }
   return true;
 }
