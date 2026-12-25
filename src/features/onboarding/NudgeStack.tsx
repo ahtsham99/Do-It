@@ -242,8 +242,8 @@ const styles = StyleSheet.create({
     padding: 13,
     borderRadius: 22,
     backgroundColor: '#fff',
-    // Shadow tinted with the slide's blue, not grey.
-    boxShadow: '0px 12px 28px rgba(6,30,62,0.45)',
+    // Shadow tinted with the slide's navy, not grey.
+    boxShadow: '0px 12px 28px rgba(8,14,38,0.45)',
   },
   icon: {
     width: 34,
@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: 'rgba(255,255,255,0.35)',
     // Dark glass, so the words read over the light sky of the Everest print.
-    backgroundColor: 'rgba(10,60,110,0.7)',
+    backgroundColor: 'rgba(14,24,58,0.75)',
   },
   pillText: { fontSize: 13 },
 });

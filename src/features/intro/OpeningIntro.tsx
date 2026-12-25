@@ -11,8 +11,8 @@ import { whenWelcomeReady } from './welcomeReady';
 /** Same size and colours as the native splash (app.json expo-splash-screen). */
 const SPLASH_SIZE = 120;
 const SPLASH_BG = { light: '#F7F5F0', dark: '#14120F' };
-/** The first welcome slide's green (its mountain print's ink), so the logo's page turns into it. */
-const WELCOME_BG = '#0A4834';
+/** The first welcome slide's navy (its mountain print's ink), so the logo's page turns into it. */
+const WELCOME_BG = '#0E183A';
 
 /** Plays once per launch: a later redraw (e.g. a language change) skips it. */
 let played = false;
@@ -22,7 +22,7 @@ let played = false;
  * orange sun rises behind them, the tick draws itself in the sun, the tile
  * pops, it holds on the finished logo, then everything fades and grows away to show the app underneath.
  *
- * On the very first open the page turns the welcome screen's green while the logo
+ * On the very first open the page turns the welcome screen's navy while the logo
  * holds, waits for the mountain to be drawn, then dissolves more slowly into it.
  */
 export function OpeningIntro() {
@@ -41,7 +41,7 @@ export function OpeningIntro() {
   const [draw] = useState(() => new Animated.Value(0));
   const [scale] = useState(() => new Animated.Value(1));
   const [fade] = useState(() => new Animated.Value(1));
-  const [green] = useState(() => new Animated.Value(0));
+  const [navy] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     if (!show) return;
@@ -69,7 +69,7 @@ export function OpeningIntro() {
                 Animated.timing(scale, { toValue: 1.06, duration: 420, easing: Easing.out(Easing.back(3)), useNativeDriver: true }),
               ]),
               // …it holds on the finished logo for a moment…
-              welcome ? Animated.timing(green, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.quad), useNativeDriver: true }) : Animated.delay(700),
+              welcome ? Animated.timing(navy, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.quad), useNativeDriver: true }) : Animated.delay(700),
             ]);
         // …then everything grows and fades away into the app.
         const leave = reduce
@@ -97,7 +97,7 @@ export function OpeningIntro() {
       live = false;
       anim?.stop();
     };
-  }, [show, welcome, rise, draw, scale, fade, green]);
+  }, [show, welcome, rise, draw, scale, fade, navy]);
 
   if (!show) return null;
   return (
@@ -107,7 +107,7 @@ export function OpeningIntro() {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       style={[StyleSheet.absoluteFill, styles.wrap, { backgroundColor: scheme === 'dark' ? SPLASH_BG.dark : SPLASH_BG.light, opacity: fade }]}>
-      {welcome ? <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: WELCOME_BG, opacity: green }]} /> : null}
+      {welcome ? <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: WELCOME_BG, opacity: navy }]} /> : null}
       <Animated.View style={{ transform: [{ scale }] }}>
         <LogoMark size={SPLASH_SIZE} rise={rise} draw={draw} />
       </Animated.View>
