@@ -5,7 +5,7 @@ import { isGlossy, plainIcon } from '@/lib/glossyIcons';
 type SymbolName = NonNullable<ImageProps['systemName']>;
 
 /**
- * Apple's own symbol for each white line icon the countdown icon page offers.
+ * Apple's own symbol for each white line icon the icon page offers.
  * Widgets can't load the app's icon font, so without this they'd write out the
  * icon's name ("airplane-outline"). Only symbols that exist on iOS 16.4, the
  * oldest iOS the app runs on: a missing one draws nothing.
@@ -24,6 +24,7 @@ const SYMBOLS: Record<string, SymbolName> = {
   baseball: 'baseball',
   basket: 'basket',
   basketball: 'basketball',
+  'battery-charging': 'battery.100.bolt',
   bed: 'bed.double',
   beer: 'mug',
   bicycle: 'bicycle',
@@ -39,6 +40,7 @@ const SYMBOLS: Record<string, SymbolName> = {
   cafe: 'cup.and.saucer',
   calculator: 'plus.forwardslash.minus',
   calendar: 'calendar',
+  call: 'phone',
   camera: 'camera',
   car: 'car',
   'car-sport': 'car.side',
@@ -46,6 +48,7 @@ const SYMBOLS: Record<string, SymbolName> = {
   cart: 'cart',
   cash: 'banknote',
   chatbubbles: 'bubble.left.and.bubble.right',
+  'checkmark-circle': 'checkmark.circle',
   clipboard: 'clipboard',
   cloudy: 'cloud',
   'code-slash': 'chevron.left.forwardslash.chevron.right',
@@ -71,8 +74,10 @@ const SYMBOLS: Record<string, SymbolName> = {
   flask: 'testtube.2',
   flower: 'camera.macro',
   football: 'soccerball',
+  footsteps: 'shoeprints.fill',
   'game-controller': 'gamecontroller',
   gift: 'gift',
+  glasses: 'eyeglasses',
   globe: 'globe',
   golf: 'figure.golf',
   hammer: 'hammer',
@@ -85,9 +90,11 @@ const SYMBOLS: Record<string, SymbolName> = {
   hourglass: 'hourglass',
   images: 'photo.on.rectangle',
   key: 'key',
+  language: 'character.bubble',
   laptop: 'laptopcomputer',
   leaf: 'leaf',
   library: 'books.vertical',
+  list: 'list.bullet',
   location: 'mappin.and.ellipse',
   mail: 'envelope',
   man: 'person',
@@ -95,19 +102,24 @@ const SYMBOLS: Record<string, SymbolName> = {
   medal: 'medal',
   medical: 'staroflife',
   medkit: 'cross.case',
+  megaphone: 'megaphone',
   mic: 'mic',
   moon: 'moon',
   'musical-notes': 'music.note',
   navigate: 'location',
+  newspaper: 'newspaper',
   notifications: 'bell',
   'partly-sunny': 'cloud.sun',
   paw: 'pawprint',
   pencil: 'pencil',
   people: 'person.2',
   person: 'person',
+  'phone-portrait': 'iphone',
   'pie-chart': 'chart.pie',
   podium: 'trophy',
+  print: 'printer',
   pulse: 'waveform.path.ecg',
+  receipt: 'scroll',
   restaurant: 'fork.knife',
   ribbon: 'rosette',
   school: 'graduationcap',
@@ -123,8 +135,11 @@ const SYMBOLS: Record<string, SymbolName> = {
   ticket: 'ticket',
   time: 'clock',
   timer: 'timer',
+  today: 'calendar',
   'trail-sign': 'signpost.right',
   train: 'train.side.front.car',
+  trash: 'trash',
+  'trending-up': 'chart.line.uptrend.xyaxis',
   trophy: 'trophy',
   tv: 'tv',
   umbrella: 'umbrella',
@@ -156,7 +171,7 @@ export type WidgetArt = Record<string, string>;
  * symbols (one of the two is always ''). A glossy icon also has its picture in
  * `art`, and its emoji for when the picture isn't there.
  */
-export function widgetIcon(value: string | undefined, art: WidgetArt = {}): { icon: string; symbol: string; art: string } {
+export function widgetIcon(value: string | null | undefined, art: WidgetArt = {}): { icon: string; symbol: string; art: string } {
   const v = value || '';
   if (isGlossy(v)) return { icon: plainIcon(v), symbol: '', art: art[v] || '' };
   return { ...lineOrEmoji(v), art: '' };

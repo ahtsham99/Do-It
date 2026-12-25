@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from '@jest/globals';
 
 import { setStorageDriver, type StorageDriver } from '@/lib/storage';
 
+import { setListIcon } from '../actions/reminders';
 import { addTask, moveToDay, restoreDates, updateTask } from '../actions/tasks';
 import { completeTimer, startTimer } from '../actions/timer';
 import { exportAll, flush, getState, NotABackupError, restoreAll, setState } from '../store';
@@ -100,5 +101,24 @@ describe('pushed back (Finally did it milestone)', () => {
     expect(get().pushedBack).toBe(3);
     restoreDates(moved);
     expect(get()).toMatchObject({ pushedBack: 2, date: '2026-12-03' });
+  });
+});
+
+describe('icons', () => {
+  it('sets, changes and removes a plan’s icon, and leaves the rest of the plan alone', () => {
+    const { id } = addTask({ title: 'Gym', date: '2026-12-01', repeat: 'daily', reminder: null, icon: '🏋️' });
+    const get = () => getState().tasks.find((t) => t.id === id)!;
+    expect(get().icon).toBe('🏋️');
+    updateTask(id, { icon: '🏃' });
+    expect(get()).toMatchObject({ icon: '🏃', title: 'Gym', repeat: 'daily' });
+    updateTask(id, { icon: null });
+    expect(get()).toMatchObject({ icon: null, title: 'Gym', repeat: 'daily' });
+    expect(addTask({ title: 'Read', date: '2026-12-01', repeat: 'none', reminder: null }).icon).toBeFalsy();
+  });
+
+  it('a new icon keeps a list’s items and the way it works', () => {
+    setState(() => ({ lists: [{ id: 'l1', name: 'Weekend', icon: '🛒', createdAt: 1, updatedAt: 1 }] }));
+    setListIcon('l1', '🎒', 'groceries');
+    expect(getState().lists).toEqual([{ id: 'l1', name: 'Weekend', icon: '🎒', type: 'groceries', createdAt: 1, updatedAt: expect.any(Number) }]);
   });
 });

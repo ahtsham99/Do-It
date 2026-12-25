@@ -590,7 +590,6 @@ const d: Dictionary = {
   "Month": "Bulan",
   "More": "Lagi",
   "More colours": "Lebih banyak warna",
-  "More icons are coming with Do It Premium. Everything you use today stays free.": "Lebih banyak ikon akan datang bersama Do It Premium. Semua yang anda gunakan hari ini kekal percuma.",
   "Morning prompt, evening check-in, reminders and focus timer": "Jemputan pagi, semakan petang, peringatan dan pemasa fokus",
   "Move for 20 minutes": "Bergerak 20 minit",
   "Move for 30 minutes": "Bergerak 30 minit",
@@ -1470,6 +1469,9 @@ const d: Dictionary = {
   "The icons in Do It come from these open-source projects. Thank you to the people who make them.": "Ikon dalam Do It datang daripada projek sumber terbuka ini. Terima kasih kepada mereka yang membuatnya.",
   "Glossy 3D icons": "Ikon 3D berkilat",
   "Line icons": "Ikon garisan",
+  "Suggested": "Dicadangkan",
+  "Everyday": "Harian",
+  "Add an icon": "Tambah ikon",
 };
 
 export default d;

@@ -20,7 +20,7 @@ import { focusActivityProps } from './focusActivity';
 import TodayActivity from './TodayActivity';
 import TodayWidget from './TodayWidget';
 import { widgetTheme, type WidgetTheme } from './theme';
-import { addPlanTimeline, collectActions, plistSafe, countdownTimeline, focusTimeline, habitsTimeline, notesTimeline, remindersTimeline, streakTimeline, widgetTimeline } from './plan';
+import { addPlanTimeline, collectActions, plistSafe, countdownTimeline, focusTimeline, habitsTimeline, iconsOnWidgets, notesTimeline, remindersTimeline, streakTimeline, widgetTimeline } from './plan';
 
 type Entry = { date: Date; props: object };
 type AnyWidget = { updateTimeline(entries: Entry[]): void; getTimeline(): Promise<{ props?: object | null }[]> };
@@ -62,16 +62,17 @@ function push(name: string, widget: AnyWidget, list: Entry[], force: boolean, th
 export function syncWidget(getState: () => AppState): Promise<void> {
   const run = async () => {
     if (!getState().hydrated) return;
-    const hadTaps = await drain();
-    // The font files go in place before the first redraw that asks for them.
+    // The font and picture files go in place before the taps are read: a tap
+    // made between reading them and the redraw below would be lost.
     await ensureWidgetFonts();
+    const art = await glossyArtFiles(iconsOnWidgets(getState(), todayKey()));
+    const hadTaps = await drain();
     const state = getState();
     const today = todayKey();
     const theme = widgetTheme(state.settings);
-    push('TodayWidget', TodayWidget as unknown as AnyWidget, widgetTimeline(state, today), hadTaps, theme);
-    push('HabitsWidget', HabitsWidget as unknown as AnyWidget, habitsTimeline(state, today), hadTaps, theme);
+    push('TodayWidget', TodayWidget as unknown as AnyWidget, widgetTimeline(state, today, art), hadTaps, theme);
+    push('HabitsWidget', HabitsWidget as unknown as AnyWidget, habitsTimeline(state, today, art), hadTaps, theme);
     push('RemindersWidget', RemindersWidget as unknown as AnyWidget, remindersTimeline(state, today), hadTaps, theme);
-    const art = await glossyArtFiles(state.countdowns.filter((c) => !c.deletedAt).map((c) => c.icon));
     push('CountdownWidget', CountdownWidget as unknown as AnyWidget, countdownTimeline(state, today, art), false, theme);
     push('StreakWidget', StreakWidget as unknown as AnyWidget, streakTimeline(state, today), false, theme);
     push('NotesWidget', NotesWidget as unknown as AnyWidget, notesTimeline(state), false, theme);

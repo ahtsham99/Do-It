@@ -1,5 +1,5 @@
 import { Button, Capsule, Gauge, HStack, Image, Spacer, Text, VStack } from '@expo/ui/swift-ui';
-import { buttonStyle, containerBackground, font, foregroundStyle, frame, gaugeStyle, lineLimit, minimumScaleFactor, strikethrough, widgetURL } from '@expo/ui/swift-ui/modifiers';
+import { buttonStyle, containerBackground, font, foregroundStyle, frame, gaugeStyle, lineLimit, minimumScaleFactor, opacity, resizable, strikethrough, widgetAccentedRenderingMode, widgetURL } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
 import type { HabitsWidgetProps, WidgetItem } from './plan';
@@ -81,6 +81,14 @@ const HabitsWidget = (props: HabitsWidgetProps, env: WidgetEnvironment) => {
       <Image systemName={d < 0 ? 'chevron.up.circle.fill' : 'chevron.down.circle.fill'} size={small ? 19 : 21} color={accent} />
     </Button>
   );
+  // The icon picked for a row, before its title: a glossy picture, one of Apple's symbols or an emoji. All as wide, so the titles line up.
+  const side = small ? 17 : 19;
+  const sign = (it: WidgetItem) => {
+    const look = [frame({ width: side, height: side }), opacity(it.done ? 0.5 : 1)];
+    if (it.art) return <Image uiImage={it.art} modifiers={[resizable(), widgetAccentedRenderingMode('fullColor'), ...look]} />;
+    if (it.symbol) return <Image systemName={it.symbol as 'circle'} size={side - 4} color={text} modifiers={look} />;
+    return it.icon ? <Text modifiers={[f(side - 4), lineLimit(1), minimumScaleFactor(0.7), ...look]}>{it.icon}</Text> : null;
+  };
 
   return (
     <VStack alignment="leading" spacing={large ? 7 : 5} modifiers={[containerBackground(P.shade ? { type: 'linearGradient', colors: P.shade, startPoint: { x: 0, y: 0 }, endPoint: { x: 0.7, y: 1 } } : bg, 'widget'), widgetURL('doit:///habits')]}>
@@ -106,9 +114,8 @@ const HabitsWidget = (props: HabitsWidgetProps, env: WidgetEnvironment) => {
         <Button key={it.id} onPress={() => tap(start + n)} modifiers={[buttonStyle('plain')]}>
           <HStack spacing={7}>
             <Image systemName={it.done ? 'checkmark.circle.fill' : it.target > 1 ? 'plus.circle' : 'circle'} size={small ? 17 : 19} color={accent} />
-            <Text modifiers={[f(small ? 13 : 14, 'medium'), foregroundStyle(it.done ? muted : text), strikethrough({ isActive: it.done, pattern: 'solid', color: muted }), lineLimit(1)]}>
-              {it.icon ? `${it.icon} ${it.title}` : it.title}
-            </Text>
+            {sign(it)}
+            <Text modifiers={[f(small ? 13 : 14, 'medium'), foregroundStyle(it.done ? muted : text), strikethrough({ isActive: it.done, pattern: 'solid', color: muted }), lineLimit(1)]}>{it.title}</Text>
             <Spacer />
             {it.sub && !small ? <Text modifiers={[f(12, 'semibold'), foregroundStyle(muted), lineLimit(1)]}>{it.sub}</Text> : null}
           </HStack>

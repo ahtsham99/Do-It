@@ -7,8 +7,9 @@ import { glossyArt, isGlossy, plainIcon } from '@/lib/glossyIcons';
 import type { WidgetArt } from './widgetIcon';
 
 /*
- * Premium's glossy icons on the Countdown widget. Widgets can't read the app's
- * own pictures, so the ones in use are copied into the folder they share.
+ * Premium's glossy icons on the Today, Habits and Countdown widgets. Widgets
+ * can't read the app's own pictures, so the ones in use are copied into the
+ * folder they share.
  */
 
 /** Bump when the pictures change, so old copies aren't reused. */

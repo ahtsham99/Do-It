@@ -178,6 +178,9 @@ const T: Theme[] = [
 /** Ideas to tap when the box is empty. */
 export const INTENT_IDEAS = ['Go to the gym', 'Eat clean', 'Sleep better', 'Stop procrastinating', 'Study more', 'Save money', 'Less phone', 'Read more', 'Feel calmer', 'Drink more water'];
 
+/** Every icon a match can put on a habit or goal (the icon page offers them all for free). */
+export const INTENT_ICONS = T.flatMap((t) => [...(t.goal ? [t.goal.icon] : []), ...t.habits.map((h) => h.icon)]);
+
 const COMPILED = T.map((t) => ({ ...t, re: new RegExp(`\\b(${t.keys.join('|')})\\b`, 'i') }));
 
 /** "3 times a week", "3x a week", "3 days a week" → 3. */

@@ -237,8 +237,9 @@ function Event({ placed, colW, faded }: { placed: Placed; colW: number; faded: b
   // As many title lines as the block can hold; the time only when there's room to spare.
   const showTime = height >= 52;
   const titleLines = Math.max(1, Math.floor((height - 6) / 14) - (showTime ? 1 : 0));
-  // The icon goes beside the time, where the title keeps its full width. A block without a time has it before the title, if that leaves room for words.
-  const lead = !showTime && w >= 72;
+  // The icon leads the block when there's room beside the words. In a narrow column it sits next to the time, so the title keeps its full width.
+  const roomy = w >= 140;
+  const leads = roomy || (!showTime && w >= 72);
   return (
     <Press
       haptic={false}
@@ -256,19 +257,21 @@ function Event({ placed, colW, faded }: { placed: Placed; colW: number; faded: b
         faded && !done && { opacity: 0.6 },
       ]}>
       <View style={styles.titled}>
-        {lead && <PlanIcon task={task} size={11} color={ink} faded={done} />}
-        <Text color={ink} numberOfLines={titleLines} style={[{ flexShrink: 1, fontSize: 11.5, lineHeight: 14, fontWeight: '600' }, occ.done && { textDecorationLine: 'line-through' }]}>
-          {task.title}
-        </Text>
-      </View>
-      {showTime && (
-        <View style={[styles.titled, { justifyContent: 'space-between' }]}>
-          <Text color={ink} numberOfLines={1} style={{ flexShrink: 1, fontSize: 11, lineHeight: 13 }}>
-            {formatTime(task.time, use24h)}
+        {leads && <PlanIcon task={task} size={roomy && showTime ? 18 : 11} color={ink} faded={done} />}
+        <View style={{ flex: 1 }}>
+          <Text color={ink} numberOfLines={titleLines} style={[{ fontSize: 11.5, lineHeight: 14, fontWeight: '600' }, occ.done && { textDecorationLine: 'line-through' }]}>
+            {task.title}
           </Text>
-          <PlanIcon task={task} size={13} color={ink} faded={done} style={{ marginVertical: -3 }} />
+          {showTime && (
+            <View style={[styles.titled, { justifyContent: 'space-between' }]}>
+              <Text color={ink} numberOfLines={1} style={{ flexShrink: 1, fontSize: 11, lineHeight: 13 }}>
+                {formatTime(task.time, use24h)}
+              </Text>
+              {!leads && <PlanIcon task={task} size={13} color={ink} faded={done} style={{ marginVertical: -3 }} />}
+            </View>
+          )}
         </View>
-      )}
+      </View>
     </Press>
   );
 }
@@ -305,7 +308,7 @@ const styles = StyleSheet.create({
   hourLine: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth },
   col: { borderLeftWidth: StyleSheet.hairlineWidth },
   slot: { position: 'absolute', left: 0, right: 0, height: HOUR_H },
-  titled: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 4 },
+  titled: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 5 },
   event: { position: 'absolute', borderRadius: 6, paddingHorizontal: 5, paddingVertical: 2, overflow: 'hidden' },
   now: { position: 'absolute', left: -4, right: 0, flexDirection: 'row', alignItems: 'center' },
   nowDot: { width: 8, height: 8, borderRadius: 4 },
