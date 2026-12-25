@@ -1380,7 +1380,6 @@ const d: Dictionary = {
   "Backed up to iCloud": "已备份到 iCloud",
   "Backs up automatically": "自动备份",
   "Checking…": "正在检查…",
-  "Choose a file": "选择文件",
   "Couldn’t back up to iCloud. Do It will try again.": "无法备份到 iCloud。Do It 会再试一次。",
   "Do It keeps everything on your device, with a backup in your own iCloud. No accounts, no ads, no tracking, and nothing is ever sent to us.": "Do It 把所有内容保存在你的设备上,并在你自己的 iCloud 中保留备份。没有账户、没有广告、没有追踪,也从不向我们发送任何内容。",
   "Getting your backup from iCloud…": "正在从 iCloud 获取你的备份…",
@@ -1396,7 +1395,6 @@ const d: Dictionary = {
   "Turn on iCloud Drive in your iPhone’s Settings to back up": "请在 iPhone 设置中打开 iCloud 云盘以进行备份",
   "Welcome back": "欢迎回来",
   "Your Do It backup from {when} is in iCloud. Bring everything back?": "iCloud 中有你 {when} 的 Do It 备份。要全部恢复吗?",
-  "Your iCloud backups are listed newest first.": "你的 iCloud 备份,最新的在前。",
   "Your plans, habits, reminders, countdowns, goals, focus sessions, settings, name and profile picture are stored on this device. On iPhone, a backup copy is also kept in your own iCloud Drive, which only your Apple ID can reach. Nothing is ever sent to us or anyone else.": "你的计划、习惯、提醒事项、倒数日、目标、专注记录、设置、名字和头像都保存在本设备上。在 iPhone 上,还会在只有你的 Apple ID 能访问的 iCloud 云盘中保留一份备份。不会向我们或任何人发送任何内容。",
   "iCloud backup": "iCloud 备份",
   "iCloud · {when}": "iCloud · {when}",
@@ -1494,6 +1492,17 @@ const d: Dictionary = {
   "Suggested": "推荐",
   "Everyday": "日常",
   "Add an icon": "添加图标",
+  "No account. Backed up to your own iCloud.": "无需账户。备份到你自己的 iCloud。",
+  "Restore from iCloud": "从 iCloud 恢复",
+  "Choose a backup file": "选择备份文件",
+  "Restore from iCloud or a file": "从 iCloud 或文件恢复",
+  "Try again": "重试",
+  "Looking in iCloud…": "正在查看 iCloud…",
+  "iCloud is off for Do It": "Do It 的 iCloud 已关闭",
+  "Open your iPhone’s Settings, tap your name, then iCloud. Turn on iCloud Drive, and Do It in the list of apps. Then come back and try again.": "打开 iPhone 的“设置”,轻点你的名字,再点 iCloud。打开 iCloud 云盘,并在应用列表中打开 Do It。然后回来重试。",
+  "No backup in iCloud yet": "iCloud 中还没有备份",
+  "Check this iPhone uses the same Apple ID as before. On a new phone, iCloud can need a few minutes to catch up.": "请确认这部 iPhone 使用的是和以前相同的 Apple ID。在新手机上,iCloud 可能需要几分钟才能同步。",
+  "Earlier copy · {when}": "较早的副本 · {when}",
 };
 
 export default d;

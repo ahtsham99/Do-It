@@ -11,6 +11,21 @@ export function markWelcomeReady() {
   waiting.clear();
 }
 
+let introDone = false;
+const afterIntro = new Set<() => void>();
+
+/** The opening logo has gone (or didn't play this time). */
+export function markIntroDone() {
+  introDone = true;
+  afterIntro.forEach((go) => go());
+  afterIntro.clear();
+}
+
+/** Resolves once the opening logo is out of the way, so nothing pops up over it. */
+export function whenIntroDone() {
+  return introDone ? Promise.resolve() : new Promise<void>((resolve) => void afterIntro.add(resolve));
+}
+
 /** Resolves once the welcome screen can be shown whole, so the logo never lifts off a half-drawn page. */
 export function whenWelcomeReady() {
   if (ready) return Promise.resolve();

@@ -2,7 +2,7 @@ import { requireOptionalNativeModule } from 'expo';
 import { Platform } from 'react-native';
 
 export interface CloudFile {
-  /** Path inside the iCloud folder, e.g. "Do It backup.json". */
+  /** Path inside the iCloud folder, e.g. "Do It backup k3x9qa.json". */
   name: string;
   /** Last change, in ms since 1970 (0 if iCloud didn't say). */
   modifiedAt: number;

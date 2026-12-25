@@ -44,7 +44,9 @@ function install(): { cloud: Cloud; store: Store } {
 }
 
 const task = (id: string) => ({ id, title: id, date: '2026-12-01', completedDates: [], repeat: 'none', reminder: null, createdAt: 1, updatedAt: 1 });
-const latestTasks = () => JSON.parse(mockFiles.get('Do It backup.json')!.text).data.tasks.map((t: { id: string }) => t.id);
+const latest = () => [...mockFiles].filter(([k]) => /^Do It backup [a-z0-9]+\.json$/.test(k));
+const idsIn = (text: string) => JSON.parse(text).data.tasks.map((t: { id: string }) => t.id);
+const latestTasks = () => latest().map(([, f]) => idsIn(f.text)).flat();
 
 describe('iCloud backup', () => {
   beforeEach(() => {
@@ -65,7 +67,7 @@ describe('iCloud backup', () => {
     store.setState((s) => ({ tasks: [...s.tasks, task('a') as never] }));
     expect(await cloud.backUpToCloud()).toBe('saved');
     expect(latestTasks()).toEqual(['a']);
-    expect([...mockFiles.keys()].some((k) => /^Earlier copies\/Do It backup \d{4}-\d{2}-\d{2}\.json$/.test(k))).toBe(true);
+    expect([...mockFiles.keys()].some((k) => /^Earlier copies\/Do It backup \d{4}-\d{2}-\d{2} [a-z0-9]+\.json$/.test(k))).toBe(true);
     expect(await cloud.backUpToCloud()).toBe('unchanged');
     expect((await cloud.cloudState()).kind).toBe('on');
   });
@@ -80,25 +82,31 @@ describe('iCloud backup', () => {
     await again.store.hydrate();
     expect(again.store.getState().tasks).toEqual([]);
     const found = await again.cloud.findCloudBackups();
-    expect(found[0].name).toBe('Do It backup.json');
+    expect(found[0].name).toBe(latest()[0][0]);
     const r = await again.store.restoreAll((await again.cloud.readCloudBackup(found[0].name))!);
     expect(r.tasks).toBe(2);
   });
 
-  it('keeps what was in iCloud before a new install first saves over it', async () => {
+  it('never touches another phone’s backup, or the one from before a reinstall', async () => {
     const first = install();
     await first.store.hydrate();
     first.store.setState((s) => ({ tasks: [...s.tasks, task('old') as never] }));
     await first.cloud.backUpToCloud();
 
-    // Reinstalled and chose to start fresh: the new data is saved, the old is kept aside.
+    // Reinstalled and started fresh: the new data goes in its own file.
     const again = install();
     await again.store.hydrate();
     again.store.setState((s) => ({ tasks: [...s.tasks, task('new') as never] }));
     await again.cloud.backUpToCloud();
-    expect(latestTasks()).toEqual(['new']);
-    const kept = [...mockFiles.keys()].find((k) => k.startsWith('Earlier copies/Do It backup from before'));
-    expect(kept && JSON.parse(mockFiles.get(kept)!.text).data.tasks.map((t: { id: string }) => t.id)).toEqual(['old']);
+    expect(latestTasks().sort()).toEqual(['new', 'old']);
+    // Both can be restored, and come before the daily copies.
+    const found = await again.cloud.findCloudBackups();
+    expect(found.slice(0, 2).map((f) => idsIn(mockFiles.get(f.name)!.text)[0])).toEqual(['new', 'old']);
+    // The first phone still saves over its own file only.
+    first.store.setState((s) => ({ tasks: [...s.tasks, task('old2') as never] }));
+    await first.cloud.backUpToCloud();
+    expect(latest()).toHaveLength(2);
+    expect(latestTasks().sort()).toEqual(['new', 'old', 'old2']);
   });
 
   it('does nothing when iCloud Drive is off, or when the person turned it off', async () => {

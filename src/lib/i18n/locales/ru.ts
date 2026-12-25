@@ -1380,7 +1380,6 @@ const d: Dictionary = {
   "Backed up to iCloud": "Сохранено в iCloud",
   "Backs up automatically": "Сохраняется автоматически",
   "Checking…": "Проверка…",
-  "Choose a file": "Выбрать файл",
   "Couldn’t back up to iCloud. Do It will try again.": "Не удалось сохранить в iCloud. Do It попробует ещё раз.",
   "Do It keeps everything on your device, with a backup in your own iCloud. No accounts, no ads, no tracking, and nothing is ever sent to us.": "Do It хранит всё на вашем устройстве, с резервной копией в вашем собственном iCloud. Без аккаунтов, рекламы и слежки, и ничего никогда не отправляется нам.",
   "Getting your backup from iCloud…": "Загружаем резервную копию из iCloud…",
@@ -1396,7 +1395,6 @@ const d: Dictionary = {
   "Turn on iCloud Drive in your iPhone’s Settings to back up": "Включите iCloud Drive в настройках iPhone, чтобы сохранять копии",
   "Welcome back": "С возвращением",
   "Your Do It backup from {when} is in iCloud. Bring everything back?": "В iCloud есть ваша копия Do It от {when}. Вернуть всё?",
-  "Your iCloud backups are listed newest first.": "Ваши копии в iCloud, сначала новые.",
   "Your plans, habits, reminders, countdowns, goals, focus sessions, settings, name and profile picture are stored on this device. On iPhone, a backup copy is also kept in your own iCloud Drive, which only your Apple ID can reach. Nothing is ever sent to us or anyone else.": "Ваши планы, привычки, напоминания, отсчёты, цели, сессии фокуса, настройки, имя и фото профиля хранятся на этом устройстве. На iPhone резервная копия также хранится в вашем собственном iCloud Drive, доступном только по вашему Apple ID. Ничего никогда не отправляется нам или кому-либо ещё.",
   "iCloud backup": "Копия в iCloud",
   "iCloud · {when}": "iCloud · {when}",
@@ -1494,6 +1492,17 @@ const d: Dictionary = {
   "Suggested": "Рекомендуемые",
   "Everyday": "Повседневное",
   "Add an icon": "Добавить значок",
+  "No account. Backed up to your own iCloud.": "Без аккаунта. Копия в вашем собственном iCloud.",
+  "Restore from iCloud": "Восстановить из iCloud",
+  "Choose a backup file": "Выбрать файл копии",
+  "Restore from iCloud or a file": "Восстановить из iCloud или файла",
+  "Try again": "Попробовать снова",
+  "Looking in iCloud…": "Ищем в iCloud…",
+  "iCloud is off for Do It": "iCloud выключен для Do It",
+  "Open your iPhone’s Settings, tap your name, then iCloud. Turn on iCloud Drive, and Do It in the list of apps. Then come back and try again.": "Откройте Настройки iPhone, нажмите на своё имя, затем iCloud. Включите iCloud Drive и Do It в списке приложений. Потом вернитесь и попробуйте снова.",
+  "No backup in iCloud yet": "В iCloud пока нет копии",
+  "Check this iPhone uses the same Apple ID as before. On a new phone, iCloud can need a few minutes to catch up.": "Проверьте, что на этом iPhone тот же Apple ID, что и раньше. На новом телефоне iCloud может понадобиться несколько минут.",
+  "Earlier copy · {when}": "Более ранняя копия · {when}",
 };
 
 export default d;

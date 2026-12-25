@@ -1380,7 +1380,6 @@ const d: Dictionary = {
   "Backed up to iCloud": "iCloudにバックアップしました",
   "Backs up automatically": "自動でバックアップ",
   "Checking…": "確認中…",
-  "Choose a file": "ファイルを選ぶ",
   "Couldn’t back up to iCloud. Do It will try again.": "iCloudにバックアップできませんでした。Do Itがもう一度試します。",
   "Do It keeps everything on your device, with a backup in your own iCloud. No accounts, no ads, no tracking, and nothing is ever sent to us.": "Do Itはすべてをデバイスに保存し、あなた自身のiCloudにバックアップします。アカウントなし、広告なし、追跡なし。私たちに何かが送られることはありません。",
   "Getting your backup from iCloud…": "iCloudからバックアップを取得中…",
@@ -1396,7 +1395,6 @@ const d: Dictionary = {
   "Turn on iCloud Drive in your iPhone’s Settings to back up": "バックアップするにはiPhoneの設定でiCloud Driveをオンにしてください",
   "Welcome back": "おかえりなさい",
   "Your Do It backup from {when} is in iCloud. Bring everything back?": "{when}のDo ItバックアップがiCloudにあります。すべて戻しますか?",
-  "Your iCloud backups are listed newest first.": "iCloudのバックアップ(新しい順)",
   "Your plans, habits, reminders, countdowns, goals, focus sessions, settings, name and profile picture are stored on this device. On iPhone, a backup copy is also kept in your own iCloud Drive, which only your Apple ID can reach. Nothing is ever sent to us or anyone else.": "プラン、習慣、リマインダー、カウントダウン、目標、集中セッション、設定、名前、プロフィール写真はこのデバイスに保存されます。iPhoneでは、あなたのApple IDだけがアクセスできるあなた自身のiCloud Driveにもバックアップが保存されます。私たちや他の誰かに送られることはありません。",
   "iCloud backup": "iCloudバックアップ",
   "iCloud · {when}": "iCloud · {when}",
@@ -1494,6 +1492,17 @@ const d: Dictionary = {
   "Suggested": "おすすめ",
   "Everyday": "日常",
   "Add an icon": "アイコンを追加",
+  "No account. Backed up to your own iCloud.": "アカウント不要。自分のiCloudにバックアップ。",
+  "Restore from iCloud": "iCloudから復元",
+  "Choose a backup file": "バックアップファイルを選ぶ",
+  "Restore from iCloud or a file": "iCloudまたはファイルから復元",
+  "Try again": "もう一度試す",
+  "Looking in iCloud…": "iCloudを確認中…",
+  "iCloud is off for Do It": "Do ItのiCloudがオフです",
+  "Open your iPhone’s Settings, tap your name, then iCloud. Turn on iCloud Drive, and Do It in the list of apps. Then come back and try again.": "iPhoneの設定を開き、自分の名前、iCloudの順にタップします。iCloud Driveと、アプリ一覧のDo Itをオンにして、戻ってもう一度試してください。",
+  "No backup in iCloud yet": "iCloudにまだバックアップがありません",
+  "Check this iPhone uses the same Apple ID as before. On a new phone, iCloud can need a few minutes to catch up.": "このiPhoneが以前と同じApple IDを使っているか確認してください。新しいスマホでは、iCloudの反映に数分かかることがあります。",
+  "Earlier copy · {when}": "以前のコピー · {when}",
 };
 
 export default d;

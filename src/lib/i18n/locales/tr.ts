@@ -1380,7 +1380,6 @@ const d: Dictionary = {
   "Backed up to iCloud": "iCloud’a yedeklendi",
   "Backs up automatically": "Otomatik yedekler",
   "Checking…": "Kontrol ediliyor…",
-  "Choose a file": "Dosya seç",
   "Couldn’t back up to iCloud. Do It will try again.": "iCloud’a yedeklenemedi. Do It yeniden deneyecek.",
   "Do It keeps everything on your device, with a backup in your own iCloud. No accounts, no ads, no tracking, and nothing is ever sent to us.": "Do It her şeyi cihazında tutar, kendi iCloud’unda bir yedekle. Hesap yok, reklam yok, takip yok ve bize asla hiçbir şey gönderilmez.",
   "Getting your backup from iCloud…": "Yedeğin iCloud’dan alınıyor…",
@@ -1396,7 +1395,6 @@ const d: Dictionary = {
   "Turn on iCloud Drive in your iPhone’s Settings to back up": "Yedeklemek için iPhone Ayarları’nda iCloud Drive’ı aç",
   "Welcome back": "Tekrar hoş geldin",
   "Your Do It backup from {when} is in iCloud. Bring everything back?": "{when} tarihli Do It yedeğin iCloud’da. Her şey geri getirilsin mi?",
-  "Your iCloud backups are listed newest first.": "iCloud yedeklerin, en yenisi en üstte.",
   "Your plans, habits, reminders, countdowns, goals, focus sessions, settings, name and profile picture are stored on this device. On iPhone, a backup copy is also kept in your own iCloud Drive, which only your Apple ID can reach. Nothing is ever sent to us or anyone else.": "Planların, alışkanlıkların, hatırlatıcıların, geri sayımların, hedeflerin, odak seansların, ayarların, adın ve profil fotoğrafın bu cihazda saklanır. iPhone’da ayrıca yalnızca Apple Kimliğinin erişebildiği kendi iCloud Drive’ında bir yedek kopya tutulur. Bize ya da başkasına asla hiçbir şey gönderilmez.",
   "iCloud backup": "iCloud yedeği",
   "iCloud · {when}": "iCloud · {when}",
@@ -1494,6 +1492,17 @@ const d: Dictionary = {
   "Suggested": "Önerilenler",
   "Everyday": "Günlük",
   "Add an icon": "Simge ekle",
+  "No account. Backed up to your own iCloud.": "Hesap yok. Kendi iCloud’una yedeklenir.",
+  "Restore from iCloud": "iCloud’dan geri yükle",
+  "Choose a backup file": "Yedek dosyası seç",
+  "Restore from iCloud or a file": "iCloud’dan veya dosyadan geri yükle",
+  "Try again": "Tekrar dene",
+  "Looking in iCloud…": "iCloud’a bakılıyor…",
+  "iCloud is off for Do It": "iCloud, Do It için kapalı",
+  "Open your iPhone’s Settings, tap your name, then iCloud. Turn on iCloud Drive, and Do It in the list of apps. Then come back and try again.": "iPhone Ayarları’nı aç, adına, sonra iCloud’a dokun. iCloud Drive’ı ve uygulama listesinde Do It’i aç. Sonra geri gelip tekrar dene.",
+  "No backup in iCloud yet": "iCloud’da henüz yedek yok",
+  "Check this iPhone uses the same Apple ID as before. On a new phone, iCloud can need a few minutes to catch up.": "Bu iPhone’un öncekiyle aynı Apple Kimliğini kullandığını kontrol et. Yeni bir telefonda iCloud’un güncellenmesi birkaç dakika sürebilir.",
+  "Earlier copy · {when}": "Önceki kopya · {when}",
 };
 
 export default d;

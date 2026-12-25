@@ -1380,7 +1380,6 @@ const d: Dictionary = {
   "Backed up to iCloud": "Disandarkan ke iCloud",
   "Backs up automatically": "Sandaran automatik",
   "Checking…": "Menyemak…",
-  "Choose a file": "Pilih fail",
   "Couldn’t back up to iCloud. Do It will try again.": "Tidak dapat sandar ke iCloud. Do It akan cuba lagi.",
   "Do It keeps everything on your device, with a backup in your own iCloud. No accounts, no ads, no tracking, and nothing is ever sent to us.": "Do It menyimpan semuanya pada peranti anda, dengan sandaran dalam iCloud anda sendiri. Tiada akaun, tiada iklan, tiada penjejakan, dan tiada apa-apa dihantar kepada kami.",
   "Getting your backup from iCloud…": "Mendapatkan sandaran anda dari iCloud…",
@@ -1396,7 +1395,6 @@ const d: Dictionary = {
   "Turn on iCloud Drive in your iPhone’s Settings to back up": "Hidupkan iCloud Drive dalam Tetapan iPhone untuk membuat sandaran",
   "Welcome back": "Selamat kembali",
   "Your Do It backup from {when} is in iCloud. Bring everything back?": "Sandaran Do It anda dari {when} ada dalam iCloud. Kembalikan semuanya?",
-  "Your iCloud backups are listed newest first.": "Sandaran iCloud anda, yang terbaharu dahulu.",
   "Your plans, habits, reminders, countdowns, goals, focus sessions, settings, name and profile picture are stored on this device. On iPhone, a backup copy is also kept in your own iCloud Drive, which only your Apple ID can reach. Nothing is ever sent to us or anyone else.": "Pelan, tabiat, peringatan, kiraan detik, matlamat, sesi fokus, tetapan, nama dan gambar profil anda disimpan pada peranti ini. Pada iPhone, salinan sandaran juga disimpan dalam iCloud Drive anda sendiri, yang hanya boleh dicapai oleh Apple ID anda. Tiada apa-apa dihantar kepada kami atau sesiapa.",
   "iCloud backup": "Sandaran iCloud",
   "iCloud · {when}": "iCloud · {when}",
@@ -1494,6 +1492,17 @@ const d: Dictionary = {
   "Suggested": "Dicadangkan",
   "Everyday": "Harian",
   "Add an icon": "Tambah ikon",
+  "No account. Backed up to your own iCloud.": "Tiada akaun. Disandarkan ke iCloud anda sendiri.",
+  "Restore from iCloud": "Pulihkan daripada iCloud",
+  "Choose a backup file": "Pilih fail sandaran",
+  "Restore from iCloud or a file": "Pulihkan daripada iCloud atau fail",
+  "Try again": "Cuba lagi",
+  "Looking in iCloud…": "Mencari dalam iCloud…",
+  "iCloud is off for Do It": "iCloud dimatikan untuk Do It",
+  "Open your iPhone’s Settings, tap your name, then iCloud. Turn on iCloud Drive, and Do It in the list of apps. Then come back and try again.": "Buka Tetapan iPhone, ketik nama anda, kemudian iCloud. Hidupkan iCloud Drive, dan Do It dalam senarai aplikasi. Kemudian kembali dan cuba lagi.",
+  "No backup in iCloud yet": "Belum ada sandaran dalam iCloud",
+  "Check this iPhone uses the same Apple ID as before. On a new phone, iCloud can need a few minutes to catch up.": "Pastikan iPhone ini menggunakan Apple ID yang sama seperti sebelum ini. Pada telefon baharu, iCloud mungkin perlu beberapa minit.",
+  "Earlier copy · {when}": "Salinan terdahulu · {when}",
 };
 
 export default d;

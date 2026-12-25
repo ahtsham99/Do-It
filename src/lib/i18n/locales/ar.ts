@@ -1380,7 +1380,6 @@ const d: Dictionary = {
   "Backed up to iCloud": "تم النسخ الاحتياطي إلى iCloud",
   "Backs up automatically": "نسخ احتياطي تلقائي",
   "Checking…": "جارٍ التحقق…",
-  "Choose a file": "اختر ملفًا",
   "Couldn’t back up to iCloud. Do It will try again.": "تعذّر النسخ الاحتياطي إلى iCloud. سيحاول Do It مرة أخرى.",
   "Do It keeps everything on your device, with a backup in your own iCloud. No accounts, no ads, no tracking, and nothing is ever sent to us.": "يحتفظ Do It بكل شيء على جهازك، مع نسخة احتياطية في iCloud الخاص بك. لا حسابات ولا إعلانات ولا تتبّع، ولا يُرسل إلينا أي شيء أبدًا.",
   "Getting your backup from iCloud…": "جارٍ جلب نسختك الاحتياطية من iCloud…",
@@ -1396,7 +1395,6 @@ const d: Dictionary = {
   "Turn on iCloud Drive in your iPhone’s Settings to back up": "شغّل iCloud Drive من إعدادات iPhone للنسخ الاحتياطي",
   "Welcome back": "مرحبًا بعودتك",
   "Your Do It backup from {when} is in iCloud. Bring everything back?": "نسختك الاحتياطية من Do It بتاريخ {when} موجودة في iCloud. هل تريد استعادة كل شيء؟",
-  "Your iCloud backups are listed newest first.": "نسخك الاحتياطية في iCloud، الأحدث أولًا.",
   "Your plans, habits, reminders, countdowns, goals, focus sessions, settings, name and profile picture are stored on this device. On iPhone, a backup copy is also kept in your own iCloud Drive, which only your Apple ID can reach. Nothing is ever sent to us or anyone else.": "تُحفظ خططك وعاداتك وتذكيراتك وعدّاداتك التنازلية وأهدافك وجلسات التركيز والإعدادات واسمك وصورة ملفك على هذا الجهاز. على iPhone، تُحفظ أيضًا نسخة احتياطية في iCloud Drive الخاص بك، ولا يصل إليها إلا Apple ID الخاص بك. لا يُرسل أي شيء إلينا أو إلى أي أحد.",
   "iCloud backup": "نسخ iCloud الاحتياطي",
   "iCloud · {when}": "iCloud · {when}",
@@ -1494,6 +1492,17 @@ const d: Dictionary = {
   "Suggested": "مقترحة",
   "Everyday": "الحياة اليومية",
   "Add an icon": "إضافة أيقونة",
+  "No account. Backed up to your own iCloud.": "بلا حساب. نسخة احتياطية في iCloud الخاص بك.",
+  "Restore from iCloud": "استعادة من iCloud",
+  "Choose a backup file": "اختر ملف نسخة احتياطية",
+  "Restore from iCloud or a file": "استعادة من iCloud أو من ملف",
+  "Try again": "حاول مرة أخرى",
+  "Looking in iCloud…": "جارٍ البحث في iCloud…",
+  "iCloud is off for Do It": "iCloud متوقف لتطبيق Do It",
+  "Open your iPhone’s Settings, tap your name, then iCloud. Turn on iCloud Drive, and Do It in the list of apps. Then come back and try again.": "افتح إعدادات iPhone، واضغط على اسمك ثم iCloud. شغّل iCloud Drive، وDo It في قائمة التطبيقات. ثم عُد وحاول مرة أخرى.",
+  "No backup in iCloud yet": "لا توجد نسخة احتياطية في iCloud بعد",
+  "Check this iPhone uses the same Apple ID as before. On a new phone, iCloud can need a few minutes to catch up.": "تأكد أن هذا الـ iPhone يستخدم نفس Apple ID السابق. على هاتف جديد، قد يحتاج iCloud إلى بضع دقائق.",
+  "Earlier copy · {when}": "نسخة أقدم · {when}",
 };
 
 export default d;

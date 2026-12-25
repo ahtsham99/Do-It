@@ -18,6 +18,7 @@ import { pick } from '@/features/nudges/messages';
 import { requestNotificationPermission, supportsLocalNotifications } from '@/lib/notifications';
 import { updateSettings } from '@/store/actions/settings';
 import { useSettings } from '@/store/hooks';
+import { getState } from '@/store/store';
 import type { Persona, Tone } from '@/store/types';
 import { space, useTheme } from '@/theme';
 import { t, tk } from '@/lib/i18n';
@@ -119,7 +120,12 @@ export default function Onboarding() {
   };
 
   /** Coming back to Do It: bring a backup in (iCloud or a file) and skip setup. */
-  const restored = () => {
+  const restored = async () => {
+    // A new phone (or a reinstall) hasn't been asked yet, and reminders are silent until it is.
+    if (supportsLocalNotifications && getState().settings.notificationsEnabled) {
+      const ok = await requestNotificationPermission().catch(() => false);
+      if (!ok) updateSettings({ notificationsEnabled: false });
+    }
     updateSettings({ onboarded: true });
     router.replace('/');
   };
@@ -127,10 +133,17 @@ export default function Onboarding() {
 
   // New phone or reinstalled: if iCloud has a backup, offer it straight away.
   const offered = useRef(false);
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => {
+      here.current = false;
+    };
+  }, []);
   useEffect(() => {
     if (step !== 'welcome' || !fontsReady || offered.current) return;
     offered.current = true;
-    offerCloudRestore({ setBusy: setRestoring, onRestored: restored }).catch(() => {});
+    offerCloudRestore({ wanted: () => here.current && !getState().settings.onboarded, setBusy: setRestoring, onRestored: restored }).catch(() => {});
   }, [step, fontsReady]);
 
   if (!fontsReady) return <View style={{ flex: 1, backgroundColor: HEADER_GLOW[2] }} />;

@@ -1380,7 +1380,6 @@ const d: Dictionary = {
   "Backed up to iCloud": "Copia guardada en iCloud",
   "Backs up automatically": "Se guarda automáticamente",
   "Checking…": "Comprobando…",
-  "Choose a file": "Elegir un archivo",
   "Couldn’t back up to iCloud. Do It will try again.": "No se pudo guardar en iCloud. Do It lo volverá a intentar.",
   "Do It keeps everything on your device, with a backup in your own iCloud. No accounts, no ads, no tracking, and nothing is ever sent to us.": "Do It guarda todo en tu dispositivo, con una copia en tu propio iCloud. Sin cuentas, sin anuncios, sin rastreo, y nunca se nos envía nada.",
   "Getting your backup from iCloud…": "Trayendo tu copia desde iCloud…",
@@ -1396,7 +1395,6 @@ const d: Dictionary = {
   "Turn on iCloud Drive in your iPhone’s Settings to back up": "Activa iCloud Drive en los Ajustes del iPhone para hacer copias",
   "Welcome back": "Bienvenido de nuevo",
   "Your Do It backup from {when} is in iCloud. Bring everything back?": "Tu copia de Do It del {when} está en iCloud. ¿Recuperarlo todo?",
-  "Your iCloud backups are listed newest first.": "Tus copias de iCloud, la más reciente primero.",
   "Your plans, habits, reminders, countdowns, goals, focus sessions, settings, name and profile picture are stored on this device. On iPhone, a backup copy is also kept in your own iCloud Drive, which only your Apple ID can reach. Nothing is ever sent to us or anyone else.": "Tus planes, hábitos, recordatorios, cuentas atrás, metas, sesiones de enfoque, ajustes, nombre y foto de perfil se guardan en este dispositivo. En iPhone también se guarda una copia en tu propio iCloud Drive, al que solo accede tu Apple ID. Nunca se nos envía nada, ni a nadie más.",
   "iCloud backup": "Copia en iCloud",
   "iCloud · {when}": "iCloud · {when}",
@@ -1494,6 +1492,17 @@ const d: Dictionary = {
   "Suggested": "Sugeridos",
   "Everyday": "Día a día",
   "Add an icon": "Añadir un icono",
+  "No account. Backed up to your own iCloud.": "Sin cuenta. Con copia en tu propio iCloud.",
+  "Restore from iCloud": "Restaurar desde iCloud",
+  "Choose a backup file": "Elegir un archivo de copia",
+  "Restore from iCloud or a file": "Restaurar desde iCloud o un archivo",
+  "Try again": "Intentar de nuevo",
+  "Looking in iCloud…": "Buscando en iCloud…",
+  "iCloud is off for Do It": "iCloud está desactivado para Do It",
+  "Open your iPhone’s Settings, tap your name, then iCloud. Turn on iCloud Drive, and Do It in the list of apps. Then come back and try again.": "Abre los Ajustes del iPhone, toca tu nombre y luego iCloud. Activa iCloud Drive, y Do It en la lista de apps. Después vuelve e inténtalo de nuevo.",
+  "No backup in iCloud yet": "Aún no hay copia en iCloud",
+  "Check this iPhone uses the same Apple ID as before. On a new phone, iCloud can need a few minutes to catch up.": "Comprueba que este iPhone usa el mismo Apple ID que antes. En un teléfono nuevo, iCloud puede tardar unos minutos en ponerse al día.",
+  "Earlier copy · {when}": "Copia anterior · {when}",
 };
 
 export default d;

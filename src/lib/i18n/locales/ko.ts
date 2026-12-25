@@ -1380,7 +1380,6 @@ const d: Dictionary = {
   "Backed up to iCloud": "iCloud에 백업했어요",
   "Backs up automatically": "자동으로 백업해요",
   "Checking…": "확인 중…",
-  "Choose a file": "파일 선택",
   "Couldn’t back up to iCloud. Do It will try again.": "iCloud에 백업하지 못했어요. Do It이 다시 시도할게요.",
   "Do It keeps everything on your device, with a backup in your own iCloud. No accounts, no ads, no tracking, and nothing is ever sent to us.": "Do It은 모든 것을 기기에 저장하고, 나만의 iCloud에 백업해요. 계정, 광고, 추적이 없고, 우리에게 아무것도 보내지 않아요.",
   "Getting your backup from iCloud…": "iCloud에서 백업을 가져오는 중…",
@@ -1396,7 +1395,6 @@ const d: Dictionary = {
   "Turn on iCloud Drive in your iPhone’s Settings to back up": "백업하려면 iPhone 설정에서 iCloud Drive를 켜세요",
   "Welcome back": "다시 오신 걸 환영해요",
   "Your Do It backup from {when} is in iCloud. Bring everything back?": "{when}의 Do It 백업이 iCloud에 있어요. 모두 되돌릴까요?",
-  "Your iCloud backups are listed newest first.": "iCloud 백업, 최신순이에요.",
   "Your plans, habits, reminders, countdowns, goals, focus sessions, settings, name and profile picture are stored on this device. On iPhone, a backup copy is also kept in your own iCloud Drive, which only your Apple ID can reach. Nothing is ever sent to us or anyone else.": "계획, 습관, 미리 알림, 카운트다운, 목표, 집중 세션, 설정, 이름, 프로필 사진은 이 기기에 저장돼요. iPhone에서는 내 Apple ID만 접근할 수 있는 나만의 iCloud Drive에도 백업 사본이 보관돼요. 우리나 다른 누구에게도 보내지 않아요.",
   "iCloud backup": "iCloud 백업",
   "iCloud · {when}": "iCloud · {when}",
@@ -1494,6 +1492,17 @@ const d: Dictionary = {
   "Suggested": "추천",
   "Everyday": "일상",
   "Add an icon": "아이콘 추가",
+  "No account. Backed up to your own iCloud.": "계정 없음. 나만의 iCloud에 백업돼요.",
+  "Restore from iCloud": "iCloud에서 복원",
+  "Choose a backup file": "백업 파일 선택",
+  "Restore from iCloud or a file": "iCloud 또는 파일에서 복원",
+  "Try again": "다시 시도",
+  "Looking in iCloud…": "iCloud 확인 중…",
+  "iCloud is off for Do It": "Do It의 iCloud가 꺼져 있어요",
+  "Open your iPhone’s Settings, tap your name, then iCloud. Turn on iCloud Drive, and Do It in the list of apps. Then come back and try again.": "iPhone 설정을 열고 내 이름, iCloud를 차례로 탭하세요. iCloud Drive와 앱 목록의 Do It을 켠 다음 돌아와서 다시 시도하세요.",
+  "No backup in iCloud yet": "iCloud에 아직 백업이 없어요",
+  "Check this iPhone uses the same Apple ID as before. On a new phone, iCloud can need a few minutes to catch up.": "이 iPhone이 전과 같은 Apple ID를 쓰는지 확인하세요. 새 휴대폰에서는 iCloud가 반영되는 데 몇 분 걸릴 수 있어요.",
+  "Earlier copy · {when}": "이전 사본 · {when}",
 };
 
 export default d;

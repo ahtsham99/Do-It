@@ -1380,7 +1380,6 @@ const d: Dictionary = {
   "Backed up to iCloud": "Dicadangkan ke iCloud",
   "Backs up automatically": "Mencadangkan otomatis",
   "Checking…": "Memeriksa…",
-  "Choose a file": "Pilih file",
   "Couldn’t back up to iCloud. Do It will try again.": "Gagal mencadangkan ke iCloud. Do It akan mencoba lagi.",
   "Do It keeps everything on your device, with a backup in your own iCloud. No accounts, no ads, no tracking, and nothing is ever sent to us.": "Do It menyimpan semuanya di perangkatmu, dengan cadangan di iCloud milikmu sendiri. Tanpa akun, tanpa iklan, tanpa pelacakan, dan tidak ada yang pernah dikirim ke kami.",
   "Getting your backup from iCloud…": "Mengambil cadanganmu dari iCloud…",
@@ -1396,7 +1395,6 @@ const d: Dictionary = {
   "Turn on iCloud Drive in your iPhone’s Settings to back up": "Nyalakan iCloud Drive di Pengaturan iPhone untuk mencadangkan",
   "Welcome back": "Selamat datang kembali",
   "Your Do It backup from {when} is in iCloud. Bring everything back?": "Cadangan Do It-mu dari {when} ada di iCloud. Kembalikan semuanya?",
-  "Your iCloud backups are listed newest first.": "Cadangan iCloud-mu, yang terbaru di atas.",
   "Your plans, habits, reminders, countdowns, goals, focus sessions, settings, name and profile picture are stored on this device. On iPhone, a backup copy is also kept in your own iCloud Drive, which only your Apple ID can reach. Nothing is ever sent to us or anyone else.": "Rencana, kebiasaan, pengingat, hitung mundur, tujuan, sesi fokus, pengaturan, nama, dan foto profilmu disimpan di perangkat ini. Di iPhone, salinan cadangan juga disimpan di iCloud Drive milikmu sendiri, yang hanya bisa diakses Apple ID-mu. Tidak ada yang pernah dikirim ke kami atau siapa pun.",
   "iCloud backup": "Cadangan iCloud",
   "iCloud · {when}": "iCloud · {when}",
@@ -1494,6 +1492,17 @@ const d: Dictionary = {
   "Suggested": "Disarankan",
   "Everyday": "Sehari-hari",
   "Add an icon": "Tambah ikon",
+  "No account. Backed up to your own iCloud.": "Tanpa akun. Dicadangkan ke iCloud milikmu sendiri.",
+  "Restore from iCloud": "Pulihkan dari iCloud",
+  "Choose a backup file": "Pilih file cadangan",
+  "Restore from iCloud or a file": "Pulihkan dari iCloud atau file",
+  "Try again": "Coba lagi",
+  "Looking in iCloud…": "Mencari di iCloud…",
+  "iCloud is off for Do It": "iCloud mati untuk Do It",
+  "Open your iPhone’s Settings, tap your name, then iCloud. Turn on iCloud Drive, and Do It in the list of apps. Then come back and try again.": "Buka Pengaturan iPhone, ketuk namamu, lalu iCloud. Nyalakan iCloud Drive, dan Do It di daftar aplikasi. Lalu kembali dan coba lagi.",
+  "No backup in iCloud yet": "Belum ada cadangan di iCloud",
+  "Check this iPhone uses the same Apple ID as before. On a new phone, iCloud can need a few minutes to catch up.": "Pastikan iPhone ini memakai Apple ID yang sama seperti sebelumnya. Di ponsel baru, iCloud mungkin perlu beberapa menit.",
+  "Earlier copy · {when}": "Salinan sebelumnya · {when}",
 };
 
 export default d;

@@ -13,24 +13,26 @@ import { backupForCloud } from '@/store/store';
  * never see them.
  *
  * What's kept there:
- * - "Do It backup.json": everything, refreshed a minute after any change and
- *   whenever the app is closed.
- * - "Earlier copies/Do It backup <day>.json": one per day for the last week,
- *   so a mistake that got backed up can still be undone.
- * - "Earlier copies/Do It backup from before <day>.json": what was in iCloud
- *   before this install first saved there (another phone, or a reinstall where
- *   the person chose to start fresh). Never pruned.
+ * - "Do It backup <id>.json": everything, refreshed a minute after any change
+ *   and whenever the app is closed.
+ * - "Earlier copies/Do It backup <day> <id>.json": one per day for the last
+ *   week, so a mistake that got backed up can still be undone.
+ *
+ * <id> is this install's own. Each install only ever writes and tidies its own
+ * files, so a second iPhone, or someone who reinstalls and starts fresh, can
+ * never replace another backup, even one iCloud hasn't told this phone about.
  *
  * An empty app never saves (backupForCloud returns null), so a fresh install
  * can't replace a good backup with nothing.
  */
 
-export const LATEST = 'Do It backup.json';
 const EARLIER = 'Earlier copies';
-const DAILY = /^Earlier copies\/Do It backup \d{4}-\d{2}-\d{2}\.json$/;
+const LATEST = /^Do It backup [a-z0-9]+\.json$/;
+const ANY_DAILY = /^Earlier copies\/Do It backup \d{4}-\d{2}-\d{2} [a-z0-9]+\.json$/;
 const KEEP_DAYS = 7;
 
 const OFF_KEY = 'cloudBackup:off';
+const ID_KEY = 'cloudBackup:id';
 const AT_KEY = 'cloudBackup:at';
 const DAY_KEY = 'cloudBackup:day';
 
@@ -78,6 +80,14 @@ export function backUpToCloud({ force = false } = {}): Promise<CloudResult> {
   return running;
 }
 
+/** This install's own id. Null if it couldn't be kept, as a new one each time would pile up files. */
+async function installId(): Promise<string | null> {
+  const known = await storage.read(ID_KEY, '');
+  if (known) return known;
+  const id = Math.random().toString(36).slice(2, 8).padEnd(6, '0');
+  return (await storage.write(ID_KEY, id, { quiet: true })) ? id : null;
+}
+
 async function save(force: boolean): Promise<CloudResult> {
   if (!cloudNative || (await storage.read(OFF_KEY, false))) return 'skipped';
   const backup = backupForCloud();
@@ -86,52 +96,46 @@ async function save(force: boolean): Promise<CloudResult> {
   if (!force && print === lastSaved) return 'unchanged';
   if (!(await cloudNative.isAvailable().catch(() => false))) return 'unavailable';
 
+  const id = await installId();
+  if (!id) return 'failed';
   const day = todayKey();
-  // First save from this install: keep whatever is already there, in case it's
-  // another phone's data or what someone had before reinstalling. If it can't be
-  // checked yet (still downloading), try again later rather than risk it.
-  if (!(await storage.read(AT_KEY, 0))) {
-    const existing = await cloudNative.read(LATEST, 20);
-    if (existing) await cloudNative.write(`${EARLIER}/Do It backup from before ${day} ${Date.now() % 100000}.json`, existing);
-  }
-
-  await cloudNative.write(LATEST, backup.json);
-  await cloudNative.write(`${EARLIER}/Do It backup ${day}.json`, backup.json);
+  await cloudNative.write(`Do It backup ${id}.json`, backup.json);
+  await cloudNative.write(`${EARLIER}/Do It backup ${day} ${id}.json`, backup.json);
   lastSaved = print;
   await storage.write(AT_KEY, Date.now(), { quiet: true });
 
-  // Once a day, drop daily copies older than a week.
+  // Once a day, drop this install's daily copies older than a week.
   if ((await storage.read(DAY_KEY, '')) !== day) {
     await storage.write(DAY_KEY, day, { quiet: true });
-    const dailies = (await cloudNative.list(10).catch(() => [])).filter((f) => DAILY.test(f.name)).sort((a, b) => b.name.localeCompare(a.name));
+    const dailies = (await cloudNative.list(10).catch(() => [])).filter((f) => ANY_DAILY.test(f.name) && f.name.endsWith(` ${id}.json`)).sort((a, b) => b.name.localeCompare(a.name));
     await Promise.all(dailies.slice(KEEP_DAYS).map((f) => cloudNative!.remove(f.name).catch(() => {})));
   }
   return 'saved';
 }
 
-/** Backups in iCloud (from this phone or another), newest first. Empty if none or no iCloud. */
+/** Whether iCloud Drive can be reached: signed in, with it on for Do It. */
+export async function cloudReachable(): Promise<boolean> {
+  return !!cloudNative && cloudNative.isAvailable().catch(() => false);
+}
+
+/** One of the once-a-day copies, rather than an up-to-date backup. */
+export const isEarlierCopy = (f: CloudFile) => ANY_DAILY.test(f.name);
+
+/** Backups in iCloud (from this phone or another), up-to-date ones first. Empty if none or no iCloud. */
 export async function findCloudBackups(timeoutSeconds = 8): Promise<CloudFile[]> {
-  if (!cloudNative || !(await cloudNative.isAvailable().catch(() => false))) return [];
+  if (!cloudNative || !(await cloudReachable())) return [];
   const files = await cloudNative.list(timeoutSeconds).catch(() => []);
-  // The main file first when it's as new as any copy (copies are written right after it).
+  // Each install's up-to-date backup first, then the daily copies.
+  const isLatest = (f: CloudFile) => LATEST.test(f.name);
   return files
-    .filter((f) => f.name === LATEST || f.name.startsWith(`${EARLIER}/`))
-    .sort((a, b) => (Math.abs(a.modifiedAt - b.modifiedAt) < 60_000 ? (a.name === LATEST ? -1 : b.name === LATEST ? 1 : 0) : b.modifiedAt - a.modifiedAt));
+    .filter((f) => isLatest(f) || ANY_DAILY.test(f.name))
+    .sort((a, b) => Number(isLatest(b)) - Number(isLatest(a)) || b.modifiedAt - a.modifiedAt);
 }
 
 /** A backup's contents, downloading it from iCloud first if needed. */
 export async function readCloudBackup(name: string): Promise<string | null> {
   if (!cloudNative) return null;
   return cloudNative.read(name, 45);
-}
-
-/**
- * After restoring from iCloud: what's there is already this data, so the first
- * save from here needn't keep an extra copy of it.
- */
-export async function markRestoredFromCloud() {
-  lastSaved = null;
-  await storage.write(AT_KEY, Date.now(), { quiet: true });
 }
 
 export type { CloudFile };

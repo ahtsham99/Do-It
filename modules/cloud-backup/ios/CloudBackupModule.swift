@@ -8,7 +8,7 @@ import Foundation
  new phone, or after deleting and reinstalling the app, on the same Apple ID.
 
  Names are paths inside the container's Documents folder, such as
- "Do It backup.json" or "Earlier copies/Do It backup 2026-12-20.json".
+ "Do It backup k3x9qa.json" or "Earlier copies/Do It backup 2026-12-20 k3x9qa.json".
  */
 public class CloudBackupModule: Module {
   static let containerId = "iCloud.app.doit.planner"

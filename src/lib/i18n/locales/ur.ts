@@ -1380,7 +1380,6 @@ const d: Dictionary = {
   "Backed up to iCloud": "iCloud میں بیک اپ ہو گیا",
   "Backs up automatically": "خود بخود بیک اپ ہوتا ہے",
   "Checking…": "جانچ ہو رہی ہے…",
-  "Choose a file": "فائل چنیں",
   "Couldn’t back up to iCloud. Do It will try again.": "iCloud میں بیک اپ نہیں ہو سکا۔ Do It دوبارہ کوشش کرے گا۔",
   "Do It keeps everything on your device, with a backup in your own iCloud. No accounts, no ads, no tracking, and nothing is ever sent to us.": "Do It سب کچھ آپ کے آلے پر رکھتا ہے، آپ کے اپنے iCloud میں بیک اپ کے ساتھ۔ کوئی اکاؤنٹ نہیں، کوئی اشتہار نہیں، کوئی ٹریکنگ نہیں، اور ہمیں کبھی کچھ نہیں بھیجا جاتا۔",
   "Getting your backup from iCloud…": "iCloud سے آپ کا بیک اپ لایا جا رہا ہے…",
@@ -1396,7 +1395,6 @@ const d: Dictionary = {
   "Turn on iCloud Drive in your iPhone’s Settings to back up": "بیک اپ کے لیے iPhone کی سیٹنگز میں iCloud Drive آن کریں",
   "Welcome back": "خوش آمدید، دوبارہ",
   "Your Do It backup from {when} is in iCloud. Bring everything back?": "{when} کا آپ کا Do It بیک اپ iCloud میں ہے۔ سب کچھ واپس لائیں؟",
-  "Your iCloud backups are listed newest first.": "آپ کے iCloud بیک اپ، تازہ ترین پہلے۔",
   "Your plans, habits, reminders, countdowns, goals, focus sessions, settings, name and profile picture are stored on this device. On iPhone, a backup copy is also kept in your own iCloud Drive, which only your Apple ID can reach. Nothing is ever sent to us or anyone else.": "آپ کے پلان، عادتیں، یاد دہانیاں، کاؤنٹ ڈاؤن، اہداف، فوکس سیشن، سیٹنگز، نام اور پروفائل تصویر اس آلے پر محفوظ ہیں۔ iPhone پر ایک بیک اپ کاپی آپ کے اپنے iCloud Drive میں بھی رکھی جاتی ہے، جس تک صرف آپ کی Apple ID کی رسائی ہے۔ ہمیں یا کسی اور کو کبھی کچھ نہیں بھیجا جاتا۔",
   "iCloud backup": "iCloud بیک اپ",
   "iCloud · {when}": "iCloud · {when}",
@@ -1494,6 +1492,17 @@ const d: Dictionary = {
   "Suggested": "تجویز کردہ",
   "Everyday": "روزمرہ",
   "Add an icon": "آئیکن شامل کریں",
+  "No account. Backed up to your own iCloud.": "کوئی اکاؤنٹ نہیں۔ بیک اپ آپ کے اپنے iCloud میں۔",
+  "Restore from iCloud": "iCloud سے بحال کریں",
+  "Choose a backup file": "بیک اپ فائل چنیں",
+  "Restore from iCloud or a file": "iCloud یا فائل سے بحال کریں",
+  "Try again": "دوبارہ کوشش کریں",
+  "Looking in iCloud…": "iCloud میں دیکھا جا رہا ہے…",
+  "iCloud is off for Do It": "Do It کے لیے iCloud بند ہے",
+  "Open your iPhone’s Settings, tap your name, then iCloud. Turn on iCloud Drive, and Do It in the list of apps. Then come back and try again.": "iPhone کی سیٹنگز کھولیں، اپنے نام پر، پھر iCloud پر ٹیپ کریں۔ iCloud Drive اور ایپس کی فہرست میں Do It آن کریں۔ پھر واپس آ کر دوبارہ کوشش کریں۔",
+  "No backup in iCloud yet": "iCloud میں ابھی کوئی بیک اپ نہیں",
+  "Check this iPhone uses the same Apple ID as before. On a new phone, iCloud can need a few minutes to catch up.": "دیکھیں کہ اس iPhone پر وہی Apple ID ہے جو پہلے تھی۔ نئے فون پر iCloud کو چند منٹ لگ سکتے ہیں۔",
+  "Earlier copy · {when}": "پہلے کی کاپی · {when}",
 };
 
 export default d;
