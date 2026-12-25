@@ -12,7 +12,7 @@ import { missedWeek } from '@/features/nudges/missedWeek';
 import { useNudges } from '@/features/nudges/useNudges';
 import { occurrencesInRange } from '@/features/tasks/logic';
 import { PlanIcon } from '@/features/tasks/PlanIcon';
-import { addDays, formatDay, range, weekdayLetter } from '@/lib/dates';
+import { addDays, formatDay, formatDuration, range, weekdayLetter } from '@/lib/dates';
 import { useGoals, useHabits, useReminders, useSettings, useTasks } from '@/store/hooks';
 import type { Habit } from '@/store/types';
 import { useStore } from '@/store/store';
@@ -56,7 +56,6 @@ export function StatsView() {
   const active = new Set(activeDays);
   const last14 = range(addDays(n.today, -13), 14);
   const maxMin = Math.max(30, ...week.perDay);
-  const fmtMin = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`);
   const recent = useMemo(() => sessions.filter((x) => x.mode === 'focus' && !x.deletedAt).slice(-5).reverse(), [sessions]);
   const achieved = goals.filter((g) => g.completedAt).length;
   const inProgress = goals.filter((g) => !g.completedAt);
@@ -93,7 +92,7 @@ export function StatsView() {
       {/* This week */}
       <View style={styles.grid}>
         <Stat value={`${week.planDone}/${week.planned}`} label={t('Plans done')} icon="calendar-outline" />
-        <Stat value={fmtMin(week.focusMin)} label={t('Focused')} icon="timer-outline" onPress={() => router.push('/focus')} />
+        <Stat value={formatDuration(week.focusMin)} label={t('Focused')} icon="timer-outline" onPress={() => router.push('/focus')} />
         <Stat value={String(week.checkIns)} label={t('Habit check-ins')} icon="flame-outline" onPress={() => router.push('/habits')} />
         <Stat value={String(week.remindersDone)} label={t('Reminders done')} icon="alarm-outline" onPress={() => router.push('/reminders')} />
       </View>

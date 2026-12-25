@@ -442,7 +442,7 @@ const styles = StyleSheet.create({
   titleBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
   todayPill: { height: 34, paddingHorizontal: 12, borderRadius: 17, justifyContent: 'center' },
   offer: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 46, paddingVertical: space.sm, paddingHorizontal: space.lg, borderRadius: 23, borderWidth: 1 },
-  count: { alignItems: 'flex-end', marginLeft: 'auto', paddingLeft: space.sm },
+  count: { alignItems: 'flex-end', marginStart: 'auto', paddingStart: space.sm },
   charge: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: -2 },
   span: { width: 170, flexShrink: 0 },
   cols: { flexDirection: 'row', alignItems: 'flex-start', gap: space.xl },

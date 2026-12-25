@@ -87,7 +87,7 @@ export function ToastHost() {
             }}
             hitSlop={10}
             accessibilityRole="button"
-            style={{ marginLeft: space.sm, paddingHorizontal: space.md, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: 'rgba(127,127,127,0.25)' }}>
+            style={{ marginStart: space.sm, paddingHorizontal: space.md, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: 'rgba(127,127,127,0.25)' }}>
             <Text variant="bodyStrong" color={c.inkText}>
               {t(toast.action.label)}
             </Text>

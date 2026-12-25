@@ -88,6 +88,6 @@ const styles = StyleSheet.create({
   box: { borderRadius: radius.lg, paddingHorizontal: space.md, paddingVertical: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 46 },
   input: { flex: 1, fontSize: 16, paddingVertical: 10, outlineStyle: 'none' } as never,
-  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingBottom: 10, paddingLeft: 30 },
+  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingBottom: 10, paddingStart: 30 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, height: 28, borderRadius: radius.pill },
 });

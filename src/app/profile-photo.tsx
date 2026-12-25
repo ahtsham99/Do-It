@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#000' },
   close: {
     position: 'absolute',
-    right: 16,
+    end: 16,
     width: 40,
     height: 40,
     borderRadius: 20,

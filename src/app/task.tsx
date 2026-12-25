@@ -263,7 +263,7 @@ export default function TaskEditor() {
               accessibilityLabel={`${t('Repeat')}: ${repeatText}`}
               style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40 }}>
               <Text>{t('Repeat')}</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1, marginLeft: space.md }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1, marginStart: space.md }}>
                 <Text tone={repeating ? undefined : 'muted'} numberOfLines={1} style={{ flexShrink: 1, fontWeight: repeating ? '600' : '400' }}>
                   {repeatText}
                 </Text>

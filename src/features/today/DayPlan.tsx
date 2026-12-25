@@ -182,7 +182,7 @@ function FreeGap({ minutes, timeW }: { minutes: number; timeW: number }) {
       <View style={styles.rail}>
         <View style={[styles.freeLine, { borderColor: c.border }]} />
       </View>
-      <Text variant="small" tone="faint" style={{ paddingLeft: 6, fontSize: 12 }}>
+      <Text variant="small" tone="faint" style={{ paddingStart: 6, fontSize: 12 }}>
         {t('Free')} · {formatDuration(minutes)}
       </Text>
     </View>
@@ -374,10 +374,10 @@ const styles = StyleSheet.create({
   rail: { width: 34, alignItems: 'center', alignSelf: 'stretch' },
   line: { position: 'absolute', top: 30, bottom: -8, width: 2, borderRadius: 1 },
   dot: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
-  body: { flex: 1, paddingLeft: 6, paddingTop: 2, paddingBottom: 8, paddingRight: 4 },
+  body: { flex: 1, paddingStart: 6, paddingTop: 2, paddingBottom: 8, paddingEnd: 4 },
   // A block with a range fills its row, so there's no empty space under it.
   fill: { alignSelf: 'stretch' },
-  block: { borderRadius: radius.md, paddingLeft: 12, paddingTop: 6, marginBottom: 6, marginRight: 2 },
+  block: { borderRadius: radius.md, paddingStart: 12, paddingTop: 6, marginBottom: 6, marginEnd: 2 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   // Taller than one line of text, without pushing the title down.
   icon: { marginVertical: -5 },
@@ -385,11 +385,11 @@ const styles = StyleSheet.create({
   nrow: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: radius.sm, paddingVertical: 6, paddingHorizontal: 8 },
   ndot: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   freeRow: { flexDirection: 'row', alignItems: 'center', height: 26 },
-  freeLine: { position: 'absolute', top: 0, bottom: 0, borderLeftWidth: 2, borderStyle: 'dashed' },
+  freeLine: { position: 'absolute', top: 0, bottom: 0, borderStartWidth: 2, borderStyle: 'dashed' },
   peekRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8 },
   nowRow: { flexDirection: 'row', alignItems: 'center', height: 18 },
   // Longer words ("Maintenant") may use the space up to the dot.
-  nowLabel: { marginRight: -12, fontSize: 11, fontWeight: '700' },
-  nowDot: { width: 8, height: 8, borderRadius: 4, marginLeft: 13, marginRight: -2 },
+  nowLabel: { marginEnd: -12, fontSize: 11, fontWeight: '700' },
+  nowDot: { width: 8, height: 8, borderRadius: 4, marginStart: 13, marginEnd: -2 },
   nowLine: { flex: 1, height: 2, borderRadius: 1 },
 });

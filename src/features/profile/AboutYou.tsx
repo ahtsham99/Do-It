@@ -85,7 +85,7 @@ export function AboutYou() {
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   more: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 40, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1, borderStyle: 'dashed' },
-  add: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderWidth: 1, borderRadius: radius.pill, paddingLeft: space.lg, paddingRight: 5, height: 48 },
+  add: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderWidth: 1, borderRadius: radius.pill, paddingStart: space.lg, paddingEnd: 5, height: 48 },
   input: { flex: 1, fontSize: 15, paddingVertical: 0 },
   addBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
 });

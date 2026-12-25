@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import Svg, { Path, Rect as SvgRect } from 'react-native-svg';
 
+import { screenLeft } from '@/lib/i18n';
 import { useTheme } from '@/theme';
 
 import { getSpotHole, hideSpotHole, SPOTLIGHT_MS, subscribeSpotHole, type SpotHole } from './spotlight';
@@ -55,10 +56,10 @@ export function SpotlightHost() {
   const halo = ring.interpolate({ inputRange: [0, 1], outputRange: [0, 0.35] });
   // Taps around the row lift the dim; the row itself is left open to tap or swipe.
   const around = [
-    { left: 0, top: 0, width, height: Math.max(0, h.y) },
-    { left: 0, top: h.y + h.h, width, height: Math.max(0, height - h.y - h.h) },
-    { left: 0, top: h.y, width: Math.max(0, h.x), height: h.h },
-    { left: h.x + h.w, top: h.y, width: Math.max(0, width - h.x - h.w), height: h.h },
+    { ...screenLeft(0), top: 0, width, height: Math.max(0, h.y) },
+    { ...screenLeft(0), top: h.y + h.h, width, height: Math.max(0, height - h.y - h.h) },
+    { ...screenLeft(0), top: h.y, width: Math.max(0, h.x), height: h.h },
+    { ...screenLeft(h.x + h.w), top: h.y, width: Math.max(0, width - h.x - h.w), height: h.h },
   ];
 
   return (
@@ -69,7 +70,7 @@ export function SpotlightHost() {
       </Svg>
       <Animated.View
         pointerEvents="none"
-        style={{ position: 'absolute', left: h.x - 4, top: h.y - 4, width: h.w + 8, height: h.h + 8, borderRadius: r + 4, borderWidth: 4, borderColor: c.accent, opacity: halo }}
+        style={{ position: 'absolute', ...screenLeft(h.x - 4), top: h.y - 4, width: h.w + 8, height: h.h + 8, borderRadius: r + 4, borderWidth: 4, borderColor: c.accent, opacity: halo }}
       />
       {around.map((s, i) => (
         <Pressable key={i} style={[styles.hit, s]} onPress={() => hideSpotHole()} accessible={false} />

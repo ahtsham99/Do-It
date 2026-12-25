@@ -60,5 +60,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   side: { minWidth: 64 },
-  back: { marginLeft: -8 },
+  // The arrow keeps its own width: in a wider box, turning it round (Arabic, Urdu) would move it to the box's other end.
+  back: { marginStart: -8, alignItems: 'flex-start' },
 });

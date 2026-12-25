@@ -201,7 +201,7 @@ export default function RemindersScreen() {
       ) : (
       <>
       {/* Lists */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, paddingRight: space.lg }} style={{ marginHorizontal: -2 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, paddingEnd: space.lg }} style={{ marginHorizontal: -2 }}>
         {lists.map((l) => {
           const on = l.id === activeId;
           const n = counts(l.id);
@@ -232,7 +232,7 @@ export default function RemindersScreen() {
             </Text>
           </Press>
         ) : (
-          <View style={[styles.list, { borderColor: c.accent, paddingRight: 4 }]}>
+          <View style={[styles.list, { borderColor: c.accent, paddingEnd: 4 }]}>
             <TextInput
               autoFocus
               value={newList}

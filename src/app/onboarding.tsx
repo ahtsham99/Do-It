@@ -222,7 +222,7 @@ export default function Onboarding() {
                   </Text>
                 </View>
                 {sel && (
-                  <View style={[styles.check, !wide && { position: 'absolute', top: 12, right: 12 }]}>
+                  <View style={[styles.check, !wide && { position: 'absolute', top: 12, end: 12 }]}>
                     <Icon name="checkmark" size={16} color={HEADER_GLOW[1]} />
                   </View>
                 )}
@@ -432,7 +432,7 @@ const styles = StyleSheet.create({
   check: { width: 26, height: 26, borderRadius: 13, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   personaIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   avatarWrap: { width: 112, height: 112 },
-  camera: { position: 'absolute', right: -2, bottom: -2, width: 38, height: 38, borderRadius: 19, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
+  camera: { position: 'absolute', end: -2, bottom: -2, width: 38, height: 38, borderRadius: 19, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
   emoji: { width: 50, height: 50, borderRadius: 25, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   timeRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, paddingVertical: 12 },
   cta: { height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },

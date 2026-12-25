@@ -13,7 +13,7 @@ import { isGlossy, plainIcon } from '@/lib/glossyIcons';
 import { useCountdowns, useGoals, useHabits, useLists, useTasks } from '@/store/hooks';
 import { showLockedPremium, useEntitlements } from '@/lib/premium';
 import { radius, space, useTheme } from '@/theme';
-import { t } from '@/lib/i18n';
+import { layoutRTL, scrollX, t } from '@/lib/i18n';
 
 const COLS = 5;
 const RECENT = 10;
@@ -77,7 +77,8 @@ function Icons({ req }: { req: IconRequest }) {
   const searching = query.trim().length > 0;
   const list = useRef<ComponentRef<typeof FlatList<Row>>>(null);
   const chips = useRef<ComponentRef<typeof ScrollView>>(null);
-  const chipX = useRef<Record<string, number>>({});
+  const chipAt = useRef<Record<string, { x: number; width: number }>>({});
+  const chipsW = useRef(0);
   const jumping = useRef<ReturnType<typeof setTimeout>>(undefined);
   const cell = Math.floor((Math.min(width, MAX_WIDTH) - space.lg * 2 - GAP * (COLS - 1)) / COLS);
 
@@ -143,11 +144,13 @@ function Icons({ req }: { req: IconRequest }) {
     // New results start at the top.
     list.current?.scrollToOffset({ offset: 0, animated: false });
   };
-  const showChip = (id: string) =>
-    chips.current?.scrollTo({
-      x: Math.max(0, (chipX.current[id] ?? 0) - 16),
-      animated: true,
-    });
+  const showChip = (id: string) => {
+    const at = chipAt.current[id];
+    if (!at) return;
+    // Layouts count from the left, scrolling from where the row starts.
+    const from = layoutRTL() ? chipsW.current - at.x - at.width : at.x;
+    chips.current?.scrollTo({ x: scrollX(Math.max(0, from - 16)), animated: true });
+  };
   // While a jump is on its way, the chips don't light up for the groups it passes.
   const hold = (ms: number) => {
     clearTimeout(jumping.current);
@@ -211,13 +214,13 @@ function Icons({ req }: { req: IconRequest }) {
       </View>
 
       {!searching && (
-        <ScrollView ref={chips} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={{ flexGrow: 0, flexShrink: 0, height: 58 }}>
+        <ScrollView ref={chips} horizontal onContentSizeChange={(w) => (chipsW.current = w)} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={{ flexGrow: 0, flexShrink: 0, height: 58 }}>
           {groups.map((g) => {
             const on = g.id === active;
             return (
               <Press
                 key={g.id}
-                onLayout={(e) => (chipX.current[g.id] = e.nativeEvent.layout.x)}
+                onLayout={(e) => (chipAt.current[g.id] = e.nativeEvent.layout)}
                 onPress={() => jump(g.id)}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: on }}
@@ -384,5 +387,5 @@ const styles = StyleSheet.create({
   },
   searchInput: { flex: 1, fontSize: 16, paddingVertical: 0 },
   // Sits on the tile's corner, clear of the picture.
-  badge: { position: 'absolute', top: -8, right: -8, width: 20, height: 20, borderRadius: 10, borderWidth: 2, backgroundColor: GOLD, alignItems: 'center', justifyContent: 'center' },
+  badge: { position: 'absolute', top: -8, end: -8, width: 20, height: 20, borderRadius: 10, borderWidth: 2, backgroundColor: GOLD, alignItems: 'center', justifyContent: 'center' },
 });

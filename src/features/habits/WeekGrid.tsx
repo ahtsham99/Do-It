@@ -119,7 +119,7 @@ function Total({ value, label }: { value: string; label: string }) {
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 28 },
-  nameCol: { width: 104, paddingRight: 6 },
+  nameCol: { width: 104, paddingEnd: 6 },
   endCol: { width: 22, alignItems: 'center' },
   cell: { flex: 1, alignItems: 'center' },
   cellText: { flex: 1, textAlign: 'center', fontSize: 11 },

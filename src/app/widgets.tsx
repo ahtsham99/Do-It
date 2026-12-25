@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
   label: { fontWeight: '600', fontSize: 16 },
   group: { overflow: 'hidden', paddingHorizontal: space.xl - 4 },
   activity: { borderRadius: 22, padding: 16, gap: 10, overflow: 'hidden' },
-  art: { position: 'absolute', right: 0, bottom: 0, width: 250, height: 190 },
+  art: { position: 'absolute', end: 0, bottom: 0, width: 250, height: 190 },
   layer: { position: 'absolute', left: 0, top: 0, width: 250, height: 190 },
   white: { color: '#FFFFFF' },
   shadow: { textShadowColor: '#00000059', textShadowRadius: 2, textShadowOffset: { width: 0, height: 1 } },

@@ -181,6 +181,33 @@ export function layoutRTL() {
   return Platform.OS === 'web' ? isRTL() : I18nManager.isRTL;
 }
 
+/**
+ * `x` for scrollTo on a sideways list, counted from the list's start. When it
+ * runs right-to-left, a browser counts down from 0; iPhone still counts up.
+ */
+export function scrollX(x: number) {
+  return Platform.OS === 'web' && layoutRTL() ? -x : x;
+}
+
+/**
+ * Style for something placed `x` from the left edge of the screen, whatever the
+ * language (next to a finger, or over something measured). iPhone swaps a plain
+ * `left` and `right` when it runs right-to-left; a browser doesn't.
+ */
+export function screenLeft(x: number): { left: number } | { right: number } {
+  return Platform.OS !== 'web' && layoutRTL() ? { right: x } : { left: x };
+}
+
+/**
+ * Where a text starts when its style doesn't say. In Arabic and Urdu iPhone starts
+ * every text on the right; a browser goes by the letters, so a number, an emoji
+ * or a name like "Sam" would stay on the left. (Text fields get the same from the
+ * page's own styles, in public/index.html.)
+ */
+export function textStart(): { textAlign: 'right' } | null {
+  return Platform.OS === 'web' && layoutRTL() ? { textAlign: 'right' } : null;
+}
+
 /** Locale for Intl (dates, plurals). Latin digits everywhere, so numbers stay consistent. */
 export function locale() {
   return lang === 'ar' || lang === 'ur' ? `${lang}-u-nu-latn` : variant.id;

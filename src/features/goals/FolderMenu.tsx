@@ -125,7 +125,7 @@ export function FolderNamePrompt({ visible, title, initial, onSave, onClose }: {
 }
 
 const styles = StyleSheet.create({
-  menu: { position: 'absolute', left: space.lg, minWidth: 210, maxWidth: 300, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 6 },
+  menu: { position: 'absolute', start: space.lg, minWidth: 210, maxWidth: 300, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 6 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: space.md, height: 46 },
   check: { width: 22, alignItems: 'center' },
   divider: { height: StyleSheet.hairlineWidth, marginVertical: 4 },

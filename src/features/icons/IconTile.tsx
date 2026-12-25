@@ -22,5 +22,5 @@ export function IconTile({ ink, style, ...request }: IconRequest & { /** Colour 
 
 const styles = StyleSheet.create({
   tile: { width: 58, height: 58, alignItems: 'center', justifyContent: 'center' },
-  badge: { position: 'absolute', right: -5, bottom: -5, width: 20, height: 20, borderRadius: 10, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  badge: { position: 'absolute', end: -5, bottom: -5, width: 20, height: 20, borderRadius: 10, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
 });

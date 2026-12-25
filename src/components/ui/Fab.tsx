@@ -6,7 +6,7 @@ import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
 import { useTabBarBottom } from '@/hooks/useTopInset';
 import { TAB_BAR_SPACE, useTheme } from '@/theme';
 
-import { t } from '@/lib/i18n';
+import { layoutRTL, t } from '@/lib/i18n';
 
 import { ScreenGlass, liquidGlass } from './Glass';
 import { Icon, type IconName } from './Icon';
@@ -45,8 +45,10 @@ export function Fab({
   const { width } = useWindowDimensions();
   if (typing) return null;
   const bottom = (page ? 6 : TAB_BAR_SPACE - 4) + tabBottom + lift;
+  // Right-to-left, the button is on the other side, and its menu goes with it.
+  const atLeft = (side === 'left') !== layoutRTL();
   const onLongPress = menu
-    ? () => showQuickMenu({ items: menu(), anchorX: side === 'left' ? 20 + 30 : width - 20 - 30, bottom: bottom + 60 + 10 })
+    ? () => showQuickMenu({ items: menu(), anchorX: atLeft ? 20 + 30 : width - 20 - 30, bottom: bottom + 60 + 10 })
     : undefined;
   return (
     // The outer box holds the position, so the tour can measure it.
@@ -80,6 +82,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  left: { left: 20 },
-  right: { right: 20 },
+  left: { start: 20 },
+  right: { end: 20 },
 });

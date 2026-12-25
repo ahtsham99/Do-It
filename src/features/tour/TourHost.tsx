@@ -5,7 +5,7 @@ import Svg, { Path, Rect as SvgRect } from 'react-native-svg';
 
 import { Icon, Press, Text } from '@/components/ui';
 import { TAB_META } from '@/components/TabBar';
-import { t } from '@/lib/i18n';
+import { screenLeft, t } from '@/lib/i18n';
 import { useTabBarBottom } from '@/hooks/useTopInset';
 import { TAB_BAR_SPACE, cardShadow, radius, space, useTheme } from '@/theme';
 
@@ -195,7 +195,8 @@ function TourSteps() {
           style={[
             styles.card,
             place,
-            { left: cardLeft, width: cardW, backgroundColor: c.surface, borderColor: c.border },
+            screenLeft(cardLeft),
+            { width: cardW, backgroundColor: c.surface, borderColor: c.border },
             cardShadow(c),
             { opacity: rise, transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [below ? -8 : 8, 0] }) }] },
           ]}>

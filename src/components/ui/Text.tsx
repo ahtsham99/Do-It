@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Text as RNText, StyleSheet, type StyleProp, type TextProps, type TextStyle } from 'react-native';
 
+import { textStart } from '@/lib/i18n';
 import { LOGO, SERIF, font, useTheme, type ResolvedFonts } from '@/theme';
 
 type Variant = keyof typeof font;
@@ -52,6 +53,6 @@ export function Text({
     success: c.accentInk,
     inverse: c.accentText,
   }[tone];
-  const flat = StyleSheet.flatten([font[variant], { color: color ?? toneColor }, style]) as TextStyle;
+  const flat = StyleSheet.flatten([font[variant], textStart(), { color: color ?? toneColor }, style]) as TextStyle;
   return <RNText {...rest} style={resolveFont(roomForTips(flat, rest.children), fonts)} />;
 }

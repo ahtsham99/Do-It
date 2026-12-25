@@ -42,6 +42,11 @@
         font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       }
       input, textarea { -webkit-user-select: text; user-select: text; }
+      /* Arabic and Urdu: text fields start on the right, like on iPhone. A browser goes by the
+         letters typed, so an empty one would start on the left, with the dots of its hint in front.
+         (:where, so a centred field stays centred.) */
+      :where(html[dir="rtl"]) :is(input, textarea) { text-align: right; }
+      :where(html[dir="rtl"]) :is(input, textarea):placeholder-shown { direction: rtl; }
       @media (prefers-color-scheme: dark) { html, body { background: #050505; } }
       #root { display: flex; height: var(--app-h, 100%); flex: 1; }
       /* iOS standalone: fill the whole screen incl. under the status bar.

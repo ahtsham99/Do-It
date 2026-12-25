@@ -59,5 +59,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   body: { width: W - 3, height: H, borderRadius: 4, borderWidth: 1.5, padding: PAD - 1, justifyContent: 'center' },
   fill: { height: '100%', borderRadius: 2 },
-  tip: { width: 2.5, height: 5, borderTopRightRadius: 1.5, borderBottomRightRadius: 1.5, marginLeft: 1 },
+  tip: { width: 2.5, height: 5, borderTopEndRadius: 1.5, borderBottomEndRadius: 1.5, marginStart: 1 },
 });
