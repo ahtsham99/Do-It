@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { Text } from "@/components/ui";
 import { useNudges } from "@/features/nudges/useNudges";
 import { occurrencesOn } from "@/features/tasks/logic";
+import { PlanIcon } from "@/features/tasks/PlanIcon";
 import { layoutDay } from "@/features/today/dayLayout";
 import {
   formatDay,
@@ -115,6 +116,7 @@ export function DayCard({
                   },
                 ]}
               >
+                <PlanIcon task={o.task} size={11} />
                 <Text
                   numberOfLines={1}
                   style={[
@@ -198,10 +200,18 @@ export function DayCard({
                     ]}
                   >
                     {named && (
+                      <PlanIcon
+                        task={o.task}
+                        size={11}
+                        color={o.done ? textOn(full) : c.text}
+                      />
+                    )}
+                    {named && (
                       <Text
                         numberOfLines={1}
                         color={o.done ? textOn(full) : c.text}
                         style={{
+                          flexShrink: 1,
                           fontSize: 11,
                           lineHeight: 14,
                           fontWeight: "600",
@@ -281,12 +291,15 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   chip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 4,
     maxWidth: 140,
   },
-  chipText: { fontSize: 11, fontWeight: "500" },
+  chipText: { flexShrink: 1, fontSize: 11, fontWeight: "500" },
   timeline: { flexDirection: "row", marginTop: 16 },
   tick: { position: "absolute", left: 0, fontSize: 10 },
   dot: { width: 28, height: 10, borderRadius: 999 },
@@ -296,7 +309,13 @@ const styles = StyleSheet.create({
     position: "relative",
   },
   lanes: { position: "absolute", top: 0, bottom: 0, left: 8, right: 0 },
-  block: { position: "absolute", justifyContent: "center", overflow: "hidden" },
+  block: {
+    position: "absolute",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    overflow: "hidden",
+  },
   blockNamed: { borderRadius: 8, paddingHorizontal: 8 },
   blockPlain: { borderRadius: 4 },
   numbers: {

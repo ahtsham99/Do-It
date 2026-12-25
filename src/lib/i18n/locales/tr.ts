@@ -590,7 +590,6 @@ const d: Dictionary = {
   "Month": "Ay",
   "More": "Daha fazla",
   "More colours": "Daha fazla renk",
-  "More icons are coming with Do It Premium. Everything you use today stays free.": "Daha fazla simge Do It Premium ile gelecek. Bugün kullandığın her şey ücretsiz kalır.",
   "Morning prompt, evening check-in, reminders and focus timer": "Sabah daveti, akşam kontrolü, hatırlatıcılar ve odak zamanlayıcısı",
   "Move for 20 minutes": "20 dakika hareket et",
   "Move for 30 minutes": "30 dakika hareket et",
@@ -1470,6 +1469,9 @@ const d: Dictionary = {
   "The icons in Do It come from these open-source projects. Thank you to the people who make them.": "Do It’teki simgeler bu açık kaynak projelerden geliyor. Yapanlara teşekkürler.",
   "Glossy 3D icons": "Parlak 3D simgeler",
   "Line icons": "Çizgi simgeler",
+  "Suggested": "Önerilenler",
+  "Everyday": "Günlük",
+  "Add an icon": "Simge ekle",
 };
 
 export default d;

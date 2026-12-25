@@ -125,7 +125,7 @@ export function ReminderForm({
           <Label>{t('List')}</Label>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
             {lists.map((l) => (
-              <Chip key={l.id} label={`${l.icon}  ${listLabel(l)}`} selected={listId === l.id} onPress={() => setListId(l.id)} />
+              <Chip key={l.id} glyph={l.icon} label={listLabel(l)} selected={listId === l.id} onPress={() => setListId(l.id)} />
             ))}
           </View>
         </View>

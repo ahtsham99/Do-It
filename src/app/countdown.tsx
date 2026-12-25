@@ -6,7 +6,7 @@ import { useGoneItem } from '@/hooks/useGoneItem';
 import { ColorPicker, DateTimeField, PremiumColorDots } from '@/components/pickers';
 import { Card, Chip, Field, Glyph, Icon, type IconName, Label, Press, SheetHeader, Text, showDialog, SheetScreen, resolveFont } from '@/components/ui';
 import { ALERT_CHOICES, alertLabel } from '@/features/countdowns/alerts';
-import { openIconPicker } from '@/features/countdowns/iconPick';
+import { openIconPicker } from '@/features/icons/iconPick';
 import { CATEGORY_DEFAULTS, DEFAULT_CATEGORIES, countdownLabel, daysUntil } from '@/features/countdowns/logic';
 import { addDays, todayKey, type DayKey, type TimeKey } from '@/lib/dates';
 import { t } from '@/lib/i18n';
@@ -86,7 +86,7 @@ export default function CountdownEditor() {
       title: t('Style'),
       actions: [
         { label: t('Colour'), onPress: () => setShowColours(true) },
-        { label: t('Icon'), onPress: () => openIconPicker({ value: icon, color: paint(color), onPick: (v) => (setIcon(v), setTouchedLook(true)) }) },
+        { label: t('Icon'), onPress: () => openIconPicker({ kind: 'countdown', value: icon, color: paint(color), onPick: (v) => (setIcon(v), setTouchedLook(true)) }) },
       ],
     });
   const chooseAlert = () =>

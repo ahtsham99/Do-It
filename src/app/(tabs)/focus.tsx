@@ -89,7 +89,7 @@ export default function FocusScreen() {
     const habit = params.habitId ? habits.find((x) => x.id === params.habitId) : null;
     if (task) {
       // "Just five minutes" on a reminder you've been putting off.
-      setTarget({ kind: 'task', id: task.id, label: task.title });
+      setTarget({ kind: 'task', id: task.id, label: task.title, icon: task.icon ?? undefined });
       setKind('timer');
       setTimerMin(5);
     } else if (habit) {
@@ -100,7 +100,7 @@ export default function FocusScreen() {
   const options = useMemo<Target[]>(() => {
     const open = occurrencesOn(tasks, today)
       .filter(isOpen)
-      .map((o) => ({ kind: 'task' as const, id: o.task.id, label: o.task.title }));
+      .map((o) => ({ kind: 'task' as const, id: o.task.id, label: o.task.title, icon: o.task.icon ?? undefined }));
     const due = habits
       .filter((h) => isDueToday(h, today, settings.weekStartsOn))
       .map((h) => ({ kind: 'habit' as const, id: h.id, label: h.name, icon: h.icon }));
@@ -200,7 +200,7 @@ export default function FocusScreen() {
               accessibilityRole="button"
               accessibilityLabel={tagLabel ? t('Working on {label}', { label: tagLabel }) : t('What will you work on?')}
               style={[styles.tag, { backgroundColor: tagLabel ? c.accent : c.surfaceAlt }]}>
-              {target.icon && idle ? <Glyph value={target.icon} size={15} /> : <Icon name="pricetag" size={14} color={tagLabel ? c.accentText : c.textMuted} />}
+              {target.icon && idle ? <Glyph value={target.icon} size={15} color={c.accentText} /> : <Icon name="pricetag" size={14} color={tagLabel ? c.accentText : c.textMuted} />}
               <Text variant="small" numberOfLines={1} color={tagLabel ? c.accentText : c.textMuted} style={{ fontWeight: '600', maxWidth: 220 }}>
                 {tagLabel || t('Select tag')}
               </Text>

@@ -3,10 +3,12 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { useGoneItem } from '@/hooks/useGoneItem';
-import { ColorPicker, IconPicker } from '@/components/pickers';
-import { Button, Card, Chip, Field, Glyph, IconButton, Label, Segmented, SheetHeader, Text, showDialog, SheetScreen } from '@/components/ui';
+import { ColorPicker } from '@/components/pickers';
+import { Button, Card, Chip, Field, IconButton, Label, Segmented, SheetHeader, Text, showDialog, SheetScreen } from '@/components/ui';
 import { HistoryGrid } from '@/features/habits/HistoryGrid';
-import { HABIT_ICONS, habitStreak, streakLabel } from '@/features/habits/logic';
+import { habitStreak, streakLabel } from '@/features/habits/logic';
+import { IconSection } from '@/features/icons/IconSection';
+import { IconTile } from '@/features/icons/IconTile';
 import { addHabit, deleteHabit, updateHabit } from '@/store/actions/habits';
 import { useGoals, useSettings } from '@/store/hooks';
 import { useStore } from '@/store/store';
@@ -40,6 +42,7 @@ export default function HabitEditor() {
     close();
   };
 
+  const pick = { kind: 'habit' as const, value: icon, color: paint(color), onPick: setIcon };
   const streak = existing ? habitStreak(existing, undefined, weekStartsOn) : 0;
 
   return (
@@ -51,9 +54,7 @@ export default function HabitEditor() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: space.lg, gap: space.xl, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-          <View style={{ width: 58, height: 58, borderRadius: 29, borderWidth: 3, borderColor: paint(color), backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' }}>
-            <Glyph value={icon} size={26} color={paint(color)} />
-          </View>
+          <IconTile {...pick} ink={paint(color)} style={{ borderRadius: 29, borderWidth: 3, borderColor: paint(color), backgroundColor: c.surface }} />
           <View style={{ flex: 1 }}>
             <Field placeholder={t('e.g. Read 20 pages')} value={name} onChangeText={setName} />
           </View>
@@ -116,7 +117,7 @@ export default function HabitEditor() {
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
               <Chip label={t('None')} selected={!goalId} onPress={() => setGoalId(null)} />
               {goals.map((g) => (
-                <Chip key={g.id} label={`${g.icon}  ${g.title}`} selected={goalId === g.id} onPress={() => setGoalId(g.id)} />
+                <Chip key={g.id} glyph={g.icon} label={g.title} selected={goalId === g.id} onPress={() => setGoalId(g.id)} />
               ))}
             </View>
           </View>
@@ -126,10 +127,7 @@ export default function HabitEditor() {
           <Label>{t('Colour')}</Label>
           <ColorPicker colors={SWATCHES} value={color} onChange={setColor} />
         </View>
-        <View style={{ gap: space.sm }}>
-          <Label>{t('Icon')}</Label>
-          <IconPicker icons={HABIT_ICONS} value={icon} color={paint(color)} onChange={setIcon} />
-        </View>
+        <IconSection {...pick} />
 
         <Button label={existing ? t('Save changes') : t('Add habit')} onPress={save} disabled={!canSave} />
         {existing && (

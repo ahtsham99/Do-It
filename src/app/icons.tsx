@@ -1,19 +1,23 @@
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { memo, useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { FlatList, ScrollView, StyleSheet, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Glyph, Icon, IconButton, Press, Text, showDialog } from '@/components/ui';
-import { ICON_GROUPS, inTurns, searchIcons, type IconItem } from '@/features/countdowns/iconCatalog';
-import { iconRequest } from '@/features/countdowns/iconPick';
+import { FAVOURITES } from '@/features/icons/favourites';
+import { groupsFor, inTurns, nicest, searchIcons, type IconItem } from '@/features/icons/iconCatalog';
+import { iconRequest, type IconRequest } from '@/features/icons/iconPick';
+import { recentIcons } from '@/features/icons/recent';
 import { useSheetTopInset } from '@/hooks/useTopInset';
 import { isGlossy, plainIcon } from '@/lib/glossyIcons';
-import { useCountdowns } from '@/store/hooks';
+import { useCountdowns, useGoals, useHabits, useLists, useTasks } from '@/store/hooks';
 import { showLockedPremium, useEntitlements } from '@/lib/premium';
 import { radius, space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 
 const COLS = 5;
 const RECENT = 10;
+const SUGGESTED = 10;
 const GAP = 10;
 const MAX_WIDTH = 640;
 const TITLE_LINE = 28;
@@ -22,31 +26,54 @@ const GOLD = '#E8B53A';
 /** The page is one long list of rows, so only the ones near the screen are drawn. */
 type Row = { key: string; title: string; first: boolean } | { key: string; icons: IconItem[] };
 
-/** Choose a countdown icon, grouped by theme. */
+/** Choose an icon for a plan, habit, goal, countdown or list, grouped by theme. */
 export default function IconsScreen() {
+  const req = iconRequest();
+  // Opened without anything to pick for (a reload on the web).
+  if (!req) return <Redirect href="/" />;
+  return (
+    // Opened over a plan, habit, goal or countdown, iPhone shows this page as a sheet, which already starts below
+    // the clock. Measured again from where the page really is, the room for the clock isn't left twice.
+    <SafeAreaProvider>
+      <Icons req={req} />
+    </SafeAreaProvider>
+  );
+}
+
+/** An icon outside the groups' lists (recent, suggested): never locked. */
+const plain = (value: string): IconItem => ({ value, words: '', premium: false });
+
+function Icons({ req }: { req: IconRequest }) {
   const { c } = useTheme();
   const top = useSheetTopInset();
   const { has } = useEntitlements();
   const unlocked = has('premiumIcons');
   const showPremium = showLockedPremium(unlocked);
-  const req = iconRequest();
-  const [value, setValue] = useState(req?.value ?? '');
-  const accent = req?.color ?? c.accent;
+  const { kind, color: accent } = req;
+  const [value, setValue] = useState(req.value);
   const window = useWindowDimensions();
   const [width, setWidth] = useState(window.width);
-  const [active, setActive] = useState(ICON_GROUPS[0].id);
+  const groups = useMemo(() => groupsFor(kind), [kind]);
+  const [active, setActive] = useState(groups[0].id);
   const [query, setQuery] = useState('');
+  const plans = useTasks();
+  const habits = useHabits();
+  const goals = useGoals();
   const countdowns = useCountdowns();
-  // Recently used: icons on your countdowns, last edited first.
-  const recent = useMemo(() => {
-    const out: IconItem[] = [];
-    for (const cd of [...countdowns].sort((a, b) => b.updatedAt - a.updatedAt)) {
-      if (!cd.icon || out.some((i) => i.value === cd.icon)) continue;
-      out.push({ value: cd.icon, words: '', premium: false });
-      if (out.length === RECENT) break;
-    }
-    return out;
-  }, [countdowns]);
+  const lists = useLists();
+  // Recently used: icons on your own things, the same kind first.
+  const recent = useMemo(
+    () => recentIcons({ plan: plans, habit: habits, goal: goals, countdown: countdowns, list: lists }, kind, RECENT),
+    [kind, plans, habits, goals, countdowns, lists],
+  );
+  const suggested = useMemo(
+    () =>
+      FAVOURITES[kind]
+        .map((i) => nicest(i, unlocked))
+        .filter((i) => !recent.includes(i))
+        .slice(0, SUGGESTED),
+    [kind, unlocked, recent],
+  );
   const searching = query.trim().length > 0;
   const list = useRef<ComponentRef<typeof FlatList<Row>>>(null);
   const chips = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -55,7 +82,7 @@ export default function IconsScreen() {
   const cell = Math.floor((Math.min(width, MAX_WIDTH) - space.lg * 2 - GAP * (COLS - 1)) / COLS);
 
   const rows = useMemo(() => {
-    // The icon a countdown already has is never hidden, so a Premium icon you have stays yours.
+    // The icon it already has is never hidden, so a Premium icon you have stays yours.
     const visible = (items: IconItem[]) => items.filter((i) => !i.premium || showPremium || i.value === value);
     const out: Row[] = [];
     const add = (id: string, items: IconItem[]) => {
@@ -68,14 +95,18 @@ export default function IconsScreen() {
     }
     if (recent.length) {
       title('recent', t('Recently used'));
-      add('recent', recent);
+      add('recent', recent.map(plain));
     }
-    for (const g of ICON_GROUPS) {
+    if (suggested.length) {
+      title('suggested', t('Suggested'));
+      add('suggested', suggested.map(plain));
+    }
+    for (const g of groups) {
       title(g.id, t(g.label));
       add(g.id, inTurns(visible(g.items), COLS));
     }
     return out;
-  }, [searching, query, recent, showPremium, value]);
+  }, [searching, query, recent, suggested, groups, showPremium, value]);
 
   // Where each row sits, so the chips can jump to rows that aren't drawn yet.
   const places = useMemo(() => {
@@ -88,7 +119,9 @@ export default function IconsScreen() {
     });
   }, [rows, cell, window.fontScale]);
 
-  const close = () => (router.canGoBack() ? router.back() : router.replace('/countdowns'));
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  // Only plans can go without an icon.
+  const remove = kind === 'plan' && value ? () => (req.onPick(''), close()) : null;
   const pick = useCallback(
     (icon: string, locked: boolean) => {
       if (locked) {
@@ -100,7 +133,7 @@ export default function IconsScreen() {
         return;
       }
       setValue(icon);
-      req?.onPick(icon);
+      req.onPick(icon);
       close();
     },
     [req],
@@ -134,9 +167,9 @@ export default function IconsScreen() {
     if (jumping.current) return hold(150);
     if (searching) return;
     const y = e.nativeEvent.contentOffset.y + 40;
-    let now = ICON_GROUPS[0].id;
+    let now = groups[0].id;
     rows.forEach((r, i) => {
-      if ('title' in r && r.key !== 'recent' && places[i].y <= y) now = r.key;
+      if ('title' in r && groups.some((g) => g.id === r.key) && places[i].y <= y) now = r.key;
     });
     if (now !== active) {
       setActive(now);
@@ -145,11 +178,21 @@ export default function IconsScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: top }}>
+    <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: Math.max(top, space.sm) }}>
       <View style={styles.header}>
-        <IconButton icon="chevron-back" label={t('Back')} onPress={close} />
+        <View style={[styles.side, { alignItems: 'flex-start' }]}>
+          <IconButton icon="chevron-back" label={t('Back')} onPress={close} />
+        </View>
         <Text style={styles.title}>{t('Icon')}</Text>
-        <View style={{ width: 44 }} />
+        <View style={styles.side}>
+          {remove && (
+            <Press onPress={remove} hitSlop={12} accessibilityRole="button">
+              <Text color={c.accentInk} style={{ fontWeight: '600' }} numberOfLines={1}>
+                {t('Remove')}
+              </Text>
+            </Press>
+          )}
+        </View>
       </View>
 
       <View style={[styles.search, { backgroundColor: c.surface, borderColor: c.border }]}>
@@ -163,13 +206,13 @@ export default function IconsScreen() {
           returnKeyType="search"
           clearButtonMode="while-editing"
           accessibilityLabel={t('Search icons')}
-          style={[styles.searchInput, { color: c.text }]}
+          style={[styles.searchInput, { color: c.text, outlineStyle: 'none' } as object]}
         />
       </View>
 
       {!searching && (
         <ScrollView ref={chips} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={{ flexGrow: 0, flexShrink: 0, height: 58 }}>
-          {ICON_GROUPS.map((g) => {
+          {groups.map((g) => {
             const on = g.id === active;
             return (
               <Press
@@ -217,7 +260,7 @@ export default function IconsScreen() {
           ) : (
             <View style={styles.row}>
               {r.icons.map((i) => (
-                <IconCell key={i.value} item={i} size={cell} selected={i.value === value} locked={i.premium && !unlocked && i.value !== req?.value} accent={accent} onPick={pick} />
+                <IconCell key={i.value} item={i} size={cell} selected={i.value === value} locked={i.premium && !unlocked && i.value !== req.value} accent={accent} onPick={pick} />
               ))}
             </View>
           )
@@ -302,6 +345,8 @@ const styles = StyleSheet.create({
     paddingVertical: space.sm,
   },
   title: { fontSize: 20, fontWeight: '700' },
+  // As wide on both sides, so the title stays in the middle.
+  side: { flex: 1, alignItems: 'flex-end' },
   chips: {
     gap: space.sm,
     paddingHorizontal: space.lg,

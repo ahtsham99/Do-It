@@ -38,6 +38,8 @@ export interface Task extends SyncMeta {
   startedAt?: number | null;
   /** Optional colour, shown on the timeline and week. */
   color?: string | null;
+  /** Optional icon beside the title (emoji, line icon name or "3d:" and an emoji for a glossy one). From v13. */
+  icon?: string | null;
   /** One-off plans: times it was moved to a later day (for the "Finally did it" milestone). Counted from v12. */
   pushedBack?: number;
 }

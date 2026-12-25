@@ -21,7 +21,7 @@ export { DialogHost, showDialog, type DialogAction } from './Dialog';
 export { Toggle } from './Toggle';
 export { ToastHost, showToast } from './Toast';
 export { ListRow } from './ListRow';
-export { Glyph } from './Glyph';
+export { Glyph, glyphBox } from './Glyph';
 export { Glow } from './Glow';
 export { ModalGlow } from './ModalGlow';
 export { SwipeToDelete } from './SwipeToDelete';

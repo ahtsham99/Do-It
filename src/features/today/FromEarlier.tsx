@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Button, Card, Checkbox, Icon, Press, Section, Text } from '@/components/ui';
 import { completeTask } from '@/features/nudges/celebrate';
 import { daysOverdue, type Occurrence } from '@/features/tasks/logic';
+import { PlanIcon } from '@/features/tasks/PlanIcon';
 import { formatDay } from '@/lib/dates';
 import { deleteTask, moveToToday, skipOccurrence } from '@/store/actions/tasks';
 import { useSettings } from '@/store/hooks';
@@ -61,6 +62,7 @@ function Leftover({ occ, last }: { occ: Occurrence; last: boolean }) {
   return (
     <View style={[styles.row, !last && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border }]}>
       <Checkbox checked={false} onToggle={() => completeTask(task, day)} label={t('Complete {title}', { title: task.title })} />
+      <PlanIcon task={task} size={20} />
       <View style={{ flex: 1 }}>
         <Text numberOfLines={2} style={{ fontWeight: '500' }}>
           {task.title}

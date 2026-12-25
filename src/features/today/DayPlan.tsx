@@ -8,6 +8,7 @@ import { completeTask } from '@/features/nudges/celebrate';
 import { missTask, unmissTask } from '@/features/nudges/missed';
 import { useNow } from '@/features/nudges/useNow';
 import type { Occurrence } from '@/features/tasks/logic';
+import { PlanIcon } from '@/features/tasks/PlanIcon';
 import { Spotlight } from '@/features/spotlight/Spotlight';
 import { useDisplay } from '@/features/today/display';
 import { endMin, freeBefore, isOver, isRunning, minutesTo, nestTimed } from '@/features/today/nest';
@@ -273,29 +274,34 @@ function Row({ occ, clock, timeW, label, last, inner = [] }: { occ: Occurrence; 
               : null,
           ]}
           onPress={() => router.push({ pathname: '/task', params: { id: task.id, day } })}>
-          <Text numberOfLines={2} tone={done ? 'faint' : 'default'} color={ink} style={[{ fontWeight: solid ? '600' : '500' }, ticked && { textDecorationLine: 'line-through' }]}>
-            {task.title}
-          </Text>
-          {(missed || task.repeat !== 'none' || task.reminder != null || task.duration) && (
-            <View style={{ flexDirection: 'row', gap: 6, marginTop: 2, alignItems: 'center' }}>
-              {missed && (
-                <Text variant="small" color={miss} style={{ fontSize: 12, fontWeight: '700' }}>
-                  {t('Missed')}
-                </Text>
+          <View style={styles.head}>
+            <PlanIcon task={task} size={20} color={ink} faded={done} style={styles.icon} />
+            <View style={{ flex: 1 }}>
+              <Text numberOfLines={2} tone={done ? 'faint' : 'default'} color={ink} style={[{ fontWeight: solid ? '600' : '500' }, ticked && { textDecorationLine: 'line-through' }]}>
+                {task.title}
+              </Text>
+              {(missed || task.repeat !== 'none' || task.reminder != null || task.duration) && (
+                <View style={{ flexDirection: 'row', gap: 6, marginTop: 2, alignItems: 'center' }}>
+                  {missed && (
+                    <Text variant="small" color={miss} style={{ fontSize: 12, fontWeight: '700' }}>
+                      {t('Missed')}
+                    </Text>
+                  )}
+                  {running ? (
+                    <Text variant="small" color={ink ?? c.text} style={{ fontSize: 12, fontWeight: '700' }}>
+                      {t('Now')} · {t('{length} left', { length: formatDuration(minutesTo(endMin(span(occ)), clock.now)) })}
+                    </Text>
+                  ) : task.duration ? (
+                    <Text variant="small" tone="muted" color={ink} style={{ fontSize: 12, fontWeight: ink ? '500' : '400' }}>
+                      {formatDuration(task.duration)}
+                    </Text>
+                  ) : null}
+                  {task.repeat !== 'none' && <Icon name="repeat" size={13} color={ink ?? c.textFaint} />}
+                  {task.reminder != null && <Icon name="notifications-outline" size={12} color={ink ?? c.textFaint} />}
+                </View>
               )}
-              {running ? (
-                <Text variant="small" color={ink ?? c.text} style={{ fontSize: 12, fontWeight: '700' }}>
-                  {t('Now')} · {t('{length} left', { length: formatDuration(minutesTo(endMin(span(occ)), clock.now)) })}
-                </Text>
-              ) : task.duration ? (
-                <Text variant="small" tone="muted" color={ink} style={{ fontSize: 12, fontWeight: ink ? '500' : '400' }}>
-                  {formatDuration(task.duration)}
-                </Text>
-              ) : null}
-              {task.repeat !== 'none' && <Icon name="repeat" size={13} color={ink ?? c.textFaint} />}
-              {task.reminder != null && <Icon name="notifications-outline" size={12} color={ink ?? c.textFaint} />}
             </View>
-          )}
+          </View>
           {inner.length > 0 && (
             <View style={styles.nest}>
               {inner.map((o) => (
@@ -345,6 +351,7 @@ function NestedRow({ occ, clock, parentSolid, parentDone, ink, tint }: { occ: Oc
         {ticked && <Icon name="checkmark" size={10} color={onSolid ? tint : c.accentText} />}
         {missed && <Icon name="close" size={10} color="#fff" />}
       </Press>
+      <PlanIcon task={task} size={13} color={fg} faded={done} />
       <Text
         numberOfLines={1}
         color={done ? hexAlpha(fg, 0.75) : fg}
@@ -371,6 +378,9 @@ const styles = StyleSheet.create({
   // A block with a range fills its row, so there's no empty space under it.
   fill: { alignSelf: 'stretch' },
   block: { borderRadius: radius.md, paddingLeft: 12, paddingTop: 6, marginBottom: 6, marginRight: 2 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  // Taller than one line of text, without pushing the title down.
+  icon: { marginVertical: -5 },
   nest: { marginTop: 8, gap: 6 },
   nrow: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: radius.sm, paddingVertical: 6, paddingHorizontal: 8 },
   ndot: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },

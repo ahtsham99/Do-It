@@ -5,6 +5,7 @@ import { Platform, ScrollView, TextInput, View } from 'react-native';
 import { useGoneItem } from '@/hooks/useGoneItem';
 import { ColorPicker, DateTimeField, PremiumColorDots } from '@/components/pickers';
 import { Button, Card, Chip, Field, Icon, Label, Press, SheetHeader, Text, Toggle, showDialog, SheetScreen, resolveFont } from '@/components/ui';
+import { IconTile } from '@/features/icons/IconTile';
 import { REMINDER_OPTIONS, isMissed, repeatFromDays, repeatSummary, repeatWeekdays } from '@/features/tasks/logic';
 import { addDays, formatDay, formatDuration, formatTime, minutesBetween, todayKey, weekdayLetters, weekdayLong, type DayKey } from '@/lib/dates';
 import { formatTimeRange } from '@/lib/timeRange';
@@ -12,14 +13,14 @@ import { addTask, deleteTask, skipOccurrence, updateTask } from '@/store/actions
 import { missTask, unmissTask } from '@/features/nudges/missed';
 import { useSettings } from '@/store/hooks';
 import { useStore } from '@/store/store';
-import { SWATCHES, space, useTheme } from '@/theme';
+import { SWATCHES, radius, space, textOn, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 
 /** Quick lengths in minutes; Custom covers anything else (e.g. 7 min). Tap a picked chip again for no end. */
 const LENGTHS = [30, 60, 90, 120];
 
 export default function TaskEditor() {
-  const { c, fonts } = useTheme();
+  const { c, fonts, paint } = useTheme();
   const params = useLocalSearchParams<{ id?: string; date?: string; day?: string; title?: string; time?: string; duration?: string; quick?: string }>();
   const existing = useStore((s) => s.tasks.find((t) => t.id === params.id && !t.deletedAt));
   useGoneItem(params.id, !!existing, '/');
@@ -40,6 +41,7 @@ export default function TaskEditor() {
   const [days, setDays] = useState<number[]>(() => (existing ? repeatWeekdays(existing) ?? [] : []));
   const [monthly, setMonthly] = useState(existing?.repeat === 'monthly');
   const [color, setColor] = useState<string | null>(existing?.color ?? null);
+  const [icon, setIcon] = useState(existing?.icon ?? '');
 
   // No overnight plans: a length that runs past 23:59 is cut to end at 23:59.
   const duration = time && length && length > 0 ? Math.min(length, minutesBetween(time, '23:59')) : null;
@@ -88,7 +90,7 @@ export default function TaskEditor() {
   const save = () => {
     if (!canSave) return;
     const repeat = monthly ? { repeat: 'monthly' as const, repeatDays: undefined } : { repeatDays: undefined, ...repeatFromDays(days) };
-    const data = { title: title.trim(), notes: notes.trim() || undefined, date, time, duration: duration && duration > 0 ? duration : null, reminder, ...repeat, color };
+    const data = { title: title.trim(), notes: notes.trim() || undefined, date, time, duration: duration && duration > 0 ? duration : null, reminder, ...repeat, color, icon: icon || null };
     if (existing) updateTask(existing.id, data);
     else addTask(data);
     close();
@@ -126,16 +128,29 @@ export default function TaskEditor() {
       <ScrollView keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: space.lg, gap: space.xl, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
-        <Field
-          placeholder={t('What’s the plan?')}
-          value={title}
-          onChangeText={setTitle}
-          // From the Lock Screen "Add a plan" widget: ready to type straight away.
-          autoFocus={!existing && params.quick === '1'}
-          returnKeyType="done"
-          onSubmitEditing={save}
-          style={{ fontSize: 20, fontWeight: '600', minHeight: 58 }}
-        />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+          {/* Looks the way the plan will on Today: its icon on its colour. */}
+          <IconTile
+            kind="plan"
+            value={icon}
+            color={color ? paint(color) : c.accent}
+            onPick={setIcon}
+            ink={color ? textOn(paint(color)) : icon ? c.text : c.outline}
+            style={{ borderRadius: radius.lg, borderWidth: 1, borderColor: color ? paint(color) : c.border, backgroundColor: color ? paint(color) : c.surface }}
+          />
+          <View style={{ flex: 1 }}>
+            <Field
+              placeholder={t('What’s the plan?')}
+              value={title}
+              onChangeText={setTitle}
+              // From the Lock Screen "Add a plan" widget: ready to type straight away.
+              autoFocus={!existing && params.quick === '1'}
+              returnKeyType="done"
+              onSubmitEditing={save}
+              style={{ fontSize: 20, fontWeight: '600', minHeight: 58 }}
+            />
+          </View>
+        </View>
 
         <View style={{ gap: space.sm }}>
           <Label>{t('When')}</Label>

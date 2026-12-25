@@ -108,7 +108,7 @@ export default function GoalsScreen() {
         <Section title={t('Ideas to start from')}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
             {GOAL_TEMPLATES.map((tpl, i) => (
-              <Chip key={tpl.title} label={`${tpl.icon}  ${t(tpl.title)}`} onPress={() => router.push({ pathname: '/goal', params: { template: String(i), folder: current === ALL_FOLDERS ? MAIN_GOAL_FOLDER : current } })} />
+              <Chip key={tpl.title} glyph={tpl.icon} label={t(tpl.title)} onPress={() => router.push({ pathname: '/goal', params: { template: String(i), folder: current === ALL_FOLDERS ? MAIN_GOAL_FOLDER : current } })} />
             ))}
           </View>
         </Section>

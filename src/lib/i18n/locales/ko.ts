@@ -590,7 +590,6 @@ const d: Dictionary = {
   "Month": "월",
   "More": "더 보기",
   "More colours": "더 많은 색상",
-  "More icons are coming with Do It Premium. Everything you use today stays free.": "더 많은 아이콘이 Do It Premium으로 찾아올 예정이에요. 지금 쓰는 모든 기능은 계속 무료예요.",
   "Morning prompt, evening check-in, reminders and focus timer": "아침 초대, 저녁 회고, 리마인더, 집중 타이머",
   "Move for 20 minutes": "20분 움직이기",
   "Move for 30 minutes": "30분 움직이기",
@@ -1470,6 +1469,9 @@ const d: Dictionary = {
   "The icons in Do It come from these open-source projects. Thank you to the people who make them.": "Do It의 아이콘은 이 오픈 소스 프로젝트에서 가져왔어요. 만들어 주신 분들께 감사드려요.",
   "Glossy 3D icons": "반짝이는 3D 아이콘",
   "Line icons": "선 아이콘",
+  "Suggested": "추천",
+  "Everyday": "일상",
+  "Add an icon": "아이콘 추가",
 };
 
 export default d;

@@ -3,9 +3,11 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { useGoneItem } from '@/hooks/useGoneItem';
-import { ColorPicker, DateTimeField, IconPicker } from '@/components/pickers';
-import { Button, Card, Checkbox, Chip, Field, Glyph, Icon, IconButton, Label, Press, Segmented, SheetHeader, Text, Toggle, showDialog, showToast, SheetScreen } from '@/components/ui';
-import { GOAL_ICONS, GOAL_TEMPLATES, daysLeftLabel, goalProgress, isOverdue, isSimple } from '@/features/goals/logic';
+import { ColorPicker, DateTimeField } from '@/components/pickers';
+import { Button, Card, Checkbox, Chip, Field, Icon, IconButton, Label, Press, Segmented, SheetHeader, Text, Toggle, showDialog, showToast, SheetScreen } from '@/components/ui';
+import { GOAL_TEMPLATES, daysLeftLabel, goalProgress, isOverdue, isSimple } from '@/features/goals/logic';
+import { IconSection } from '@/features/icons/IconSection';
+import { IconTile } from '@/features/icons/IconTile';
 import { addDays, todayKey } from '@/lib/dates';
 import { addGoal, deleteGoal, linkHabit, logProgress, newStep, setAchieved, toggleStep, updateGoal, type GoalInput } from '@/store/actions/goals';
 import { addTask } from '@/store/actions/tasks';
@@ -96,6 +98,7 @@ export default function GoalScreen() {
   };
 
   const col = paint(g.color);
+  const pick = { kind: 'goal' as const, value: g.icon, color: col, onPick: (icon: string) => apply({ icon }) };
   const p = goalProgress(g as Goal);
   const simple = isSimple(g);
   const left = daysLeftLabel(g as Goal);
@@ -109,9 +112,7 @@ export default function GoalScreen() {
       </View>
       <ScrollView keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-          <View style={[styles.icon, { borderColor: col, backgroundColor: hexAlpha(col, 0.12) }]}>
-            <Glyph value={g.icon} size={28} color={col} />
-          </View>
+          <IconTile {...pick} ink={col} style={[styles.icon, { borderColor: col, backgroundColor: hexAlpha(col, 0.12) }]} />
           <View style={{ flex: 1 }}>
             <Field placeholder={t('What do you want to achieve?')} value={g.title} onChangeText={(title) => apply({ title })}  />
           </View>
@@ -135,7 +136,8 @@ export default function GoalScreen() {
               {GOAL_TEMPLATES.map((tpl) => (
                 <Chip
                   key={tpl.title}
-                  label={`${tpl.icon}  ${t(tpl.title)}`}
+                  glyph={tpl.icon}
+                  label={t(tpl.title)}
                   onPress={() => setDraft((d) => ({ ...d, title: t(tpl.title), icon: tpl.icon, kind: tpl.kind, steps: (tpl.steps ?? []).map((x) => newStep(t(x))), target: tpl.target ?? d.target, unit: tpl.unit ? t(tpl.unit) : '' }))}
                 />
               ))}
@@ -294,7 +296,7 @@ export default function GoalScreen() {
             {linked.length > 0 && (
               <View style={styles.wrap}>
                 {linked.map((h) => (
-                  <Chip key={h.id} label={`${h.icon}  ${h.name}`} selected onPress={() => linkHabit(h.id, null)} />
+                  <Chip key={h.id} glyph={h.icon} label={h.name} selected onPress={() => linkHabit(h.id, null)} />
                 ))}
               </View>
             )}
@@ -305,7 +307,7 @@ export default function GoalScreen() {
                 </Text>
                 <View style={styles.wrap}>
                   {unlinked.map((h) => (
-                    <Chip key={h.id} label={`${h.icon}  ${h.name}`} onPress={() => linkHabit(h.id, existing.id)} />
+                    <Chip key={h.id} glyph={h.icon} label={h.name} onPress={() => linkHabit(h.id, existing.id)} />
                   ))}
                 </View>
               </>
@@ -317,10 +319,7 @@ export default function GoalScreen() {
           <Label>{t('Colour')}</Label>
           <ColorPicker colors={SWATCHES} value={g.color} onChange={(color) => apply({ color })} />
         </View>
-        <View style={{ gap: space.sm }}>
-          <Label>{t('Icon')}</Label>
-          <IconPicker icons={GOAL_ICONS} value={g.icon} color={col} onChange={(icon) => apply({ icon })} />
-        </View>
+        <IconSection {...pick} />
 
         {!existing && <Button label={t('Set this goal')} icon="flag-outline" onPress={save} disabled={!canSave} />}
         {existing && simple && (
@@ -369,7 +368,7 @@ export default function GoalScreen() {
 
 const styles = StyleSheet.create({
   content: { padding: space.lg, gap: space.xl, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' },
-  icon: { width: 58, height: 58, borderRadius: 29, borderWidth: 2.5, alignItems: 'center', justifyContent: 'center' },
+  icon: { borderRadius: 29, borderWidth: 2.5 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   track: { height: 10, borderRadius: radius.pill, overflow: 'hidden' },
   step: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56 },

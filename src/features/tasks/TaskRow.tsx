@@ -9,6 +9,7 @@ import { useSettings } from '@/store/hooks';
 import { space, useTheme } from '@/theme';
 
 import { daysOverdue, type Occurrence } from './logic';
+import { PlanIcon } from './PlanIcon';
 import { t } from '@/lib/i18n';
 
 export function TaskRow({
@@ -36,6 +37,7 @@ export function TaskRow({
     <SwipeToDelete onDelete={() => deleteTaskWithUndo(task, day)} onComplete={() => completeTask(task, day)} done={done} borderRadius={0}>
     <View style={[styles.row, { borderBottomColor: c.border, backgroundColor: c.surface }]}>
       <Checkbox checked={done} onToggle={() => completeTask(task, day)} label={t('Complete {title}', { title: task.title })} />
+      <PlanIcon task={task} size={20} faded={done} />
       <Press
         haptic={false}
         style={styles.body}
