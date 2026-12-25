@@ -1,10 +1,16 @@
-import { beforeEach, describe, expect, it } from '@jest/globals';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { setStorageDriver, type StorageDriver } from '@/lib/storage';
 
 import { addTask, moveToDay, restoreDates, updateTask } from '../actions/tasks';
 import { completeTimer, startTimer } from '../actions/timer';
 import { exportAll, flush, getState, NotABackupError, restoreAll, setState } from '../store';
+
+const mockPhoneClock = { uses24hourClock: false };
+jest.mock('expo-localization', () => ({
+  ...jest.requireActual<typeof import('expo-localization')>('expo-localization'),
+  getCalendars: () => [mockPhoneClock],
+}));
 
 const mem = new Map<string, string>();
 const driver: StorageDriver = {
@@ -42,6 +48,16 @@ describe('backup restore', () => {
     expect(s.goals[0].steps).toEqual([]);
     expect(s.lists.length).toBeGreaterThan(0);
     expect(s.settings.onboarded).toBe(false);
+  });
+
+  it('starts on the phone’s own clock, and never changes a saved choice', async () => {
+    for (const phone of [true, false]) {
+      mockPhoneClock.uses24hourClock = phone;
+      await restoreAll(backup({}));
+      expect(getState().settings.use24h).toBe(phone);
+      await restoreAll(backup({ settings: { use24h: !phone } }));
+      expect(getState().settings.use24h).toBe(!phone);
+    }
   });
 
   it('clears items deleted more than 30 days ago, keeps recent deletes for undo', async () => {

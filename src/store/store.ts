@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
+import { deviceUses24h } from '@/lib/i18n';
 import { reportWriteError, storage, storageKey } from '@/lib/storage';
 
 import { clearSnapshots, dailySnapshotDue, dropOldestSnapshot, saveSnapshot, type SnapshotReason } from './snapshots';
@@ -17,13 +18,16 @@ const SCHEMA_VERSION = 12;
 type Slice = Exclude<keyof AppState, 'hydrated'>;
 const SLICES: Slice[] = ['tasks', 'habits', 'countdowns', 'settings', 'stats', 'timer', 'sessions', 'goals', 'goalFolders', 'lists', 'reminders', 'notes'];
 
+/** Settings before anything is chosen. The clock starts as the phone's own; a saved choice always wins over it. */
+const freshSettings = (): AppState['settings'] => ({ ...DEFAULT_SETTINGS, use24h: deviceUses24h() });
+
 function initialState(hydrated: boolean): AppState {
   return {
     hydrated,
     tasks: [],
     habits: [],
     countdowns: [],
-    settings: DEFAULT_SETTINGS,
+    settings: freshSettings(),
     stats: DEFAULT_STATS,
     timer: DEFAULT_TIMER,
     sessions: [],
@@ -337,7 +341,7 @@ function fromSaved(version: number, saved: Partial<Record<Slice, unknown>>): App
       ...(r.counts !== undefined ? { counts: isRec(r.counts) ? r.counts : {} } : {}),
     })),
     countdowns: records(saved.countdowns, (r) => safeCountdown({ ...r, title: text(r.title), date: text(r.date), category: text(r.category), icon: text(r.icon), color: text(r.color) })),
-    settings: safeSettings({ ...DEFAULT_SETTINGS, ...obj<AppState['settings']>(saved.settings) }),
+    settings: safeSettings({ ...freshSettings(), ...obj<AppState['settings']>(saved.settings) }),
     stats: { ...DEFAULT_STATS, ...obj<AppState['stats']>(saved.stats) },
     timer: { ...DEFAULT_TIMER, ...obj<AppState['timer']>(saved.timer) },
     sessions: records(saved.sessions, (r) => ({ ...r, minutes: typeof r.minutes === 'number' ? r.minutes : 0, day: text(r.day) })),

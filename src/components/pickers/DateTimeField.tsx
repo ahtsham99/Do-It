@@ -3,6 +3,7 @@ import { Platform, StyleSheet } from 'react-native';
 
 import { Press, Text } from '@/components/ui';
 import { combine, formatDay, formatTime, fromKey, timeFromDate, toKey } from '@/lib/dates';
+import { clockLocale } from '@/lib/i18n';
 import { radius, useTheme } from '@/theme';
 
 import type { DateTimeFieldProps } from './types';
@@ -19,6 +20,7 @@ export function DateTimeField({ mode, value, onChange, use24h }: DateTimeFieldPr
         value={date}
         mode={mode}
         display="compact"
+        locale={mode === 'time' ? clockLocale(use24h) : undefined}
         themeVariant={dark ? 'dark' : 'light'}
         accentColor={c.accent}
         onValueChange={(_, d) => emit(d)}
