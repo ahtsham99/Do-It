@@ -93,9 +93,9 @@ const HabitsWidget = (props: HabitsWidgetProps, env: WidgetEnvironment) => {
   return (
     <VStack alignment="leading" spacing={large ? 7 : 5} modifiers={[containerBackground(P.shade ? { type: 'linearGradient', colors: P.shade, startPoint: { x: 0, y: 0 }, endPoint: { x: 0.7, y: 1 } } : bg, 'widget'), widgetURL('doit:///habits')]}>
       <HStack spacing={5}>
-        <Text modifiers={[f(small ? 15 : 17, 'bold'), foregroundStyle(text), lineLimit(1)]}>{props.title}</Text>
+        <Text modifiers={[f(small ? 15 : 17, 'bold'), foregroundStyle(text), lineLimit(1), minimumScaleFactor(0.7)]}>{props.title}</Text>
         <Text modifiers={[f(small ? 15 : 17, 'bold'), foregroundStyle(accent), lineLimit(1)]}>{total ? `${done}/${total}` : ''}</Text>
-        <Spacer />
+        <Spacer minLength={0} />
         {props.streak && !small && pages === 1 ? <Text modifiers={[f(12, 'bold'), foregroundStyle(flame), lineLimit(1)]}>{`🔥 ${props.streak}`}</Text> : null}
         {pages > 1 ? arrow(-1) : null}
         {pages > 1 && !small ? <Text modifiers={[f(11, 'semibold'), foregroundStyle(muted)]}>{`${page + 1}/${pages}`}</Text> : null}
@@ -112,11 +112,11 @@ const HabitsWidget = (props: HabitsWidgetProps, env: WidgetEnvironment) => {
       {shown.length === 0 ? <Text modifiers={[f(13), foregroundStyle(muted), lineLimit(3)]}>{props.empty}</Text> : null}
       {shown.map((it: WidgetItem, n: number) => (
         <Button key={it.id} onPress={() => tap(start + n)} modifiers={[buttonStyle('plain')]}>
-          <HStack spacing={7}>
+          <HStack spacing={small ? 5 : 7}>
             <Image systemName={it.done ? 'checkmark.circle.fill' : it.target > 1 ? 'plus.circle' : 'circle'} size={small ? 17 : 19} color={accent} />
             {sign(it)}
             <Text modifiers={[f(small ? 13 : 14, 'medium'), foregroundStyle(it.done ? muted : text), strikethrough({ isActive: it.done, pattern: 'solid', color: muted }), lineLimit(1)]}>{it.title}</Text>
-            <Spacer />
+            <Spacer minLength={0} />
             {it.sub && !small ? <Text modifiers={[f(12, 'semibold'), foregroundStyle(muted), lineLimit(1)]}>{it.sub}</Text> : null}
           </HStack>
         </Button>

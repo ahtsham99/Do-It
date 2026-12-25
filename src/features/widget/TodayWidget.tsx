@@ -159,11 +159,11 @@ const TodayWidget = (props: TodayWidgetProps, env: WidgetEnvironment) => {
       {shown.length === 0 ? <Text modifiers={[f(13), foregroundStyle(muted), lineLimit(2)]}>{props.empty}</Text> : null}
       {shown.map((it: WidgetItem, n: number) => (
         <Button key={`${it.k}:${it.id}`} onPress={() => tap(start + n)} modifiers={[buttonStyle('plain')]}>
-          <HStack spacing={7}>
+          <HStack spacing={small ? 5 : 7}>
             <Image systemName={it.done ? 'checkmark.circle.fill' : it.target > 1 ? 'plus.circle' : 'circle'} size={small ? 17 : 19} color={accent} />
             {sign(it)}
             <Text modifiers={[f(small ? 13 : 14, 'medium'), foregroundStyle(it.done ? muted : text), strikethrough({ isActive: it.done, pattern: 'solid', color: muted }), lineLimit(1)]}>{it.title}</Text>
-            <Spacer />
+            <Spacer minLength={0} />
             {it.sub && !small ? <Text modifiers={[f(12, 'medium'), foregroundStyle(muted), lineLimit(1)]}>{it.sub}</Text> : null}
           </HStack>
         </Button>
