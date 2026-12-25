@@ -207,15 +207,14 @@ export function SettingsBody() {
         <ListRow
           label={t('Morning briefing')}
           detail={t('Good morning, with today’s plans, then your reminders')}
-          right={
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-              {s.morningPlanOn !== false && (
-                <DateTimeField mode="time" value={s.dailyPromptTime} onChange={(dailyPromptTime) => updateSettings({ dailyPromptTime })} use24h={s.use24h} />
-              )}
-              <Toggle value={s.morningPlanOn !== false} onValueChange={(morningPlanOn) => updateSettings({ morningPlanOn })} />
-            </View>
-          }
+          right={<Toggle value={s.morningPlanOn !== false} onValueChange={(morningPlanOn) => updateSettings({ morningPlanOn })} />}
         />
+        {s.morningPlanOn !== false && (
+          <ListRow
+            label={t('Briefing time')}
+            right={<DateTimeField mode="time" value={s.dailyPromptTime} onChange={(dailyPromptTime) => updateSettings({ dailyPromptTime })} use24h={s.use24h} />}
+          />
+        )}
         <ListRow
           label={t('Evening check-in')}
           detail={t('When we check in on what’s left')}

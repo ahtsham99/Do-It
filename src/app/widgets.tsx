@@ -5,6 +5,7 @@ import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 
 import { Card, ListRow, Section, Segmented, SheetHeader, Text, Toggle } from '@/components/ui';
 import { useSheetTopInset } from '@/hooks/useTopInset';
+import { formatTime } from '@/lib/dates';
 import { t, tk } from '@/lib/i18n';
 import { supportsLocalNotifications } from '@/lib/notifications';
 import { SKY_FILL, SKY_RING, type ArtPart } from '@/features/widget/activity';
@@ -139,9 +140,9 @@ export default function WidgetsScreen() {
                 <Ring ratio={1 / 3} color={cardRing} />
               </View>
               <View style={{ gap: 6, maxWidth: 220 }}>
-                <PlanRow ring={cardRing} time="09:00" title={t('Morning walk')} done />
-                <PlanRow ring={cardRing} time="13:00" title={t('Reply to emails')} />
-                <PlanRow ring={cardRing} time="18:30" title={t('Gym')} />
+                <PlanRow ring={cardRing} time={formatTime('09:00', s.use24h)} title={t('Morning walk')} done />
+                <PlanRow ring={cardRing} time={formatTime('13:00', s.use24h)} title={t('Reply to emails')} />
+                <PlanRow ring={cardRing} time={formatTime('18:30', s.use24h)} title={t('Gym')} />
               </View>
             </View>
             <Segmented options={PARTS} value={part} onChange={setPart} />

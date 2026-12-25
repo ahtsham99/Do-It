@@ -73,7 +73,7 @@ function useDueAlerts(): Alert[] {
         when: whenLabel(r.remindAt!, use24h),
         open: () => router.push({ pathname: '/reminder', params: { id: r.id } }),
         done: () => toggleReminder(r),
-        later: () => laterReminder(r),
+        later: () => laterReminder(r, use24h),
       });
     }
     return out;

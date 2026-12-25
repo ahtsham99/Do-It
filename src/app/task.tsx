@@ -7,7 +7,7 @@ import { ColorPicker, DateTimeField, PremiumColorDots } from '@/components/picke
 import { Button, Card, Chip, Field, Icon, Label, Press, SheetHeader, Text, Toggle, showDialog, SheetScreen, resolveFont } from '@/components/ui';
 import { IconTile } from '@/features/icons/IconTile';
 import { REMINDER_OPTIONS, isMissed, repeatFromDays, repeatSummary, repeatWeekdays } from '@/features/tasks/logic';
-import { addDays, formatDay, formatDuration, minutesBetween, todayKey, weekdayLetters, weekdayLong, type DayKey } from '@/lib/dates';
+import { addDays, formatDay, formatDuration, formatTime, minutesBetween, todayKey, weekdayLetters, weekdayLong, type DayKey } from '@/lib/dates';
 import { formatTimeRange } from '@/lib/timeRange';
 import { addTask, deleteTask, skipOccurrence, updateTask } from '@/store/actions/tasks';
 import { missTask, unmissTask } from '@/features/nudges/missed';
@@ -245,7 +245,7 @@ export default function TaskEditor() {
           </View>
           {reminder != null && (
             <Text variant="small" tone="muted">
-              {!time ? t('No time set — you’ll be reminded at 9am. ') : ''}
+              {!time ? t('No time set — you’ll be reminded at {time}. ', { time: formatTime('09:00', use24h) }) : ''}
               {Platform.OS === 'web'
                 ? t('In the web app, this shows on your main page when it’s time.')
                 : !notificationsEnabled
