@@ -41,7 +41,7 @@ export default function SuggestionsScreen() {
       <View style={{ paddingTop: sheetTop }}>
         <SheetHeader title={t('Suggestions')} />
       </View>
-      <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.xl, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
+      <ScrollView keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: space.lg, gap: space.xl, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
         <View style={{ gap: space.sm }}>
           <Text variant="section">
             {t('What do you want to work on?')}
