@@ -1333,6 +1333,7 @@ const d: Dictionary = {
   "You’re {n} tasks from a perfect day.": { one: "Tinggal {n} tugas lagi menuju hari yang sempurna.", other: "Tinggal {n} tugas lagi menuju hari yang sempurna." },
   "{n} days in a row. That’s discipline. Don’t break it today.": { one: "{n} hari berturut-turut. Itulah disiplin. Jangan putuskan hari ini.", other: "{n} hari berturut-turut. Itulah disiplin. Jangan putuskan hari ini." },
   "Morning briefing": "Ringkasan pagi",
+  "Briefing time": "Jam ringkasan",
   "No snoozing on your goals. Start now!": "Jangan tunda tujuanmu. Mulai sekarang!",
   "Small steps today, a better you tomorrow.": "Langkah kecil hari ini, dirimu yang lebih baik besok.",
   "Start with the first one. The rest gets easier.": "Mulai dari yang pertama. Sisanya jadi lebih mudah.",

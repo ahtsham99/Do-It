@@ -1333,6 +1333,7 @@ const d: Dictionary = {
   "You’re {n} tasks from a perfect day.": { one: "Mükemmel bir güne {n} görev kaldı.", other: "Mükemmel bir güne {n} görev kaldı." },
   "{n} days in a row. That’s discipline. Don’t break it today.": { one: "{n} gün üst üste. İşte disiplin. Bugün bozma.", other: "{n} gün üst üste. İşte disiplin. Bugün bozma." },
   "Morning briefing": "Sabah özeti",
+  "Briefing time": "Özet saati",
   "No snoozing on your goals. Start now!": "Hedeflerini erteleme. Şimdi başla!",
   "Small steps today, a better you tomorrow.": "Bugün küçük adımlar, yarın daha iyi bir sen.",
   "Start with the first one. The rest gets easier.": "İlkinden başla. Gerisi kolaylaşır.",

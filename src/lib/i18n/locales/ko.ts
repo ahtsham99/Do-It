@@ -1333,6 +1333,7 @@ const d: Dictionary = {
   "You’re {n} tasks from a perfect day.": "완벽한 하루까지 {n}개 남았어요.",
   "{n} days in a row. That’s discipline. Don’t break it today.": "{n}일 연속. 이게 바로 규율이에요. 오늘 끊지 마세요.",
   "Morning briefing": "아침 브리핑",
+  "Briefing time": "브리핑 시간",
   "No snoozing on your goals. Start now!": "목표에는 다시 알림이 없어요. 지금 시작하세요!",
   "Small steps today, a better you tomorrow.": "오늘의 작은 걸음, 내일의 더 나은 나.",
   "Start with the first one. The rest gets easier.": "첫 번째부터 시작하세요. 나머지는 쉬워져요.",

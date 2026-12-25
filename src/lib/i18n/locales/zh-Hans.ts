@@ -1333,6 +1333,7 @@ const d: Dictionary = {
   "You’re {n} tasks from a perfect day.": "距离完美的一天只差 {n} 项任务。",
   "{n} days in a row. That’s discipline. Don’t break it today.": "连续 {n} 天。这就是自律。今天别中断。",
   "Morning briefing": "早间简报",
+  "Briefing time": "简报时间",
   "No snoozing on your goals. Start now!": "目标不许“稍后提醒”。现在开始！",
   "Small steps today, a better you tomorrow.": "今天的小步，成就明天更好的你。",
   "Start with the first one. The rest gets easier.": "从第一件开始，后面会越来越轻松。",

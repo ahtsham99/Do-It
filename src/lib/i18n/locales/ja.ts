@@ -1333,6 +1333,7 @@ const d: Dictionary = {
   "You’re {n} tasks from a perfect day.": "完璧な一日まで、あと{n}件。",
   "{n} days in a row. That’s discipline. Don’t break it today.": "{n}日連続。これが規律です。今日も途切れさせないで。",
   "Morning briefing": "朝のブリーフィング",
+  "Briefing time": "ブリーフィングの時刻",
   "No snoozing on your goals. Start now!": "目標にスヌーズはなし。今すぐ始めよう！",
   "Small steps today, a better you tomorrow.": "今日の小さな一歩が、明日のより良い自分に。",
   "Start with the first one. The rest gets easier.": "まず最初の一つから。あとは楽になります。",

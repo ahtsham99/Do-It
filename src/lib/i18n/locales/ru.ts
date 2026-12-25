@@ -1333,6 +1333,7 @@ const d: Dictionary = {
   "You’re {n} tasks from a perfect day.": { one: "До идеального дня осталась {n} задача.", few: "До идеального дня осталось {n} задачи.", many: "До идеального дня осталось {n} задач.", other: "До идеального дня осталось {n} задачи." },
   "{n} days in a row. That’s discipline. Don’t break it today.": { one: "{n} день подряд. Это дисциплина. Не прерывай её сегодня.", few: "{n} дня подряд. Это дисциплина. Не прерывай её сегодня.", many: "{n} дней подряд. Это дисциплина. Не прерывай её сегодня.", other: "{n} дня подряд. Это дисциплина. Не прерывай её сегодня." },
   "Morning briefing": "Утренняя сводка",
+  "Briefing time": "Время сводки",
   "No snoozing on your goals. Start now!": "Никаких «отложить» для твоих целей. Начинай сейчас!",
   "Small steps today, a better you tomorrow.": "Маленькие шаги сегодня — лучший ты завтра.",
   "Start with the first one. The rest gets easier.": "Начни с первого. Дальше будет легче.",

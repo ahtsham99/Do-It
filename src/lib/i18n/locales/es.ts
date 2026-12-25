@@ -1333,6 +1333,7 @@ const d: Dictionary = {
   "You’re {n} tasks from a perfect day.": { one: "Te falta {n} tarea para un día perfecto.", other: "Te faltan {n} tareas para un día perfecto." },
   "{n} days in a row. That’s discipline. Don’t break it today.": { one: "{n} día seguido. Eso es disciplina. No la rompas hoy.", other: "{n} días seguidos. Eso es disciplina. No la rompas hoy." },
   "Morning briefing": "Resumen de la mañana",
+  "Briefing time": "Hora del resumen",
   "No snoozing on your goals. Start now!": "Nada de posponer tus metas. ¡Empieza ya!",
   "Small steps today, a better you tomorrow.": "Pequeños pasos hoy, un mejor tú mañana.",
   "Start with the first one. The rest gets easier.": "Empieza por el primero. Lo demás será más fácil.",

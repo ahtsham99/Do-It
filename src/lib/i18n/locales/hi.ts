@@ -1333,6 +1333,7 @@ const d: Dictionary = {
   "You’re {n} tasks from a perfect day.": { one: "परफ़ेक्ट दिन से बस {n} काम दूर।", other: "परफ़ेक्ट दिन से बस {n} काम दूर।" },
   "{n} days in a row. That’s discipline. Don’t break it today.": { one: "लगातार {n} दिन। यही अनुशासन है। आज इसे मत तोड़िए।", other: "लगातार {n} दिन। यही अनुशासन है। आज इसे मत तोड़िए।" },
   "Morning briefing": "सुबह की झलक",
+  "Briefing time": "झलक का समय",
   "No snoozing on your goals. Start now!": "अपने लक्ष्यों को स्नूज़ मत कीजिए। अभी शुरू कीजिए!",
   "Small steps today, a better you tomorrow.": "आज छोटे कदम, कल एक बेहतर आप।",
   "Start with the first one. The rest gets easier.": "पहले काम से शुरू कीजिए। बाकी आसान हो जाएगा।",
