@@ -25,29 +25,54 @@ const CORE = 'M51 76C55 86 64 92 64 104C64 113 58 119 50 119C42 119 36 113 36 10
 
 export const EMBER = '#FF8A2A';
 
-/** The flame itself in full colour, with three layers so the tongues can flicker apart. */
-export function FlameArt({ size, flick }: { size: number; flick?: SharedValue<number> }) {
+/**
+ * The flame itself in full colour, with three layers so the tongues can flicker apart.
+ * With `grow` (0 → 1) it catches slowly: the hot core first, then the middle, then the
+ * whole flame, each one rising from the base.
+ */
+export function FlameArt({ size, flick, grow }: { size: number; flick?: SharedValue<number>; grow?: SharedValue<number> }) {
   const h = size * 1.3;
   return (
     <View style={{ width: size, height: h }}>
-      <FlameLayer d={OUTER} size={size} id="o" colors={['#FF3B1F', '#FF7A1A', '#FFB347']} flick={flick} amp={1} />
-      <FlameLayer d={MIDDLE} size={size} id="m" colors={['#FF8A2A', '#FFB347', '#FFE08A']} flick={flick} amp={-1.4} />
-      <FlameLayer d={CORE} size={size} id="c" colors={['#FFD36B', '#FFF1C2', '#FFFFFF']} flick={flick} amp={1.8} />
+      <FlameLayer d={OUTER} size={size} id="o" colors={['#FF3B1F', '#FF7A1A', '#FFB347']} flick={flick} amp={1} grow={grow} catches={[0.42, 1]} />
+      <FlameLayer d={MIDDLE} size={size} id="m" colors={['#FF8A2A', '#FFB347', '#FFE08A']} flick={flick} amp={-1.4} grow={grow} catches={[0.2, 0.78]} />
+      <FlameLayer d={CORE} size={size} id="c" colors={['#FFD36B', '#FFF1C2', '#FFFFFF']} flick={flick} amp={1.8} grow={grow} catches={[0, 0.5]} />
     </View>
   );
 }
 
-function FlameLayer({ d, size, id, colors, flick, amp }: { d: string; size: number; id: string; colors: string[]; flick?: SharedValue<number>; amp: number }) {
+function FlameLayer({
+  d,
+  size,
+  id,
+  colors,
+  flick,
+  amp,
+  grow,
+  catches: [from, to],
+}: {
+  d: string;
+  size: number;
+  id: string;
+  colors: string[];
+  flick?: SharedValue<number>;
+  amp: number;
+  grow?: SharedValue<number>;
+  /** The part of `grow` in which this layer rises. */
+  catches: [number, number];
+}) {
   const h = size * 1.3;
   // Each layer leans and stretches a different way, from its base, so the fire looks alive.
   const style = useAnimatedStyle(() => {
     const f = flick ? flick.value : 0;
+    const g = grow ? interpolate(grow.value, [from, to], [0, 1], 'clamp') : 1;
     return {
+      opacity: Math.min(1, g * 5),
       transform: [
         { translateY: h / 2 },
         { skewX: `${f * 4 * amp}deg` },
-        { scaleY: 1 + Math.abs(f) * 0.08 * Math.abs(amp) },
-        { scaleX: 1 - Math.abs(f) * 0.04 },
+        { scaleY: (0.12 + 0.88 * g) * (1 + Math.abs(f) * 0.08 * Math.abs(amp)) },
+        { scaleX: (0.45 + 0.55 * g) * (1 - Math.abs(f) * 0.04) },
         { translateY: -h / 2 },
       ],
     };
@@ -82,7 +107,7 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 /**
  * "Hold the flame to promise." `hold` goes 0 → 1 while the finger is down: the
- * ring fills and the fire rises up through the cold flame from the bottom.
+ * ring fills while the cold flame catches, core first, throwing its first embers.
  * `lit` goes 0 → 1 once the promise is made: the flame flares, flickers and
  * throws embers.
  */
@@ -104,7 +129,7 @@ export function PromiseFlame({
   const ringR = box / 2 - RING_REACH - RING;
   const ringLen = 2 * Math.PI * ringR;
   const ringLayers = useMemo(() => glowLayers(RING, RING_REACH, 14, 0.5), []);
-  const waveLayers = useMemo(() => glowLayers(2, 16, 12, 0.7), []);
+  const waveLayers = useMemo(() => glowLayers(4, WAVE_REACH, 14, 0.7), []);
 
   // A gentle flicker while holding, then a stronger one once lit.
   const flick = useSharedValue(0);
@@ -139,10 +164,14 @@ export function PromiseFlame({
     transform: [{ scale: 0.85 + breathe.value * 0.15 }],
   }));
 
-  // A ring of light bursts outward the moment the flame catches.
+  // A ring of light bursts outward the moment the flame catches. It's drawn at its full
+  // size and starts small: stretching a small drawing past its own box left pieces of
+  // the ring behind in Safari, cut off in a square around the flame.
+  const waveR = box * 0.72;
+  const waveBox = (waveR + WAVE_REACH + 4) * 2;
   const wave = useAnimatedStyle(() => ({
     opacity: interpolate(lit.value, [0, 0.06, 0.7], [0, 1, 0], 'clamp'),
-    transform: [{ scale: interpolate(lit.value, [0, 0.7], [0.6, 2.4], 'clamp') }],
+    transform: [{ scale: interpolate(lit.value, [0, 0.7], [0.25, 1], 'clamp') }],
   }));
 
   const ringProps = useAnimatedProps(() => ({
@@ -150,13 +179,8 @@ export function PromiseFlame({
   }));
   const ringStyle = useAnimatedStyle(() => ({ opacity: 1 - lit.value }));
 
-  // The fire fills the cold flame from the bottom up.
-  const fill = useAnimatedStyle(() => ({
-    height: h * Math.max(hold.value, lit.value > 0 ? 1 : 0),
-  }));
-  const inner = useAnimatedStyle(() => ({
-    transform: [{ translateY: -h * (1 - Math.max(hold.value, lit.value > 0 ? 1 : 0)) }],
-  }));
+  // How far the fire has caught.
+  const grow = useDerivedValue(() => (lit.value > 0 ? 1 : hold.value));
 
   const flameScale = useAnimatedStyle(() => ({
     transform: [
@@ -169,7 +193,8 @@ export function PromiseFlame({
     ],
   }));
 
-  const cold = useAnimatedStyle(() => ({ opacity: 1 - lit.value }));
+  // The cold shape goes as the fire covers it, so none of it shows beside a leaning flame.
+  const cold = useAnimatedStyle(() => ({ opacity: lit.value > 0 ? 0 : interpolate(hold.value, [0.6, 0.95], [1, 0], 'clamp') }));
 
   const glow = useAnimatedStyle(() => ({
     opacity: Math.min(1, hold.value * 0.6 + lit.value * 0.8),
@@ -193,10 +218,10 @@ export function PromiseFlame({
         <SoftDisc id="pf-breathe" size={box * 1.15} color={EMBER} peak={0.35} />
       </Animated.View>
       {/* The moment it catches, a soft ring of light rolls outward. */}
-      <Animated.View pointerEvents="none" style={[styles.center, { width: box, height: box }, wave]}>
-        <Svg width={box} height={box}>
+      <Animated.View pointerEvents="none" style={[styles.center, { width: waveBox, height: waveBox }, wave]}>
+        <Svg width={waveBox} height={waveBox}>
           {waveLayers.map((l) => (
-            <Circle key={l.width} cx={box / 2} cy={box / 2} r={box * 0.3} stroke="#FFC27A" strokeOpacity={l.opacity} strokeWidth={l.width} fill="none" />
+            <Circle key={l.width} cx={waveBox / 2} cy={waveBox / 2} r={waveR} stroke="#FFC27A" strokeOpacity={l.opacity} strokeWidth={l.width} fill="none" />
           ))}
         </Svg>
       </Animated.View>
@@ -228,17 +253,15 @@ export function PromiseFlame({
         </Svg>
       </Animated.View>
 
-      <Embers size={size} lit={lit} reduce={reduce} />
+      <Embers size={size} hold={hold} lit={lit} reduce={reduce} />
 
       <Animated.View style={[{ width: size, height: h }, flameScale]}>
         <Animated.View style={cold}>
           <ColdFlame size={size} />
         </Animated.View>
-        <Animated.View style={[styles.fill, fill]}>
-          <Animated.View style={[{ width: size, height: h, position: 'absolute', top: 0 }, inner]}>
-            <FlameArt size={size} flick={flickLive} />
-          </Animated.View>
-        </Animated.View>
+        <View style={StyleSheet.absoluteFill}>
+          <FlameArt size={size} flick={flickLive} grow={grow} />
+        </View>
       </Animated.View>
     </View>
   );
@@ -247,6 +270,8 @@ export function PromiseFlame({
 /** Ring stroke and how far its light spreads. */
 const RING = 5;
 const RING_REACH = 12;
+/** How far the light of the outward ring spreads. */
+const WAVE_REACH = 34;
 
 /** A round light that fades out like a Gaussian: bright in the middle, no visible edge. */
 function SoftDisc({ id, size, color, peak, cy = 0.5 }: { id: string; size: number; color: string; peak: number; cy?: number }) {
@@ -267,8 +292,8 @@ function SoftDisc({ id, size, color, peak, cy = 0.5 }: { id: string; size: numbe
 
 const EMBER_COUNT = 22;
 
-/** Sparks that shoot up and drift out of the flame once it's lit. */
-function Embers({ size, lit, reduce }: { size: number; lit: SharedValue<number>; reduce: boolean }) {
+/** Sparks that drift out of the flame: a few as it catches, all of them once it's lit. */
+function Embers({ size, hold, lit, reduce }: { size: number; hold: SharedValue<number>; lit: SharedValue<number>; reduce: boolean }) {
   const list = useMemo(
     () =>
       Array.from({ length: EMBER_COUNT }, (_, i) => ({
@@ -277,6 +302,8 @@ function Embers({ size, lit, reduce }: { size: number; lit: SharedValue<number>;
         r: 2.5 + ((i * 29) % 4),
         delay: (i % 6) * 110,
         dur: 900 + ((i * 41) % 6) * 120,
+        // The first sparks fly once the core has caught, then more and more.
+        from: 0.35 + (i / EMBER_COUNT) * 0.9,
         color: i % 3 === 0 ? '#FFE08A' : i % 3 === 1 ? EMBER : '#FF5A1F',
       })),
     [],
@@ -285,7 +312,7 @@ function Embers({ size, lit, reduce }: { size: number; lit: SharedValue<number>;
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
       {list.map((e, i) => (
-        <Ember key={i} e={e} size={size} lit={lit} />
+        <Ember key={i} e={e} size={size} hold={hold} lit={lit} />
       ))}
     </View>
   );
@@ -294,6 +321,7 @@ function Embers({ size, lit, reduce }: { size: number; lit: SharedValue<number>;
 function Ember({
   e,
   size,
+  hold,
   lit,
 }: {
   e: {
@@ -302,9 +330,11 @@ function Ember({
     r: number;
     delay: number;
     dur: number;
+    from: number;
     color: string;
   };
   size: number;
+  hold: SharedValue<number>;
   lit: SharedValue<number>;
 }) {
   const p = useSharedValue(0);
@@ -312,7 +342,7 @@ function Ember({
     p.value = withDelay(e.delay, withRepeat(withTiming(1, { duration: e.dur, easing: Easing.out(Easing.quad) }), -1, false));
   }, [p, e]);
   const style = useAnimatedStyle(() => {
-    const on = lit.value > 0.05 ? 1 : 0;
+    const on = lit.value > 0 ? 1 : interpolate(hold.value, [e.from, e.from + 0.1], [0, 1], 'clamp');
     return {
       opacity: on * interpolate(p.value, [0, 0.15, 0.7, 1], [0, 1, 0.7, 0]),
       transform: [
@@ -341,12 +371,5 @@ function Ember({
 }
 
 const styles = StyleSheet.create({
-  fill: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    overflow: 'hidden',
-  },
   center: { position: 'absolute', alignSelf: 'center' },
 });
