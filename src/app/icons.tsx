@@ -51,7 +51,7 @@ export default function IconsScreen() {
   const list = useRef<ComponentRef<typeof FlatList<Row>>>(null);
   const chips = useRef<ComponentRef<typeof ScrollView>>(null);
   const chipX = useRef<Record<string, number>>({});
-  const jumping = useRef(false);
+  const jumping = useRef<ReturnType<typeof setTimeout>>(undefined);
   const cell = Math.floor((Math.min(width, MAX_WIDTH) - space.lg * 2 - GAP * (COLS - 1)) / COLS);
 
   const rows = useMemo(() => {
@@ -115,18 +115,24 @@ export default function IconsScreen() {
       x: Math.max(0, (chipX.current[id] ?? 0) - 16),
       animated: true,
     });
+  // While a jump is on its way, the chips don't light up for the groups it passes.
+  const hold = (ms: number) => {
+    clearTimeout(jumping.current);
+    jumping.current = setTimeout(() => (jumping.current = undefined), ms);
+  };
   const jump = (id: string) => {
     const at = places[rows.findIndex((r) => r.key === id)];
     if (!at) return;
     setActive(id);
     showChip(id);
-    jumping.current = true;
+    hold(500);
     // The name lands just under the chips, without the space above it.
     list.current?.scrollToOffset({ offset: at.y + at.height - titleHeight(true, window.fontScale) - space.sm, animated: true });
-    setTimeout(() => (jumping.current = false), 500);
   };
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    if (jumping.current || searching) return;
+    // A long way takes the web a couple of seconds, so wait until it stops moving.
+    if (jumping.current) return hold(150);
+    if (searching) return;
     const y = e.nativeEvent.contentOffset.y + 40;
     let now = ICON_GROUPS[0].id;
     rows.forEach((r, i) => {
@@ -231,6 +237,7 @@ export default function IconsScreen() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         onScroll={onScroll}
+        onScrollBeginDrag={() => hold(0)}
         scrollEventThrottle={32}
         contentContainerStyle={styles.body}
       />
