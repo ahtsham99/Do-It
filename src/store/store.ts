@@ -13,7 +13,7 @@ import { DEFAULT_GOAL_FOLDERS, DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, D
  * write through the action modules in `src/store/actions/*`.
  */
 
-const SCHEMA_VERSION = 12;
+const SCHEMA_VERSION = 13;
 type Slice = Exclude<keyof AppState, 'hydrated'>;
 const SLICES: Slice[] = ['tasks', 'habits', 'countdowns', 'settings', 'stats', 'timer', 'sessions', 'goals', 'goalFolders', 'lists', 'reminders', 'notes'];
 
@@ -325,6 +325,7 @@ function fromSaved(version: number, saved: Partial<Record<Slice, unknown>>): App
       ...(r.missedDates !== undefined ? { missedDates: strings(r.missedDates) } : {}),
       ...safeRepeat(r.repeat, r.repeatDays),
       reminder: typeof r.reminder === 'number' ? r.reminder : null,
+      ...(r.icon !== undefined ? { icon: text(r.icon) || null } : {}),
     })),
     habits: records(saved.habits, (r) => ({
       ...r,
@@ -433,6 +434,7 @@ function migrate(from: number, s: AppState): AppState {
   // v11 adds missedDates to tasks (optional, starts empty): nothing to change.
   // v12 adds tasks' pushedBack and stats' earlyDays, plannedAheadDays, promiseDay and summitShownAt
   // for milestones (all optional, counted from now on): nothing to change.
+  // v13 adds an icon to tasks (optional): plans from before have none, nothing to change.
   return next;
 }
 

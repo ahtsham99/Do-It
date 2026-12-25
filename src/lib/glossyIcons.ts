@@ -6,7 +6,7 @@ import type { ImageSourcePropType } from 'react-native';
  *
  * One is saved as "3d:" and the emoji of the same thing ("3d:🎂"), so anything
  * that can't draw the picture can show that emoji instead. Never take an icon
- * out of the list below: a countdown may have it.
+ * out of the list below: a plan, habit, goal or countdown may have it.
  *
  * To add one: https://github.com/microsoft/fluentui-emoji, assets/<name>/3D,
  * made 144px (48pt on a 3x screen) and saved as WebP, quality 88.
@@ -477,10 +477,52 @@ const ART: Record<string, () => ImageSourcePropType> = {
   '🦸': () => require('../../assets/images/glossy/superhero.webp'),
   '🧜‍♀️': () => require('../../assets/images/glossy/mermaid.webp'),
   '🧚': () => require('../../assets/images/glossy/fairy.webp'),
+  '✅': () => require('../../assets/images/glossy/check_mark_button.webp'),
+  '📞': () => require('../../assets/images/glossy/telephone_receiver.webp'),
+  '📧': () => require('../../assets/images/glossy/e_mail.webp'),
+  '✍️': () => require('../../assets/images/glossy/writing_hand.webp'),
+  '🚿': () => require('../../assets/images/glossy/shower.webp'),
+  '🐕': () => require('../../assets/images/glossy/dog.webp'),
+  '🧽': () => require('../../assets/images/glossy/sponge.webp'),
+  '🗑️': () => require('../../assets/images/glossy/wastebasket.webp'),
+  '💬': () => require('../../assets/images/glossy/speech_balloon.webp'),
+  '🧾': () => require('../../assets/images/glossy/receipt.webp'),
+  '📮': () => require('../../assets/images/glossy/postbox.webp'),
+  '🚇': () => require('../../assets/images/glossy/metro.webp'),
+  '⛽': () => require('../../assets/images/glossy/fuel_pump.webp'),
+  '🔧': () => require('../../assets/images/glossy/wrench.webp'),
+  '🙏': () => require('../../assets/images/glossy/folded_hands.webp'),
+  '📵': () => require('../../assets/images/glossy/no_mobile_phones.webp'),
+  '🙂': () => require('../../assets/images/glossy/slightly_smiling_face.webp'),
+  '🧒': () => require('../../assets/images/glossy/child.webp'),
+  '🪒': () => require('../../assets/images/glossy/razor.webp'),
+  '🪣': () => require('../../assets/images/glossy/bucket.webp'),
+  '🪟': () => require('../../assets/images/glossy/window.webp'),
+  '🧑‍🌾': () => require('../../assets/images/glossy/farmer.webp'),
+  '🧑‍🔧': () => require('../../assets/images/glossy/mechanic.webp'),
+  '🖨️': () => require('../../assets/images/glossy/printer.webp'),
+  '🪪': () => require('../../assets/images/glossy/identification_card.webp'),
+  '📋': () => require('../../assets/images/glossy/clipboard.webp'),
+  '📰': () => require('../../assets/images/glossy/newspaper.webp'),
+  '🔋': () => require('../../assets/images/glossy/battery.webp'),
+  '⏱️': () => require('../../assets/images/glossy/stopwatch.webp'),
+  '🥛': () => require('../../assets/images/glossy/glass_of_milk.webp'),
+  '🔎': () => require('../../assets/images/glossy/magnifying_glass_tilted_right.webp'),
+  '🤔': () => require('../../assets/images/glossy/thinking_face.webp'),
+  '👋': () => require('../../assets/images/glossy/waving_hand.webp'),
+  '🫂': () => require('../../assets/images/glossy/people_hugging.webp'),
+  '🙌': () => require('../../assets/images/glossy/raising_hands.webp'),
+  '👏': () => require('../../assets/images/glossy/clapping_hands.webp'),
+  '🤒': () => require('../../assets/images/glossy/face_with_thermometer.webp'),
+  '🥱': () => require('../../assets/images/glossy/yawning_face.webp'),
+  '📅': () => require('../../assets/images/glossy/calendar.webp'),
 };
 
 /** What gets saved for the glossy version of an emoji. */
 export const glossy = (emoji: string) => PREFIX + emoji;
+
+/** Whether an emoji has a glossy version. */
+export const hasGlossy = (emoji: string) => emoji in ART;
 
 export const isGlossy = (value: string) => value.startsWith(PREFIX);
 

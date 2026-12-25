@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, jest } from '@jest/globals';
 
-import { ICON_GROUPS } from '@/features/countdowns/iconCatalog';
+import { ICON_GROUPS } from '@/features/icons/iconCatalog';
 import { glossy } from '@/lib/glossyIcons';
 
 import { widgetIcon } from '../widgetIcon';

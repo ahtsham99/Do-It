@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { Card, Icon, Press, Section, Text } from '@/components/ui';
+import { Card, Glyph, Icon, Press, Section, Text } from '@/components/ui';
 import { GoalCard } from '@/features/goals/GoalCard';
 import { HistoryGrid } from '@/features/habits/HistoryGrid';
 import { HISTORY_RANGES, weeksFor, type HistoryRange } from '@/features/habits/historyRanges';
@@ -11,6 +11,7 @@ import { WeekGrid } from '@/features/habits/WeekGrid';
 import { missedWeek } from '@/features/nudges/missedWeek';
 import { useNudges } from '@/features/nudges/useNudges';
 import { occurrencesInRange } from '@/features/tasks/logic';
+import { PlanIcon } from '@/features/tasks/PlanIcon';
 import { addDays, formatDay, range, weekdayLetter } from '@/lib/dates';
 import { useGoals, useHabits, useReminders, useSettings, useTasks } from '@/store/hooks';
 import type { Habit } from '@/store/types';
@@ -122,8 +123,9 @@ export function StatsView() {
                 const on = (yearHabit ?? habits[0]).id === h.id;
                 return (
                   <Press key={h.id} onPress={() => setYearHabit(h)} style={[styles.chip, { backgroundColor: on ? c.accent : c.surfaceAlt }]}>
+                    <Glyph value={h.icon} size={14} color={on ? c.accentText : c.text} />
                     <Text variant="small" color={on ? c.accentText : c.text} style={{ fontWeight: '600' }}>
-                      {h.icon} {h.name}
+                      {h.name}
                     </Text>
                   </Press>
                 );
@@ -245,6 +247,7 @@ function MissedCard() {
           haptic={false}
           onPress={() => router.push({ pathname: '/task', params: { id: o.task.id, day: o.day } })}
           style={[styles.missRow, { borderTopColor: c.border }]}>
+          <PlanIcon task={o.task} size={16} />
           <Text numberOfLines={1} style={{ flex: 1 }}>
             {o.task.title}
           </Text>
@@ -286,7 +289,7 @@ const styles = StyleSheet.create({
   dots: { flexDirection: 'row', justifyContent: 'space-between' },
   day: { width: 18, height: 18, borderRadius: 9, borderWidth: 1.5 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 },
-  chip: { height: 32, paddingHorizontal: 12, borderRadius: 16, justifyContent: 'center' },
+  chip: { height: 32, paddingHorizontal: 12, borderRadius: 16, flexDirection: 'row', alignItems: 'center', gap: 6 },
   bars: { height: 90, flexDirection: 'row', alignItems: 'flex-end' },
   missIcon: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   missRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingTop: space.sm, borderTopWidth: StyleSheet.hairlineWidth },

@@ -1,8 +1,11 @@
 import type { IconName } from '@/components/ui';
-import { glossy, plainIcon } from '@/lib/glossyIcons';
+import { glossy, hasGlossy, plainIcon } from '@/lib/glossyIcons';
+
+/** The things that can have an icon. All of them choose from the same set. */
+export type IconKind = 'plan' | 'habit' | 'goal' | 'countdown' | 'list';
 
 export interface IconItem {
-  /** What gets saved on the countdown: an emoji, an Ionicons name for a line icon, or "3d:" and an emoji for a glossy one. */
+  /** What gets saved on the item: an emoji, an Ionicons name for a line icon, or "3d:" and an emoji for a glossy one. */
   value: string;
   /** Words the search box matches, in English. */
   words: string;
@@ -22,7 +25,8 @@ export interface IconGroup {
  * emoji of the same thing; each needs its picture in lib/glossyIcons.
  * Emoji are written "🎉 party confetti, 🎂 birthday cake" and line icons by their
  * Ionicons name without "-outline". Never take a free icon away: people may
- * already use it.
+ * already use it. Every icon the app gives out itself (suggested habits, goal
+ * ideas, the first lists) is free too.
  */
 interface GroupSource {
   id: string;
@@ -57,7 +61,7 @@ const SOURCES: GroupSource[] = [
     label: 'Food and Drink',
     icon: 'restaurant-outline',
     line: 'restaurant fast-food pizza cafe beer wine ice-cream nutrition fish egg leaf basket cart storefront',
-    free: '🍽️ dinner meal, ☕ coffee, 🍕 pizza, 🍰 cake',
+    free: '🍽️ dinner meal, ☕ coffee, 🍕 pizza, 🍰 cake, 🥗 salad healthy, 🍎 apple fruit healthy',
     premium:
       '🍽️ dinner meal restaurant, 🍕 pizza, 🍔 burger, 🍣 sushi, 🍜 ramen noodles, ☕ coffee, 🍷 wine, 🍹 cocktail tropical drink, 🍩 donut, 🍦 ice cream, 🌮 taco, 🌯 burrito wrap, 🍝 pasta spaghetti, 🥗 salad healthy, 🍛 curry rice, 🥘 paella, 🍲 stew soup pot, 🥟 dumpling, 🥩 steak meat bbq, 🍗 chicken, 🍟 fries chips, 🌭 hot dog, 🥪 sandwich, 🥙 kebab pitta, 🥡 takeaway, 🍱 bento, 🦞 lobster seafood, 🦀 crab seafood, 🦐 shrimp prawn seafood, 🥐 croissant breakfast, 🥞 pancakes breakfast, 🧇 waffle breakfast, 🍳 egg breakfast, 🍞 bread baking, 🥨 pretzel, 🧀 cheese, 🍪 cookie baking, 🧁 cupcake baking, 🍫 chocolate, 🍨 ice cream sundae, 🍭 lollipop sweets candy, 🍬 sweets candy, 🥧 pie, 🍿 popcorn cinema, 🍯 honey, 🍓 strawberry, 🍉 watermelon summer, 🍎 apple, 🍒 cherries, 🍑 peach, 🍇 grapes, 🍋 lemon, 🍊 orange, 🥭 mango, 🍌 banana, 🥝 kiwi, 🥑 avocado, 🥕 carrot, 🌽 corn, 🌶️ chilli spicy, 🧋 bubble tea, 🍵 tea, 🫖 teapot afternoon tea, 🧃 juice, 🥤 soda drink, 🍺 beer, 🍻 beers cheers pub, 🍸 martini cocktail, 🥃 whisky, 🧑‍🍳 chef cooking, 🧺 picnic basket, 🛒 shopping groceries',
   },
@@ -66,7 +70,7 @@ const SOURCES: GroupSource[] = [
     label: 'Love and Family',
     icon: 'heart-outline',
     line: 'heart heart-circle rose flower diamond people person woman man happy home gift mail chatbubbles',
-    free: '❤️ heart love, 💍 ring engagement, 💐 bouquet flowers',
+    free: '❤️ heart love, 💍 ring engagement, 💐 bouquet flowers, 🏡 home family garden',
     premium:
       '❤️ heart love, 💍 ring engagement proposal, 💒 wedding chapel, 👰 bride wedding, 🤵 groom wedding, 💐 bouquet flowers, 🌹 rose valentine, 💌 love letter, 💘 cupid valentine, 💝 heart gift valentine, 💕 hearts love, 💖 sparkling heart, 💗 growing heart, 💓 beating heart, 🫶 heart hands, 💋 kiss, 😍 heart eyes love, 🥰 love face, 🤗 hug, 🧡 orange heart, 💚 green heart, 💙 blue heart, 🤍 white heart, 💎 diamond, 👶 baby, 🍼 baby bottle, 🤰 pregnant due date, 🤱 baby feeding mum, 🧸 teddy bear, 👵 grandma, 👴 grandpa, 👸 princess, 🤴 prince, 🏡 home family house garden, 🕊️ dove peace, 🌷 tulip, 🌻 sunflower, 🌺 hibiscus flower',
   },
@@ -75,7 +79,7 @@ const SOURCES: GroupSource[] = [
     label: 'Study and Work',
     icon: 'school-outline',
     line: 'school book library pencil create document-text clipboard briefcase laptop desktop calculator flask bulb analytics bar-chart pie-chart calendar time alarm hourglass easel code-slash mic people business construct hammer rocket',
-    free: '🎓 graduation, 📚 books study, 🧪 science lab, 📝 exam notes, 💼 work briefcase, 🚩 deadline flag',
+    free: '🎓 graduation, 📚 books study, 🧪 science lab, 📝 exam notes, 💼 work briefcase, 🚩 deadline flag, 💻 laptop computer work, 🧠 brain learn memory, 💰 money savings budget, 🔎 search research job hunt',
     premium:
       '🎓 graduation, 🎒 backpack school, 🏫 school, 📚 books study, 📝 exam notes, ✏️ pencil, 📖 book reading, 🧪 science lab chemistry, 🔬 microscope biology, 💻 laptop, 💼 work briefcase job, 🚩 deadline flag, ⏰ alarm deadline, ⏳ hourglass deadline, 🗓️ calendar date, 💡 idea, 🧠 brain psychology, 📐 maths geometry, 🧮 abacus maths, 🔭 telescope astronomy, 🖊️ pen, 🔍 search research, 🧑‍🎓 graduate student, 🧑‍🏫 teacher class, 🧑‍🔬 scientist, 🧑‍💻 coding developer, 🖥️ computer, 📱 phone app, 📊 chart report, 📈 growth, 🤝 deal handshake, 🏢 office, 🏛️ university museum, 🏦 bank, 📣 launch announcement, 🎙️ podcast microphone, 🎯 target goal, 📌 pin, 🗂️ files, 📬 post letter mailbox, 📦 package delivery, 💰 money savings, 💵 payday cash, 💸 money bills, 🪙 coin savings, 💳 card bill, ⚖️ law court scales, 🏗️ building site crane, 🛠️ tools repair, ⚙️ gear engineering, 🎨 art design',
   },
@@ -84,7 +88,7 @@ const SOURCES: GroupSource[] = [
     label: 'Health',
     icon: 'medkit-outline',
     line: 'medkit medical bandage fitness pulse heart-half body eye ear water bed moon leaf nutrition barbell walk accessibility thermometer',
-    free: '🩺 doctor, 🦷 dentist tooth, 💊 medicine pills, 🏥 hospital',
+    free: '🩺 doctor, 🦷 dentist tooth, 💊 medicine pills, 🏥 hospital, 💪 strength gym muscle, 🚭 quit smoking',
     premium:
       '🩺 doctor checkup, 🦷 dentist tooth, 💊 medicine pills, 🏥 hospital, 🚑 ambulance, 🧑‍⚕️ nurse doctor, 💉 vaccine injection, 🩹 plaster, 🫀 heart, 🫁 lungs, 🧠 brain, 🦴 bone, 🧬 dna, 🩻 x-ray scan, 🩸 blood donation, 👓 glasses optician, 🧘 yoga meditation, 💪 strength gym, 💆 massage spa, 🧖 sauna spa, 🛁 bath relax, 🧴 lotion skincare, 🧼 soap, 🪥 toothbrush dentist, 🛌 sleep rest, 😴 sleep tired, 💧 water drink, 🥦 broccoli healthy, 🍏 green apple healthy, 🌿 herbal, 🚭 quit smoking, ❤️‍🩹 recovery healing heart, 🎗️ charity awareness ribbon',
   },
@@ -93,7 +97,7 @@ const SOURCES: GroupSource[] = [
     label: 'Sport',
     icon: 'football-outline',
     line: 'football basketball baseball tennisball american-football golf bicycle walk barbell fitness trophy medal stopwatch timer flag podium boat snow water',
-    free: '🏆 trophy, ⚽ football soccer, 🏀 basketball, 🚴 cycling, 🏃 running marathon',
+    free: '🏆 trophy, ⚽ football soccer, 🏀 basketball, 🚴 cycling, 🏃 running marathon, 🏋️ gym weights workout, 🚶 walk walking steps, 🤸 gymnastics stretch move',
     premium:
       '🏆 trophy cup winner, ⚽ football soccer, 🏀 basketball, 🎾 tennis, 🏈 american football, ⚾ baseball, 🏉 rugby, 🏐 volleyball, 🏏 cricket, 🏓 ping pong table tennis, 🏃 running marathon race, 👟 trainers running shoes, 🚴 cycling, 🏊 swimming, 🏋️ weights gym, 🥊 boxing, 🥋 martial arts karate judo, ⛳ golf, 🎳 bowling, 🎯 darts target, 🏸 badminton, 🏒 ice hockey, 🏹 archery, 🏄 surfing, 🤿 diving snorkelling, 🚣 rowing, 🧗 climbing, 🥾 hiking boots, 🚶 walk steps, 🚵 mountain biking, 🎿 skiing, ⛷️ skiing, 🏂 snowboard, ⛸️ ice skating, 🛷 sledging, 🥌 curling, 🛹 skateboard, 🛼 roller skating, 🤸 gymnastics, 🩰 ballet dance, 🤾 handball, ⛹️ basketball, 🤺 fencing, 🏇 horse racing, 🎣 fishing, 🥏 frisbee, 🪁 kite, 🏎️ racing car formula, 🏁 race finish, 🥅 goal net, 🏟️ stadium match, 🎽 running shirt, 🏅 medal, 🥇 gold medal first, 🥈 silver medal second, 🥉 bronze medal third',
   },
@@ -111,9 +115,18 @@ const SOURCES: GroupSource[] = [
     label: 'Home and Life',
     icon: 'home-outline',
     line: 'home key bed tv game-controller musical-notes headset film ticket paw leaf flower planet rocket star flame flash sparkles car construct hammer color-palette brush camera cut shirt bag cart wallet card cash',
-    free: '🏠 home house, 🐾 pet paws, 🚀 launch rocket, ⭐ star, 🎵 music, 🎟️ ticket event, 🎬 movie film',
+    free: '🏠 home house, 🐾 pet paws, 🚀 launch rocket, ⭐ star, 🎵 music, 🎟️ ticket event, 🎬 movie film, 🎨 art paint draw, 🎸 guitar music practice, 📸 photos camera, 🌱 seedling plant growth, 🌳 tree nature outside',
     premium:
       '🏠 home house, 🔑 keys new home, 📦 moving box, 🚚 moving van, 🛋️ sofa furniture, 🚀 rocket launch, ⭐ star, 🔥 fire streak, 🎟️ ticket event, 🎬 movie film cinema, 🐶 dog, 🐱 cat, 🐰 bunny, 🐹 hamster, 🐴 horse, 🎮 games gaming, 🎸 guitar, 🎹 piano, 🥁 drums, 🎧 headphones music, 🦊 fox, 🐼 panda, 🐨 koala, 🦁 lion safari, 🐯 tiger, 🐘 elephant, 🦒 giraffe, 🐵 monkey, 🐧 penguin, 🦉 owl, 🦄 unicorn, 🦖 dinosaur, 🐙 octopus, 🐳 whale, 🦈 shark, 🐠 fish, 🐢 turtle, 🦜 parrot, 🐦 bird, 🦋 butterfly, 🐝 bee, 🐞 ladybird, 🌈 rainbow pride, 🌟 glowing star, 🌠 shooting star wish, 🌕 full moon, 🪐 planet saturn space, 🧑‍🚀 astronaut space, 🛸 ufo alien, ☄️ comet space, ⚡ lightning, 🌳 tree, 🌵 cactus, 🌱 seedling plant growth, 🪴 plant, 🍄 mushroom, 🕹️ arcade games, 🎲 board game dice, 🧩 puzzle, 🎫 ticket concert, 🎪 circus festival, 📺 tv show series, 📷 camera photos, 🎻 violin, 🎨 art paint, 🧶 knitting, 🧵 sewing, 🛍️ shopping, 👗 dress, 👕 t-shirt clothes, 👠 heels shoes, 👜 handbag, 💄 lipstick make-up, 💅 nails, 💇 haircut, 💈 barber haircut, ⌚ watch, 🚘 new car, 🛏️ bed, 🖼️ picture decorating, 🧹 cleaning, 🔨 diy hammer, 🧰 toolbox diy, 🔮 crystal ball future, 🦸 superhero, 🧜‍♀️ mermaid, 🧚 fairy',
+  },
+  {
+    id: 'everyday',
+    label: 'Everyday',
+    icon: 'checkmark-circle-outline',
+    line: 'checkmark-circle call mail chatbubbles cart home bed alarm time today cafe restaurant water book pencil document-text list laptop phone-portrait briefcase school car bus walk footsteps bicycle barbell paw leaf shirt trash construct wallet card receipt key people person medkit cut headset musical-notes tv newspaper language glasses sunny moon star heart battery-charging print megaphone trending-up',
+    free: '✅ done to do check tick, 📞 phone call ring, 📧 email inbox reply, 🛒 groceries shopping, 🧺 laundry washing clothes, 🧹 cleaning tidy chores, 💧 water drink hydrate, 📖 read reading book, 😴 sleep bedtime early night, 🧘 meditate yoga stretch, ⏰ wake up alarm, ✍️ write writing journal diary, 🗣️ speak language practice, 📵 no phone screen free detox, 🙂 mood smile feel, 🌅 morning sunrise early, 🌙 evening night, 🪴 water plants garden, 🤝 meeting deal, 🎯 focus goal target, 🔔 reminder bell',
+    premium:
+      '✅ done to do check tick, 📞 phone call ring, 📧 email inbox reply, 🛒 groceries shopping, 🧺 laundry washing clothes, 🧹 cleaning tidy chores, 🍳 cook breakfast, ☕ coffee break morning, 💧 water drink hydrate, 😴 sleep bedtime early night, 📖 read reading book, ✍️ write writing journal diary, 🧘 meditate yoga stretch, 🏋️ gym workout, 🚶 walk steps, 🚿 shower wash, 🪥 brush teeth, 💊 vitamins medicine pills, 🐕 walk the dog pet, 🪴 water plants garden, ⏰ wake up alarm, 🛏️ make the bed, 🍽️ dinner lunch meal, 🧽 washing up dishes, 🗑️ bins rubbish trash, 💻 laptop work computer, 📚 study homework, 💼 work job office, 🤝 meeting, 💬 message text reply chat, 💳 pay bills card, 🧾 bills receipt budget, 💰 save money budget, 📦 parcel package return, 📮 post letter send, 🚗 drive car, 🚌 bus commute, 🚇 metro underground subway commute, ⛽ petrol fuel gas, 🔧 fix repair, 🙏 pray prayer gratitude thanks, 📵 no phone screen free detox, 🎧 listen podcast music, 🙂 mood smile feel, 🎯 focus goal target, 🌅 morning sunrise early, 🌙 evening night, 👶 baby kids, 🧒 child children kids, 🎒 school run kids, 🧴 skincare lotion, 🪒 shave razor, 🪣 mop floor bucket, 🪟 windows cleaning, 🧑‍🌾 gardening garden, 🧑‍🔧 car service mechanic, 🖨️ print, 🪪 id card licence documents, 📋 checklist form list, 📰 news newspaper, 🔋 recharge rest break, ⏱️ timer minutes stopwatch, 🥛 milk, 🔎 look for search find, 🤔 think decide reflect, 👋 meet friends hello, 🫂 family time hug support, 🙌 celebrate proud, 👏 praise well done, 🤒 sick ill day off, 🥱 tired yawn, 📅 plan calendar date, 📌 remember pin, 🔔 reminder bell, 🔥 streak fire',
   },
 ];
 
@@ -215,6 +228,20 @@ const LINE_WORDS: Record<string, string> = {
   desktop: 'computer',
   rocket: 'launch space',
   business: 'office',
+  'checkmark-circle': 'done to do tick task',
+  call: 'phone ring',
+  'phone-portrait': 'mobile screen',
+  trash: 'bins rubbish',
+  receipt: 'bills budget',
+  newspaper: 'news read',
+  language: 'speak practice translate',
+  footsteps: 'steps walk',
+  glasses: 'read optician',
+  'battery-charging': 'recharge rest break',
+  'trending-up': 'progress growth',
+  megaphone: 'announcement',
+  today: 'calendar date plan',
+  list: 'to do checklist',
 };
 
 /** Ionicons names that have no "-outline" twin, so they are used as they are. */
@@ -227,7 +254,7 @@ function parseLine(list: string): IconItem[] {
     .map((n) => ({ value: NO_OUTLINE.has(n) ? n : `${n}-outline`, words: `${n.replace(/-/g, ' ')} ${LINE_WORDS[n] ?? ''}`.trim(), premium: false }));
 }
 
-/** Countdown icons by theme: free line icons, free emoji, then Premium's glossy ones. */
+/** Every icon by theme: free line icons, free emoji, then Premium's glossy ones. */
 export const ICON_GROUPS: IconGroup[] = SOURCES.map((g) => {
   const seen = new Set<string>();
   const items = [...parseLine(g.line), ...parseEmoji(g.free, false), ...parseEmoji(g.premium, true)].filter((i) => {
@@ -237,6 +264,16 @@ export const ICON_GROUPS: IconGroup[] = SOURCES.map((g) => {
   });
   return { id: g.id, label: g.label, icon: g.icon, items };
 });
+
+const EVERYDAY = ICON_GROUPS.filter((g) => g.id === 'everyday');
+
+/** The groups in the order they're shown: everyday things come first, except on a countdown, which is about the big days. */
+export function groupsFor(kind: IconKind): IconGroup[] {
+  return kind === 'countdown' ? ICON_GROUPS : [...EVERYDAY, ...ICON_GROUPS.filter((g) => g.id !== 'everyday')];
+}
+
+/** The nicest version of an emoji someone can pick: glossy with Premium, else the emoji. */
+export const nicest = (emoji: string, premium: boolean) => (premium && hasGlossy(emoji) ? glossy(emoji) : emoji);
 
 /**
  * The order a group is shown in: a row of free icons, a row of Premium ones,

@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Card, Press, Text } from '@/components/ui';
 import { useNow } from '@/features/nudges/useNow';
 import { isOpen, occurrencesOn, type Occurrence } from '@/features/tasks/logic';
+import { PlanIcon } from '@/features/tasks/PlanIcon';
 import { fromKey, formatTime, timeFromDate, toKey, weekdayShort, type DayKey } from '@/lib/dates';
 import { t } from '@/lib/i18n';
 import { useSettings } from '@/store/hooks';
@@ -236,6 +237,8 @@ function Event({ placed, colW, faded }: { placed: Placed; colW: number; faded: b
   // As many title lines as the block can hold; the time only when there's room to spare.
   const showTime = height >= 52;
   const titleLines = Math.max(1, Math.floor((height - 6) / 14) - (showTime ? 1 : 0));
+  // The icon goes beside the time, where the title keeps its full width. A block without a time has it before the title, if that leaves room for words.
+  const lead = !showTime && w >= 72;
   return (
     <Press
       haptic={false}
@@ -252,13 +255,19 @@ function Event({ placed, colW, faded }: { placed: Placed; colW: number; faded: b
         },
         faded && !done && { opacity: 0.6 },
       ]}>
-      <Text color={ink} numberOfLines={titleLines} style={[{ fontSize: 11.5, lineHeight: 14, fontWeight: '600' }, occ.done && { textDecorationLine: 'line-through' }]}>
-        {task.title}
-      </Text>
-      {showTime && (
-        <Text color={ink} numberOfLines={1} style={{ fontSize: 11, lineHeight: 13 }}>
-          {formatTime(task.time, use24h)}
+      <View style={styles.titled}>
+        {lead && <PlanIcon task={task} size={11} color={ink} faded={done} />}
+        <Text color={ink} numberOfLines={titleLines} style={[{ flexShrink: 1, fontSize: 11.5, lineHeight: 14, fontWeight: '600' }, occ.done && { textDecorationLine: 'line-through' }]}>
+          {task.title}
         </Text>
+      </View>
+      {showTime && (
+        <View style={[styles.titled, { justifyContent: 'space-between' }]}>
+          <Text color={ink} numberOfLines={1} style={{ flexShrink: 1, fontSize: 11, lineHeight: 13 }}>
+            {formatTime(task.time, use24h)}
+          </Text>
+          <PlanIcon task={task} size={13} color={ink} faded={done} style={{ marginVertical: -3 }} />
+        </View>
       )}
     </Press>
   );
@@ -277,8 +286,9 @@ function Chip({ occ }: { occ: Occurrence }) {
       haptic={false}
       onPress={() => router.push({ pathname: '/task', params: { id: task.id, day } })}
       accessibilityLabel={task.title}
-      style={[styles.chip, { backgroundColor: solid ? tint! : c.surfaceAlt }]}>
-      <Text numberOfLines={1} color={done ? c.textFaint : solid ? textOn(tint!) : c.text} style={[{ fontSize: 11, fontWeight: '500' }, occ.done && { textDecorationLine: 'line-through' }]}>
+      style={[styles.chip, styles.titled, { backgroundColor: solid ? tint! : c.surfaceAlt }]}>
+      <PlanIcon task={task} size={11} color={solid ? textOn(tint!) : c.text} faded={done} />
+      <Text numberOfLines={1} color={done ? c.textFaint : solid ? textOn(tint!) : c.text} style={[{ flexShrink: 1, fontSize: 11, fontWeight: '500' }, occ.done && { textDecorationLine: 'line-through' }]}>
         {task.title}
       </Text>
     </Press>
@@ -295,6 +305,7 @@ const styles = StyleSheet.create({
   hourLine: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth },
   col: { borderLeftWidth: StyleSheet.hairlineWidth },
   slot: { position: 'absolute', left: 0, right: 0, height: HOUR_H },
+  titled: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 4 },
   event: { position: 'absolute', borderRadius: 6, paddingHorizontal: 5, paddingVertical: 2, overflow: 'hidden' },
   now: { position: 'absolute', left: -4, right: 0, flexDirection: 'row', alignItems: 'center' },
   nowDot: { width: 8, height: 8, borderRadius: 4 },
