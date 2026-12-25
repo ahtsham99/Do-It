@@ -181,7 +181,8 @@ function Navigator() {
         <Stack.Screen name="widgets" options={PAGE} />
         <Stack.Screen name="color" options={PAGE} />
         <Stack.Screen name="icons" options={PAGE} />
-        <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
+        {/* Welcome slides and setup steps: always a dark colour behind the clock. */}
+        <Stack.Screen name="onboarding" options={{ gestureEnabled: false, ...LIGHT_CLOCK }} />
       </Stack>
       <DueBanner />
       <SaveWatcher />
