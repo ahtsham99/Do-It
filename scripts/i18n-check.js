@@ -22,7 +22,7 @@ const DATA_FILES = [
   'features/onboarding/intents.ts',
   'features/profile/milestones.ts',
   'features/focus/sounds.ts',
-  'features/countdowns/iconCatalog.ts',
+  'features/icons/iconCatalog.ts',
   'features/countdowns/logic.ts',
   'features/goals/logic.ts',
   'features/tasks/logic.ts',
