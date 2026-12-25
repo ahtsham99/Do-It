@@ -1,8 +1,9 @@
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { StyleSheet, View, type TextInputProps } from 'react-native';
 
 import { font, radius, space, useTheme } from '@/theme';
 
 import { Text } from './Text';
+import { TextInput } from './TextInput';
 
 export function Field({ label, style, ...rest }: TextInputProps & { label?: string }) {
   const { c, fonts } = useTheme();
@@ -27,7 +28,7 @@ export function Field({ label, style, ...rest }: TextInputProps & { label?: stri
 
 export function Label({ children }: { children: string }) {
   return (
-    <Text variant="label" tone="muted" style={{ marginLeft: 2 }}>
+    <Text variant="label" tone="muted" style={{ marginStart: 2 }}>
       {children}
     </Text>
   );

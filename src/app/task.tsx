@@ -1,10 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Platform, ScrollView, TextInput, View } from 'react-native';
+import { Platform, ScrollView, View } from 'react-native';
 
 import { useGoneItem } from '@/hooks/useGoneItem';
 import { ColorPicker, DateTimeField, PremiumColorDots } from '@/components/pickers';
-import { Button, Card, Chip, Field, Icon, Label, Press, SheetHeader, Text, Toggle, showDialog, SheetScreen, resolveFont } from '@/components/ui';
+import { Button, Card, Chip, Field, Icon, Label, Press, SheetHeader, Text, TextInput, Toggle, showDialog, SheetScreen, resolveFont } from '@/components/ui';
 import { IconTile } from '@/features/icons/IconTile';
 import { REMINDER_OPTIONS, isMissed, repeatFromDays, repeatSummary, repeatWeekdays } from '@/features/tasks/logic';
 import { addDays, formatDay, formatDuration, formatTime, minutesBetween, todayKey, weekdayLetters, weekdayLong, type DayKey } from '@/lib/dates';
@@ -263,7 +263,7 @@ export default function TaskEditor() {
               accessibilityLabel={`${t('Repeat')}: ${repeatText}`}
               style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40 }}>
               <Text>{t('Repeat')}</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1, marginLeft: space.md }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1, marginStart: space.md }}>
                 <Text tone={repeating ? undefined : 'muted'} numberOfLines={1} style={{ flexShrink: 1, fontWeight: repeating ? '600' : '400' }}>
                   {repeatText}
                 </Text>

@@ -1,7 +1,8 @@
 import { useEffect, useRef, type ComponentRef } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { segments, type HighlightInputProps } from './highlightSegments';
+import { TextInput } from './ui/TextInput';
 
 export { segments, type HighlightInputProps } from './highlightSegments';
 

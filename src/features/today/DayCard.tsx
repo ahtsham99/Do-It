@@ -170,7 +170,7 @@ export function DayCard({
           <View
             style={[
               styles.track,
-              { height: trackH, borderLeftColor: c.border },
+              { height: trackH, borderStartColor: c.border },
             ]}
           >
             <View style={styles.lanes}>
@@ -189,13 +189,13 @@ export function DayCard({
                       {
                         top: p.top,
                         height: p.height,
-                        left: `${p.lane * w}%`,
+                        start: `${p.lane * w}%`,
                         width: `${w}%`,
                         backgroundColor: fill,
                       },
                       p.lane < p.lanes - 1 && {
-                        borderRightWidth: 2,
-                        borderRightColor: c.bg,
+                        borderEndWidth: 2,
+                        borderEndColor: c.bg,
                       },
                     ]}
                   >
@@ -301,14 +301,14 @@ const styles = StyleSheet.create({
   },
   chipText: { flexShrink: 1, fontSize: 11, fontWeight: "500" },
   timeline: { flexDirection: "row", marginTop: 16 },
-  tick: { position: "absolute", left: 0, fontSize: 10 },
+  tick: { position: "absolute", start: 0, fontSize: 10 },
   dot: { width: 28, height: 10, borderRadius: 999 },
   track: {
     flex: 1,
-    borderLeftWidth: StyleSheet.hairlineWidth,
+    borderStartWidth: StyleSheet.hairlineWidth,
     position: "relative",
   },
-  lanes: { position: "absolute", top: 0, bottom: 0, left: 8, right: 0 },
+  lanes: { position: "absolute", top: 0, bottom: 0, start: 8, end: 0 },
   block: {
     position: "absolute",
     flexDirection: "row",

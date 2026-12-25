@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Chip, Icon, Press, Section, Text, resolveFont } from '@/components/ui';
+import { Chip, Icon, Press, Section, Text, TextInput, resolveFont } from '@/components/ui';
 import { MAIN_PERSONAS, MORE_PERSONAS } from '@/features/onboarding/suggestions';
 import { updateSettings } from '@/store/actions/settings';
 import { useSettings } from '@/store/hooks';
@@ -85,7 +85,7 @@ export function AboutYou() {
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   more: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 40, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1, borderStyle: 'dashed' },
-  add: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderWidth: 1, borderRadius: radius.pill, paddingLeft: space.lg, paddingRight: 5, height: 48 },
+  add: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderWidth: 1, borderRadius: radius.pill, paddingStart: space.lg, paddingEnd: 5, height: 48 },
   input: { flex: 1, fontSize: 15, paddingVertical: 0 },
   addBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
 });

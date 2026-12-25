@@ -112,7 +112,7 @@ export function HistoryGrid({ habit, weekStartsOn, weeks = 16 }: { habit: Habit;
 
   return (
     <View style={{ flexDirection: 'row', gap }}>
-      <View style={{ gap, marginRight: 2 }}>
+      <View style={{ gap, marginEnd: 2 }}>
         {weekdayLetters(weekStartsOn).map((l, i) => (
           <View key={i} style={{ height: size, justifyContent: 'center' }}>
             <Text variant="caption" tone="muted" style={{ fontSize: size < 14 ? 10 : 11 }}>

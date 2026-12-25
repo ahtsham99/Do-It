@@ -84,7 +84,7 @@ function Group({ label, children }: { label: string; children: React.ReactNode }
   const { c } = useTheme();
   return (
     <View style={{ gap: space.sm, marginBottom: space.md }}>
-      <Text tone="muted" style={{ marginLeft: space.xs, fontWeight: '500' }}>
+      <Text tone="muted" style={{ marginStart: space.xs, fontWeight: '500' }}>
         {label}
       </Text>
       <View style={[styles.card, { backgroundColor: c.surface, borderColor: c.border }]}>{children}</View>
@@ -94,7 +94,7 @@ function Group({ label, children }: { label: string; children: React.ReactNode }
 
 function Divider() {
   const { c } = useTheme();
-  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.border, marginLeft: 44 }} />;
+  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.border, marginStart: 44 }} />;
 }
 
 function Row({ icon, label, value, onChange }: { icon: IconName; label: string; value: boolean; onChange: (v: boolean) => void; last?: boolean }) {

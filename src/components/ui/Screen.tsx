@@ -237,9 +237,9 @@ const styles = StyleSheet.create({
   headerOrigin: { transformOrigin: 'left top' },
   slim: { position: 'absolute', top: 0, left: 0, right: 0 },
   slimTap: { position: 'absolute', left: 60, right: 60, height: BAR, alignItems: 'center', justifyContent: 'center' },
-  slimBack: { position: 'absolute', left: space.sm, width: 44, height: BAR, alignItems: 'center', justifyContent: 'center' },
-  back: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', marginLeft: -6, paddingTop: space.xs },
+  slimBack: { position: 'absolute', start: space.sm, width: 44, height: BAR, alignItems: 'center', justifyContent: 'center' },
+  back: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', marginStart: -6, paddingTop: space.xs },
   slimText: { fontSize: 16, fontWeight: '600', textAlign: 'center' },
   titleButton: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', maxWidth: '100%' },
-  right: { flexDirection: 'row', gap: space.sm, marginLeft: space.md, paddingTop: 2 },
+  right: { flexDirection: 'row', gap: space.sm, marginStart: space.md, paddingTop: 2 },
 });

@@ -112,8 +112,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.md,
     paddingVertical: space.sm,
-    paddingLeft: space.sm,
-    paddingRight: space.lg,
+    paddingStart: space.sm,
+    paddingEnd: space.lg,
     borderRadius: radius.lg,
   },
   tile: {

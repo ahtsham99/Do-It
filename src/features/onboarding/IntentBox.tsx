@@ -1,6 +1,6 @@
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Press, Text, resolveFont } from '@/components/ui';
+import { Press, Text, TextInput, resolveFont } from '@/components/ui';
 import { fieldLine, radius, space, useTheme } from '@/theme';
 
 import { INTENT_IDEAS } from './intents';

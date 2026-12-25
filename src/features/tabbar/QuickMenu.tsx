@@ -8,7 +8,7 @@ import { GlassFill, liquidGlass } from '@/components/ui/Glass';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { tap } from '@/components/ui/Pressable';
-import { t } from '@/lib/i18n';
+import { screenLeft, t } from '@/lib/i18n';
 import { radius, useTheme } from '@/theme';
 
 export type QuickItem = {
@@ -25,7 +25,7 @@ export type QuickItem = {
 export type QuickMenuSpec = {
   title?: string;
   items: QuickItem[];
-  /** Where on screen (x) the menu grows from: the held tab or button. */
+  /** Where on screen the menu grows from, counted from the left in every language: the held tab or button. */
   anchorX: number;
   /** Gap between the bottom of the screen and the bottom of the menu. */
   bottom: number;
@@ -188,8 +188,8 @@ function Menu({ spec, open, onGone }: { spec: QuickMenuSpec; open: boolean; onGo
         onLayout={(e) => setCardH(e.nativeEvent.layout.height)}
         style={[
           styles.card,
+          screenLeft(left),
           {
-            left,
             bottom: spec.bottom,
             backgroundColor: liquidGlass ? undefined : c.surface,
             borderColor: liquidGlass ? 'transparent' : c.border,

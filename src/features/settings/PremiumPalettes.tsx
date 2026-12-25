@@ -44,7 +44,7 @@ export function PremiumPalettes() {
       <Press onPress={toggle} accessibilityRole="button" accessibilityState={{ expanded: shown }} style={[styles.more, { backgroundColor: c.surfaceAlt }]}>
         <View style={styles.peek}>
           {PREMIUM_COLORS.slice(0, 3).map((k, i) => (
-            <View key={k} style={[styles.peekDot, { backgroundColor: NIGHT_COLORS[k].glow[0], marginLeft: i ? -7 : 0, borderColor: c.surfaceAlt }]} />
+            <View key={k} style={[styles.peekDot, { backgroundColor: NIGHT_COLORS[k].glow[0], marginStart: i ? -7 : 0, borderColor: c.surfaceAlt }]} />
           ))}
         </View>
         <Text numberOfLines={1} style={{ flex: 1, fontWeight: '600' }}>
@@ -149,6 +149,6 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   tileWrap: { flexBasis: '45%', flexGrow: 1, borderWidth: 2.5, borderRadius: radius.lg + 4, padding: 2 },
   tile: { height: 104, borderRadius: radius.lg, overflow: 'hidden', padding: space.md, justifyContent: 'flex-end' },
-  corner: { position: 'absolute', top: 10, right: 10 },
+  corner: { position: 'absolute', top: 10, end: 10 },
   tick: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
 });

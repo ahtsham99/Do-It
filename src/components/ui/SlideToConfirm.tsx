@@ -69,7 +69,6 @@ export function SlideToConfirm({ label, onConfirm, color }: { label: string; onC
         pointerEvents="none"
         style={[
           styles.fill,
-          layoutRTL() ? { right: 0 } : { left: 0 },
           { backgroundColor: tint, width: Animated.add(x, THUMB + INSET * 2), opacity: x.interpolate({ inputRange: [0, travel], outputRange: [0.25, 1] }) },
         ]}
       />
@@ -87,7 +86,7 @@ export function SlideToConfirm({ label, onConfirm, color }: { label: string; onC
 
 const styles = StyleSheet.create({
   track: { height: THUMB + INSET * 2, borderRadius: radius.pill, borderWidth: 1, padding: INSET, overflow: 'hidden', justifyContent: 'center' },
-  fill: { position: 'absolute', top: 0, bottom: 0, borderRadius: radius.pill },
+  fill: { position: 'absolute', top: 0, bottom: 0, start: 0, borderRadius: radius.pill },
   center: { alignItems: 'center', justifyContent: 'center' },
   thumb: { width: THUMB, height: THUMB, borderRadius: THUMB / 2, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start' },
 });

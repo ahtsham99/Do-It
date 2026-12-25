@@ -6,7 +6,7 @@ import type { Countdown } from '@/store/types';
 import { radius, space, useTheme } from '@/theme';
 
 import { CountdownCard } from './CountdownCard';
-import { t } from '@/lib/i18n';
+import { layoutRTL, t } from '@/lib/i18n';
 
 const PEEK = 12; // how far each card behind shows below the one in front
 const SCALE = 0.05; // how much smaller each card behind is
@@ -19,6 +19,10 @@ const SCALE = 0.05; // how much smaller each card behind is
  * straight from the scroll position — no per-frame gesture maths in JS.
  * Each card to the right is pinned in place behind the top one; as you swipe,
  * the top card slides away and the next grows and rises to the front.
+ *
+ * In Arabic and Urdu it's the same stack seen in a mirror: the scroll and its
+ * sums stay left to right, the whole thing is flipped, and each card is flipped
+ * back so it can be read.
  */
 export function CountdownStack({ items }: { items: Countdown[] }) {
   const { c } = useTheme();
@@ -68,10 +72,11 @@ export function CountdownStack({ items }: { items: Countdown[] }) {
 
   if (items.length === 0) return null;
   if (items.length === 1) return <CountdownCard item={items[0]} hero />;
+  const rtl = layoutRTL();
 
   return (
     <View style={{ gap: space.sm }}>
-      <View onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+      <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={rtl && styles.flip}>
         {w > 0 && (
           <Animated.ScrollView
             horizontal
@@ -82,11 +87,11 @@ export function CountdownStack({ items }: { items: Countdown[] }) {
             showsHorizontalScrollIndicator={false}
             onScroll={onScroll}
             scrollEventThrottle={16}
-            style={[{ width: w }, Platform.OS === 'web' && styles.snapX]}>
+            style={[{ width: w }, rtl && styles.ltr, Platform.OS === 'web' && styles.snapX]}>
             {items.map((item, k) => (
               <Animated.View key={item.id} style={[{ width: w, paddingBottom: PEEK * 2, position: 'relative' }, layers[k], Platform.OS === 'web' && styles.layer, Platform.OS === 'web' && styles.snapStart]}>
                 {/* Page colour under each card: a pale card shows the page through it, not the text of the next one. */}
-                <View style={[styles.under, { backgroundColor: c.bg }]}>
+                <View style={[styles.under, { backgroundColor: c.bg }, rtl && [styles.flip, styles.rtl]]}>
                   <Animated.View style={[styles.fill, fades[k]]}>
                     <CountdownCard item={item} hero stacked next={k === 0} />
                   </Animated.View>
@@ -110,6 +115,9 @@ const styles = StyleSheet.create({
   layer: { willChange: 'transform' } as object,
   snapX: { scrollSnapType: 'x mandatory', overscrollBehaviorX: 'contain' } as object,
   snapStart: { scrollSnapAlign: 'start', scrollSnapStop: 'always' } as object,
+  flip: { transform: [{ scaleX: -1 }] },
+  ltr: { direction: 'ltr' },
+  rtl: { direction: 'rtl' },
   under: { flexGrow: 1, borderRadius: radius.xl },
   fill: { flexGrow: 1 },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 5 },

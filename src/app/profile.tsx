@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Card, Icon, ListRow, Press, Screen, Section, Text, Toggle, showDialog, showToast } from '@/components/ui';
+import { Card, Icon, ListRow, Press, Screen, Section, Text, TextInput, Toggle, showDialog, showToast } from '@/components/ui';
 import { useNudges } from '@/features/nudges/useNudges';
 import { PERSONAS } from '@/features/onboarding/suggestions';
 import { AboutYou } from '@/features/profile/AboutYou';
@@ -21,7 +21,7 @@ import { useSettings, useTasks } from '@/store/hooks';
 import { listSnapshots, readSnapshot } from '@/store/snapshots';
 import { restoreAll, useStore } from '@/store/store';
 import { SERIF, fieldLine, radius, space, useTheme } from '@/theme';
-import { t } from '@/lib/i18n';
+import { locale, t } from '@/lib/i18n';
 
 /** Profile: who you are, what you've done, and your data. */
 /** One photo picker at a time (a double tap mustn't open two). */
@@ -56,7 +56,7 @@ export default function ProfileScreen() {
     const times = [...activeDays.map((d) => new Date(`${d}T12:00:00`).getTime()), ...tasks.map((t) => t.createdAt)].filter((x) => x > 1_577_836_800_000); // ignore missing or placeholder dates (before 2020)
     if (!times.length) return '';
     const d = new Date(Math.min(...times));
-    return d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    return d.toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
   }, [activeDays, tasks]);
 
   const persona = PERSONAS.find((p) => p.value === s.persona);
@@ -353,7 +353,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 const styles = StyleSheet.create({
   content: { gap: space.xl, paddingBottom: space.xxl * 2, maxWidth: 640, width: '100%', alignSelf: 'center' },
-  edit: { position: 'absolute', right: 2, bottom: 2, width: 32, height: 32, borderRadius: 16, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
+  edit: { position: 'absolute', end: 2, bottom: 2, width: 32, height: 32, borderRadius: 16, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
   emojiPop: { position: 'absolute', left: 0, right: 0, paddingHorizontal: space.xl - 4, maxWidth: 640, width: '100%', alignSelf: 'center' },
   emojis: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4, padding: space.sm },
   emoji: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },

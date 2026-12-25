@@ -19,7 +19,7 @@ import { TimerWatcher } from '@/features/focus/TimerWatcher';
 import { SummitWatcher } from '@/features/profile/SummitWatcher';
 import { NotificationSync } from '@/features/nudges/NotificationSync';
 import { WidgetSync } from '@/features/widget/WidgetSync';
-import { applyLanguage, isLanguageLoaded, loadLanguage, resolveVariant, t } from '@/lib/i18n';
+import { applyLanguage, isLanguageLoaded, isRTL, loadLanguage, resolveVariant, t } from '@/lib/i18n';
 import { start as fitViewport } from '@/lib/viewport';
 import { flush, hydrate, useStore } from '@/store/store';
 import { AppThemeProvider, useTheme } from '@/theme';
@@ -93,7 +93,17 @@ function Gate({ hydrated }: { hydrated: boolean }) {
     const ask = () => showDialog({ title: t('Restart Do It'), message: t('Close and reopen the app to finish switching the layout direction.'), actions: [{ label: t('OK'), onPress: () => {} }] });
     restartForDirection().catch(ask);
   }, [lang]);
-  return shown ? <Navigator key={shown} /> : <Blank />;
+  if (!shown) return <Blank />;
+  if (Platform.OS !== 'web') return <Navigator key={shown} />;
+  // The web page itself is already turned (applyLanguage), but react-native-web places "start" and "end" on its own
+  // and only follows the `dir` of a View. Without it, a switch in Arabic had its knob outside the track.
+  // Worked out from `shown`: the compiler would keep the first answer of layoutRTL() when the language changes.
+  const rtl = isRTL(resolveVariant(shown).lang);
+  return (
+    <View {...({ dir: rtl ? 'rtl' : 'ltr' } as object)} style={{ flex: 1 }}>
+      <Navigator key={shown} />
+    </View>
+  );
 }
 
 const RESTART_KEY = 'doit:directionRestartAt';

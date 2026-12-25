@@ -175,6 +175,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   customRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: space.sm },
-  tick: { position: 'absolute', top: 10, right: 10 },
+  tick: { position: 'absolute', top: 10, end: 10 },
   textRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 66 },
 });

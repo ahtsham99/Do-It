@@ -1,8 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { Card, Empty, Fab, Glyph, Icon, Press, Screen, Section, Segmented, Text, showDialog, showToast } from '@/components/ui';
+import { Card, Empty, Fab, Glyph, Icon, Press, Screen, Section, Segmented, Text, TextInput, showDialog, showToast } from '@/components/ui';
 import { CountdownsBody } from '@/features/countdowns/CountdownsBody';
 import { listLabel } from '@/features/reminders/listLabel';
 import { isUpcoming } from '@/features/countdowns/logic';
@@ -201,7 +201,7 @@ export default function RemindersScreen() {
       ) : (
       <>
       {/* Lists */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, paddingRight: space.lg }} style={{ marginHorizontal: -2 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, paddingEnd: space.lg }} style={{ marginHorizontal: -2 }}>
         {lists.map((l) => {
           const on = l.id === activeId;
           const n = counts(l.id);
@@ -232,7 +232,7 @@ export default function RemindersScreen() {
             </Text>
           </Press>
         ) : (
-          <View style={[styles.list, { borderColor: c.accent, paddingRight: 4 }]}>
+          <View style={[styles.list, { borderColor: c.accent, paddingEnd: 4 }]}>
             <TextInput
               autoFocus
               value={newList}

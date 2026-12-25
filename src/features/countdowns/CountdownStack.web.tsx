@@ -5,7 +5,7 @@ import type { Countdown } from '@/store/types';
 import { radius, space, useTheme } from '@/theme';
 
 import { CountdownCard } from './CountdownCard';
-import { t } from '@/lib/i18n';
+import { layoutRTL, t } from '@/lib/i18n';
 
 const PEEK = 12;
 const SCALE = 0.05;
@@ -28,7 +28,9 @@ export function CountdownStack({ items }: { items: Countdown[] }) {
   const paint = useCallback(() => {
     const el = scroller.current;
     if (!el || !w) return;
-    const x = el.scrollLeft;
+    // Right-to-left, the cards run the other way and the browser counts the scroll down from 0.
+    const dir = layoutRTL() ? -1 : 1;
+    const x = el.scrollLeft * dir;
     cards.current.forEach((card, k) => {
       const fade = fades.current[k];
       if (!card || !fade) return;
@@ -39,7 +41,7 @@ export function CountdownStack({ items }: { items: Countdown[] }) {
       } else {
         const depth = Math.min(3, -p);
         // Pin it under the top card (cancel the scroll), smaller and lower the further back it is.
-        card.style.transform = `translate3d(${p * w}px, ${depth * PEEK}px, 0) scale(${1 - depth * SCALE})`;
+        card.style.transform = `translate3d(${p * w * dir}px, ${depth * PEEK}px, 0) scale(${1 - depth * SCALE})`;
         fade.style.opacity = String(depth >= 3 ? 0 : 1 - depth * 0.28);
       }
     });

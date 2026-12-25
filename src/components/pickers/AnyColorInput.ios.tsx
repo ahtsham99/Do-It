@@ -20,7 +20,7 @@ export function AnyColorInput({ value, onChange }: { value: string; onChange: (h
   const { c, dark } = useTheme();
   return (
     // Touches on the row itself (opening the picker) don't count as "tap elsewhere to close".
-    <View onTouchStart={(e) => e.stopPropagation()} style={{ flexDirection: 'row', alignItems: 'center', height: 48, borderRadius: radius.pill, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, paddingLeft: space.lg }}>
+    <View onTouchStart={(e) => e.stopPropagation()} style={{ flexDirection: 'row', alignItems: 'center', height: 48, borderRadius: radius.pill, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, paddingStart: space.lg }}>
       <Icon name="color-palette-outline" size={18} color={c.text} />
       {/*
         ignoreSafeArea: the SwiftUI host otherwise picks up the screen's safe-area insets

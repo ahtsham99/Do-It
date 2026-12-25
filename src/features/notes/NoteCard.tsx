@@ -44,7 +44,7 @@ export function NoteCard({ note, onMenu }: { note: Note; onMenu: () => void }) {
             </Text>
           )}
           {note.pinned && (
-            <View style={{ marginLeft: 'auto' }}>
+            <View style={{ marginStart: 'auto' }}>
               <Icon name="pin" size={14} color={soft} />
             </View>
           )}

@@ -7,7 +7,7 @@ import { useNow } from '@/features/nudges/useNow';
 import { isOpen, occurrencesOn, type Occurrence } from '@/features/tasks/logic';
 import { PlanIcon } from '@/features/tasks/PlanIcon';
 import { fromKey, formatTime, timeFromDate, toKey, weekdayShort, type DayKey } from '@/lib/dates';
-import { t } from '@/lib/i18n';
+import { scrollX, t } from '@/lib/i18n';
 import { useSettings } from '@/store/hooks';
 import type { Task } from '@/store/types';
 import { SERIF, hexAlpha, textOn, useTheme } from '@/theme';
@@ -108,11 +108,13 @@ export function WeekView({ days, tasks, onOpenDay, hideHead }: { days: DayKey[];
   // Open on today (or the start of the week).
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const todayIdx = days.indexOf(today);
+  // By its first day, not `days`: that's a new list every minute, and the week would slide back by itself.
+  const first = days[0];
   useEffect(() => {
     if (!width || fits) return;
-    const x = Math.max(0, Math.min(todayIdx, 7) * colW - colW * 0.25);
-    requestAnimationFrame(() => scroller.current?.scrollTo({ x: todayIdx > 0 ? x : 0, animated: false }));
-  }, [width, fits, colW, todayIdx, days]);
+    const x = todayIdx > 0 ? Math.max(0, Math.min(todayIdx, 7) * colW - colW * 0.25) : 0;
+    requestAnimationFrame(() => scroller.current?.scrollTo({ x: scrollX(x, n * colW - avail), animated: false }));
+  }, [width, fits, colW, todayIdx, first, n, avail]);
 
   const addAt = (d: DayKey, hour: number) => router.push({ pathname: '/task', params: { date: d, time: `${pad(hour)}:00` } });
 
@@ -172,7 +174,7 @@ export function WeekView({ days, tasks, onOpenDay, hideHead }: { days: DayKey[];
                     const shown = anytime.length > anytimeRows ? anytime.slice(0, anytimeRows - 1) : anytime;
                     const more = anytime.length - shown.length;
                     return (
-                      <View key={d} style={[styles.anytimeCol, { width: colW, borderLeftColor: c.border }, d < today && { opacity: 0.55 }]}>
+                      <View key={d} style={[styles.anytimeCol, { width: colW, borderStartColor: c.border }, d < today && { opacity: 0.55 }]}>
                         {shown.map((o) => (
                           <Chip key={o.task.id} occ={o} />
                         ))}
@@ -195,7 +197,7 @@ export function WeekView({ days, tasks, onOpenDay, hideHead }: { days: DayKey[];
                 {cols.map(({ d, timed }) => {
                   const past = d < today;
                   return (
-                    <View key={d} style={[styles.col, { width: colW, borderLeftColor: c.border }, d === today && { backgroundColor: hexAlpha(c.accent, 0.04) }]}>
+                    <View key={d} style={[styles.col, { width: colW, borderStartColor: c.border }, d === today && { backgroundColor: hexAlpha(c.accent, 0.04) }]}>
                       {/* Each empty hour is a tap target that adds a plan at that time. */}
                       {!past &&
                         hours.map((h, i) => (
@@ -250,7 +252,7 @@ function Event({ placed, colW, faded }: { placed: Placed; colW: number; faded: b
         {
           top: top + 1,
           height: height - 2,
-          left: 2 + lane * w,
+          start: 2 + lane * w,
           width: w - 2,
           backgroundColor: done ? c.surfaceAlt : solid ? tint : hexAlpha(tint, dark ? 0.36 : 0.18),
         },
@@ -302,15 +304,15 @@ const styles = StyleSheet.create({
   head: { alignItems: 'center', justifyContent: 'center', gap: 2 },
   num: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   anytimeLabel: { justifyContent: 'center', paddingHorizontal: 2, borderBottomWidth: StyleSheet.hairlineWidth },
-  anytimeCol: { paddingHorizontal: 2, paddingVertical: 4, gap: 3, borderLeftWidth: StyleSheet.hairlineWidth },
+  anytimeCol: { paddingHorizontal: 2, paddingVertical: 4, gap: 3, borderStartWidth: StyleSheet.hairlineWidth },
   chip: { height: CHIP_H, borderRadius: 6, paddingHorizontal: 5, justifyContent: 'center' },
-  hour: { position: 'absolute', right: 6, fontSize: 11 },
+  hour: { position: 'absolute', end: 6, fontSize: 11 },
   hourLine: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth },
-  col: { borderLeftWidth: StyleSheet.hairlineWidth },
+  col: { borderStartWidth: StyleSheet.hairlineWidth },
   slot: { position: 'absolute', left: 0, right: 0, height: HOUR_H },
   titled: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 5 },
   event: { position: 'absolute', borderRadius: 6, paddingHorizontal: 5, paddingVertical: 2, overflow: 'hidden' },
-  now: { position: 'absolute', left: -4, right: 0, flexDirection: 'row', alignItems: 'center' },
+  now: { position: 'absolute', start: -4, end: 0, flexDirection: 'row', alignItems: 'center' },
   nowDot: { width: 8, height: 8, borderRadius: 4 },
   nowLine: { flex: 1, height: 2 },
 });

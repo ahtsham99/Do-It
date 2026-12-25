@@ -1,10 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { useGoneItem } from '@/hooks/useGoneItem';
 import { ColorPicker, DateTimeField } from '@/components/pickers';
-import { Button, Card, Checkbox, Chip, Field, Icon, IconButton, Label, Press, Segmented, SheetHeader, Text, Toggle, showDialog, showToast, SheetScreen } from '@/components/ui';
+import { Button, Card, Checkbox, Chip, Field, Icon, IconButton, Label, Press, Segmented, SheetHeader, Text, TextInput, Toggle, showDialog, showToast, SheetScreen } from '@/components/ui';
 import { GOAL_TEMPLATES, daysLeftLabel, goalProgress, isOverdue, isSimple } from '@/features/goals/logic';
 import { IconSection } from '@/features/icons/IconSection';
 import { IconTile } from '@/features/icons/IconTile';

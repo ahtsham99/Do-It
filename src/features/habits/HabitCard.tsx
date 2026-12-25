@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
   day: { width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   badge: {
     position: 'absolute',
-    right: -2,
+    end: -2,
     bottom: -2,
     width: 20,
     height: 20,

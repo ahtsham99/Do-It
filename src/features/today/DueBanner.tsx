@@ -14,7 +14,7 @@ import { useTourOpen } from '@/features/tour/tour';
 import { laterReminder, useDueReminders } from '@/features/reminders/DueReminders';
 import { whenLabel } from '@/features/reminders/logic';
 import { formatTime } from '@/lib/dates';
-import { t } from '@/lib/i18n';
+import { scrolledX, t } from '@/lib/i18n';
 import { toggleReminder } from '@/store/actions/reminders';
 import { useSettings } from '@/store/hooks';
 import { radius, space, useTheme } from '@/theme';
@@ -122,7 +122,7 @@ export function DueBanner() {
               scrollEnabled={many}
               showsHorizontalScrollIndicator={false}
               scrollEventThrottle={32}
-              onScroll={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}>
+              onScroll={(e) => setIndex(Math.round(scrolledX(e.nativeEvent) / width))}>
               {alerts.map((a) => (
                 <AlertView key={a.key} alert={a} width={width} />
               ))}
@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'flex-start' },
   tap: { flex: 1, flexDirection: 'row', gap: 10 },
   // Big enough to hit first time: 30pt circle (+10pt slop each side ≈ 50pt target).
-  close: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', marginLeft: 8, marginTop: -2, marginRight: -2 },
+  close: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', marginStart: 8, marginTop: -2, marginEnd: -2 },
   icon: { width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   meta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.sm },
   label: { fontSize: 11.5, fontWeight: '700', letterSpacing: 0.6 },

@@ -1,16 +1,16 @@
 import * as Linking from 'expo-linking';
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
-import { AppState, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { AppState, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type TextInputProps } from 'react-native';
 
 import { ColorPicker, PremiumColorDots } from '@/components/pickers';
-import { Checkbox, Icon, IconButton, KeepKeyboard, Press, Text, resolveFont, showDialog } from '@/components/ui';
+import { Checkbox, Icon, IconButton, KeepKeyboard, Press, Text, TextInput, resolveFont, showDialog } from '@/components/ui';
 import { deleteNoteWithUndo } from '@/features/delete/deleteWithUndo';
 import { addOpenItemsToToday } from '@/features/notes/menu';
 import { isEmptyNote, isQuickNoteUrl, newLine, noteLabel, openItems } from '@/features/notes/logic';
 import { useGoneItem } from '@/hooks/useGoneItem';
 import { useTopInset } from '@/hooks/useTopInset';
-import { isRTL, t } from '@/lib/i18n';
+import { layoutRTL, t } from '@/lib/i18n';
 import { addNote, deleteNote, updateNote } from '@/store/actions/notes';
 import { getState } from '@/store/store';
 import type { NoteLine } from '@/store/types';
@@ -242,7 +242,7 @@ function NoteEditor({ id, quick }: { id?: string; quick: boolean }) {
   };
 
   const tint = color ? paint(color) : null;
-  const align = { textAlign: Platform.OS === 'web' && isRTL() ? 'right' : 'left' } as const;
+  const align = { textAlign: layoutRTL() ? 'right' : 'left' } as const;
   const empty = lines.length === 1 && !lines[0].text && lines[0].kind === 'text';
 
   return (
