@@ -1398,6 +1398,8 @@ const d: Dictionary = {
   "We won’t let": "Unutup",
   "it slip.": "gitmene izin vermeyiz.",
   "Answer emails": "E-postaları yanıtla",
+  "Love and Family": "Aşk ve Aile",
+  "No icons match \"{q}\"": "\"{q}\" ile eşleşen simge yok",
 };
 
 export default d;

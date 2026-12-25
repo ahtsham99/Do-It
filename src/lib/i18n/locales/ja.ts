@@ -1398,6 +1398,8 @@ const d: Dictionary = {
   "We won’t let": "うっかり忘れは",
   "it slip.": "させません。",
   "Answer emails": "メールに返信する",
+  "Love and Family": "愛と家族",
+  "No icons match \"{q}\"": "「{q}」に一致するアイコンはありません",
 };
 
 export default d;

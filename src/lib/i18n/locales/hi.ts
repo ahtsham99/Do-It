@@ -1398,6 +1398,8 @@ const d: Dictionary = {
   "We won’t let": "हम इसे",
   "it slip.": "छूटने नहीं देंगे।",
   "Answer emails": "ईमेल का जवाब दें",
+  "Love and Family": "प्यार और परिवार",
+  "No icons match \"{q}\"": "\"{q}\" से मेल खाता कोई आइकन नहीं",
 };
 
 export default d;

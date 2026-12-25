@@ -1398,6 +1398,8 @@ const d: Dictionary = {
   "We won’t let": "我们不会让它",
   "it slip.": "溜走。",
   "Answer emails": "回复邮件",
+  "Love and Family": "爱与家庭",
+  "No icons match \"{q}\"": "没有与“{q}”匹配的图标",
 };
 
 export default d;

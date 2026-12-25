@@ -1398,6 +1398,8 @@ const d: Dictionary = {
   "We won’t let": "놓치게",
   "it slip.": "두지 않을게요.",
   "Answer emails": "이메일 답장하기",
+  "Love and Family": "사랑과 가족",
+  "No icons match \"{q}\"": "\"{q}\"와 일치하는 아이콘이 없어요",
 };
 
 export default d;
