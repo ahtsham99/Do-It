@@ -10,6 +10,7 @@ import { missTask } from '@/features/nudges/missed';
 import { laterTask } from '@/features/nudges/later';
 import { headed, pick } from '@/features/nudges/messages';
 import { useNudges } from '@/features/nudges/useNudges';
+import { useTourOpen } from '@/features/tour/tour';
 import { laterReminder, useDueReminders } from '@/features/reminders/DueReminders';
 import { whenLabel } from '@/features/reminders/logic';
 import { formatTime } from '@/lib/dates';
@@ -90,9 +91,11 @@ export function DueBanner() {
   const { c, dark } = useTheme();
   const [width, setWidth] = useState(0);
   const [index, setIndex] = useState(0);
+  const touring = useTourOpen();
 
   // Only over the tabs: not over editors, sheets or onboarding.
-  if (segments[0] !== '(tabs)' || alerts.length === 0) return null;
+  // Kept out of the app tour too, so it doesn't sit behind the tips; it comes back when the tour ends.
+  if (segments[0] !== '(tabs)' || alerts.length === 0 || touring) return null;
   const at = Math.min(index, alerts.length - 1);
   const bg = dark ? '#262628' : c.surface;
   const many = alerts.length > 1;

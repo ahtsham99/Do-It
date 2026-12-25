@@ -50,7 +50,7 @@ export function WeekStrip({
         // Plain numbers; only the chosen day gets a filled circle.
         return (
           <Press key={d} haptic={false} onPress={() => onSelect(d)} accessibilityRole="button" accessibilityState={{ selected: sel }} accessibilityLabel={`${weekdayShort(d)} ${fromKey(d).getDate()}`} style={styles.day}>
-            <Text variant="caption" color={sel ? c.accent : c.textMuted} style={{ fontWeight: sel ? '700' : '500', letterSpacing: 0 }}>
+            <Text variant="caption" color={sel ? c.text : c.textMuted} style={{ fontWeight: sel ? '700' : '500', letterSpacing: 0 }}>
               {letters[i]}
             </Text>
             <View style={[styles.num, sel && { backgroundColor: c.accent }]}>

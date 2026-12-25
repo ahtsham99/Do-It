@@ -299,9 +299,9 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
             {habits.map((h) => {
               const streak = habitStreak(h, n.today, weekStartsOn);
               return (
-                <View key={h.id} style={{ alignItems: 'center', gap: 2, width: 64 }}>
+                <View key={h.id} style={{ alignItems: 'center', gap: 2, width: 76 }}>
                   <HabitRing habit={h} size={48} onPress={() => tickHabit(h, n.today, tone, weekStartsOn)} />
-                  <Text variant="small" tone="muted" numberOfLines={1} style={{ marginTop: 2, fontSize: 12 }}>
+                  <Text variant="small" tone="muted" numberOfLines={2} style={{ marginTop: 2, fontSize: 12, lineHeight: 15, textAlign: 'center' }}>
                     {h.name}
                   </Text>
                   {(h.perDay ?? 1) > 1 ? (

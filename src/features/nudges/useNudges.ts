@@ -47,6 +47,9 @@ export function useNudges(): NudgeState {
       if (snooze && toKey(new Date(snooze)) === today) return true;
       if (o.task.reminder == null) return false;
       const at = combine(today, o.task.time ?? '09:00').getTime() - o.task.reminder * 60_000;
+      // Its time had already gone by when the plan was added (e.g. a 9am starter plan
+      // added during evening setup): don't pop it up as "Due now" straight away.
+      if (o.task.createdAt && at < o.task.createdAt) return false;
       return at <= nowMs;
     });
     const activeToday = stats.activeDays.includes(today);

@@ -77,7 +77,7 @@ function NoteEditor({ id, quick }: { id?: string; quick: boolean }) {
   const { c, paint, dark, fonts } = useTheme();
   const top = useTopInset();
   const [initial] = useState(() => getState().notes.find((n) => n.id === id && !n.deletedAt));
-  useGoneItem(id, !!initial, { pathname: '/reminders', params: { view: 'notes' } });
+  useGoneItem(id, !!initial, '/notes');
 
   const noteId = useRef<string | null>(initial?.id ?? null);
   const [title, setTitle] = useState(initial?.title ?? '');
@@ -215,7 +215,7 @@ function NoteEditor({ id, quick }: { id?: string; quick: boolean }) {
     setLines((ls) => [...ls]);
   };
 
-  const close = () => (router.canGoBack() ? router.back() : router.replace({ pathname: '/reminders', params: { view: 'notes' } }));
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/notes'));
 
   const more = () => {
     const open = openItems({ lines }).length;

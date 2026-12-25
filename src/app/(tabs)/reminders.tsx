@@ -2,15 +2,17 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
-import { Card, Empty, Fab, Icon, IconButton, Press, Screen, Section, Segmented, Text, showDialog, showToast } from '@/components/ui';
-import { NotesBody } from '@/features/notes/NotesBody';
+import { Card, Empty, Fab, Icon, Press, Screen, Section, Segmented, Text, showDialog, showToast } from '@/components/ui';
+import { CountdownsBody } from '@/features/countdowns/CountdownsBody';
+import { listLabel } from '@/features/reminders/listLabel';
+import { isUpcoming } from '@/features/countdowns/logic';
 import { AISLES, aisleFor } from '@/features/reminders/aisles';
 import { InlineAdd, type InlineAddHandle } from '@/features/reminders/InlineAdd';
 import { isShopping as isShoppingListOf } from '@/features/reminders/ReminderForm';
 import { ReminderSheet } from '@/features/reminders/ReminderSheet';
 import { ReminderRow } from '@/features/reminders/ReminderRow';
 import { addList, clearDone, deleteList, restoreReminders, setAisle, setListType } from '@/store/actions/reminders';
-import { useLists, useNotes, useReminders, useSettings } from '@/store/hooks';
+import { useCountdowns, useLists, useNotes, useReminders, useSettings } from '@/store/hooks';
 import { recall, remember } from '@/lib/uiMemory';
 import { INBOX_LIST, type ReminderItem } from '@/store/types';
 import { font, radius, space, useTheme } from '@/theme';
@@ -22,32 +24,36 @@ import { getState } from '@/store/store';
 import { useQuick } from '@/features/tabbar/quick';
 import { addItem } from '@/features/tabbar/tabMenus';
 
-type View_ = 'reminders' | 'notes';
+type View_ = 'reminders' | 'countdowns';
 
 /**
  * Things to remember — not your schedule. Lists like Reminders and Groceries,
- * and, one tap over, Notes (recipes, ideas, packing lists).
+ * and, one tap over, Countdowns. Notes (recipes, ideas, packing lists) open
+ * as their own page from the button at the top.
  */
 export default function RemindersScreen() {
   const { c, fonts } = useTheme();
   const params = useLocalSearchParams<{ view?: string }>();
-  const [view, setViewState] = useState<View_>(() => (params.view === 'notes' ? 'notes' : recall<View_>('reminders.view', 'reminders')));
+  const [view, setViewState] = useState<View_>(() => (params.view === 'countdowns' ? 'countdowns' : recall<string>('reminders.view', 'reminders') === 'countdowns' ? 'countdowns' : 'reminders'));
   const [seen, setSeen] = useState(params.view);
   if (params.view !== seen) {
     setSeen(params.view);
-    if (params.view === 'notes' || params.view === 'reminders') setViewState(params.view);
+    if (params.view === 'countdowns' || params.view === 'reminders') setViewState(params.view);
   }
+  // Notes used to be half of the switch: an old link to it opens the Notes page.
+  useEffect(() => {
+    if (params.view === 'notes') router.push('/notes');
+  }, [params.view]);
   const setView = (v: View_) => {
     remember('reminders.view', v);
     setViewState(v);
-    setSearching(false);
-    setQuery('');
   };
   const notes = useNotes();
-  const [searching, setSearching] = useState(false);
-  const [query, setQuery] = useState('');
-  // Hold the Reminders tab → Reminders or Notes.
-  useQuick('reminders', (v) => (v === 'notes' || v === 'reminders') && setView(v));
+  const countdowns = useCountdowns();
+  const upcomingCount = countdowns.filter((x) => isUpcoming(x)).length;
+  const addCountdown = () => router.push('/countdown');
+  // Hold the Reminders tab → Reminders or Countdowns.
+  useQuick('reminders', (v) => (v === 'countdowns' || v === 'reminders') && setView(v));
   const addNote = () => router.push('/note');
   const lists = useLists();
   const items = useReminders();
@@ -113,7 +119,7 @@ export default function RemindersScreen() {
     if (!current) return;
     const grocery = isShoppingListOf(current);
     showDialog({
-      title: t(current.name),
+      title: listLabel(current),
       message: grocery ? t('Items are grouped by aisle. Hold an item to move it to another aisle.') : undefined,
       actions: [
         {
@@ -159,22 +165,17 @@ export default function RemindersScreen() {
     <>
     <ReminderSheet visible={sheet.open} existing={sheet.item} draft={sheet.draft} defaultListId={addTo} onClose={() => setSheet({ open: false })} />
     <Screen
-      title={view === 'notes' ? t('Notes') : t('Reminders')}
-      subtitle={view === 'notes' ? t('Lists, ideas and things to keep') : allOpen.length ? t('{n} to remember', { n: allOpen.length }) : t('Nothing to remember')}
-      contentStyle={view === 'notes' ? { paddingBottom: 200 } : undefined}
+      title={view === 'countdowns' ? t('Countdowns') : t('Reminders')}
+      subtitle={view === 'countdowns' ? t('The days worth watching') : allOpen.length ? t('{n} to remember', { n: allOpen.length }) : t('All clear')}
+      contentStyle={view === 'countdowns' ? { paddingBottom: 200 } : undefined}
       right={
-        view === 'notes' && notes.length > 0 ? (
-          <IconButton
-            icon={searching ? 'close' : 'search'}
-            label={t('Search')}
-            size={20}
-            glass
-            onPress={() => {
-              setSearching(!searching);
-              setQuery('');
-            }}
-          />
-        ) : undefined
+        <Press onPress={() => router.push('/notes')} hitSlop={8} accessibilityLabel={t('Notes')} style={[styles.notesBtn, { backgroundColor: c.surface, borderColor: c.border }]}>
+          <Icon name="document-text-outline" size={16} color={c.text} />
+          <Text variant="small" style={{ fontWeight: '600' }}>{t('Notes')}</Text>
+          {notes.length > 0 && (
+            <Text variant="small" tone="muted">{notes.length}</Text>
+          )}
+        </Press>
       }>
       <TourSpot id="reminders.switch">
       <Segmented<View_>
@@ -183,13 +184,13 @@ export default function RemindersScreen() {
         onChange={setView}
         options={[
           { value: 'reminders', label: t('Reminders'), icon: 'alarm-outline', badge: items.filter((r) => !r.done).length || undefined },
-          { value: 'notes', label: t('Notes'), icon: 'document-text-outline', badge: notes.length || undefined },
+          { value: 'countdowns', label: t('Countdowns'), icon: 'hourglass-outline', badge: upcomingCount || undefined },
         ]}
       />
       </TourSpot>
 
-      {view === 'notes' ? (
-        <NotesBody notes={notes} searching={searching} query={query} setQuery={setQuery} onAdd={addNote} />
+      {view === 'countdowns' ? (
+        <CountdownsBody onAdd={addCountdown} />
       ) : (
       <>
       {/* Lists */}
@@ -206,7 +207,7 @@ export default function RemindersScreen() {
               style={[styles.list, { backgroundColor: on ? c.accent : c.surface, borderColor: on ? c.accent : c.border }]}>
               {l.icon ? <Text style={{ fontSize: 14 }}>{l.icon}</Text> : null}
               <Text variant="small" color={on ? c.accentText : c.text} style={{ fontWeight: '600' }}>
-                {t(l.name)}
+                {listLabel(l)}
               </Text>
               {n > 0 && (
                 <Text variant="small" color={on ? c.accentText : c.textMuted} style={{ opacity: 0.75 }}>
@@ -329,8 +330,8 @@ export default function RemindersScreen() {
       )}
     </Screen>
     {/* Within thumb reach, just above the tab bar. */}
-    {view === 'notes' ? (
-      <Fab label={t('New note')} onPress={addNote} menu={() => [addItem('note', t('New note'), 'document-text-outline', addNote), addItem('reminder', t('New reminder'), 'alarm-outline', () => (setView('reminders'), setTimeout(() => inline.current?.focus(), 350)))]} />
+    {view === 'countdowns' ? (
+      <Fab label={t('Add countdown')} onPress={addCountdown} menu={() => [addItem('countdown', t('New countdown'), 'hourglass-outline', addCountdown), addItem('note', t('New note'), 'document-text-outline', addNote)]} />
     ) : (
       <Fab label={isShopping ? t('Add an item') : t('Add a reminder')} onPress={() => inline.current?.focus()} menu={() => [addItem('reminder', t('New reminder'), 'alarm-outline', () => inline.current?.focus()), addItem('list', t('New list'), 'list-outline', () => setNewList('')), addItem('note', t('New note'), 'document-text-outline', addNote)]} />
     )}
@@ -344,5 +345,6 @@ const styles = StyleSheet.create({
   summary: { flexDirection: 'row', flexWrap: 'wrap', gap: space.lg, paddingHorizontal: 4 },
   aisle: { letterSpacing: 1.2, paddingHorizontal: 4, marginTop: space.xs },
   addField: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, height: 46, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth },
+  notesBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 34, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1 },
   list: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1 },
 });

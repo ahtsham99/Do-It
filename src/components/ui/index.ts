@@ -23,5 +23,6 @@ export { ToastHost, showToast } from './Toast';
 export { ListRow } from './ListRow';
 export { Glyph } from './Glyph';
 export { Glow } from './Glow';
+export { ModalGlow } from './ModalGlow';
 export { SwipeToDelete } from './SwipeToDelete';
 export { ReorderList } from './ReorderList';
