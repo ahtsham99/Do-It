@@ -10,7 +10,7 @@ type SymbolName = NonNullable<ImageProps['systemName']>;
  * icon's name ("airplane-outline"). Only symbols that exist on iOS 16.4, the
  * oldest iOS the app runs on: a missing one draws nothing.
  */
-export const SYMBOLS: Record<string, SymbolName> = {
+const SYMBOLS: Record<string, SymbolName> = {
   accessibility: 'figure.arms.open',
   airplane: 'airplane',
   alarm: 'alarm',

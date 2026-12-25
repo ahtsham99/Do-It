@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
@@ -106,8 +106,6 @@ export default function WidgetsScreen() {
         <SheetHeader title={t('Widgets')} cancelLabel={t('Done')} />
       </View>
       <ScrollView contentContainerStyle={styles.content}>
-        {/* TEST BUILD ONLY */}
-        <Pressable onPress={() => setTimeout(() => { throw new Error('test: close the app'); }, 50)}><Card><Text>Close the app (test)</Text></Card></Pressable>
         <Text tone="muted" style={{ lineHeight: 22 }}>
           {t('Your day at a glance, without opening the app: the Today card on your Lock Screen and your Home Screen widgets.')}
         </Text>
