@@ -22,7 +22,7 @@ export default function TodayScreen() {
   });
 
   return (
-    <Screen contentStyle={wide ? { gap: space.md + 2, maxWidth: 1100, paddingHorizontal: space.xl } : { gap: space.md + 2 }}>
+    <Screen automaticallyAdjustKeyboardInsets contentStyle={wide ? { gap: space.md + 2, maxWidth: 1100, paddingHorizontal: space.xl } : { gap: space.md + 2 }}>
       <PlannerView onStats={openProgress} />
     </Screen>
   );

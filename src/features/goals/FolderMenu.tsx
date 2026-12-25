@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Button, Icon, Press, Text, TextInput } from '@/components/ui';
+import { Button, Icon, Press, Text, TextInput, useKeyboardHeight } from '@/components/ui';
 import { useTopInset } from '@/hooks/useTopInset';
 import { MAIN_GOAL_FOLDER, type GoalFolder } from '@/store/types';
 import { font, radius, space, useTheme } from '@/theme';
@@ -87,6 +87,7 @@ export function FolderMenu({
 export function FolderNamePrompt({ visible, title, initial, onSave, onClose }: { visible: boolean; title: string; initial: string; onSave: (name: string) => void; onClose: () => void }) {
   const { c, fonts } = useTheme();
   const [name, setName] = useState(initial);
+  const kb = useKeyboardHeight();
   const save = () => {
     if (!name.trim()) return;
     onSave(name.trim());
@@ -94,7 +95,8 @@ export function FolderNamePrompt({ visible, title, initial, onSave, onClose }: {
   };
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={[styles.center, { backgroundColor: c.overlay }]} onPress={onClose}>
+      {/* In the middle of what the keyboard leaves free, so Save stays in sight on a small phone too. */}
+      <Pressable style={[styles.center, { backgroundColor: c.overlay, paddingBottom: space.xl + kb }]} onPress={onClose}>
         <Pressable style={[styles.prompt, { backgroundColor: c.surface }]}>
           <Text variant="heading" style={{ textAlign: 'center' }}>
             {title}

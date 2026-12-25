@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Text, useDragToClose, useEdgeSwipeBack } from '@/components/ui';
 import { radius, space, useTheme } from '@/theme';
 import { formatDuration } from '@/lib/dates';
-import { t } from '@/lib/i18n';
+import { dateLocale, t } from '@/lib/i18n';
 
 /** True where we can show the iPhone's own hours-and-minutes timer wheel. */
 export const nativeDurationWheel = Platform.OS === 'ios';
@@ -43,6 +43,7 @@ export function DurationSheet({ visible, minutes, onClose, onSet }: { visible: b
                 value={value}
                 mode="countdown"
                 display="spinner"
+                locale={dateLocale()}
                 themeVariant={dark ? 'dark' : 'light'}
                 onValueChange={(_, d) => setValue(d)}
               />

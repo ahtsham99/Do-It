@@ -36,7 +36,18 @@ describe('time field on iPhone', () => {
     expect(pickerLocale({ use24h: true })).toBe('ar@hours=h23;numbers=latn');
   });
 
-  it('leaves dates in the phone’s own format', () => {
-    expect(pickerLocale({ mode: 'date', value: '2026-12-25' })).toBeUndefined();
+});
+
+// Left to itself it writes months in English (all the app file names), and in the Islamic calendar on a Saudi phone.
+describe('date field on iPhone', () => {
+  const locale = (language: string) => {
+    applyLanguage(resolveVariant(language));
+    return pickerLocale({ mode: 'date', value: '2026-12-25' });
+  };
+
+  it('is in the app’s language, in the same calendar as the rest of the app', () => {
+    expect(locale('en-GB')).toBe('en_GB@calendar=gregorian');
+    expect(locale('de')).toBe('de_DE@calendar=gregorian');
+    expect(locale('ar')).toBe('ar@calendar=gregorian;numbers=latn');
   });
 });

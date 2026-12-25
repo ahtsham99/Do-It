@@ -242,6 +242,17 @@ export function clockLocale(use24h = false) {
   return lang === 'ar' || lang === 'ur' ? `${lang}@${hours};numbers=latn` : `${variant.id.replace('-', '_')}@${hours}`;
 }
 
+/**
+ * The same for iPhone's own date picker: the app's language, and the everyday
+ * calendar like every other date in the app. Left to itself it writes the months in
+ * English (the only language the app file names), and on a phone set to Saudi
+ * Arabia it counts in the Islamic calendar.
+ */
+export function dateLocale() {
+  const calendar = 'calendar=gregorian';
+  return lang === 'ar' || lang === 'ur' ? `${lang}@${calendar};numbers=latn` : `${variant.id.replace('-', '_')}@${calendar}`;
+}
+
 /** Is the phone itself set to a 24-hour clock? */
 export function deviceUses24h() {
   try {
