@@ -232,7 +232,8 @@ export default function FocusScreen() {
                   keyboardType="numbers-and-punctuation"
                   returnKeyType="done"
                   accessibilityLabel={t('Type a length')}
-                  style={{ fontFamily: fonts.display, fontSize: 32, textAlign: 'center', color: c.text, width: 170, paddingVertical: 6, borderBottomWidth: 2, borderBottomColor: c.accent, outlineStyle: 'none' } as object}
+                  // The hint is a whole line of words: at the size of the numbers it was cut off.
+                  style={{ fontFamily: fonts.display, fontSize: typed ? 32 : Math.min(18, ring / 12), textAlign: 'center', color: c.text, width: Math.max(140, ring * 0.65), height: 54, borderBottomWidth: 2, borderBottomColor: c.accent, outlineStyle: 'none' } as object}
                 />
               ) : (
                 <Text accessibilityRole="timer" numberOfLines={1} style={{ fontFamily: SERIF, fontSize: clockSize, lineHeight: clockSize + 10, fontVariant: ['tabular-nums'] }}>

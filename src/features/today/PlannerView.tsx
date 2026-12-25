@@ -32,6 +32,7 @@ import { useStore } from '@/store/store';
 import { SERIF, space, useTheme } from '@/theme';
 
 import { ChargeBar } from './ChargeBar';
+import { titleSize } from './titleSize';
 import { t, locale, tn } from '@/lib/i18n';
 import { TourSpot } from '@/features/tour/TourSpot';
 import { clearSpotlight, getSpotlight, subscribeSpotlight } from '@/features/spotlight/spotlight';
@@ -163,7 +164,7 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
   // Shrink the big title so long words (Tomorrow, November, Wednesday) always fit.
   const titleText = showMonth ? monthName(day) : span === 'week' ? weekLabel : dayTitle(day, n.today);
   useScreenBarTitle(titleText);
-  const titleSize = Math.round(Math.max(26, Math.min(60, (titleW - 30) / (titleText.length * 0.6))));
+  const bigTitle = titleSize(titleText, titleW - 24);
 
   // The one big number: what's done out of what's planned (the day, or the week).
   const weekOcc = span === 'week' ? occurrencesInRange(tasks, weekStart, 7) : [];
@@ -197,7 +198,7 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
       {/* The day (or week, or month) in big type, and the one big number */}
       <View style={styles.titleRow}>
         <Press haptic={false} disabled={layout === 'month' || wide} onPress={() => setMonthOpen(!monthOpen)} onLayout={(e) => setTitleW(e.nativeEvent.layout.width)} accessibilityRole="button" accessibilityLabel={monthOpen ? t('Hide month') : t('Show month')} style={styles.titleBtn}>
-          <Text style={{ fontFamily: SERIF, fontSize: titleSize, lineHeight: titleSize + 6, letterSpacing: -1, flexShrink: 1 }} numberOfLines={1}>
+          <Text style={{ fontFamily: SERIF, fontSize: bigTitle, lineHeight: bigTitle + 6, letterSpacing: -1, flexShrink: 1 }} numberOfLines={1}>
             {titleText}
           </Text>
           {layout !== 'month' && !wide && <Icon name={monthOpen ? 'chevron-up' : 'chevron-down'} size={18} color={c.outline} />}

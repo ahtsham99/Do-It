@@ -66,7 +66,7 @@ export function PremiumPalettes() {
           {preview && !unlocked ? (
             <View style={[styles.previewBar, { backgroundColor: c.accentSoft }]}>
               <Text variant="small" style={{ flex: 1 }}>
-                {t('Previewing')} <Text variant="small" style={{ fontWeight: '700' }}>{t(NIGHT_COLORS[preview].label)}</Text>. Premium palettes are coming soon.
+                {t('Previewing')} <Text variant="small" style={{ fontWeight: '700' }}>{t(NIGHT_COLORS[preview].label)}</Text>. {t('Premium palettes are coming soon.')}
               </Text>
               <Press onPress={() => setColorPreview(null)} hitSlop={8} accessibilityLabel={t('Stop preview')}>
                 <Text variant="small" color={c.accentInk} style={{ fontWeight: '700' }}>

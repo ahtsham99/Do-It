@@ -1,6 +1,6 @@
 import { BlurView } from 'expo-blur';
 import { createContext, useContext, useEffect, useMemo, useState, type ComponentRef, type ReactNode } from 'react';
-import { StyleSheet, View, type ScrollViewProps } from 'react-native';
+import { Keyboard, StyleSheet, View, type ScrollViewProps } from 'react-native';
 import Animated, { interpolate, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
 import { useTabBarBottom, useTopInset } from '@/hooks/useTopInset';
@@ -16,8 +16,10 @@ import { foldBarOnUI } from '@/features/tabbar/barState';
 
 export const MAX_WIDTH = 640;
 
-/** Lets something inside a Screen scroll itself into view (see features/spotlight). */
-export const ScreenScroll = createContext<{ reveal: (node: ComponentRef<typeof View> | null) => void } | null>(null);
+type Row = ComponentRef<typeof View> | null;
+
+/** Lets something inside a Screen scroll itself into view (see features/spotlight), or stay above the keyboard while you type. */
+export const ScreenScroll = createContext<{ reveal: (node: Row) => void; aboveKeyboard: (node: Row) => void } | null>(null);
 
 /** Lets a screen without a `title` (Today) name the slim bar that shows once its big title scrolls away. */
 const BarTitle = createContext<((title: string | undefined) => void) | null>(null);
@@ -108,10 +110,10 @@ export function Screen({
     },
   });
 
-  // Bring a row to about a third of the way down the screen.
   const ctx = useMemo(
     () => ({
-      reveal: (node: ComponentRef<typeof View> | null) => {
+      // Bring a row to about a third of the way down the screen.
+      reveal: (node: Row) => {
         const sv = scroll.current;
         if (!node || !sv) return;
         node.measureInWindow((_x, ny, _w, h) => {
@@ -120,6 +122,16 @@ export function Screen({
             if (into > 60 && into + h < sh * 0.85) return; // already in view
             scroll.current?.scrollTo({ y: Math.max(0, y.get() + into - sh / 3), animated: true });
           });
+        });
+      },
+      // iPhone lifts a field above the keyboard once, as the keyboard opens (automaticallyAdjustKeyboardInsets).
+      // This does it again when the page around the field grows. (There's no Keyboard.metrics in a browser.)
+      aboveKeyboard: (node: Row) => {
+        const keyboard = Keyboard.metrics?.();
+        if (!node || !keyboard) return;
+        node.measureInWindow((_x, ny, _w, h) => {
+          const hidden = ny + h + space.sm - keyboard.screenY;
+          if (hidden > 0) scroll.current?.scrollTo({ y: y.get() + hidden, animated: true });
         });
       },
     }),

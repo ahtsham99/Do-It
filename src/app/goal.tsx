@@ -209,7 +209,7 @@ export default function GoalScreen() {
                       </Text>
                     </Press>
                   )}
-                  <Press onPress={() => apply({ steps: g.steps.filter((x) => x.id !== s.id) })} hitSlop={10} accessibilityLabel={`Remove ${s.title}`}>
+                  <Press onPress={() => apply({ steps: g.steps.filter((x) => x.id !== s.id) })} hitSlop={10} accessibilityLabel={t('Remove {title}', { title: s.title })}>
                     <Icon name="close" size={18} color={c.textFaint} />
                   </Press>
                 </View>

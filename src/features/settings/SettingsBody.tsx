@@ -339,7 +339,7 @@ export function SettingsBody() {
 
       <View style={{ alignItems: 'center' }}>
         <Text variant="small" tone="faint" style={{ textAlign: 'center' }}>
-          Do It · Version {APP_VERSION}
+          Do It · {t('Version {version}', { version: APP_VERSION })}
         </Text>
         <Press onPress={() => router.push('/licences')} accessibilityRole="link" style={styles.licences}>
           <Text variant="small" tone="muted" style={{ textDecorationLine: 'underline' }}>

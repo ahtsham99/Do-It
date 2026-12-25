@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useContext, useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { HighlightInput } from '@/components/HighlightInput';
 import { Icon, Press, Text, showToast } from '@/components/ui';
+import { ScreenScroll } from '@/components/ui/Screen';
 import { addMinutesToTime, formatDay, formatTime, type DayKey } from '@/lib/dates';
 import { to24hText } from '@/lib/to24hText';
 import { addTask } from '@/store/actions/tasks';
@@ -21,6 +22,10 @@ export function QuickAdd({ date, placeholder = t('Add to your day… e.g. Gym at
   const { c, fonts } = useTheme();
   const { use24h } = useSettings();
   const [text, setText] = useState('');
+  // Adding a plan pushes the field down, and the preview hangs under it: keep both clear of the keyboard.
+  const page = useContext(ScreenScroll);
+  const box = useRef<ComponentRef<typeof View>>(null);
+  const typing = useRef(false);
   const parsed = parseQuickAdd(text);
   const day = parsed.date ?? date;
   const understood = text.trim().length > 0 && (parsed.date || parsed.time);
@@ -28,12 +33,15 @@ export function QuickAdd({ date, placeholder = t('Add to your day… e.g. Gym at
   const submit = () => {
     if (!parsed.title.trim() || !text.trim()) return;
     addTask({ title: parsed.title, date: day, repeat: 'none', time: parsed.time ?? null, duration: parsed.duration ?? null, reminder: parsed.time ? 0 : null });
-    if (day !== date) showToast(`Added to ${formatDay(day)}${parsed.time ? ` at ${formatTime(parsed.time, use24h)}` : ''}`, 'calendar-outline');
+    if (day !== date) {
+      const to = { day: formatDay(day), time: parsed.time ? formatTime(parsed.time, use24h) : '' };
+      showToast(parsed.time ? t('Added to {day} at {time}', to) : t('Added to {day}', to), 'calendar-outline');
+    }
     setText('');
   };
 
   return (
-    <View style={{ gap: 6 }}>
+    <View ref={box} onLayout={() => typing.current && page?.aboveKeyboard(box.current)} style={{ gap: 6 }}>
       <View style={[styles.wrap, { backgroundColor: c.surface, borderColor: c.border }]}>
         {/* + opens the full plan form for this day (whatever you've typed comes along). */}
         <Press
@@ -55,6 +63,8 @@ export function QuickAdd({ date, placeholder = t('Add to your day… e.g. Gym at
           onChangeText={(t) => setText(use24h ? to24hText(t) : t)}
           placeholder={placeholder}
           placeholderTextColor={c.textFaint}
+          onFocus={() => (typing.current = true)}
+          onBlur={() => (typing.current = false)}
           onSubmitEditing={submit}
           returnKeyType="done"
           submitBehavior="submit"

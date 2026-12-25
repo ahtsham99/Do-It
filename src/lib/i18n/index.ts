@@ -242,6 +242,16 @@ export function clockLocale(use24h = false) {
   return lang === 'ar' || lang === 'ur' ? `${lang}@${hours};numbers=latn` : `${variant.id.replace('-', '_')}@${hours}`;
 }
 
+/**
+ * The same for iPhone's own date button and length wheel: the app's language. Left to
+ * themselves they write "Dec" and "hours" in English, the only language the app file
+ * names. (Which calendar they count in is the phone's choice: the Islamic one on a
+ * phone set to Saudi Arabia.)
+ */
+export function dateLocale() {
+  return lang === 'ar' || lang === 'ur' ? `${lang}@numbers=latn` : variant.id.replace('-', '_');
+}
+
 /** Is the phone itself set to a 24-hour clock? */
 export function deviceUses24h() {
   try {
