@@ -1462,6 +1462,10 @@ const d: Dictionary = {
   "Share this moment": "Bu anı paylaş",
   "Recently used": "Son kullanılanlar",
   "Search icons": "Simge ara",
+  "Open-source licences": "Açık kaynak lisansları",
+  "The icons in Do It come from these open-source projects. Thank you to the people who make them.": "Do It’teki simgeler bu açık kaynak projelerden geliyor. Yapanlara teşekkürler.",
+  "Glossy 3D icons": "Parlak 3D simgeler",
+  "Line icons": "Çizgi simgeler",
 };
 
 export default d;

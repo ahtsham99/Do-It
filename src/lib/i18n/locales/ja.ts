@@ -1462,6 +1462,10 @@ const d: Dictionary = {
   "Share this moment": "この瞬間をシェア",
   "Recently used": "最近使用した項目",
   "Search icons": "アイコンを検索",
+  "Open-source licences": "オープンソースライセンス",
+  "The icons in Do It come from these open-source projects. Thank you to the people who make them.": "Do Itのアイコンは、これらのオープンソースプロジェクトのものです。作者の皆さんに感謝します。",
+  "Glossy 3D icons": "つやのある3Dアイコン",
+  "Line icons": "線画アイコン",
 };
 
 export default d;

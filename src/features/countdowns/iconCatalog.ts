@@ -1,7 +1,8 @@
 import type { IconName } from '@/components/ui';
+import { glossy, plainIcon } from '@/lib/glossyIcons';
 
 export interface IconItem {
-  /** What gets saved on the countdown: an emoji, or an Ionicons name for a line icon. */
+  /** What gets saved on the countdown: an emoji, an Ionicons name for a line icon, or "3d:" and an emoji for a glossy one. */
   value: string;
   /** Words the search box matches, in English. */
   words: string;
@@ -16,11 +17,12 @@ export interface IconGroup {
 }
 
 /**
- * Line icons (white outline, Ionicons, MIT licence) are all free.
- * Emoji come in two lists: free ones, and colourful extras that come with Premium.
+ * Line icons (white outline, Ionicons, MIT licence) and the emoji in `free` are
+ * free. `premium` lists the glossy 3D pictures that come with Premium, by the
+ * emoji of the same thing; each needs its picture in lib/glossyIcons.
  * Emoji are written "🎉 party confetti, 🎂 birthday cake" and line icons by their
- * Ionicons name without "-outline". Never move an emoji from free to premium:
- * people may already use it.
+ * Ionicons name without "-outline". Never take a free icon away: people may
+ * already use it.
  */
 interface GroupSource {
   id: string;
@@ -39,7 +41,7 @@ const SOURCES: GroupSource[] = [
     line: 'gift balloon sparkles trophy medal ribbon wine beer cafe pizza star heart rose flower diamond happy musical-notes mic camera images color-wand',
     free: '🎉 party confetti, 🎂 birthday cake, 🎁 gift present, 🎈 balloon, 🥳 party face, ✨ sparkles',
     premium:
-      '🎊 confetti ball, 🍾 champagne bottle, 🥂 cheers toast, 🪅 pinata, 🎆 fireworks, 🎇 sparkler, 🪩 disco ball, 🎀 ribbon bow, 🧁 cupcake, 🍰 cake slice, 🕯️ candle, 🎗️ ribbon, 🏅 medal, 🥇 gold medal first, 🎖️ medal, 🪄 magic wand, 🎶 music notes, 🎤 microphone karaoke, 💃 dance, 🕺 dance, 🎭 theatre, 🎠 carousel, 🧨 firecracker, 🏮 lantern',
+      '🎂 birthday cake, 🎉 party popper confetti, 🎁 gift present birthday, 🎈 balloon birthday party, 🥳 party face birthday, 🍾 champagne bottle, 🥂 cheers toast, 🪩 disco ball party, 🎊 confetti ball new year, 🎆 fireworks new year, 🧁 cupcake birthday, 🍰 cake slice birthday, 🕯️ candle birthday, 🪅 pinata party, 👑 crown king queen, 🥇 gold medal first winner, 🎖️ medal award, ✨ sparkles, 🎤 microphone karaoke concert, 🪄 magic wand show, 💃 dance party, 🕺 dance disco party, 🎭 theatre drama play, 🎠 carousel fair, 🎀 ribbon bow, 🎷 saxophone jazz music, 🎺 trumpet band music, 🧨 firecracker new year, 🏮 lantern festival, 🤩 star eyes excited, 😎 cool sunglasses, 💯 hundred days, 🎟️ ticket event show',
   },
   {
     id: 'travel',
@@ -48,7 +50,7 @@ const SOURCES: GroupSource[] = [
     line: 'airplane car car-sport bus train subway boat bicycle walk compass map navigate earth globe location flag briefcase bed umbrella sunny partly-sunny cloudy snow ticket camera trail-sign',
     free: '✈️ plane flight, 🚗 car road trip, 🏖️ beach, 🏔️ mountain, 🗺️ map',
     premium:
-      '🧳 luggage suitcase, 🏝️ island, 🗼 tower paris, 🎡 ferris wheel, 🗽 new york statue, 🚆 train, 🛳️ cruise ship, 🏕️ camping, 🏰 castle, 🌋 volcano, 🌴 palm tree, ⛱️ beach umbrella, 🏜️ desert, 🏞️ park nature, 🗻 fuji mountain, 🛫 departure, 🛬 arrival, 🚁 helicopter, 🎈 hot air balloon, ⛵ sailboat, 🚤 speedboat, 🛶 canoe kayak, 🚲 bike, 🛵 scooter, 🚌 bus, 🚐 van, 🚀 rocket space, 🏨 hotel, 🗿 statue, 🧭 compass, 🪂 parachute, 🌅 sunrise, 🌄 sunset mountain, 🌉 bridge, 🕌 mosque, 🕋 kaaba makkah, 🏯 japan castle, ⛩️ shrine, 🎢 rollercoaster, 🛂 passport',
+      '✈️ plane flight trip holiday, 🧳 luggage suitcase packing trip, 🏖️ beach holiday summer, 🏝️ island holiday, 🗺️ map trip, 🌍 world earth trip, 🧭 compass adventure, 🚗 car road trip, 🏔️ mountain hiking, 🏕️ camping tent, 🌴 palm tree tropical, 🌊 wave sea ocean, 🛳️ cruise ship, ⛵ sailboat sailing, 🚁 helicopter, 🎡 ferris wheel fair, 🎢 rollercoaster theme park, 🏰 castle theme park, 🗽 new york statue liberty, 🗼 tower paris tokyo, 🌉 bridge san francisco, 🏯 japan castle, ⛩️ japan shrine, 🗿 easter island statue, 🌋 volcano, 🏨 hotel, 🛂 passport, 🛫 departure airport take off, 🛩️ small plane, 🚄 fast train, 🚂 steam train, 🚌 bus, 🚐 camper van, 🚙 jeep road trip, 🚕 taxi, 🏍️ motorbike, 🛵 scooter, 🚲 bike cycling, 🚠 cable car ski, 🛶 canoe kayak, 🪂 parachute skydive, ⛺ tent camping night, 🏜️ desert, 🏞️ national park nature lake, 🌅 sunrise sea, 🌄 sunrise mountains, 🏙️ city break, 🛟 rubber ring pool swim, 👙 bikini swim beach, 🩴 flip flops beach, 👒 sun hat summer, 📸 camera photos, 🐪 camel desert, 🐬 dolphin, 🦩 flamingo, 🥥 coconut tropical, 🍍 pineapple tropical, 🐚 shell beach, ⚓ anchor boat',
   },
   {
     id: 'food',
@@ -57,7 +59,7 @@ const SOURCES: GroupSource[] = [
     line: 'restaurant fast-food pizza cafe beer wine ice-cream nutrition fish egg leaf basket cart storefront',
     free: '🍽️ dinner meal, ☕ coffee, 🍕 pizza, 🍰 cake',
     premium:
-      '🍣 sushi, 🍷 wine, 🍔 burger, 🥐 croissant, 🍜 ramen noodles, 🧁 cupcake, 🍩 donut, 🍹 cocktail, 🌮 taco, 🌯 burrito wrap, 🥗 salad, 🍝 pasta, 🍛 curry, 🥘 paella, 🍲 stew pot, 🥟 dumpling, 🍤 shrimp, 🥩 steak meat, 🍗 chicken, 🥞 pancakes, 🧇 waffle, 🍳 breakfast egg, 🥯 bagel, 🍞 bread, 🧀 cheese, 🍦 ice cream, 🍫 chocolate, 🍪 cookie, 🍓 strawberry, 🍉 watermelon, 🍎 apple, 🥑 avocado, 🍿 popcorn, 🧃 juice, 🧋 bubble tea, 🍵 tea, 🍺 beer, 🥤 drink soda, 🍸 martini, 🥡 takeaway, 🍱 bento, 🥙 kebab, 🍯 honey, 🛒 shopping groceries',
+      '🍽️ dinner meal restaurant, 🍕 pizza, 🍔 burger, 🍣 sushi, 🍜 ramen noodles, ☕ coffee, 🍷 wine, 🍹 cocktail tropical drink, 🍩 donut, 🍦 ice cream, 🌮 taco, 🌯 burrito wrap, 🍝 pasta spaghetti, 🥗 salad healthy, 🍛 curry rice, 🥘 paella, 🍲 stew soup pot, 🥟 dumpling, 🥩 steak meat bbq, 🍗 chicken, 🍟 fries chips, 🌭 hot dog, 🥪 sandwich, 🥙 kebab pitta, 🥡 takeaway, 🍱 bento, 🦞 lobster seafood, 🦀 crab seafood, 🦐 shrimp prawn seafood, 🥐 croissant breakfast, 🥞 pancakes breakfast, 🧇 waffle breakfast, 🍳 egg breakfast, 🍞 bread baking, 🥨 pretzel, 🧀 cheese, 🍪 cookie baking, 🧁 cupcake baking, 🍫 chocolate, 🍨 ice cream sundae, 🍭 lollipop sweets candy, 🍬 sweets candy, 🥧 pie, 🍿 popcorn cinema, 🍯 honey, 🍓 strawberry, 🍉 watermelon summer, 🍎 apple, 🍒 cherries, 🍑 peach, 🍇 grapes, 🍋 lemon, 🍊 orange, 🥭 mango, 🍌 banana, 🥝 kiwi, 🥑 avocado, 🥕 carrot, 🌽 corn, 🌶️ chilli spicy, 🧋 bubble tea, 🍵 tea, 🫖 teapot afternoon tea, 🧃 juice, 🥤 soda drink, 🍺 beer, 🍻 beers cheers pub, 🍸 martini cocktail, 🥃 whisky, 🧑‍🍳 chef cooking, 🧺 picnic basket, 🛒 shopping groceries',
   },
   {
     id: 'love',
@@ -66,7 +68,7 @@ const SOURCES: GroupSource[] = [
     line: 'heart heart-circle rose flower diamond people person woman man happy home gift mail chatbubbles',
     free: '❤️ heart love, 💍 ring engagement, 💐 bouquet flowers',
     premium:
-      '💒 wedding chapel, 💕 hearts, 💌 love letter, 🌹 rose, 💎 diamond, 👰 bride, 🤵 groom, 🫶 heart hands, 💖 sparkling heart, 💝 heart gift, 💘 cupid, 💞 hearts, 🥰 love face, 😍 heart eyes, 💏 kiss couple, 💑 couple, 👨‍👩‍👧 family, 👪 family, 👵 grandma, 👴 grandpa, 🧸 teddy bear, 🍼 baby bottle, 👶 baby, 🎎 dolls, 🕊️ dove peace, 🌷 tulip, 🌻 sunflower, 🤍 white heart, 🧡 orange heart, 💚 green heart, 💙 blue heart',
+      '❤️ heart love, 💍 ring engagement proposal, 💒 wedding chapel, 👰 bride wedding, 🤵 groom wedding, 💐 bouquet flowers, 🌹 rose valentine, 💌 love letter, 💘 cupid valentine, 💝 heart gift valentine, 💕 hearts love, 💖 sparkling heart, 💗 growing heart, 💓 beating heart, 🫶 heart hands, 💋 kiss, 😍 heart eyes love, 🥰 love face, 🤗 hug, 🧡 orange heart, 💚 green heart, 💙 blue heart, 🤍 white heart, 💎 diamond, 👶 baby, 🍼 baby bottle, 🤰 pregnant due date, 🤱 baby feeding mum, 🧸 teddy bear, 👵 grandma, 👴 grandpa, 👸 princess, 🤴 prince, 🏡 home family house garden, 🕊️ dove peace, 🌷 tulip, 🌻 sunflower, 🌺 hibiscus flower',
   },
   {
     id: 'study',
@@ -75,7 +77,7 @@ const SOURCES: GroupSource[] = [
     line: 'school book library pencil create document-text clipboard briefcase laptop desktop calculator flask bulb analytics bar-chart pie-chart calendar time alarm hourglass easel code-slash mic people business construct hammer rocket',
     free: '🎓 graduation, 📚 books study, 🧪 science lab, 📝 exam notes, 💼 work briefcase, 🚩 deadline flag',
     premium:
-      '📖 book reading, 🖊️ pen, 💻 laptop, 📊 chart, 🏛️ university, 🎤 presentation, 🗂️ files, 🎨 art, ✏️ pencil, 📐 maths, 🔬 microscope, 🧮 abacus maths, 🗓️ calendar, ⏰ alarm deadline, ⌛ hourglass, 📈 growth, 💡 idea, 🧠 brain, 🏢 office, 🤝 deal handshake, 📣 launch, 🖥️ computer, 📱 phone app, 🧑‍💻 coding, 🏗️ building, 🔧 tools, 📦 package delivery, 💰 money, 💵 payday cash, 🏦 bank',
+      '🎓 graduation, 🎒 backpack school, 🏫 school, 📚 books study, 📝 exam notes, ✏️ pencil, 📖 book reading, 🧪 science lab chemistry, 🔬 microscope biology, 💻 laptop, 💼 work briefcase job, 🚩 deadline flag, ⏰ alarm deadline, ⏳ hourglass deadline, 🗓️ calendar date, 💡 idea, 🧠 brain psychology, 📐 maths geometry, 🧮 abacus maths, 🔭 telescope astronomy, 🖊️ pen, 🔍 search research, 🧑‍🎓 graduate student, 🧑‍🏫 teacher class, 🧑‍🔬 scientist, 🧑‍💻 coding developer, 🖥️ computer, 📱 phone app, 📊 chart report, 📈 growth, 🤝 deal handshake, 🏢 office, 🏛️ university museum, 🏦 bank, 📣 launch announcement, 🎙️ podcast microphone, 🎯 target goal, 📌 pin, 🗂️ files, 📬 post letter mailbox, 📦 package delivery, 💰 money savings, 💵 payday cash, 💸 money bills, 🪙 coin savings, 💳 card bill, ⚖️ law court scales, 🏗️ building site crane, 🛠️ tools repair, ⚙️ gear engineering, 🎨 art design',
   },
   {
     id: 'health',
@@ -84,7 +86,7 @@ const SOURCES: GroupSource[] = [
     line: 'medkit medical bandage fitness pulse heart-half body eye ear water bed moon leaf nutrition barbell walk accessibility thermometer',
     free: '🩺 doctor, 🦷 dentist tooth, 💊 medicine pills, 🏥 hospital',
     premium:
-      '🧘 yoga meditation, 💉 vaccine injection, 🩻 x-ray scan, 👶 baby due, 🤰 pregnant due date, 🫀 heart, 🩹 plaster, 🧬 dna, 🧴 lotion, 💆 massage spa, 🛌 sleep rest, 🥦 broccoli healthy, 🍏 green apple, 💧 water, 🚭 quit smoking, 🫁 lungs, 🦴 bone, 👓 glasses optician, 🧖 sauna spa, 🌿 herbal',
+      '🩺 doctor checkup, 🦷 dentist tooth, 💊 medicine pills, 🏥 hospital, 🚑 ambulance, 🧑‍⚕️ nurse doctor, 💉 vaccine injection, 🩹 plaster, 🫀 heart, 🫁 lungs, 🧠 brain, 🦴 bone, 🧬 dna, 🩻 x-ray scan, 🩸 blood donation, 👓 glasses optician, 🧘 yoga meditation, 💪 strength gym, 💆 massage spa, 🧖 sauna spa, 🛁 bath relax, 🧴 lotion skincare, 🧼 soap, 🪥 toothbrush dentist, 🛌 sleep rest, 😴 sleep tired, 💧 water drink, 🥦 broccoli healthy, 🍏 green apple healthy, 🌿 herbal, 🚭 quit smoking, ❤️‍🩹 recovery healing heart, 🎗️ charity awareness ribbon',
   },
   {
     id: 'sport',
@@ -93,7 +95,7 @@ const SOURCES: GroupSource[] = [
     line: 'football basketball baseball tennisball american-football golf bicycle walk barbell fitness trophy medal stopwatch timer flag podium boat snow water',
     free: '🏆 trophy, ⚽ football soccer, 🏀 basketball, 🚴 cycling, 🏃 running marathon',
     premium:
-      '🎾 tennis, 🏊 swimming, 🥊 boxing, ⛳ golf, 🏁 race finish, 🏋️ weights gym, 🎿 skiing, 🏈 american football, 🏏 cricket, 🏐 volleyball, 🏓 ping pong, 🏸 badminton, 🥋 martial arts, 🤸 gymnastics, 🧗 climbing, 🏄 surfing, 🚣 rowing, 🏂 snowboard, ⛸️ ice skating, 🤿 diving, 🥅 goal, 🎳 bowling, 🎯 darts target, 🛹 skateboard, 🏇 horse racing, 🤾 handball, ⛹️ basketball, 🏒 hockey, 🥇 gold medal, 🏎️ racing car',
+      '🏆 trophy cup winner, ⚽ football soccer, 🏀 basketball, 🎾 tennis, 🏈 american football, ⚾ baseball, 🏉 rugby, 🏐 volleyball, 🏏 cricket, 🏓 ping pong table tennis, 🏃 running marathon race, 👟 trainers running shoes, 🚴 cycling, 🏊 swimming, 🏋️ weights gym, 🥊 boxing, 🥋 martial arts karate judo, ⛳ golf, 🎳 bowling, 🎯 darts target, 🏸 badminton, 🏒 ice hockey, 🏹 archery, 🏄 surfing, 🤿 diving snorkelling, 🚣 rowing, 🧗 climbing, 🥾 hiking boots, 🚶 walk steps, 🚵 mountain biking, 🎿 skiing, ⛷️ skiing, 🏂 snowboard, ⛸️ ice skating, 🛷 sledging, 🥌 curling, 🛹 skateboard, 🛼 roller skating, 🤸 gymnastics, 🩰 ballet dance, 🤾 handball, ⛹️ basketball, 🤺 fencing, 🏇 horse racing, 🎣 fishing, 🥏 frisbee, 🪁 kite, 🏎️ racing car formula, 🏁 race finish, 🥅 goal net, 🏟️ stadium match, 🎽 running shirt, 🏅 medal, 🥇 gold medal first, 🥈 silver medal second, 🥉 bronze medal third',
   },
   {
     id: 'holidays',
@@ -102,7 +104,7 @@ const SOURCES: GroupSource[] = [
     line: 'moon star sunny snow gift sparkles flame bonfire leaf flower rose egg balloon heart globe notifications',
     free: '☀️ summer sun, ❄️ winter snow',
     premium:
-      '🕌 mosque eid ramadan, 🌙 moon ramadan eid, 🕯️ candle, 🪔 diya diwali, 🎄 christmas tree, 🎅 santa christmas, 🎃 halloween pumpkin, 🐣 easter chick, 🕎 menorah hanukkah, 🧧 lunar new year, ☪️ islam, 🕋 hajj umrah, 📿 prayer beads, 🤲 dua prayer, 🐑 eid al adha sheep, ⛄ snowman, 🦌 reindeer, 🔔 bell, ☃️ snowman, 🧦 stocking, 🍪 cookies, 🎆 new year fireworks, 🐰 easter bunny, 🥚 egg, 👻 ghost, 🦇 bat, 🕷️ spider, 🦃 thanksgiving turkey, 🍁 autumn leaf, 🌸 spring blossom, ☘️ shamrock st patrick, 🍀 four leaf clover, 🐉 dragon, 🎏 carp streamer, 🪷 lotus, ⛪ church, 🛕 temple, ✝️ cross, 🕉️ om, ☸️ dharma',
+      '🎄 christmas tree, 🎅 santa christmas, 🤶 mrs claus christmas, 🦌 reindeer christmas, ☃️ snowman winter christmas, ❄️ winter snow, 🔔 bell christmas, 🧦 stocking socks christmas, 🎁 gift present christmas, ☀️ summer sun, 🌞 sun summer, 🌙 moon ramadan eid, 🕌 mosque eid ramadan, 🕋 kaaba hajj umrah, 📿 prayer beads, 🤲 dua prayer, 🐑 eid al adha sheep, 🪔 diya diwali, 🛕 hindu temple, 🪷 lotus, ⛪ church easter baptism, 🕍 synagogue hanukkah, 🕯️ candle, 🐣 easter chick, 🐰 easter bunny, 🪺 easter eggs nest, 🎃 halloween pumpkin, 👻 ghost halloween, 🦇 bat halloween, 💀 skull halloween, 🧙 wizard halloween, 🦃 thanksgiving turkey, 🥧 thanksgiving pie, 🍂 autumn leaves, 🍁 autumn leaf canada, 🌸 spring blossom cherry, 🌷 spring tulip, 🍀 four leaf clover lucky, ☘️ shamrock st patrick, 🧧 lunar new year red envelope, 🐉 dragon lunar new year, 🐲 dragon face, 🥮 moon cake mid autumn, 🎏 carp streamer, 🎍 new year japan, 🎆 new year fireworks, 🏮 lantern festival',
   },
   {
     id: 'life',
@@ -111,7 +113,7 @@ const SOURCES: GroupSource[] = [
     line: 'home key bed tv game-controller musical-notes headset film ticket paw leaf flower planet rocket star flame flash sparkles car construct hammer color-palette brush camera cut shirt bag cart wallet card cash',
     free: '🏠 home house, 🐾 pet paws, 🚀 launch rocket, ⭐ star, 🎵 music, 🎟️ ticket event, 🎬 movie film',
     premium:
-      '🐶 dog, 🐱 cat, 🌸 blossom, 🦋 butterfly, 🌍 world, 🔥 fire, ⚡ lightning, 👑 crown, 🎮 games, 🪴 plant, 🔑 keys new home, 🏡 house garden, 🛋️ sofa move, 📦 moving box, 🚚 moving van, 🐰 bunny, 🐠 fish, 🐦 bird, 🐴 horse, 🐢 turtle, 🌳 tree, 🌵 cactus, 🌈 rainbow, 🌕 full moon, 🌟 glowing star, 🎸 guitar, 🎹 piano, 🥁 drums, 🎧 headphones, 📺 tv show, 📷 camera, 🎲 board game, 🧩 puzzle, ♟️ chess, 🎪 circus festival, 🎨 art paint, 🧶 knitting, 🪡 sewing, 👗 dress, 👟 trainers, 💇 haircut, 💅 nails, 🛍️ shopping, 💳 card, 🚘 new car, 🔨 diy',
+      '🏠 home house, 🔑 keys new home, 📦 moving box, 🚚 moving van, 🛋️ sofa furniture, 🚀 rocket launch, ⭐ star, 🔥 fire streak, 🎟️ ticket event, 🎬 movie film cinema, 🐶 dog, 🐱 cat, 🐰 bunny, 🐹 hamster, 🐴 horse, 🎮 games gaming, 🎸 guitar, 🎹 piano, 🥁 drums, 🎧 headphones music, 🦊 fox, 🐼 panda, 🐨 koala, 🦁 lion safari, 🐯 tiger, 🐘 elephant, 🦒 giraffe, 🐵 monkey, 🐧 penguin, 🦉 owl, 🦄 unicorn, 🦖 dinosaur, 🐙 octopus, 🐳 whale, 🦈 shark, 🐠 fish, 🐢 turtle, 🦜 parrot, 🐦 bird, 🦋 butterfly, 🐝 bee, 🐞 ladybird, 🌈 rainbow pride, 🌟 glowing star, 🌠 shooting star wish, 🌕 full moon, 🪐 planet saturn space, 🧑‍🚀 astronaut space, 🛸 ufo alien, ☄️ comet space, ⚡ lightning, 🌳 tree, 🌵 cactus, 🌱 seedling plant growth, 🪴 plant, 🍄 mushroom, 🕹️ arcade games, 🎲 board game dice, 🧩 puzzle, 🎫 ticket concert, 🎪 circus festival, 📺 tv show series, 📷 camera photos, 🎻 violin, 🎨 art paint, 🧶 knitting, 🧵 sewing, 🛍️ shopping, 👗 dress, 👕 t-shirt clothes, 👠 heels shoes, 👜 handbag, 💄 lipstick make-up, 💅 nails, 💇 haircut, 💈 barber haircut, ⌚ watch, 🚘 new car, 🛏️ bed, 🖼️ picture decorating, 🧹 cleaning, 🔨 diy hammer, 🧰 toolbox diy, 🔮 crystal ball future, 🦸 superhero, 🧜‍♀️ mermaid, 🧚 fairy',
   },
 ];
 
@@ -122,7 +124,8 @@ function parseEmoji(list: string, premium: boolean): IconItem[] {
     .filter(Boolean)
     .map((s) => {
       const space = s.indexOf(' ');
-      return { value: space < 0 ? s : s.slice(0, space), words: space < 0 ? '' : s.slice(space + 1), premium };
+      const emoji = space < 0 ? s : s.slice(0, space);
+      return { value: premium ? glossy(emoji) : emoji, words: space < 0 ? '' : s.slice(space + 1), premium };
     });
 }
 
@@ -224,7 +227,7 @@ function parseLine(list: string): IconItem[] {
     .map((n) => ({ value: NO_OUTLINE.has(n) ? n : `${n}-outline`, words: `${n.replace(/-/g, ' ')} ${LINE_WORDS[n] ?? ''}`.trim(), premium: false }));
 }
 
-/** Countdown icons by theme: free line icons, free emoji, then Premium emoji. */
+/** Countdown icons by theme: free line icons, free emoji, then Premium's glossy ones. */
 export const ICON_GROUPS: IconGroup[] = SOURCES.map((g) => {
   const seen = new Set<string>();
   const items = [...parseLine(g.line), ...parseEmoji(g.free, false), ...parseEmoji(g.premium, true)].filter((i) => {
@@ -236,13 +239,21 @@ export const ICON_GROUPS: IconGroup[] = SOURCES.map((g) => {
 });
 
 /**
- * An icon is Premium only if it's Premium in every group it's in, so an emoji that's
- * free anywhere stays free everywhere.
+ * The order a group is shown in: a row of free icons, a row of Premium ones,
+ * and so on, so both are there from the top. When one kind runs out, the other
+ * carries on in the same row and leaves no holes.
  */
-const FREE_ANYWHERE = new Set(ICON_GROUPS.flatMap((g) => g.items.filter((i) => !i.premium).map((i) => i.value)));
-export const PREMIUM_COUNTDOWN_ICONS = new Set(
-  ICON_GROUPS.flatMap((g) => g.items.filter((i) => i.premium && !FREE_ANYWHERE.has(i.value)).map((i) => i.value)),
-);
+export function inTurns(items: IconItem[], cols: number): IconItem[] {
+  const free = items.filter((i) => !i.premium);
+  const premium = items.filter((i) => i.premium);
+  const out: IconItem[] = [];
+  while (free.length || premium.length) {
+    out.push(...free.splice(0, cols));
+    const short = (cols - (out.length % cols)) % cols;
+    out.push(...premium.splice(0, short + cols));
+  }
+  return out;
+}
 
 /** Icons whose name or words contain every word typed, without repeats. */
 export function searchIcons(query: string): IconItem[] {
@@ -254,9 +265,9 @@ export function searchIcons(query: string): IconItem[] {
     const label = g.label.toLowerCase();
     for (const i of g.items) {
       const hay = `${i.words} ${label}`.toLowerCase();
-      if (seen.has(i.value) || !terms.every((t) => hay.includes(t) || i.value === t)) continue;
+      if (seen.has(i.value) || !terms.every((t) => hay.includes(t) || plainIcon(i.value) === t)) continue;
       seen.add(i.value);
-      out.push({ ...i, premium: PREMIUM_COUNTDOWN_ICONS.has(i.value) });
+      out.push(i);
     }
   }
   return out;

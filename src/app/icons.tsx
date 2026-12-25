@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
-import { useMemo, useRef, useState, type ComponentRef } from 'react';
-import { ScrollView, StyleSheet, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { memo, useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { FlatList, ScrollView, StyleSheet, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
 import { Glyph, Icon, IconButton, Press, Text, showDialog } from '@/components/ui';
-import { ICON_GROUPS, searchIcons, type IconItem } from '@/features/countdowns/iconCatalog';
+import { ICON_GROUPS, inTurns, searchIcons, type IconItem } from '@/features/countdowns/iconCatalog';
 import { iconRequest } from '@/features/countdowns/iconPick';
 import { useSheetTopInset } from '@/hooks/useTopInset';
+import { isGlossy, plainIcon } from '@/lib/glossyIcons';
 import { useCountdowns } from '@/store/hooks';
 import { showLockedPremium, useEntitlements } from '@/lib/premium';
 import { radius, space, useTheme } from '@/theme';
@@ -14,6 +15,12 @@ import { t } from '@/lib/i18n';
 const COLS = 5;
 const RECENT = 10;
 const GAP = 10;
+const MAX_WIDTH = 640;
+const TITLE_LINE = 28;
+const GOLD = '#E8B53A';
+
+/** The page is one long list of rows, so only the ones near the screen are drawn. */
+type Row = { key: string; title: string; first: boolean } | { key: string; icons: IconItem[] };
 
 /** Choose a countdown icon, grouped by theme. */
 export default function IconsScreen() {
@@ -25,7 +32,8 @@ export default function IconsScreen() {
   const req = iconRequest();
   const [value, setValue] = useState(req?.value ?? '');
   const accent = req?.color ?? c.accent;
-  const [width, setWidth] = useState(0);
+  const window = useWindowDimensions();
+  const [width, setWidth] = useState(window.width);
   const [active, setActive] = useState(ICON_GROUPS[0].id);
   const [query, setQuery] = useState('');
   const countdowns = useCountdowns();
@@ -39,83 +47,91 @@ export default function IconsScreen() {
     }
     return out;
   }, [countdowns]);
-  const results = useMemo(() => searchIcons(query), [query]);
   const searching = query.trim().length > 0;
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const list = useRef<ComponentRef<typeof FlatList<Row>>>(null);
   const chips = useRef<ComponentRef<typeof ScrollView>>(null);
-  const offsets = useRef<Record<string, number>>({});
   const chipX = useRef<Record<string, number>>({});
   const jumping = useRef(false);
-  const cell = width ? Math.floor((width - GAP * (COLS - 1)) / COLS) : 0;
+  const cell = Math.floor((Math.min(width, MAX_WIDTH) - space.lg * 2 - GAP * (COLS - 1)) / COLS);
+
+  const rows = useMemo(() => {
+    // The icon a countdown already has is never hidden, so a Premium icon you have stays yours.
+    const visible = (items: IconItem[]) => items.filter((i) => !i.premium || showPremium || i.value === value);
+    const out: Row[] = [];
+    const add = (id: string, items: IconItem[]) => {
+      for (let i = 0; i < items.length; i += COLS) out.push({ key: `${id}-${i}`, icons: items.slice(i, i + COLS) });
+    };
+    const title = (id: string, text: string) => out.push({ key: id, title: text, first: !out.length });
+    if (searching) {
+      add('found', visible(searchIcons(query)));
+      return out;
+    }
+    if (recent.length) {
+      title('recent', t('Recently used'));
+      add('recent', recent);
+    }
+    for (const g of ICON_GROUPS) {
+      title(g.id, t(g.label));
+      add(g.id, inTurns(visible(g.items), COLS));
+    }
+    return out;
+  }, [searching, query, recent, showPremium, value]);
+
+  // Where each row sits, so the chips can jump to rows that aren't drawn yet.
+  const places = useMemo(() => {
+    let y = space.lg;
+    return rows.map((r) => {
+      const height = 'title' in r ? titleHeight(r.first, window.fontScale) : cell + GAP;
+      const at = { y, height };
+      y += height;
+      return at;
+    });
+  }, [rows, cell, window.fontScale]);
 
   const close = () => (router.canGoBack() ? router.back() : router.replace('/countdowns'));
-  const pick = (icon: string, premium: boolean) => {
-    if (premium && !unlocked) {
-      showDialog({
-        title: t('Premium icons'),
-        message: t('Icons with a ✦ come with Do It Premium. Everything you use today stays free.'),
-        actions: [{ label: t('Sounds good'), onPress: () => {} }],
-      });
-      return;
-    }
-    setValue(icon);
-    req?.onPick(icon);
-    close();
-  };
-  // The icon a countdown already has is never locked, so a Premium icon you have stays yours.
-  const visible = (items: IconItem[]) => items.filter((i) => !i.premium || showPremium || i.value === value);
-  const grid = (items: IconItem[]) => (
-    <View style={styles.grid}>
-      {visible(items).map(({ value: i, premium }) => {
-        const sel = i === value;
-        const locked = premium && !unlocked && i !== req?.value;
-        return (
-          <Press
-            key={i}
-            onPress={() => pick(i, locked)}
-            accessibilityLabel={locked ? t('{i}, premium', { i }) : i}
-            accessibilityState={{ selected: sel }}
-            style={[
-              styles.cell,
-              {
-                width: cell,
-                height: cell,
-                borderRadius: Math.round(cell * 0.3),
-                backgroundColor: c.surface,
-                borderColor: sel ? accent : c.border,
-              },
-            ]}>
-            <Glyph value={i} size={Math.round(cell * 0.46) || 28} color={c.text} />
-            {premium && (
-              <View style={styles.badge}>
-                <Icon name="sparkles" size={12} color="#E8B53A" />
-              </View>
-            )}
-          </Press>
-        );
-      })}
-    </View>
+  const pick = useCallback(
+    (icon: string, locked: boolean) => {
+      if (locked) {
+        showDialog({
+          title: t('Premium icons'),
+          message: t('Icons with a ✦ come with Do It Premium. Everything you use today stays free.'),
+          actions: [{ label: t('Sounds good'), onPress: () => {} }],
+        });
+        return;
+      }
+      setValue(icon);
+      req?.onPick(icon);
+      close();
+    },
+    [req],
   );
+  const search = (text: string) => {
+    setQuery(text);
+    // New results start at the top.
+    list.current?.scrollToOffset({ offset: 0, animated: false });
+  };
   const showChip = (id: string) =>
     chips.current?.scrollTo({
       x: Math.max(0, (chipX.current[id] ?? 0) - 16),
       animated: true,
     });
   const jump = (id: string) => {
+    const at = places[rows.findIndex((r) => r.key === id)];
+    if (!at) return;
     setActive(id);
     showChip(id);
     jumping.current = true;
-    scroll.current?.scrollTo({
-      y: Math.max(0, (offsets.current[id] ?? 0) - 8),
-      animated: true,
-    });
+    // The name lands just under the chips, without the space above it.
+    list.current?.scrollToOffset({ offset: at.y + at.height - titleHeight(true, window.fontScale) - space.sm, animated: true });
     setTimeout(() => (jumping.current = false), 500);
   };
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    if (jumping.current) return;
+    if (jumping.current || searching) return;
     const y = e.nativeEvent.contentOffset.y + 40;
     let now = ICON_GROUPS[0].id;
-    for (const g of ICON_GROUPS) if ((offsets.current[g.id] ?? Infinity) <= y) now = g.id;
+    rows.forEach((r, i) => {
+      if ('title' in r && r.key !== 'recent' && places[i].y <= y) now = r.key;
+    });
     if (now !== active) {
       setActive(now);
       showChip(now);
@@ -134,7 +150,7 @@ export default function IconsScreen() {
         <Icon name="search" size={18} color={c.textMuted} />
         <TextInput
           value={query}
-          onChangeText={setQuery}
+          onChangeText={search}
           placeholder={t('Search icons')}
           placeholderTextColor={c.textMuted}
           autoCorrect={false}
@@ -173,42 +189,102 @@ export default function IconsScreen() {
         </ScrollView>
       )}
 
-      <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" onScroll={onScroll} scrollEventThrottle={32} contentContainerStyle={styles.body}>
-        <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
-          {searching ? (
-            visible(results).length ? (
-              grid(results)
-            ) : (
-              <Text tone="muted" style={{ textAlign: 'center', marginTop: space.xl }}>
-                {t('No icons match "{q}"', { q: query.trim() })}
+      <FlatList
+        key={searching ? 'found' : 'all'}
+        ref={list}
+        style={{ flex: 1 }}
+        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+        data={rows}
+        keyExtractor={(r) => r.key}
+        getItemLayout={(_, i) => ({ length: places[i].height, offset: places[i].y, index: i })}
+        // Opens with one screen of icons; the rest are filled in while you look, ready for a jump.
+        initialNumToRender={12}
+        maxToRenderPerBatch={8}
+        windowSize={21}
+        renderItem={({ item: r }) =>
+          'title' in r ? (
+            <View style={{ height: titleHeight(r.first, window.fontScale), justifyContent: 'flex-end', paddingBottom: space.md }}>
+              <Text style={styles.section} numberOfLines={1}>
+                {r.title}
               </Text>
-            )
+            </View>
           ) : (
-            <>
-              {recent.length > 0 && (
-                <View style={{ marginBottom: space.xl }}>
-                  <Text style={styles.section}>{t('Recently used')}</Text>
-                  {grid(recent)}
-                </View>
-              )}
-              {ICON_GROUPS.map((g) => (
-                <View key={g.id} onLayout={(e) => (offsets.current[g.id] = e.nativeEvent.layout.y)} style={{ marginBottom: space.xl }}>
-                  <Text style={styles.section}>{t(g.label)}</Text>
-                  {grid(g.items)}
-                </View>
+            <View style={styles.row}>
+              {r.icons.map((i) => (
+                <IconCell key={i.value} item={i} size={cell} selected={i.value === value} locked={i.premium && !unlocked && i.value !== req?.value} accent={accent} onPick={pick} />
               ))}
-            </>
-          )}
-          {!unlocked && showPremium && (
-            <Text variant="small" tone="muted" style={{ textAlign: 'center' }}>
+            </View>
+          )
+        }
+        ListEmptyComponent={
+          <Text tone="muted" style={{ textAlign: 'center', marginTop: space.xl }}>
+            {t('No icons match "{q}"', { q: query.trim() })}
+          </Text>
+        }
+        ListFooterComponent={
+          !unlocked && showPremium && rows.length ? (
+            <Text variant="small" tone="muted" style={{ textAlign: 'center', marginTop: space.lg }}>
               {t('Icons with a ✦ come with Premium.')}
             </Text>
-          )}
-        </View>
-      </ScrollView>
+          ) : undefined
+        }
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        onScroll={onScroll}
+        scrollEventThrottle={32}
+        contentContainerStyle={styles.body}
+      />
     </View>
   );
 }
+
+/** A group's name, and the space above it and below it. */
+const titleHeight = (first: boolean, fontScale: number) => Math.ceil(TITLE_LINE * fontScale) + space.md + (first ? 0 : space.xl - GAP);
+
+const IconCell = memo(function IconCell({
+  item,
+  size,
+  selected,
+  locked,
+  accent,
+  onPick,
+}: {
+  item: IconItem;
+  size: number;
+  selected: boolean;
+  locked: boolean;
+  accent: string;
+  onPick: (icon: string, locked: boolean) => void;
+}) {
+  const { c, dark } = useTheme();
+  // Read out as the emoji of the same thing, or the line icon's name.
+  const name = plainIcon(item.value).replace(/-outline$/, '');
+  return (
+    <Press
+      onPress={() => onPick(item.value, locked)}
+      accessibilityRole="button"
+      accessibilityLabel={locked ? t('{i}, premium', { i: name }) : name}
+      accessibilityState={{ selected }}
+      style={[
+        styles.cell,
+        {
+          width: size,
+          height: size,
+          borderRadius: Math.round(size * 0.3),
+          // At night the glossy ones sit on a lighter tile, so the dark ones still show.
+          backgroundColor: dark && isGlossy(item.value) ? c.surfaceAlt : c.surface,
+          borderColor: selected ? accent : c.border,
+        },
+      ]}>
+      <Glyph value={item.value} size={Math.round(size * 0.46)} color={c.text} />
+      {locked && (
+        <View style={[styles.badge, { borderColor: c.bg }]}>
+          <Icon name="sparkles" size={10} color="#2B2112" />
+        </View>
+      )}
+    </Press>
+  );
+});
 
 const styles = StyleSheet.create({
   header: {
@@ -236,17 +312,12 @@ const styles = StyleSheet.create({
   body: {
     padding: space.lg,
     paddingBottom: space.xxl * 2,
-    maxWidth: 640,
+    maxWidth: MAX_WIDTH,
     width: '100%',
     alignSelf: 'center',
   },
-  section: {
-    fontSize: 20,
-    fontWeight: '600',
-    marginBottom: space.md,
-    opacity: 0.6,
-  },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
+  section: { fontSize: 20, lineHeight: TITLE_LINE, fontWeight: '600', opacity: 0.6 },
+  row: { flexDirection: 'row', gap: GAP, marginBottom: GAP },
   cell: { borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   search: {
     flexDirection: 'row',
@@ -260,5 +331,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   searchInput: { flex: 1, fontSize: 16, paddingVertical: 0 },
-  badge: { position: 'absolute', top: 6, right: 6 },
+  // Sits on the tile's corner, clear of the picture.
+  badge: { position: 'absolute', top: -8, right: -8, width: 20, height: 20, borderRadius: 10, borderWidth: 2, backgroundColor: GOLD, alignItems: 'center', justifyContent: 'center' },
 });

@@ -1462,6 +1462,10 @@ const d: Dictionary = {
   "Share this moment": "यह पल शेयर करें",
   "Recently used": "हाल ही में उपयोग किए गए",
   "Search icons": "आइकन खोजें",
+  "Open-source licences": "ओपन-सोर्स लाइसेंस",
+  "The icons in Do It come from these open-source projects. Thank you to the people who make them.": "Do It के आइकन इन ओपन-सोर्स प्रोजेक्ट से आते हैं। इन्हें बनाने वालों का धन्यवाद।",
+  "Glossy 3D icons": "चमकदार 3D आइकन",
+  "Line icons": "लाइन आइकन",
 };
 
 export default d;
