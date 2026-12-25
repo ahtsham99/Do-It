@@ -8,7 +8,7 @@ import { setState } from '../store';
 import type { Task } from '../types';
 
 export type TaskInput = Pick<Task, 'title' | 'date' | 'repeat' | 'reminder'> &
-  Partial<Pick<Task, 'notes' | 'time' | 'duration' | 'color'>>;
+  Partial<Pick<Task, 'notes' | 'time' | 'duration' | 'color' | 'icon'>>;
 
 export function addTask(input: TaskInput): Task {
   const now = Date.now();

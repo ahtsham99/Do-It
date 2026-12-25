@@ -28,7 +28,10 @@ export interface WidgetItem {
   title: string;
   /** Time, or a short note such as "2/8". */
   sub: string;
+  /** What to draw before the title, as in CountdownWidgetProps. All '' when it has no icon. */
   icon: string;
+  symbol: string;
+  art: string;
   done: boolean;
   count: number;
   target: number;
@@ -172,7 +175,7 @@ const MAX_ROWS = 40;
 
 const minutesLabel = (n: number) => t('{n} min', { n });
 
-function habitItem(h: Habit, day: DayKey): WidgetItem {
+function habitItem(h: Habit, day: DayKey, art?: WidgetArt): WidgetItem {
   const target = Math.max(1, h.perDay ?? 1);
   const count = countFor(h, day);
   return {
@@ -181,7 +184,7 @@ function habitItem(h: Habit, day: DayKey): WidgetItem {
     day,
     title: h.name,
     sub: target > 1 ? `${count}/${target}` : '',
-    icon: widgetIcon(h.icon).icon,
+    ...widgetIcon(h.icon, art),
     done: h.history.includes(day),
     count,
     target,
@@ -206,7 +209,7 @@ function streakLabel(state: AppState, day: DayKey, isToday: boolean) {
 }
 
 /** Today: your to-do list. Open plans first (in Today order), then what's already done. */
-export function widgetPropsFor(state: AppState, day: DayKey, isToday: boolean): TodayWidgetProps {
+export function widgetPropsFor(state: AppState, day: DayKey, isToday: boolean, art?: WidgetArt): TodayWidgetProps {
   const { settings } = state;
   const tasks = state.tasks.filter((x) => !x.deletedAt);
   // Missed plans are closed but not done: they leave the widget.
@@ -217,7 +220,7 @@ export function widgetPropsFor(state: AppState, day: DayKey, isToday: boolean): 
     day,
     title: o.task.title,
     sub: o.task.time ? formatTimeRange(o.task.time, o.task.duration, settings.use24h) : '',
-    icon: '',
+    ...widgetIcon(o.task.icon, art),
     done: o.done,
     count: o.done ? 1 : 0,
     target: 1,
@@ -256,8 +259,8 @@ export function addPlanWidgetProps(state: AppState, day: DayKey): AddPlanWidgetP
   };
 }
 
-export function habitsWidgetProps(state: AppState, day: DayKey, isToday: boolean): HabitsWidgetProps {
-  const items = habitsFor(state, day).map((h) => habitItem(h, day));
+export function habitsWidgetProps(state: AppState, day: DayKey, isToday: boolean, art?: WidgetArt): HabitsWidgetProps {
+  const items = habitsFor(state, day).map((h) => habitItem(h, day, art));
   return {
     title: t('Habits'),
     empty: state.habits.some((h) => !h.deletedAt && !h.archived) ? t('All done for today. Enjoy the quiet.') : t('No habits yet'),
@@ -285,7 +288,7 @@ export function remindersWidgetProps(state: AppState, day: DayKey): RemindersWid
       day,
       title: r.title,
       sub: r.remindAt ? reminderWhen(r.remindAt, day, state.settings.use24h) : '',
-      icon: '',
+      ...widgetIcon(''),
       done: false,
       count: 0,
       target: 1,
@@ -397,12 +400,21 @@ function dayTimeline<P>(today: DayKey, now: Date, make: (day: DayKey, isToday: b
   ];
 }
 
-export function widgetTimeline(state: AppState, today: DayKey, now = new Date()) {
-  return dayTimeline(today, now, (d, isToday) => widgetPropsFor(state, d, isToday));
+/** Every icon the widgets may draw today or tomorrow, so their pictures can be put in place first. */
+export function iconsOnWidgets(state: AppState, today: DayKey): string[] {
+  const tasks = state.tasks.filter((x) => !x.deletedAt && x.icon);
+  const plans = [today, addDays(today, 1)].flatMap((day) => occurrencesOn(tasks, day).map((o) => o.task.icon));
+  const habits = state.habits.filter((h) => !h.deletedAt && !h.archived).map((h) => h.icon);
+  const countdowns = state.countdowns.filter((c) => !c.deletedAt).map((c) => c.icon);
+  return [...new Set([...plans, ...habits, ...countdowns])].filter((v): v is string => !!v);
 }
 
-export function habitsTimeline(state: AppState, today: DayKey, now = new Date()) {
-  return dayTimeline(today, now, (d, isToday) => habitsWidgetProps(state, d, isToday));
+export function widgetTimeline(state: AppState, today: DayKey, art?: WidgetArt, now = new Date()) {
+  return dayTimeline(today, now, (d, isToday) => widgetPropsFor(state, d, isToday, art));
+}
+
+export function habitsTimeline(state: AppState, today: DayKey, art?: WidgetArt, now = new Date()) {
+  return dayTimeline(today, now, (d, isToday) => habitsWidgetProps(state, d, isToday, art));
 }
 
 export function addPlanTimeline(state: AppState, today: DayKey, now = new Date()) {

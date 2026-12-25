@@ -2,12 +2,6 @@ import { diffDays, todayKey } from '@/lib/dates';
 import type { Goal, GoalKind } from '@/store/types';
 import { isRTL, locale, t, tn } from '@/lib/i18n';
 
-export const GOAL_ICONS = [
-  '🎯', '🏃', '📚', '💰', '🧠', '💪', '🥗', '✈️',
-  '🎓', '💼', '🎨', '🎸', '🧘', '🏠', '❤️', '🌱',
-  '✍️', '💻', '🗣️', '🚭', '😴', '🧹', '📸', '🏆',
-];
-
 /** Steps goal with no steps: nothing to measure, so no %, no bar; finished by hand. */
 export const isSimple = (g: Pick<Goal, 'kind' | 'steps'>) => g.kind === 'steps' && g.steps.length === 0;
 

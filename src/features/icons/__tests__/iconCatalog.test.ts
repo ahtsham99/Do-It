@@ -1,21 +1,65 @@
 import { describe, expect, it } from '@jest/globals';
 import glyphs from '@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/Ionicons.json';
 
+import { CATEGORY_DEFAULTS, COUNTDOWN_ICONS } from '@/features/countdowns/logic';
+import { GOAL_TEMPLATES } from '@/features/goals/logic';
+import { INTENT_ICONS } from '@/features/onboarding/intents';
+import { SUGGESTIONS } from '@/features/onboarding/suggestions';
 import { glossy, glossyArt, isGlossy, plainIcon } from '@/lib/glossyIcons';
+import { DEFAULT_LISTS } from '@/store/types';
 
-import { ICON_GROUPS, inTurns, searchIcons, type IconItem } from '../iconCatalog';
+import { FAVOURITES } from '../favourites';
+import { groupsFor, ICON_GROUPS, inTurns, nicest, searchIcons, type IconItem, type IconKind } from '../iconCatalog';
 
-/** The free icons from before this catalog grew: they must stay free. */
-const OLD_FREE = '🎉 🎂 🎁 🎈 🥳 ✨ ✈️ 🚗 🏖️ 🏔️ 🗺️ 🍽️ ☕ 🍕 🍰 ❤️ 💍 💐 🎓 📚 🧪 📝 💼 🚩 🩺 🦷 💊 🏥 🏆 ⚽ 🏀 🚴 🏃 ☀️ ❄️ 🏠 🐾 🚀 ⭐ 🎵 🎟️ 🎬'.split(' ');
+/** Every icon someone could pick before this catalog was shared: countdowns, then habits, then goals. They must stay free. */
+const OLD_FREE = '🎉 🎂 🎁 🎈 🥳 ✨ ✈️ 🚗 🏖️ 🏔️ 🗺️ 🍽️ ☕ 🍕 🍰 ❤️ 💍 💐 🎓 📚 🧪 📝 💼 🚩 🩺 🦷 💊 🏥 🏆 ⚽ 🏀 🚴 🏃 ☀️ ❄️ 🏠 🐾 🚀 ⭐ 🎵 🎟️ 🎬 💧 📖 📚 🏃 🏋️ 🚴 🧘 😴 🥗 🍎 ☕ 💊 ❤️ 🙂 🎵 ✍️ 💻 🗣️ 🌅 🌙 📵 💰 🎨 ✅ 🎯 🧠 💪 🎸 🌱 🚭 🧹 📸'.split(' ');
 const all = ICON_GROUPS.flatMap((g) => g.items);
 
-describe('countdown icon catalog', () => {
+const KINDS: IconKind[] = ['plan', 'habit', 'goal', 'countdown', 'list'];
+
+describe('icon catalog', () => {
   it('keeps every icon that was free before free', () => {
     for (const v of OLD_FREE) expect(all.filter((i) => i.value === v).map((i) => i.premium)).toContain(false);
   });
 
   it('charges only for the glossy pictures, never for an emoji or a line icon', () => {
     for (const i of all) expect([i.value, i.premium]).toEqual([i.value, isGlossy(i.value)]);
+  });
+
+  it('has every icon the app gives out by itself, for free', () => {
+    const given = [
+      ...Object.values(SUGGESTIONS).flatMap((list) => list.map((x) => ('icon' in x ? x.icon : ''))),
+      ...INTENT_ICONS,
+      ...GOAL_TEMPLATES.map((x) => x.icon),
+      ...DEFAULT_LISTS.map((x) => x.icon),
+      ...Object.values(CATEGORY_DEFAULTS).map((x) => x.icon),
+      ...COUNTDOWN_ICONS,
+    ].filter(Boolean);
+    expect(given.length).toBeGreaterThan(60);
+    const free = new Set(all.filter((i) => !i.premium).map((i) => i.value));
+    expect([...new Set(given)].filter((v) => !free.has(v))).toEqual([]);
+  });
+
+  it('only suggests icons that are in it and free, without repeats', () => {
+    const free = new Set(all.filter((i) => !i.premium).map((i) => i.value));
+    for (const kind of KINDS) {
+      expect({ kind, missing: FAVOURITES[kind].filter((v) => !free.has(v)) }).toEqual({ kind, missing: [] });
+      expect(new Set(FAVOURITES[kind]).size).toBe(FAVOURITES[kind].length);
+    }
+  });
+
+  it('starts with everyday things, except for a countdown, and always has every group', () => {
+    for (const kind of KINDS) {
+      const ids = groupsFor(kind).map((g) => g.id);
+      expect([kind, ids[0]]).toEqual([kind, kind === 'countdown' ? 'celebration' : 'everyday']);
+      expect([...ids].sort()).toEqual(ICON_GROUPS.map((g) => g.id).sort());
+    }
+  });
+
+  it('suggests the glossy version with Premium, and the emoji without it or when there is no picture', () => {
+    expect(nicest('🏋️', true)).toBe(glossy('🏋️'));
+    expect(nicest('🏋️', false)).toBe('🏋️');
+    expect(nicest('🗣️', true)).toBe('🗣️');
   });
 
   it('has a picture for every glossy icon', () => {

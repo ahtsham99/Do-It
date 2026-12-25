@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native';
 
 import { radius, space, useTheme } from '@/theme';
 
+import { Glyph } from './Glyph';
 import { Icon, type IconName } from './Icon';
 import { Press } from './Pressable';
 import { Text } from './Text';
@@ -12,11 +13,14 @@ export function Chip({
   selected,
   onPress,
   icon,
+  glyph,
 }: {
   label: string;
   selected?: boolean;
   onPress?: () => void;
   icon?: IconName;
+  /** The icon of the habit, goal or list this chip stands for. `label` is then its name, shown as it is. */
+  glyph?: string;
 }) {
   const { c } = useTheme();
   return (
@@ -29,8 +33,9 @@ export function Chip({
         { backgroundColor: selected ? c.accent : c.surface, borderColor: selected ? c.accent : c.border },
       ]}>
       {icon && <Icon name={icon} size={15} color={selected ? c.accentText : c.textMuted} />}
+      {glyph ? <Glyph value={glyph} size={15} color={selected ? c.accentText : c.text} /> : null}
       <Text variant="small" color={selected ? c.accentText : c.text} style={{ fontWeight: '500' }}>
-        {t(label)}
+        {glyph === undefined ? t(label) : label}
       </Text>
     </Press>
   );

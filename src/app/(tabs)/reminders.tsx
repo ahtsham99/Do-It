@@ -2,16 +2,17 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
-import { Card, Empty, Fab, Icon, Press, Screen, Section, Segmented, Text, showDialog, showToast } from '@/components/ui';
+import { Card, Empty, Fab, Glyph, Icon, Press, Screen, Section, Segmented, Text, showDialog, showToast } from '@/components/ui';
 import { CountdownsBody } from '@/features/countdowns/CountdownsBody';
 import { listLabel } from '@/features/reminders/listLabel';
 import { isUpcoming } from '@/features/countdowns/logic';
+import { openIconPicker } from '@/features/icons/iconPick';
 import { AISLES, aisleFor } from '@/features/reminders/aisles';
 import { InlineAdd, type InlineAddHandle } from '@/features/reminders/InlineAdd';
 import { isShopping as isShoppingListOf } from '@/features/reminders/ReminderForm';
 import { ReminderSheet } from '@/features/reminders/ReminderSheet';
 import { ReminderRow } from '@/features/reminders/ReminderRow';
-import { addList, clearDone, deleteList, restoreReminders, setAisle, setListType } from '@/store/actions/reminders';
+import { addList, clearDone, deleteList, restoreReminders, setAisle, setListIcon, setListType } from '@/store/actions/reminders';
 import { useCountdowns, useLists, useNotes, useReminders, useSettings } from '@/store/hooks';
 import { useTabBarBottom } from '@/hooks/useTopInset';
 import { recall, remember } from '@/lib/uiMemory';
@@ -125,6 +126,10 @@ export default function RemindersScreen() {
       message: grocery ? t('Items are grouped by aisle. Hold an item to move it to another aisle.') : undefined,
       actions: [
         {
+          label: t('Change icon'),
+          onPress: () => openIconPicker({ kind: 'list', value: current.icon, color: c.accent, onPick: (icon) => setListIcon(current.id, icon, grocery ? 'groceries' : 'standard') }),
+        },
+        {
           label: grocery ? t('Make it a regular list') : t('Make it a grocery list'),
           onPress: () => setListType(current.id, grocery ? 'standard' : 'groceries'),
         },
@@ -207,7 +212,7 @@ export default function RemindersScreen() {
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
               style={[styles.list, { backgroundColor: on ? c.accent : c.surface, borderColor: on ? c.accent : c.border }]}>
-              {l.icon ? <Text style={{ fontSize: 14 }}>{l.icon}</Text> : null}
+              {l.icon ? <Glyph value={l.icon} size={14} color={on ? c.accentText : c.text} /> : null}
               <Text variant="small" color={on ? c.accentText : c.text} style={{ fontWeight: '600' }}>
                 {listLabel(l)}
               </Text>

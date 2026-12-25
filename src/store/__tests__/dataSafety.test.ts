@@ -134,14 +134,14 @@ describe('never losing saved progress', () => {
     const pre = list.find((s) => s.reason === 'before-update');
     expect(pre).toMatchObject({ habits: 1 });
     expect(JSON.parse((await snaps.readSnapshot(pre!.key))!).schemaVersion).toBe(2);
-    expect(saved(env.mem, 'schemaVersion')).toBe(12);
+    expect(saved(env.mem, 'schemaVersion')).toBe(13);
   });
 
   it('never marks newer data as older (e.g. after an update is rolled back)', async () => {
     env.mem.set('doit:schemaVersion', '12');
     const { store } = launch(env.driver);
     await store.hydrate();
-    expect(saved(env.mem, 'schemaVersion')).toBe(12);
+    expect(saved(env.mem, 'schemaVersion')).toBe(13);
   });
 
   it('keeps only a few restore points, dropping old ones to make room', async () => {
@@ -236,7 +236,7 @@ describe('v6: order for habits and goals', () => {
     const s = store.getState();
     expect(s.habits.map((h) => [h.id, h.order, h.history])).toEqual([['h1', 0, ['2026-12-01']], ['h2', 1, []]]);
     expect(s.goals[0]).toMatchObject({ id: 'g1', order: 0, steps: [{ id: 's', doneAt: 5 }] });
-    expect(saved(env.mem, 'schemaVersion')).toBe(12);
+    expect(saved(env.mem, 'schemaVersion')).toBe(13);
   });
 });
 
@@ -251,7 +251,7 @@ describe('v7: countdown subtitle, time, end date, repeat and alert', () => {
     expect(store.getState().countdowns).toEqual([{ ...cd, repeat: 'none', alert: null }]);
     await store.flush();
     expect(saved(env.mem, 'countdowns')).toEqual([{ ...cd, repeat: 'none', alert: null }]);
-    expect(saved(env.mem, 'schemaVersion')).toBe(12);
+    expect(saved(env.mem, 'schemaVersion')).toBe(13);
   });
 
   it('drops broken new fields but keeps the countdown', async () => {
@@ -280,7 +280,7 @@ describe('v9: tasks that repeat on chosen days', () => {
     const { store } = launch(env.driver);
     await store.hydrate();
     expect(store.getState().tasks).toEqual(old);
-    expect(saved(env.mem, 'schemaVersion')).toBe(12);
+    expect(saved(env.mem, 'schemaVersion')).toBe(13);
   });
 
   it('keeps chosen days, and a task whose days are damaged still repeats weekly', async () => {
@@ -319,7 +319,7 @@ describe('v8: goal folders', () => {
       { ...g2, folderId: 'gf_main' },
     ]);
     expect(saved(env.mem, 'goalFolders').map((f: { id: string }) => f.id)).toEqual(['gf_main']);
-    expect(saved(env.mem, 'schemaVersion')).toBe(12);
+    expect(saved(env.mem, 'schemaVersion')).toBe(13);
   });
 
   it('an old backup (no folders) restores with every goal in the main folder', async () => {
@@ -403,7 +403,7 @@ describe('v10: Modern is the standard font', () => {
     expect(store.getState().tasks).toEqual([task('a')]);
     await store.flush();
     expect(saved(env.mem, 'settings')).toMatchObject(want);
-    expect(saved(env.mem, 'schemaVersion')).toBe(12);
+    expect(saved(env.mem, 'schemaVersion')).toBe(13);
   });
 
   it('upgrading keeps fonts someone picked themselves', async () => {
@@ -435,7 +435,7 @@ describe('v11: missed plans', () => {
     const { store } = launch(env.driver);
     await store.hydrate();
     expect(store.getState().tasks).toEqual(old);
-    expect(saved(env.mem, 'schemaVersion')).toBe(12);
+    expect(saved(env.mem, 'schemaVersion')).toBe(13);
   });
 
   it('keeps the days marked missed, and drops damaged entries', async () => {
@@ -457,5 +457,36 @@ describe('v11: missed plans', () => {
     expect(st.nightBackground).toBe('black');
     expect(st.name).toBe('Sam');
     expect(st.nightColor).toBe('violet');
+  });
+});
+
+describe('v13: an icon on a plan', () => {
+  it('upgrading keeps every plan exactly as it was, without an icon', async () => {
+    const env = makeDriver();
+    env.mem.set('doit:schemaVersion', '12');
+    const old = [task('a', { repeat: 'daily', completedDates: ['2026-12-01'], color: '#2F4F40' }), task('b')];
+    env.mem.set('doit:tasks', JSON.stringify(old));
+    const { store } = launch(env.driver);
+    await store.hydrate();
+    expect(store.getState().tasks).toEqual(old);
+    expect(saved(env.mem, 'schemaVersion')).toBe(13);
+  });
+
+  it('keeps the icon through a restart and a backup, and drops a damaged one but not its plan', async () => {
+    const env = makeDriver();
+    env.mem.set('doit:schemaVersion', '13');
+    env.mem.set('doit:tasks', JSON.stringify([task('a', { icon: '🏋️' }), task('b', { icon: 7 }), task('c', { icon: 'call-outline' }), task('d', { icon: null }), task('e')]));
+    const icons = (s: Store) => s.getState().tasks.map((x) => [x.id, x.icon]);
+    const want = [['a', '🏋️'], ['b', null], ['c', 'call-outline'], ['d', null], ['e', undefined]];
+
+    const { store } = launch(env.driver);
+    await store.hydrate();
+    expect(icons(store)).toEqual(want);
+
+    const file = store.exportAll();
+    const other = launch(makeDriver().driver).store;
+    await other.hydrate();
+    await other.restoreAll(file);
+    expect(icons(other)).toEqual(want);
   });
 });

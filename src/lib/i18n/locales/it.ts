@@ -590,7 +590,6 @@ const d: Dictionary = {
   "Month": "Mese",
   "More": "Altro",
   "More colours": "Altri colori",
-  "More icons are coming with Do It Premium. Everything you use today stays free.": "Altre icone arriveranno con Do It Premium. Tutto ciò che usi oggi resta gratuito.",
   "Morning prompt, evening check-in, reminders and focus timer": "Inviti al mattino, revisioni la sera, promemoria e un timer di concentrazione",
   "Move for 20 minutes": "Muoviti 20 minuti",
   "Move for 30 minutes": "Muoviti 30 minuti",
@@ -1470,6 +1469,9 @@ const d: Dictionary = {
   "The icons in Do It come from these open-source projects. Thank you to the people who make them.": "Le icone di Do It vengono da questi progetti open source. Grazie a chi li crea.",
   "Glossy 3D icons": "Icone 3D lucide",
   "Line icons": "Icone a linee",
+  "Suggested": "Suggerite",
+  "Everyday": "Vita quotidiana",
+  "Add an icon": "Aggiungi un’icona",
 };
 
 export default d;

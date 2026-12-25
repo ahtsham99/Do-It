@@ -590,7 +590,6 @@ const d: Dictionary = {
   "Month": "月",
   "More": "更多",
   "More colours": "更多顏色",
-  "More icons are coming with Do It Premium. Everything you use today stays free.": "更多圖示即將隨 Do It 高階版推出。你現在用的一切都會繼續免費。",
   "Morning prompt, evening check-in, reminders and focus timer": "早晨邀請、晚間回顧、提醒和專注計時器",
   "Move for 20 minutes": "活動 20 分鐘",
   "Move for 30 minutes": "活動 30 分鐘",
@@ -1470,6 +1469,9 @@ const d: Dictionary = {
   "The icons in Do It come from these open-source projects. Thank you to the people who make them.": "Do It 的圖示來自這些開放原始碼專案。感謝所有製作者。",
   "Glossy 3D icons": "光澤 3D 圖示",
   "Line icons": "線條圖示",
+  "Suggested": "推薦",
+  "Everyday": "日常",
+  "Add an icon": "新增圖示",
 };
 
 export default d;
