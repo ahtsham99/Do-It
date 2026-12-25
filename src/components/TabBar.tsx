@@ -1,4 +1,3 @@
-import { BlurView } from 'expo-blur';
 import { router, type Href } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { useEffect, useRef, useState } from 'react';
@@ -6,6 +5,7 @@ import { Animated, Easing, Platform, StyleSheet, View, useWindowDimensions } fro
 import Reanimated, { interpolate, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
 import { Icon, Press, Text, type IconName } from '@/components/ui';
+import { GlassFill, liquidGlass } from '@/components/ui/Glass';
 import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
 import { useTabBarBottom } from '@/hooks/useTopInset';
 import { radius, useTheme } from '@/theme';
@@ -223,10 +223,16 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
     <View pointerEvents="box-none" style={[styles.outer, { paddingBottom: tabBottom }]}>
       {/* The app tour lights up the whole bar to show off holding a tab. */}
       <TourSpot id="tabs.bar">
-      <Reanimated.View style={[styles.bar, { borderColor: c.border, boxShadow: `0px 10px 30px ${c.shadow}` }, barStyle]}>
-        {/* Frosted glass: blurred content behind a translucent tint. */}
-        <BlurView intensity={60} tint={dark ? 'dark' : 'light'} style={[StyleSheet.absoluteFill, styles.glass, { backgroundColor: c.tabBar }]} />
-        {at >= 0 && <Reanimated.View pointerEvents="none" style={[styles.slider, { backgroundColor: c.accentSoft }, sliderStyle]} />}
+      <Reanimated.View style={[styles.bar, liquidGlass ? styles.barGlass : { borderColor: c.border }, { boxShadow: `0px 10px 30px ${c.shadow}` }, barStyle]}>
+        {/* iOS 26+: Apple's Liquid Glass. Before that (and Android/web): frosted blur behind a translucent tint. */}
+        <GlassFill radius={radius.pill} fallbackColor={c.tabBar} />
+        {/* The selected tab's drop: a bright glassy bead on Liquid Glass, the app colour wash otherwise. */}
+        {at >= 0 && (
+          <Reanimated.View
+            pointerEvents="none"
+            style={[styles.slider, liquidGlass ? { backgroundColor: dark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.62)', boxShadow: `0px 2px 8px ${dark ? 'rgba(0,0,0,0.25)' : 'rgba(0,0,0,0.08)'}` } : { backgroundColor: c.accentSoft }, sliderStyle]}
+          />
+        )}
         {state.routes.map((route, i) => {
           const meta = TAB_META[route.name];
           if (!meta) return null;
@@ -290,7 +296,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     alignItems: 'center',
   },
-  glass: { borderRadius: radius.pill, overflow: 'hidden' },
+  // Liquid Glass draws its own lit edge, so no hairline border (kept transparent so sizes don't shift).
+  barGlass: { borderColor: 'transparent' },
   item: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', height: '100%' },
   labelBox: { alignSelf: 'stretch', overflow: 'hidden' },
   slider: { position: 'absolute', left: 0, width: PILL_W, height: PILL_H, borderRadius: PILL_H / 2 },

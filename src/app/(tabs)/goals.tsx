@@ -183,7 +183,7 @@ export default function GoalsScreen() {
         titleTour="goals.folders"
         subtitle={subtitle}
         contentStyle={{ paddingBottom: TAB_BAR_SPACE + tabBottom + FAB_CLEARANCE }}
-        right={folder ? <IconButton icon="ellipsis-horizontal" label={t('Folder options')} size={20} onPress={folderOptions} /> : undefined}>
+        right={folder ? <IconButton icon="ellipsis-horizontal" label={t('Folder options')} size={20} onPress={folderOptions} glass /> : undefined}>
         {body}
         {active.length > 1 && (
           <Text variant="small" tone="faint" style={{ textAlign: 'center' }}>

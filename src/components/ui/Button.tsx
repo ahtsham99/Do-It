@@ -2,6 +2,7 @@ import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } f
 
 import { cardShadow, radius, space, useTheme } from '@/theme';
 
+import { ScreenGlass, liquidGlass } from './Glass';
 import { Icon, type IconName } from './Icon';
 import { Press } from './Pressable';
 import { Text } from './Text';
@@ -67,8 +68,11 @@ export function IconButton({
   label,
   diameter = 46,
   keepKeyboard,
+  glass = false,
 }: {
   keepKeyboard?: boolean;
+  /** iOS 26+: a Liquid Glass button (for buttons floating over the colour glow). Ignored when `bg` is set. */
+  glass?: boolean;
   icon: IconName;
   onPress?: () => void;
   size?: number;
@@ -78,6 +82,7 @@ export function IconButton({
   diameter?: number;
 }) {
   const { c } = useTheme();
+  const isGlass = glass && liquidGlass && !bg;
   return (
     <Press
       onPress={onPress}
@@ -85,17 +90,17 @@ export function IconButton({
       accessibilityLabel={t(label)}
       accessibilityRole="button"
       hitSlop={8}
+      fade={!isGlass}
       style={[
         styles.icon,
         {
           width: diameter,
           height: diameter,
           borderRadius: diameter / 2,
-          backgroundColor: bg ?? c.surface,
-          borderColor: c.border,
-          ...cardShadow(c),
+          ...(isGlass ? { borderColor: 'transparent' } : { backgroundColor: bg ?? c.surface, borderColor: c.border, ...cardShadow(c) }),
         },
       ]}>
+      {isGlass && <ScreenGlass radius={diameter / 2} interactive fallbackColor={c.surface} />}
       <Icon name={icon} size={size} color={color ?? c.text} />
     </Press>
   );
