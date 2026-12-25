@@ -51,6 +51,9 @@ export default function StreaksScreen() {
     const act = stats.activeDays.filter((d) => d >= first && d <= n.today).sort();
     return { days, active: act.length, best: longestStreak(act, grace), planned: stats.plannedDays.filter((d) => d >= first && d <= n.today).length };
   }, [first, n.today, stats.activeDays, stats.plannedDays, grace]);
+  // The three numbers share one size, small enough for the longest ("130/365").
+  const activeOf = `${inRange.active}/${inRange.days}`;
+  const statSize = activeOf.length <= 4 ? 34 : activeOf.length <= 5 ? 28 : 22;
   // The compact grid draws "a habit"; active days are its history.
   const activeAsHabit = { id: 'active', name: t('Active'), icon: '', color: c.accent, frequency: 'daily', timesPerWeek: 1, history: stats.activeDays, createdAt: 0, updatedAt: 0 } as Habit;
 
@@ -73,7 +76,7 @@ export default function StreaksScreen() {
               </Animated.View>
             </View>
           </Press>
-          <Text variant="caption" tone="muted" style={{ textTransform: 'uppercase' }}>
+          <Text variant="section" color={c.textOnGlow}>
             {tn(n.streak, 'day in a row', 'days in a row')}
           </Text>
           <Text tone="muted" style={{ textAlign: 'center', maxWidth: 300, lineHeight: 23, marginTop: space.sm }}>
@@ -84,9 +87,9 @@ export default function StreaksScreen() {
         <RangePicker value={r} onChange={setR} />
 
         <View style={{ flexDirection: 'row', gap: space.md }}>
-          <Stat label={t('Days active')} value={`${inRange.active}/${inRange.days}`} />
-          <Stat label={t('Best streak')} value={String(inRange.best)} />
-          <Stat label={t('Days planned')} value={String(inRange.planned)} />
+          <Stat label={t('Days active')} value={activeOf} size={statSize} />
+          <Stat label={t('Best streak')} value={String(inRange.best)} size={statSize} />
+          <Stat label={t('Days planned')} value={String(inRange.planned)} size={statSize} />
         </View>
 
         <Section title={HISTORY_RANGES.find((x) => x.id === r)!.title}>
@@ -116,7 +119,7 @@ export default function StreaksScreen() {
                         accessibilityLabel={`${d}${on ? t(', active') : ''}`}
                         style={[
                           styles.dot,
-                          { backgroundColor: on ? c.accent : 'transparent', borderColor: d === n.today ? c.textMuted : on ? c.accent : c.border, opacity: future ? 0.35 : 1 },
+                          { backgroundColor: on ? c.accent : 'transparent', borderColor: d === n.today ? c.text : on ? c.accent : c.outline, opacity: future ? 0.35 : 1 },
                         ]}>
                         <Text style={{ fontSize: 12 }} color={on ? c.accentText : c.textMuted}>
                           {fromKey(d).getDate()}
@@ -158,10 +161,10 @@ export default function StreaksScreen() {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value, size }: { label: string; value: string; size: number }) {
   return (
     <Card style={{ flex: 1, alignItems: 'center', gap: 2, paddingHorizontal: space.sm }}>
-      <Text style={{ fontFamily: SERIF, fontSize: 34, lineHeight: 38 }}>{value}</Text>
+      <Text style={{ fontFamily: SERIF, fontSize: size, lineHeight: 38 }}>{value}</Text>
       <Text variant="small" tone="muted" style={{ fontSize: 12, textAlign: 'center' }}>
         {label}
       </Text>

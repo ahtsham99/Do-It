@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import type { Habit } from '@/store/types';
 
-import { bestHabitStreak, habitStreak, isDueToday, weekCount } from '../logic';
+import { bestHabitStreak, habitStreak, isDueToday, streakText, weekCount } from '../logic';
 
 const habit = (over: Partial<Habit>): Habit => ({
   id: 'h1',
@@ -32,6 +32,11 @@ describe('daily habits', () => {
   });
   it('finds the best run', () => {
     expect(bestHabitStreak(habit({ history: ['2026-11-01', '2026-11-02', '2026-11-03', '2026-11-10', '2026-11-11'] }))).toBe(3);
+  });
+  it('only says "in a row" once there is more than one', () => {
+    expect(streakText(habit({}), 1)).toBe('1 day streak');
+    expect(streakText(habit({}), 24)).toBe('24 days in a row');
+    expect(streakText(habit({ frequency: 'weekly' }), 1)).toBe('1 week streak');
   });
   it('is due until ticked', () => {
     expect(isDueToday(habit({}), TODAY)).toBe(true);

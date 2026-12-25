@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { freeBefore, nestTimed, type Timed } from '../nest';
+import { endMin, freeBefore, isOver, isRunning, minutesTo, nestTimed, type Timed } from '../nest';
 
 const id = (x: Timed) => x;
 const day: (Timed & { n: string })[] = [
@@ -67,5 +67,37 @@ describe('nestTimed', () => {
     );
     expect(nodes).toHaveLength(1);
     expect(nodes[0].children).toHaveLength(2);
+  });
+});
+
+describe('where a plan stands', () => {
+  const deep = { time: '10:00', duration: 90 };
+
+  it('is under way from its start until its end', () => {
+    expect(isRunning(deep, '09:59')).toBe(false);
+    expect(isRunning(deep, '10:00')).toBe(true);
+    expect(isRunning(deep, '11:29')).toBe(true);
+    expect(isRunning(deep, '11:30')).toBe(false);
+    // No length: a moment, never under way.
+    expect(isRunning({ time: '10:00' }, '10:00')).toBe(false);
+  });
+
+  it('is only over once its time has gone by', () => {
+    expect(isOver(deep, '11:29')).toBe(false);
+    expect(isOver(deep, '11:30')).toBe(true);
+    expect(isOver({ time: '10:00' }, '10:00')).toBe(false);
+    expect(isOver({ time: '10:00' }, '10:01')).toBe(true);
+  });
+
+  it('is never both', () => {
+    for (let m = 0; m < 24 * 60; m++) {
+      const now = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+      expect(isRunning(deep, now) && isOver(deep, now)).toBe(false);
+    }
+  });
+
+  it('counts the minutes left, never below zero', () => {
+    expect(minutesTo(endMin(deep), '10:42')).toBe(48);
+    expect(minutesTo(endMin(deep), '12:00')).toBe(0);
   });
 });

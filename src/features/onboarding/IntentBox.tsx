@@ -1,7 +1,7 @@
 import { StyleSheet, TextInput, View } from 'react-native';
 
 import { Press, Text, resolveFont } from '@/components/ui';
-import { radius, space, useTheme } from '@/theme';
+import { fieldLine, radius, space, useTheme } from '@/theme';
 
 import { INTENT_IDEAS } from './intents';
 import { t } from '@/lib/i18n';
@@ -44,7 +44,7 @@ export function IntentBox({ value, onChange, autoFocus }: { value: string; onCha
 }
 
 const styles = StyleSheet.create({
-  input: { minHeight: 96, borderWidth: 1, borderRadius: radius.lg, padding: space.lg, fontSize: 17, lineHeight: 24, textAlignVertical: 'top' },
+  input: { minHeight: 96, borderWidth: 1, borderRadius: radius.lg, padding: space.lg, fontSize: 17, ...fieldLine(24), textAlignVertical: 'top' },
   ideas: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   idea: { paddingHorizontal: 12, height: 34, borderRadius: radius.pill, justifyContent: 'center' },
 });

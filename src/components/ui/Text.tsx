@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Text as RNText, StyleSheet, type StyleProp, type TextProps, type TextStyle } from 'react-native';
 
 import { LOGO, SERIF, font, useTheme, type ResolvedFonts } from '@/theme';
@@ -24,6 +25,16 @@ export function resolveFont(styleProp: StyleProp<TextStyle>, fonts: ResolvedFont
   return { ...style, fontFamily: undefined, fontWeight: isToken ? '600' : style.fontWeight };
 }
 
+/** Arabic, Urdu and Hindi letters reach further up and down than Latin ones. */
+const TALL_LETTERS = /[\u0600-\u06FF\u0750-\u077F\u0900-\u097F]/;
+
+/** Big titles have tight lines, which would cut the tips off those letters: they get a taller line. */
+function roomForTips(style: TextStyle, children: ReactNode): TextStyle {
+  const { fontSize = 0, lineHeight = 0 } = style;
+  if (fontSize < 26 || !lineHeight || typeof children !== 'string' || !TALL_LETTERS.test(children)) return style;
+  return { ...style, lineHeight: Math.max(lineHeight, Math.round(fontSize * 1.45)) };
+}
+
 export function Text({
   variant = 'body',
   tone = 'default',
@@ -36,11 +47,11 @@ export function Text({
     default: c.text,
     muted: c.textMuted,
     faint: c.textFaint,
-    accent: c.accent,
+    accent: c.accentInk,
     danger: c.danger,
-    success: c.success,
+    success: c.accentInk,
     inverse: c.accentText,
   }[tone];
   const flat = StyleSheet.flatten([font[variant], { color: color ?? toneColor }, style]) as TextStyle;
-  return <RNText {...rest} style={resolveFont(flat, fonts)} />;
+  return <RNText {...rest} style={resolveFont(roomForTips(flat, rest.children), fonts)} />;
 }

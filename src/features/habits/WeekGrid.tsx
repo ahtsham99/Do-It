@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Card, Glyph, Icon, IconButton, Text } from '@/components/ui';
-import { addDays, diffDays, formatDay, range, startOfWeek, todayKey, weekdayShort } from '@/lib/dates';
+import { addDays, diffDays, formatDay, range, startOfWeek, todayKey, weekdayLetter, weekdayShort } from '@/lib/dates';
 import { countFor } from '@/store/actions/habits';
 import type { Habit } from '@/store/types';
 import { SERIF, hexAlpha, space, useTheme } from '@/theme';
@@ -54,7 +54,7 @@ export function WeekGrid({ habits, weekStartsOn }: { habits: Habit[]; weekStarts
         <View style={styles.nameCol} />
         {days.map((d) => (
           <Text key={d} variant="small" tone={d === today ? 'default' : 'muted'} style={[styles.cellText, d === today && { fontWeight: '700' }]}>
-            {weekdayShort(d).slice(0, 1)}
+            {weekdayLetter(d)}
           </Text>
         ))}
         <View style={styles.endCol} />

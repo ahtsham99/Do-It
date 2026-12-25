@@ -61,7 +61,7 @@ export function SettingsBody() {
               {(s.persona === 'other' && s.personaLabel.trim()) || t(PERSONAS.find((p) => p.value === s.persona)?.label ?? '') || t('Tell us who you are')}
             </Text>
           </View>
-          <Icon name="chevron-forward" size={18} color={c.textFaint} />
+          <Icon name="chevron-forward" size={18} color={c.outline} />
         </Card>
       </Press>
 
@@ -139,7 +139,7 @@ export function SettingsBody() {
               {styleFor({ logo: s.logoFont, display: s.displayFont, text: s.textFont }) ? t('{name} style', { name: t(styleFor({ logo: s.logoFont, display: s.displayFont, text: s.textFont })!.label) }) : t('Custom style')}
             </Text>
           </View>
-          <Icon name="chevron-forward" size={18} color={c.textFaint} />
+          <Icon name="chevron-forward" size={18} color={c.outline} />
         </Press>
         {Platform.OS === 'ios' && (
           <Press onPress={() => router.push('/widgets')} accessibilityRole="button" style={[styles.fontsRow, { borderTopColor: c.border }]}>
@@ -149,7 +149,7 @@ export function SettingsBody() {
                 {t('Your Today card and widgets: preview and colours')}
               </Text>
             </View>
-            <Icon name="chevron-forward" size={18} color={c.textFaint} />
+            <Icon name="chevron-forward" size={18} color={c.outline} />
           </Press>
         )}
       </Card>
@@ -159,28 +159,28 @@ export function SettingsBody() {
         <Text tone="muted" style={{ lineHeight: 23 }}>
           {t('How firmly should we remind you?')} “{pick('overdue', s.tone, 'preview')}”
         </Text>
-        {TONES.map((tone) => {
-          const on = s.tone === tone.value;
-          return (
-            <Press
-              key={tone.value}
-              onPress={() => updateSettings({ tone: tone.value })}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
-              style={[
-                styles.option,
-                { borderColor: on ? c.accent : c.border, backgroundColor: on ? c.accentSoft : c.bg },
-              ]}>
-              <View style={{ flex: 1, gap: 4 }}>
-                <Text style={styles.label}>{t(tone.label)}</Text>
-                <Text variant="small" tone="muted">
-                  {t(tone.blurb)}
-                </Text>
-              </View>
-              <View style={[styles.radio, { backgroundColor: on ? c.accent : c.border }]} />
-            </Press>
-          );
-        })}
+        {/* A plain list with a tick, like the Language page. */}
+        <View>
+          {TONES.map((tone) => {
+            const on = s.tone === tone.value;
+            return (
+              <Press
+                key={tone.value}
+                onPress={() => updateSettings({ tone: tone.value })}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: on }}
+                style={[styles.option, { borderTopColor: c.border }]}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={{ fontWeight: on ? '600' : '400' }}>{t(tone.label)}</Text>
+                  <Text variant="small" tone="muted">
+                    {t(tone.blurb)}
+                  </Text>
+                </View>
+                {on && <Icon name="checkmark" size={22} color={c.accentInk} />}
+              </Press>
+            );
+          })}
+        </View>
       </Card>
 
       <Card padded={false} style={styles.group}>
@@ -292,7 +292,7 @@ export function SettingsBody() {
       </Card>
 
       {/* Privacy & data: at the very bottom, like most apps. */}
-      <Text variant="caption" tone="muted" style={styles.groupLabel}>
+      <Text variant="section" accessibilityRole="header" style={styles.groupLabel}>
         {t('Privacy & data')}
       </Text>
       <Card padded={false} style={styles.group}>
@@ -338,9 +338,16 @@ export function SettingsBody() {
         )}
       </Card>
 
-      <Text variant="small" tone="faint" style={{ textAlign: 'center' }}>
-        Do It · Version {APP_VERSION}
-      </Text>
+      <View style={{ alignItems: 'center' }}>
+        <Text variant="small" tone="faint" style={{ textAlign: 'center' }}>
+          Do It · Version {APP_VERSION}
+        </Text>
+        <Press onPress={() => router.push('/licences')} accessibilityRole="link" style={styles.licences}>
+          <Text variant="small" tone="muted" style={{ textDecorationLine: 'underline' }}>
+            {t('Open-source licences')}
+          </Text>
+        </Press>
+      </View>
     </>
   );
 }
@@ -416,23 +423,17 @@ function Stepper({ value, min, max, step, onChange }: { value: number; min: numb
 
 const styles = StyleSheet.create({
   erase: { padding: space.md, gap: space.md },
-  groupLabel: { textTransform: 'uppercase', fontSize: 11, marginBottom: -space.sm, marginLeft: space.xs },
+  groupLabel: { marginBottom: -space.xs, marginTop: space.xs },
   group: { paddingHorizontal: space.xl - 4 },
   avatar: { width: 52, height: 52, borderRadius: 26, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   label: { fontSize: 17 },
-  option: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: space.lg + 2,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-  },
-  radio: { width: 10, height: 10, borderRadius: 5 },
+  option: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth },
   swatches: { flexDirection: 'row', justifyContent: 'space-between', gap: 4 },
   swatchItem: { flex: 1, minWidth: 0, alignItems: 'center', gap: 6 },
   swatchName: { fontSize: 12, lineHeight: 15, textAlign: 'center' },
   swatch: { width: 44, height: 44, borderRadius: 14, borderWidth: 2, padding: 3 },
   bg: { flex: 1, height: 64, borderRadius: radius.md, borderWidth: 2, alignItems: 'center', justifyContent: 'center', gap: 6 },
   swatchInner: { flex: 1, borderRadius: 12, overflow: 'hidden' },
+  licences: { minHeight: 44, paddingHorizontal: space.lg, justifyContent: 'center' },
   fontsRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderTopWidth: 1, paddingTop: space.lg, marginTop: space.xs, minHeight: 56 },
 });

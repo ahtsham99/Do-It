@@ -28,7 +28,7 @@ export function FromEarlier({ items }: { items: Occurrence[] }) {
         {t('{n} from earlier', { n: items.length })}
         {!open ? ` · ${items[0].task.title}` : ''}
       </Text>
-      <Text variant="small" color={c.accent} style={{ fontWeight: '600' }}>
+      <Text variant="small" color={c.accentInk} style={{ fontWeight: '600' }}>
         {open ? t('Hide') : t('Review')} {open ? '' : '›'}
       </Text>
     </Press>

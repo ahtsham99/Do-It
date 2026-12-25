@@ -14,7 +14,7 @@ const PERIODS = [
   { key: 'month', label: tk('Month'), days: 30 },
 ] as const;
 
-/** "Habits / Consistency": share of check-ins kept, with a daily bar chart. */
+/** Share of check-ins kept, with a daily bar chart. */
 export function ConsistencyCard({ habits }: { habits: Habit[] }) {
   const { c } = useTheme();
   const [idx, setIdx] = useState(1);
@@ -24,20 +24,15 @@ export function ConsistencyCard({ habits }: { habits: Habit[] }) {
 
   return (
     <Card style={{ gap: space.sm }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-        <Icon name="flame-outline" size={16} color={c.textMuted} />
-        <Text variant="caption" tone="muted" style={{ textTransform: 'uppercase' }}>
-          {t('Habits / Consistency')}
-        </Text>
-      </View>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: space.sm }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: space.sm }}>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
+          <Text variant="section">{t('Consistency')}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 1, marginTop: 2 }}>
             <Text style={{ fontFamily: SERIF, fontSize: 40, lineHeight: 44 }}>{data.pct}</Text>
             <Text tone="muted">%</Text>
           </View>
           <Text variant="small" tone="muted">
-            {t('{kept} of {expected} check-ins kept', { kept: data.kept, expected: data.expected })} · {t(period.label).toLowerCase()}
+            {t('{kept} of {expected} check-ins kept', { kept: data.kept, expected: data.expected })}
           </Text>
         </View>
         <Press

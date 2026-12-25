@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it, jest } from '@jest/globals';
 
 import { ICON_GROUPS } from '@/features/countdowns/iconCatalog';
+import { glossy } from '@/lib/glossyIcons';
 
 import { widgetIcon } from '../widgetIcon';
 
@@ -27,13 +28,13 @@ jest.mock('expo-widgets', () => ({
 }));
 
 /** Draws the Countdown widget the way iOS does (its code runs as text), with stand-ins for Apple's views. */
-function draw(family: string, icon: string): Node[] {
+function draw(family: string, icon: string, art = {}): Node[] {
   const views = Object.fromEntries(['HStack', 'Image', 'Spacer', 'Text', 'VStack'].map((n) => [n, n]));
-  const mods = ['background', 'containerBackground', 'font', 'foregroundStyle', 'frame', 'lineLimit', 'minimumScaleFactor', 'monospacedDigit', 'opacity', 'padding', 'widgetURL'];
+  const mods = ['background', 'containerBackground', 'font', 'foregroundStyle', 'frame', 'lineLimit', 'minimumScaleFactor', 'monospacedDigit', 'opacity', 'padding', 'resizable', 'widgetAccentedRenderingMode', 'widgetURL'];
   const jsx = (type: string, props: Record<string, unknown>) => ({ type, props });
   const scope = { ...views, ...Object.fromEntries(mods.map((m) => [m, () => ({})])), shapes: { capsule: () => ({}) }, _jsx: jsx, _jsxs: jsx };
   const render = new Function(...Object.keys(scope), `return (${layout});`)(...Object.values(scope)) as (p: object, e: object) => unknown;
-  const item = { title: 'Rome', ...widgetIcon(icon), big: '12', small: 'days left', color: '#2F4F40', ink: '#FFFFFF', colorDark: '#2F4F40', inkDark: '#FFFFFF' };
+  const item = { title: 'Rome', ...widgetIcon(icon, art), big: '12', small: 'days left', color: '#2F4F40', ink: '#FFFFFF', colorDark: '#2F4F40', inkDark: '#FFFFFF' };
   const out: Node[] = [];
   const walk = (n: unknown): void => {
     if (Array.isArray(n)) return n.forEach(walk);
@@ -55,8 +56,8 @@ describe('countdown icons on widgets', () => {
   it('gives every line icon a symbol or an emoji, never the fallback', () => {
     expect(lineIcons.length).toBeGreaterThan(100);
     for (const v of lineIcons) {
-      const { icon, symbol } = widgetIcon(v);
-      expect({ v, drawn: !!icon !== !!symbol }).toEqual({ v, drawn: true });
+      const { icon, symbol, art } = widgetIcon(v);
+      expect({ v, drawn: !!icon !== !!symbol, art }).toEqual({ v, drawn: true, art: '' });
       expect(icon).not.toMatch(LINE);
       if (v !== 'hourglass-outline') expect({ v, symbol }).not.toEqual({ v, symbol: 'hourglass' });
     }
@@ -86,7 +87,18 @@ describe('countdown icons on widgets', () => {
   });
 
   it('shows an hourglass, not words, for a name it does not know', () => {
-    expect(widgetIcon('some-old-icon')).toEqual({ icon: '', symbol: 'hourglass' });
-    expect(widgetIcon(undefined)).toEqual({ icon: '', symbol: '' });
+    expect(widgetIcon('some-old-icon')).toEqual({ icon: '', symbol: 'hourglass', art: '' });
+    expect(widgetIcon(undefined)).toEqual({ icon: '', symbol: '', art: '' });
+  });
+
+  it.each(['systemSmall', 'systemMedium', 'systemLarge'])('draws a glossy icon from its picture on %s, or as its emoji without one', (family) => {
+    const file = 'file:///shared/1f382.webp';
+    const withArt = draw(family, glossy('🎂'), { [glossy('🎂')]: file });
+    expect(withArt.filter((n) => n.type === 'Image').map((n) => n.props.uiImage)).toEqual([file]);
+    expect(words(withArt)).not.toContain('🎂');
+
+    const without = draw(family, glossy('🎂'));
+    expect(without.some((n) => n.type === 'Image')).toBe(false);
+    expect(words(without)).toContain('🎂');
   });
 });

@@ -34,7 +34,7 @@ export function Empty({
         borderStyle: 'dashed',
         borderColor: c.border,
       }}>
-      <Icon name={icon} size={24} color={c.textFaint} />
+      <Icon name={icon} size={24} color={c.outline} />
       <Text variant="heading" style={{ marginTop: space.sm, textAlign: 'center' }}>
         {t(title)}
       </Text>

@@ -121,7 +121,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const { c, dark } = useTheme();
   const tabBottom = useTabBarBottom();
   const { width: screenW } = useWindowDimensions();
-  const active = c.accent;
+  const active = c.accentInk;
   const visible = state.routes.map((r, i) => ({ r, i })).filter(({ r }) => TAB_META[r.name]);
   const n = visible.length;
   const currentName = state.routes[state.index]?.name ?? '';

@@ -2,9 +2,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Empty, Fab, Field, Icon, IconButton, Press, Screen, Section, Segmented, Text, showDialog } from '@/components/ui';
+import { Empty, Fab, Field, Icon, IconButton, Press, Screen, Segmented, Text, showDialog } from '@/components/ui';
 import { useTabBarBottom } from '@/hooks/useTopInset';
-import { CountdownCard } from '@/features/countdowns/CountdownCard';
+import { CountdownGroups } from '@/features/countdowns/CountdownsBody';
 import { groupCountdowns, isUpcoming } from '@/features/countdowns/logic';
 import { todayKey } from '@/lib/dates';
 import { useCountdowns } from '@/store/hooks';
@@ -97,15 +97,7 @@ export default function CountdownsScreen() {
             {query ? t('No matches.') : when === 'future' ? t('Nothing coming up here.') : t('Nothing in the past yet.')}
           </Text>
         ) : (
-          groups.map((g) => (
-            <Section key={g.category} title={category ? undefined : g.category}>
-              <View style={{ gap: 6 }}>
-                {g.items.map((x) => (
-                  <CountdownCard key={x.id} item={x} />
-                ))}
-              </View>
-            </Section>
-          ))
+          <CountdownGroups groups={groups} headings={!category} />
         )}
       </Screen>
 

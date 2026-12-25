@@ -39,7 +39,7 @@ export function ListRow({
         )}
       </View>
       {right}
-      {onPress && !right && <Icon name="chevron-forward" size={18} color={c.textFaint} />}
+      {onPress && !right && <Icon name="chevron-forward" size={18} color={c.outline} />}
     </View>
   );
   return onPress ? <Press onPress={onPress}>{body}</Press> : body;

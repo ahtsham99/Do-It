@@ -6,7 +6,7 @@ import { deleteGoalWithUndo } from '@/features/delete/deleteWithUndo';
 import type { Goal } from '@/store/types';
 import { SERIF, hexAlpha, radius, space, useTheme } from '@/theme';
 
-import { daysLeftLabel, goalProgress, goalStatus, isSimple } from './logic';
+import { daysLeftLabel, goalProgress, goalStatus, isOverdue, isSimple } from './logic';
 import { t } from '@/lib/i18n';
 
 export function GoalCard({ goal, compact }: { goal: Goal; compact?: boolean }) {
@@ -20,13 +20,13 @@ export function GoalCard({ goal, compact }: { goal: Goal; compact?: boolean }) {
   return (
     <SwipeToDelete onDelete={() => deleteGoalWithUndo(goal)}>
     <Press haptic={false} onPress={() => router.push({ pathname: '/goal', params: { id: goal.id } })}>
-      <Card style={{ gap: space.sm, padding: space.md, opacity: done ? 0.75 : 1 }}>
+      <Card style={{ gap: space.sm, padding: space.md }}>
         <View style={styles.top}>
           <View style={[styles.tile, { backgroundColor: hexAlpha(color, 0.16), borderColor: hexAlpha(color, 0.5) }]}>
             <Glyph value={goal.icon} size={compact ? 17 : 19} color={color} />
           </View>
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={{ fontSize: compact ? 15 : 16, fontWeight: '500' }} numberOfLines={2}>
+            <Text tone={done ? 'muted' : 'default'} style={{ fontSize: compact ? 15 : 16, fontWeight: '500' }} numberOfLines={2}>
               {goal.title}
             </Text>
             {simple ? (
@@ -43,17 +43,17 @@ export function GoalCard({ goal, compact }: { goal: Goal; compact?: boolean }) {
           </View>
           {simple ? (
             left ? (
-              <Text variant="small" tone={left.includes('past') ? 'danger' : 'muted'} style={{ fontWeight: '500' }}>
+              <Text variant="small" tone={isOverdue(goal) ? 'danger' : 'muted'} style={{ fontWeight: '500' }}>
                 {left}
               </Text>
             ) : done ? (
-              <Text variant="small" color={c.success} style={{ fontWeight: '600' }}>
+              <Text variant="small" color={c.accentInk} style={{ fontWeight: '600' }}>
                 ✓
               </Text>
             ) : null
           ) : (
           <View style={{ alignItems: 'flex-end' }}>
-            <Text style={{ fontFamily: SERIF, fontSize: compact ? 24 : 28, lineHeight: compact ? 28 : 32 }}>
+            <Text tone={done ? 'muted' : 'default'} style={{ fontFamily: SERIF, fontSize: compact ? 24 : 28, lineHeight: compact ? 28 : 32 }}>
               {pct}
               <Text variant="small" tone="muted">
                 %
@@ -73,7 +73,7 @@ export function GoalCard({ goal, compact }: { goal: Goal; compact?: boolean }) {
               {goal.why ? `“${goal.why}”` : ''}
             </Text>
             {left && (
-              <Text variant="small" tone={left.includes('past') ? 'danger' : 'muted'} style={{ fontWeight: '500' }}>
+              <Text variant="small" tone={isOverdue(goal) ? 'danger' : 'muted'} style={{ fontWeight: '500' }}>
                 {left}
               </Text>
             )}
