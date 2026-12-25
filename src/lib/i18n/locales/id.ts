@@ -1460,6 +1460,8 @@ const d: Dictionary = {
   "Keep climbing": "Terus mendaki",
   "Milestone earned": "Pencapaian diraih",
   "Share this moment": "Bagikan momen ini",
+  "Recently used": "Baru digunakan",
+  "Search icons": "Cari ikon",
 };
 
 export default d;

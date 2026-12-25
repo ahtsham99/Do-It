@@ -1460,6 +1460,8 @@ const d: Dictionary = {
   "Keep climbing": "Tırmanmaya devam",
   "Milestone earned": "Kilometre taşı kazanıldı",
   "Share this moment": "Bu anı paylaş",
+  "Recently used": "Son kullanılanlar",
+  "Search icons": "Simge ara",
 };
 
 export default d;

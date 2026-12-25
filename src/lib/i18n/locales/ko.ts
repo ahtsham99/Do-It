@@ -1460,6 +1460,8 @@ const d: Dictionary = {
   "Keep climbing": "계속 오르기",
   "Milestone earned": "마일스톤 달성",
   "Share this moment": "이 순간 공유하기",
+  "Recently used": "최근 사용",
+  "Search icons": "아이콘 검색",
 };
 
 export default d;

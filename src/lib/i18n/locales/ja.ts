@@ -1460,6 +1460,8 @@ const d: Dictionary = {
   "Keep climbing": "登り続ける",
   "Milestone earned": "マイルストーン達成",
   "Share this moment": "この瞬間をシェア",
+  "Recently used": "最近使用した項目",
+  "Search icons": "アイコンを検索",
 };
 
 export default d;

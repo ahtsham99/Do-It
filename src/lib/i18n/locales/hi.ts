@@ -1460,6 +1460,8 @@ const d: Dictionary = {
   "Keep climbing": "चढ़ते रहें",
   "Milestone earned": "उपलब्धि मिली",
   "Share this moment": "यह पल शेयर करें",
+  "Recently used": "हाल ही में उपयोग किए गए",
+  "Search icons": "आइकन खोजें",
 };
 
 export default d;

@@ -1460,6 +1460,8 @@ const d: Dictionary = {
   "Keep climbing": "繼續攀登",
   "Milestone earned": "獲得里程碑",
   "Share this moment": "分享這一刻",
+  "Recently used": "最近使用",
+  "Search icons": "搜尋圖示",
 };
 
 export default d;
