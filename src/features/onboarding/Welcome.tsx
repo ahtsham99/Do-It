@@ -31,6 +31,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Icon, Press, Text, tap } from '@/components/ui';
 import { useTopInset } from '@/hooks/useTopInset';
 import { t, tk } from '@/lib/i18n';
+import { markPromise } from '@/store/actions/stats';
 import { useTheme } from '@/theme';
 
 import { OB_FONTS } from './fonts';
@@ -152,6 +153,7 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
     if (done.current) return;
     done.current = true;
     setPromised(true);
+    markPromise();
     tap('success');
     if (reduce) {
       lit.set(1);

@@ -38,6 +38,8 @@ export interface Task extends SyncMeta {
   startedAt?: number | null;
   /** Optional colour, shown on the timeline and week. */
   color?: string | null;
+  /** One-off plans: times it was moved to a later day (for the "Finally did it" milestone). Counted from v12. */
+  pushedBack?: number;
 }
 
 /** A list of things to remember (e.g. "Reminders", "Groceries"). */
@@ -287,6 +289,14 @@ export interface Stats {
   /** Days the user tapped through the daily plan prompt. */
   plannedDays: DayKey[];
   bestStreak: number;
+  /** Days a plan was finished before 8am (from v12). */
+  earlyDays?: DayKey[];
+  /** Days you planned the next day (from v12). */
+  plannedAheadDays?: DayKey[];
+  /** The day the flame was held on the welcome screen (from v12). */
+  promiseDay?: DayKey | null;
+  /** When the full-screen Day 365 moment was shown (it shows once). */
+  summitShownAt?: number | null;
   /** The last day the "Day done" moment was shown (once a day at most). */
   celebratedDay?: DayKey | null;
 }
