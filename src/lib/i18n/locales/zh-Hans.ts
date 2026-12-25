@@ -1462,6 +1462,10 @@ const d: Dictionary = {
   "Share this moment": "分享这一刻",
   "Recently used": "最近使用",
   "Search icons": "搜索图标",
+  "Open-source licences": "开源许可",
+  "The icons in Do It come from these open-source projects. Thank you to the people who make them.": "Do It 的图标来自这些开源项目。感谢所有制作者。",
+  "Glossy 3D icons": "光泽 3D 图标",
+  "Line icons": "线条图标",
 };
 
 export default d;

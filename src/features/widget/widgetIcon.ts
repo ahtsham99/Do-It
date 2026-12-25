@@ -1,5 +1,7 @@
 import type { ImageProps } from '@expo/ui/swift-ui';
 
+import { isGlossy, plainIcon } from '@/lib/glossyIcons';
+
 type SymbolName = NonNullable<ImageProps['systemName']>;
 
 /**
@@ -146,9 +148,21 @@ const EMOJI: Record<string, string> = {
   storefront: '🏪',
 };
 
-/** How a saved icon is drawn on a widget: an emoji as text, or one of Apple's symbols. One of the two is always ''. */
-export function widgetIcon(value: string | undefined): { icon: string; symbol: string } {
+/** A picture for each glossy icon, as a file the widgets can read (see glossyArt.ios.ts). */
+export type WidgetArt = Record<string, string>;
+
+/**
+ * How a saved icon is drawn on a widget: an emoji as text, or one of Apple's
+ * symbols (one of the two is always ''). A glossy icon also has its picture in
+ * `art`, and its emoji for when the picture isn't there.
+ */
+export function widgetIcon(value: string | undefined, art: WidgetArt = {}): { icon: string; symbol: string; art: string } {
   const v = value || '';
+  if (isGlossy(v)) return { icon: plainIcon(v), symbol: '', art: art[v] || '' };
+  return { ...lineOrEmoji(v), art: '' };
+}
+
+function lineOrEmoji(v: string): { icon: string; symbol: string } {
   // Only line icons are saved by name; anything else is already an emoji.
   if (!/^[a-z0-9-]+$/.test(v)) return { icon: v, symbol: '' };
   const name = v.replace(/-(outline|sharp)$/, '');

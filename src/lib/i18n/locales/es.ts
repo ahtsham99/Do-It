@@ -1462,6 +1462,10 @@ const d: Dictionary = {
   "Share this moment": "Compartir este momento",
   "Recently used": "Usados recientemente",
   "Search icons": "Buscar iconos",
+  "Open-source licences": "Licencias de código abierto",
+  "The icons in Do It come from these open-source projects. Thank you to the people who make them.": "Los iconos de Do It vienen de estos proyectos de código abierto. Gracias a quienes los crean.",
+  "Glossy 3D icons": "Iconos 3D brillantes",
+  "Line icons": "Iconos de línea",
 };
 
 export default d;

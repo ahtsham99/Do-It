@@ -1462,6 +1462,10 @@ const d: Dictionary = {
   "Share this moment": "Bagikan momen ini",
   "Recently used": "Baru digunakan",
   "Search icons": "Cari ikon",
+  "Open-source licences": "Lisensi sumber terbuka",
+  "The icons in Do It come from these open-source projects. Thank you to the people who make them.": "Ikon di Do It berasal dari proyek sumber terbuka ini. Terima kasih kepada para pembuatnya.",
+  "Glossy 3D icons": "Ikon 3D mengilap",
+  "Line icons": "Ikon garis",
 };
 
 export default d;
