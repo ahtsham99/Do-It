@@ -1443,6 +1443,12 @@ const d: Dictionary = {
   "Night-before planner": "Planifica la noche antes",
   "Kept the promise": "Promesa cumplida",
   "Finally did it": "Por fin lo hiciste",
+  "365 days in a row of keeping your word to yourself. You reached the summit.": "365 días seguidos cumpliendo tu palabra contigo. Llegaste a la cima.",
+  "365 days in a row. I reached the summit with Do It.": "365 días seguidos. Llegué a la cima con Do It.",
+  "A year without stopping.": "Un año sin parar.",
+  "Keep climbing": "Sigue subiendo",
+  "Milestone earned": "Logro conseguido",
+  "Share this moment": "Compartir este momento",
 };
 
 export default d;

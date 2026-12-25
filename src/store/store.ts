@@ -429,7 +429,7 @@ function migrate(from: number, s: AppState): AppState {
     if (old) next = { ...next, settings: { ...st, logoFont: DEFAULT_FONTS.logo, displayFont: DEFAULT_FONTS.display, textFont: DEFAULT_FONTS.text } };
   }
   // v11 adds missedDates to tasks (optional, starts empty): nothing to change.
-  // v12 adds tasks' pushedBack and stats' earlyDays, plannedAheadDays and promiseDay
+  // v12 adds tasks' pushedBack and stats' earlyDays, plannedAheadDays, promiseDay and summitShownAt
   // for milestones (all optional, counted from now on): nothing to change.
   return next;
 }

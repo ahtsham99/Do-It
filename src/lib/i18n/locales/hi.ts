@@ -1443,6 +1443,12 @@ const d: Dictionary = {
   "Night-before planner": "एक रात पहले प्लानर",
   "Kept the promise": "वादा निभाया",
   "Finally did it": "आख़िरकार कर दिया",
+  "365 days in a row of keeping your word to yourself. You reached the summit.": "लगातार 365 दिन ख़ुद से किया वादा निभाया। आप शिखर पर पहुँच गए।",
+  "365 days in a row. I reached the summit with Do It.": "लगातार 365 दिन। मैं Do It के साथ शिखर पर पहुँचा।",
+  "A year without stopping.": "एक साल बिना रुके।",
+  "Keep climbing": "चढ़ते रहें",
+  "Milestone earned": "उपलब्धि मिली",
+  "Share this moment": "यह पल शेयर करें",
 };
 
 export default d;

@@ -47,6 +47,12 @@ export function markPromise(day: DayKey = todayKey()) {
   if (!stats.promiseDay) setState(() => ({ stats: { ...stats, promiseDay: day } }));
 }
 
+/** The Day 365 moment was shown: never again. */
+export function markSummitShown() {
+  const { stats } = getState();
+  if (!stats.summitShownAt) setState(() => ({ stats: { ...stats, summitShownAt: Date.now() } }));
+}
+
 /** Remember that today's "Day done" moment was shown. */
 export function markCelebrated(day: DayKey = todayKey()) {
   const { stats } = getState();

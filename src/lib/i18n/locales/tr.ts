@@ -1443,6 +1443,12 @@ const d: Dictionary = {
   "Night-before planner": "Bir gece önceden planlayan",
   "Kept the promise": "Söz tutuldu",
   "Finally did it": "Sonunda yaptın",
+  "365 days in a row of keeping your word to yourself. You reached the summit.": "Kendine verdiğin sözü 365 gün üst üste tuttun. Zirveye ulaştın.",
+  "365 days in a row. I reached the summit with Do It.": "Üst üste 365 gün. Do It ile zirveye ulaştım.",
+  "A year without stopping.": "Durmadan bir yıl.",
+  "Keep climbing": "Tırmanmaya devam",
+  "Milestone earned": "Kilometre taşı kazanıldı",
+  "Share this moment": "Bu anı paylaş",
 };
 
 export default d;

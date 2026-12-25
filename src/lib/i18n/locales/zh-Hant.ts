@@ -1443,6 +1443,12 @@ const d: Dictionary = {
   "Night-before planner": "前一晚做計畫",
   "Kept the promise": "信守承諾",
   "Finally did it": "終於做到了",
+  "365 days in a row of keeping your word to yourself. You reached the summit.": "連續 365 天，你一直信守對自己的承諾。你登頂了。",
+  "365 days in a row. I reached the summit with Do It.": "連續 365 天。我用 Do It 登頂了。",
+  "A year without stopping.": "一整年不停。",
+  "Keep climbing": "繼續攀登",
+  "Milestone earned": "獲得里程碑",
+  "Share this moment": "分享這一刻",
 };
 
 export default d;

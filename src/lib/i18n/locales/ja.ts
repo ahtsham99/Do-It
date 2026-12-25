@@ -1443,6 +1443,12 @@ const d: Dictionary = {
   "Night-before planner": "前の晩に計画",
   "Kept the promise": "約束を守った",
   "Finally did it": "ついにやり遂げた",
+  "365 days in a row of keeping your word to yourself. You reached the summit.": "365日連続で、自分との約束を守りました。頂上に到達です。",
+  "365 days in a row. I reached the summit with Do It.": "365日連続。Do Itで頂上に到達しました。",
+  "A year without stopping.": "1年間休まず。",
+  "Keep climbing": "登り続ける",
+  "Milestone earned": "マイルストーン達成",
+  "Share this moment": "この瞬間をシェア",
 };
 
 export default d;

@@ -1443,6 +1443,12 @@ const d: Dictionary = {
   "Night-before planner": "Perencana malam sebelumnya",
   "Kept the promise": "Janji ditepati",
   "Finally did it": "Akhirnya selesai",
+  "365 days in a row of keeping your word to yourself. You reached the summit.": "365 hari berturut-turut menepati janji pada dirimu. Kamu sampai di puncak.",
+  "365 days in a row. I reached the summit with Do It.": "365 hari berturut-turut. Aku sampai di puncak bersama Do It.",
+  "A year without stopping.": "Setahun tanpa berhenti.",
+  "Keep climbing": "Terus mendaki",
+  "Milestone earned": "Pencapaian diraih",
+  "Share this moment": "Bagikan momen ini",
 };
 
 export default d;

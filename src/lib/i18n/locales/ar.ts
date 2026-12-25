@@ -1443,6 +1443,12 @@ const d: Dictionary = {
   "Night-before planner": "مخطِّط الليلة السابقة",
   "Kept the promise": "وفيت بالوعد",
   "Finally did it": "أخيرًا أنجزتها",
+  "365 days in a row of keeping your word to yourself. You reached the summit.": "٣٦٥ يومًا متتاليًا وأنت تفي بكلمتك لنفسك. وصلت إلى القمة.",
+  "365 days in a row. I reached the summit with Do It.": "٣٦٥ يومًا متتاليًا. وصلت إلى القمة مع Do It.",
+  "A year without stopping.": "سنة بلا توقف.",
+  "Keep climbing": "واصل الصعود",
+  "Milestone earned": "إنجاز جديد",
+  "Share this moment": "شارك هذه اللحظة",
 };
 
 export default d;

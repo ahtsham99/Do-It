@@ -295,6 +295,8 @@ export interface Stats {
   plannedAheadDays?: DayKey[];
   /** The day the flame was held on the welcome screen (from v12). */
   promiseDay?: DayKey | null;
+  /** When the full-screen Day 365 moment was shown (it shows once). */
+  summitShownAt?: number | null;
   /** The last day the "Day done" moment was shown (once a day at most). */
   celebratedDay?: DayKey | null;
 }

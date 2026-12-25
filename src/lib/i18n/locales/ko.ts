@@ -1443,6 +1443,12 @@ const d: Dictionary = {
   "Night-before planner": "전날 밤 계획",
   "Kept the promise": "약속을 지킴",
   "Finally did it": "드디어 해냄",
+  "365 days in a row of keeping your word to yourself. You reached the summit.": "365일 연속으로 스스로와의 약속을 지켰어요. 정상에 올랐어요.",
+  "365 days in a row. I reached the summit with Do It.": "365일 연속. Do It으로 정상에 올랐어요.",
+  "A year without stopping.": "1년 동안 멈추지 않기.",
+  "Keep climbing": "계속 오르기",
+  "Milestone earned": "마일스톤 달성",
+  "Share this moment": "이 순간 공유하기",
 };
 
 export default d;
