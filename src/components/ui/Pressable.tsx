@@ -31,8 +31,15 @@ export function Press({
   haptic = true,
   onPress,
   keepKeyboard,
+  fade = true,
   ...rest
-}: Omit<PressableProps, 'style'> & { style?: StyleProp<ViewStyle>; haptic?: boolean; keepKeyboard?: boolean }) {
+}: Omit<PressableProps, 'style'> & {
+  style?: StyleProp<ViewStyle>;
+  haptic?: boolean;
+  keepKeyboard?: boolean;
+  /** Dim while pressed. Off for Liquid Glass buttons: glass under a see-through parent stops drawing, and the glass gives its own press feedback. */
+  fade?: boolean;
+}) {
   const keep = useContext(KeepKeyboard) || keepKeyboard;
   return (
     <RNPressable
@@ -43,7 +50,12 @@ export function Press({
         if (haptic) tap();
         onPress?.(e);
       }}
-      style={({ pressed }) => [style, pressed && { opacity: 0.65, transform: [{ scale: 0.98 }] }]}
+      style={({ pressed }) => [style, pressed && (fade ? styles.pressed : styles.pressedNoFade)]}
     />
   );
 }
+
+const styles = {
+  pressed: { opacity: 0.65, transform: [{ scale: 0.98 }] },
+  pressedNoFade: { transform: [{ scale: 0.98 }] },
+} satisfies Record<string, ViewStyle>;

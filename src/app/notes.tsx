@@ -25,7 +25,7 @@ export default function NotesScreen() {
         title={t('Notes')}
         subtitle={t('Lists, ideas and things to keep')}
         contentStyle={{ paddingBottom: tabBottom + 160 }}
-        right={notes.length > 0 ? <IconButton icon={searching ? 'close' : 'search'} label={t('Search')} size={20} onPress={() => (setSearching(!searching), setQuery(''))} /> : undefined}>
+        right={notes.length > 0 ? <IconButton icon={searching ? 'close' : 'search'} label={t('Search')} size={20} glass onPress={() => (setSearching(!searching), setQuery(''))} /> : undefined}>
         <NotesBody notes={notes} searching={searching} query={query} setQuery={setQuery} onAdd={add} />
       </Screen>
       <Fab page label={t('New note')} onPress={add} menu={() => [addItem('note', t('New note'), 'document-text-outline', add)]} />

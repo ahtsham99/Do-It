@@ -67,6 +67,7 @@ export default function CountdownsScreen() {
               icon={searching ? 'close' : 'search'}
               label={t('Search')}
               size={20}
+              glass
               onPress={() => {
                 setSearching(!searching);
                 setQuery('');

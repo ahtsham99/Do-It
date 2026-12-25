@@ -4,6 +4,7 @@ import { Animated, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 
 import { Press, Text } from '@/components/ui';
+import { ScreenGlass, liquidGlass } from '@/components/ui/Glass';
 import { cardShadow, radius, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 
@@ -25,12 +26,15 @@ export function StreakPill({ streak, activeToday }: { streak: number; activeToda
   return (
     <Press
       accessibilityLabel={t('{streak} day streak', { streak })}
+      fade={!liquidGlass}
       onPress={() => {
         // Flare first, then open the streak page while it settles.
         play({ withDay: false });
         setTimeout(() => router.push('/streaks'), 140);
       }}
-      style={[styles.pill, { backgroundColor: c.surface, borderColor: c.border, ...cardShadow(c) }]}>
+      style={[styles.pill, liquidGlass ? styles.glass : { backgroundColor: c.surface, borderColor: c.border, ...cardShadow(c) }]}>
+      {/* iOS 26+: Liquid Glass over the colour glow. */}
+      {liquidGlass && <ScreenGlass radius={radius.pill} interactive fallbackColor={c.surface} />}
       <StreakFlame size={20} color={c.flame} lit={lit} flare={flare} embers={embers} idle />
       <Animated.View style={landStyle(land, 10)}>
         <Text variant="bodyStrong">{streak}</Text>
@@ -49,4 +53,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     borderWidth: 1,
   },
+  glass: { borderColor: 'transparent' },
 });
