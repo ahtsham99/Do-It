@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
+  Platform,
   Pressable,
   StyleSheet,
   View,
@@ -29,8 +30,9 @@ import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-nat
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Icon, Press, Text, tap } from '@/components/ui';
+import { markWelcomeReady } from '@/features/intro/welcomeReady';
 import { useTopInset } from '@/hooks/useTopInset';
-import { t, tk } from '@/lib/i18n';
+import { layoutRTL, t, tk } from '@/lib/i18n';
 import { markPromise } from '@/store/actions/stats';
 import { useTheme } from '@/theme';
 
@@ -74,8 +76,8 @@ const SLIDES = [
     key: 'promise',
     glow: ['#2E3F7C', '#172150', '#0E183A'],
     peak: { src: require('../../../assets/images/welcome/peak-4.webp'), w: 1320, h: 2472, ay: 1404 },
-    title: [tk('“I’ll stop putting'), tk('things off.”')],
-    body: tk('Make the promise to yourself. Do It will nudge you and count every day you keep it.'),
+    title: [tk('“I’ll do the'), tk('hard work.”')],
+    body: tk('Especially when you don’t feel like it. Do It will nudge you and count every day you keep your word.'),
   },
 ] as const;
 const LAST = SLIDES.length - 1;
@@ -94,6 +96,8 @@ const PLAN_H = 340;
 const PLAN_SCALE = 0.84;
 const NUDGE_H = 250;
 const FLAME_H = 270;
+/** The page's own top gap plus the "Hold the flame" hint under it. */
+const HINT_ROOM = 60;
 const QUOTES = /^[“"„«「『]/;
 /** Card shadows on the green slide are tinted green, not grey. */
 const CARD_SHADOW = { boxShadow: '0px 14px 32px rgba(4,38,22,0.5)' } as const;
@@ -208,24 +212,26 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
   const fit = (natural: number) => Math.min(1, heroH / natural);
   // The cards sit a little smaller, so Nanga Parbat and the hiker show beneath them.
   const planScale = Math.min(PLAN_SCALE, heroH / PLAN_H);
+  // The flame leaves room for its hint, so the hint never touches the promise on a short screen.
+  const flameScale = Math.min(1, (heroH - HINT_ROOM) / FLAME_H);
   // Where each print's pinned pixel goes: Nanga Parbat's summit just under the
   // cards, Everest's under the tone pills, K2's summit exactly at the road's
   // Day 100 stop (StreakRoad puts it 112 + 18 below its top), and the far
   // horizon of the summit picture under the "hold the flame" hint.
-  const peakAt = [top + 20 + PLAN_H * planScale - 6, top + 20 + NUDGE_H * fit(NUDGE_H) + 60, top + 12 + 112 + 18, top + 20 + FLAME_H * fit(FLAME_H) + 50];
+  const peakAt = [top + 20 + PLAN_H * planScale - 6, top + 20 + NUDGE_H * fit(NUDGE_H) + 60, top + 12 + 112 + 18, top + 20 + FLAME_H * flameScale + 50];
   const wordsTop = h - bottomH;
 
   return (
-    <Animated.View style={[{ flex: 1 }, base]} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+    <Animated.View style={[{ flex: 1, overflow: 'hidden' }, base]} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
       {SLIDES.map((s, i) => (
         <Fade key={s.key} x={x} index={i} w={w} style={StyleSheet.absoluteFill}>
           <Glow id={s.key} colors={s.glow} />
-          <Peak peak={s.peak} w={w} at={peakAt[i]} />
+          <Peak peak={s.peak} w={w} at={peakAt[i]} onReady={i === 0 ? markWelcomeReady : undefined} />
           <Shade id={s.key} color={s.glow[2]} w={w} h={h} from={wordsTop - 20} to={wordsTop + 170} />
         </Fade>
       ))}
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, warm]}>
-        <WarmLight cy={(top + 20 + (FLAME_H * fit(FLAME_H)) / 2) / h} />
+        <WarmLight cy={(top + 20 + (FLAME_H * flameScale) / 2) / h} />
       </Animated.View>
 
       <Animated.ScrollView
@@ -237,7 +243,9 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
         onScroll={onScroll}
         scrollEventThrottle={16}
         scrollEnabled={!promised}
-        style={StyleSheet.absoluteFill}>
+        // The slides always run left to right. In Arabic and Urdu the scroll would
+        // count from the other end, and "Get started" never left the first slide.
+        style={[StyleSheet.absoluteFill, { direction: 'ltr' }]}>
         <Page w={w} top={top + 20} heroH={heroH}>
           <Fade x={x} index={0} w={w}>
             <Fit scale={planScale} natural={PLAN_H}>
@@ -267,7 +275,7 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
               accessibilityActions={[{ name: 'activate' }]}
               onAccessibilityAction={onA11y}
               style={{ alignItems: 'center' }}>
-              <Fit scale={fit(FLAME_H)} natural={FLAME_H} center>
+              <Fit scale={flameScale} natural={FLAME_H} center>
                 <PromiseFlame size={112} hold={hold} lit={lit} reduce={reduce} invite={settled === LAST} />
               </Fit>
               <Text style={[styles.hint, OB_FONTS.textBold]} color="rgba(255,255,255,0.85)">
@@ -320,13 +328,21 @@ type PeakArt = { src: ImageSourcePropType; w: number; h: number; ax?: number; ay
  * (`ax`, `ay`) lands at `at` points down (and the middle, when `ax` is set). Drawn
  * at its exact size, never stretched, so the dots stay round.
  */
-function Peak({ peak, w, at }: { peak: PeakArt; w: number; at: number }) {
+function Peak({ peak, w, at, onReady }: { peak: PeakArt; w: number; at: number; onReady?: () => void }) {
   // Scale up just enough that a centred `ax` still leaves no gap at either edge.
   const k = peak.ax == null ? w / peak.w : Math.max(w / peak.w, w / 2 / Math.min(peak.ax, peak.w - peak.ax));
   const left = peak.ax == null ? (w - peak.w * k) / 2 : w / 2 - peak.ax * k;
   // The sky runs well above the peaks, so the print always reaches the top edge.
   const top = Math.min(0, at - peak.ay * k);
-  return <Image source={peak.src} style={{ position: 'absolute', left, top, width: peak.w * k, height: peak.h * k }} accessibilityIgnoresInvertColors />;
+  return (
+    <Image
+      source={peak.src}
+      onLoadEnd={onReady}
+      fadeDuration={0}
+      style={{ position: 'absolute', left, top, width: peak.w * k, height: peak.h * k }}
+      accessibilityIgnoresInvertColors
+    />
+  );
 }
 
 /** Fades the print into the slide's colour behind the words, so they always read. */
@@ -347,7 +363,19 @@ function Shade({ id, color, w, h, from, to }: { id: string; color: string; w: nu
 
 /** One slide's picture area: full width, from the top down to just above the words. */
 function Page({ w, top, heroH, center, children }: { w: number; top: number; heroH: number; center?: boolean; children: React.ReactNode }) {
-  return <View style={{ width: w, paddingTop: top, paddingHorizontal: 24, height: top + heroH, alignItems: center ? 'center' : undefined }}>{children}</View>;
+  return (
+    <View
+      style={{
+        direction: layoutRTL() ? 'rtl' : 'ltr',
+        width: w,
+        paddingTop: top,
+        paddingHorizontal: 24,
+        height: top + heroH,
+        alignItems: center ? 'center' : undefined,
+      }}>
+      {children}
+    </View>
+  );
 }
 
 /** Shrinks a picture drawn for `natural` height so it fits a shorter screen. */
@@ -514,7 +542,7 @@ function Words({ x, w }: { x: SharedValue<number>; w: number }) {
               headline={
                 <View>
                   {quote ? (
-                    <Text style={[styles.headline, OB_FONTS.display, styles.hang]} color="#fff">
+                    <Text style={[styles.headline, OB_FONTS.display, styles.hang, Platform.OS === 'web' && layoutRTL() && styles.hangWebRtl]} color="#fff">
                       {quote}
                     </Text>
                   ) : null}
@@ -534,7 +562,7 @@ function Words({ x, w }: { x: SharedValue<number>; w: number }) {
           );
         })}
       </View>
-      <View style={styles.dots}>
+      <View style={[styles.dots, layoutRTL() && { direction: 'ltr', justifyContent: 'flex-end' }]}>
         {SLIDES.map((s, i) => (
           <Dot key={s.key} x={x} w={w} index={i} />
         ))}
@@ -743,7 +771,9 @@ const styles = StyleSheet.create({
   linkText: { fontSize: 15 },
   btnText: { fontSize: 17 },
   note: { fontSize: 13, textAlign: 'center' },
+  // The phone mirrors `right` itself in Arabic and Urdu; the web doesn't.
   hang: { position: 'absolute', right: '100%', top: 0 },
+  hangWebRtl: { right: 'auto', left: '100%' },
   btnFill: {
     position: 'absolute',
     left: 0,
@@ -759,6 +789,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 10,
     overflow: 'hidden',
+    textAlign: 'center',
     backgroundColor: 'rgba(14,24,58,0.75)',
   },
   card: { backgroundColor: '#fff', borderRadius: 22 },

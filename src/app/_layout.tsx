@@ -128,9 +128,10 @@ const SHEET = { presentation: 'transparentModal', animation: 'none', contentStyl
 const PAGE = { animation: 'default', gestureEnabled: true } as const;
 
 /**
- * The photo viewer fades in full screen, and the icon picker opens over the
- * countdown sheet (so iOS shows it as a sheet too): these get the in-app edge
- * swipe instead, which follows your finger the same way.
+ * The photo viewer fades in full screen, and the icon page mostly opens over a
+ * plan's, habit's, goal's or countdown's sheet (so iOS shows it as a sheet
+ * too): these get the in-app edge swipe instead, which follows your finger the
+ * same way.
  */
 const SWIPE_BACK = new Set(['profile-photo', 'icons']);
 const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -181,7 +182,9 @@ function Navigator() {
         <Stack.Screen name="widgets" options={PAGE} />
         <Stack.Screen name="color" options={PAGE} />
         <Stack.Screen name="icons" options={PAGE} />
-        <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
+        {/* Welcome slides and setup steps: always a dark colour behind the clock.
+            Fades in place: on the first open it's under the logo, and a page sliding in from the side showed through. */}
+        <Stack.Screen name="onboarding" options={{ gestureEnabled: false, animation: 'fade', ...LIGHT_CLOCK }} />
       </Stack>
       <DueBanner />
       <SaveWatcher />

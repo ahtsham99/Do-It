@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Icon, Press, Text, type IconName } from '@/components/ui';
+import { Glyph, Icon, Press, Text, type IconName } from '@/components/ui';
 import { completeTask } from '@/features/nudges/celebrate';
 import { missTask } from '@/features/nudges/missed';
 import { laterTask } from '@/features/nudges/later';
@@ -24,6 +24,8 @@ import { dismiss, useDismissed } from './dismissed';
 interface Alert {
   key: string;
   icon: IconName;
+  /** The plan's own icon, shown instead when it has one. */
+  glyph?: string | null;
   title: string;
   body: string;
   when: string;
@@ -51,6 +53,7 @@ function useDueAlerts(): Alert[] {
       out.push({
         key,
         icon: 'alarm-outline',
+        glyph: o.task.icon,
         title: `⏳ ${title}`,
         body,
         when: o.task.time ? formatTime(o.task.time, use24h) : t('Today'),
@@ -70,7 +73,7 @@ function useDueAlerts(): Alert[] {
         when: whenLabel(r.remindAt!, use24h),
         open: () => router.push({ pathname: '/reminder', params: { id: r.id } }),
         done: () => toggleReminder(r),
-        later: () => laterReminder(r),
+        later: () => laterReminder(r, use24h),
       });
     }
     return out;
@@ -144,7 +147,7 @@ function AlertView({ alert: a, width }: { alert: Alert; width: number }) {
       <View style={styles.top}>
         <Press haptic={false} onPress={a.open} style={styles.tap} accessibilityRole="button">
           <View style={[styles.icon, { backgroundColor: c.accent }]}>
-            <Icon name={a.icon} size={20} color={c.accentText} />
+            {a.glyph ? <Glyph value={a.glyph} size={20} color={c.accentText} /> : <Icon name={a.icon} size={20} color={c.accentText} />}
           </View>
           <View style={{ flex: 1 }}>
             <View style={styles.meta}>

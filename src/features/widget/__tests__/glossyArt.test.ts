@@ -37,7 +37,7 @@ jest.mock('expo-file-system', () => {
 
 const CAKE = 'file:///shared/ExpoWidgets/glossy-v1/1f382.webp';
 
-describe('glossy pictures for the Countdown widget', () => {
+describe('glossy pictures for the widgets', () => {
   beforeEach(() => {
     mockFiles.clear();
     mockCopied.length = 0;

@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Animated, Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Chip, Field, Glyph, Icon, Press, Text, useDragToClose, useEdgeSwipeBack } from '@/components/ui';
+import { Chip, Field, Glyph, Icon, Press, Text, glyphBox, useDragToClose, useEdgeSwipeBack } from '@/components/ui';
 import { addDays, formatDay, formatDuration, formatTime, todayKey } from '@/lib/dates';
 import { t, tn } from '@/lib/i18n';
 import { updateSettings } from '@/store/actions/settings';
@@ -192,7 +192,9 @@ export function TagSheet({ options, value, custom, onPick, onCustom, onClose }: 
                 onPress={() => pick(sel ? none : o)}
                 accessibilityState={{ selected: sel }}
                 style={[styles.row, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border }, sel && { backgroundColor: c.accentSoft }]}>
-                {o.icon ? <Glyph value={o.icon} size={18} /> : <Icon name={o.kind === 'habit' ? 'repeat' : 'ellipse-outline'} size={18} color={c.textMuted} />}
+                <View style={{ width: glyphBox(18), alignItems: 'center' }}>
+                  {o.icon ? <Glyph value={o.icon} size={18} /> : <Icon name={o.kind === 'habit' ? 'repeat' : 'ellipse-outline'} size={18} color={c.textMuted} />}
+                </View>
                 <Text numberOfLines={1} style={{ flex: 1, fontWeight: sel ? '600' : '400' }}>
                   {o.label}
                 </Text>

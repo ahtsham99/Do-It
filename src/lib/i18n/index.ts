@@ -1,4 +1,4 @@
-import { getLocales } from 'expo-localization';
+import { getCalendars, getLocales } from 'expo-localization';
 import { I18nManager, Platform } from 'react-native';
 
 import { pluralCategory } from './plural';
@@ -184,6 +184,27 @@ export function layoutRTL() {
 /** Locale for Intl (dates, plurals). Latin digits everywhere, so numbers stay consistent. */
 export function locale() {
   return lang === 'ar' || lang === 'ur' ? `${lang}-u-nu-latn` : variant.id;
+}
+
+/**
+ * The same, written the way iOS names a locale, with the clock fixed to 12 or
+ * 24 hours: "en_GB@hours=h12". iPhone's own time picker has no 24-hour switch;
+ * without this it follows the phone's clock, whatever the app's setting says.
+ * A plain "en_US" or "en_GB" isn't enough: those give way to 24-Hour Time in
+ * iPhone's own Settings.
+ */
+export function clockLocale(use24h = false) {
+  const hours = `hours=${use24h ? 'h23' : 'h12'}`;
+  return lang === 'ar' || lang === 'ur' ? `${lang}@${hours};numbers=latn` : `${variant.id.replace('-', '_')}@${hours}`;
+}
+
+/** Is the phone itself set to a 24-hour clock? */
+export function deviceUses24h() {
+  try {
+    return getCalendars()[0]?.uses24hourClock ?? false;
+  } catch {
+    return false;
+  }
 }
 
 /**

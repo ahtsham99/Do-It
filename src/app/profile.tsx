@@ -14,6 +14,7 @@ import { pickProfilePhoto } from '@/features/profile/pickPhoto';
 import { restoreFromBackup } from '@/features/data/restoreFlow';
 import { saveBackup } from '@/lib/backup';
 import { backUpToCloud, cloudState, cloudSupported, setCloudBackupOn, type CloudState } from '@/lib/cloudBackup';
+import { whenLabel } from '@/features/reminders/logic';
 import { PREMIUM_AVAILABLE, useEntitlements } from '@/lib/premium';
 import { updateSettings } from '@/store/actions/settings';
 import { useSettings, useTasks } from '@/store/hooks';
@@ -124,7 +125,7 @@ export default function ProfileScreen() {
       : cloud.kind === 'unavailable'
         ? t('Turn on iCloud Drive in your iPhone’s Settings to back up')
         : cloud.kind === 'on' && cloud.at
-          ? t('Last backup: {when}', { when: new Date(cloud.at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) })
+          ? t('Last backup: {when}', { when: whenLabel(cloud.at, s.use24h) })
           : t('Backs up automatically');
 
   /** Automatic restore points: pick one to go back to. */
@@ -134,12 +135,11 @@ export default function ProfileScreen() {
       showToast(t('No earlier copies yet. One is saved each day you use Do It.'), 'time-outline');
       return;
     }
-    const when = (at: number) => new Date(at).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
     showDialog({
       title: t('Restore an earlier copy'),
       message: t('What’s here now is saved as a copy first, so you can switch back.'),
       actions: list.map((snap) => ({
-        label: `${when(snap.at)} · ${t('Plans: {tasks}, habits: {habits}', { tasks: snap.tasks, habits: snap.habits })}`,
+        label: `${whenLabel(snap.at, s.use24h)} · ${t('Plans: {tasks}, habits: {habits}', { tasks: snap.tasks, habits: snap.habits })}`,
         onPress: async () => {
           try {
             const json = await readSnapshot(snap.key);

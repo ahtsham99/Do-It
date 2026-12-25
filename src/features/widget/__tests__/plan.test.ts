@@ -1,11 +1,12 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { addDays, todayKey } from '@/lib/dates';
+import { glossy } from '@/lib/glossyIcons';
 import { DEFAULT_LISTS, type Habit, type ReminderItem, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, type AppState, type Note, type Task } from '@/store/types';
 
 import { isQuickNoteUrl } from '@/features/notes/logic';
 
-import { addPlanWidgetProps, collectActions, countdownWidgetProps, focusTimeline, habitsWidgetProps, notesWidgetProps, remindersWidgetProps, streakWidgetProps, widgetPropsFor, widgetTimeline } from '../plan';
+import { addPlanWidgetProps, collectActions, countdownWidgetProps, focusTimeline, habitsWidgetProps, iconsOnWidgets, notesWidgetProps, remindersWidgetProps, streakWidgetProps, widgetPropsFor, widgetTimeline } from '../plan';
 
 const state = (over: Partial<AppState> = {}): AppState => ({
   hydrated: true,
@@ -86,6 +87,35 @@ describe('widget plan', () => {
     expect(h.items.map((i) => i.id)).toEqual(['water', 'read']);
     expect(h.items[0]).toMatchObject({ count: 3, target: 8, sub: '3/8' });
     expect(h.total).toBe(2);
+  });
+
+  it('gives plans and habits the icon picked for them, with its picture when there is one', () => {
+    const today = todayKey();
+    const cake = glossy('🎂');
+    const habit: Habit = { id: 'h', createdAt: 0, updatedAt: 0, name: 'Bake', icon: cake, color: '#000', frequency: 'daily', timesPerWeek: 7, history: [] };
+    const s = state({ tasks: [task('a', { icon: '🏋️' }), task('b', { icon: 'call-outline' }), task('c', { icon: cake }), task('d')], habits: [habit] });
+    const art = { [cake]: 'file:///shared/1f382.webp' };
+    expect(widgetPropsFor(s, today, true, art).items.map(({ icon, symbol, art }) => [icon, symbol, art])).toEqual([
+      ['🏋️', '', ''],
+      ['', 'phone', ''],
+      ['🎂', '', art[cake]],
+      ['', '', ''],
+    ]);
+    expect(habitsWidgetProps(s, today, true, art).items[0]).toMatchObject({ icon: '🎂', symbol: '', art: art[cake] });
+    // Without the picture it's the emoji, never the saved code.
+    expect(habitsWidgetProps(s, today, true).items[0]).toMatchObject({ icon: '🎂', symbol: '', art: '' });
+  });
+
+  it('knows which icons the widgets may need today or tomorrow, once each', () => {
+    const today = todayKey();
+    const habit = (id: string, over: Partial<Habit> = {}): Habit => ({ id, createdAt: 0, updatedAt: 0, name: id, icon: '💧', color: '#000', frequency: 'daily', timesPerWeek: 7, history: [], ...over });
+    const cd = (id: string, icon: string, deletedAt?: number) => ({ id, createdAt: 0, updatedAt: 0, title: id, date: addDays(today, 3), category: 'Events', icon, color: '#000', deletedAt });
+    const s = state({
+      tasks: [task('a', { icon: '🏋️' }), task('b', { date: addDays(today, 1), icon: '📞' }), task('c', { date: addDays(today, 2), icon: '🛒' }), task('d', { icon: '🧹', deletedAt: 1 }), task('e')],
+      habits: [habit('water'), habit('old', { icon: '📖', archived: true })],
+      countdowns: [cd('trip', '🏋️'), cd('gone', '🎂', 1)],
+    });
+    expect(iconsOnWidgets(s, today)).toEqual(['🏋️', '📞', '💧']);
   });
 
   it('lists open reminders, soonest first', () => {

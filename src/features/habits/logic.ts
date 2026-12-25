@@ -2,12 +2,6 @@ import { addDays, diffDays, startOfWeek, toKey, todayKey, type DayKey } from '@/
 import type { Habit } from '@/store/types';
 import { t, tn } from '@/lib/i18n';
 
-export const HABIT_ICONS = [
-  '💧', '📖', '📚', '🏃', '🏋️', '🚴', '🧘', '😴',
-  '🥗', '🍎', '☕', '💊', '❤️', '🙂', '🎵', '✍️',
-  '💻', '🗣️', '🌅', '🌙', '📵', '💰', '🎨', '✅',
-];
-
 export function weekCount(habit: Habit, day: DayKey = todayKey(), weekStartsOn: 0 | 1 = 1) {
   const start = startOfWeek(day, weekStartsOn);
   const end = addDays(start, 6);

@@ -1,8 +1,9 @@
 import { showDialog, showToast } from '@/components/ui';
+import { whenLabel } from '@/features/reminders/logic';
 import { pickBackup } from '@/lib/backup';
 import { findCloudBackups, markRestoredFromCloud, readCloudBackup, type CloudFile } from '@/lib/cloudBackup';
 import { t } from '@/lib/i18n';
-import { NotABackupError, restoreAll } from '@/store/store';
+import { NotABackupError, getState, restoreAll } from '@/store/store';
 
 type Restored = { tasks: number; habits: number };
 
@@ -14,7 +15,7 @@ interface Options {
   onRestored?: (r: Restored) => void;
 }
 
-const when = (at: number) => new Date(at).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const when = (at: number) => whenLabel(at, getState().settings.use24h);
 
 /** How many iCloud backups to offer (the newest; the rest are in Files). */
 const SHOW = 4;

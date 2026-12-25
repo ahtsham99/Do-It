@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
+import { deviceUses24h } from '@/lib/i18n';
 import { reportWriteError, storage, storageKey } from '@/lib/storage';
 
 import { clearSnapshots, dailySnapshotDue, dropOldestSnapshot, saveSnapshot, type SnapshotReason } from './snapshots';
@@ -13,9 +14,12 @@ import { DEFAULT_GOAL_FOLDERS, DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, D
  * write through the action modules in `src/store/actions/*`.
  */
 
-const SCHEMA_VERSION = 12;
+const SCHEMA_VERSION = 13;
 type Slice = Exclude<keyof AppState, 'hydrated'>;
 const SLICES: Slice[] = ['tasks', 'habits', 'countdowns', 'settings', 'stats', 'timer', 'sessions', 'goals', 'goalFolders', 'lists', 'reminders', 'notes'];
+
+/** Settings before anything is chosen. The clock starts as the phone's own; a saved choice always wins over it. */
+const freshSettings = (): AppState['settings'] => ({ ...DEFAULT_SETTINGS, use24h: deviceUses24h() });
 
 function initialState(hydrated: boolean): AppState {
   return {
@@ -23,7 +27,7 @@ function initialState(hydrated: boolean): AppState {
     tasks: [],
     habits: [],
     countdowns: [],
-    settings: DEFAULT_SETTINGS,
+    settings: freshSettings(),
     stats: DEFAULT_STATS,
     timer: DEFAULT_TIMER,
     sessions: [],
@@ -337,6 +341,7 @@ function fromSaved(version: number, saved: Partial<Record<Slice, unknown>>): App
       ...(r.missedDates !== undefined ? { missedDates: strings(r.missedDates) } : {}),
       ...safeRepeat(r.repeat, r.repeatDays),
       reminder: typeof r.reminder === 'number' ? r.reminder : null,
+      ...(r.icon !== undefined ? { icon: text(r.icon) || null } : {}),
     })),
     habits: records(saved.habits, (r) => ({
       ...r,
@@ -349,7 +354,7 @@ function fromSaved(version: number, saved: Partial<Record<Slice, unknown>>): App
       ...(r.counts !== undefined ? { counts: isRec(r.counts) ? r.counts : {} } : {}),
     })),
     countdowns: records(saved.countdowns, (r) => safeCountdown({ ...r, title: text(r.title), date: text(r.date), category: text(r.category), icon: text(r.icon), color: text(r.color) })),
-    settings: safeSettings({ ...DEFAULT_SETTINGS, ...obj<AppState['settings']>(saved.settings) }),
+    settings: safeSettings({ ...freshSettings(), ...obj<AppState['settings']>(saved.settings) }),
     stats: { ...DEFAULT_STATS, ...obj<AppState['stats']>(saved.stats) },
     timer: { ...DEFAULT_TIMER, ...obj<AppState['timer']>(saved.timer) },
     sessions: records(saved.sessions, (r) => ({ ...r, minutes: typeof r.minutes === 'number' ? r.minutes : 0, day: text(r.day) })),
@@ -445,6 +450,7 @@ function migrate(from: number, s: AppState): AppState {
   // v11 adds missedDates to tasks (optional, starts empty): nothing to change.
   // v12 adds tasks' pushedBack and stats' earlyDays, plannedAheadDays, promiseDay and summitShownAt
   // for milestones (all optional, counted from now on): nothing to change.
+  // v13 adds an icon to tasks (optional): plans from before have none, nothing to change.
   return next;
 }
 
