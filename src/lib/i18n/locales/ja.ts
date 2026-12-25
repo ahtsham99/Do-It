@@ -1398,6 +1398,8 @@ const d: Dictionary = {
   "We won’t let": "うっかり忘れは",
   "it slip.": "させません。",
   "Answer emails": "メールに返信する",
+  "Love and Family": "愛と家族",
+  "No icons match \"{q}\"": "「{q}」に一致するアイコンはありません",
   "Counting down to…": "カウントダウンするもの…",
   "{n} days active in total": { other: "合計 {n} 日活動" },
   "All clear": "すべて完了",
@@ -1458,6 +1460,8 @@ const d: Dictionary = {
   "Keep climbing": "登り続ける",
   "Milestone earned": "マイルストーン達成",
   "Share this moment": "この瞬間をシェア",
+  "Recently used": "最近使用した項目",
+  "Search icons": "アイコンを検索",
 };
 
 export default d;

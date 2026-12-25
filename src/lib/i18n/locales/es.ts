@@ -1398,6 +1398,8 @@ const d: Dictionary = {
   "We won’t let": "No dejaremos",
   "it slip.": "que se te escape.",
   "Answer emails": "Responder correos",
+  "Love and Family": "Amor y familia",
+  "No icons match \"{q}\"": "Ningún icono coincide con \"{q}\"",
   "Counting down to…": "Cuenta atrás para…",
   "{n} days active in total": { one: "{n} día activo en total", other: "{n} días activos en total" },
   "All clear": "Todo listo",
@@ -1458,6 +1460,8 @@ const d: Dictionary = {
   "Keep climbing": "Sigue subiendo",
   "Milestone earned": "Logro conseguido",
   "Share this moment": "Compartir este momento",
+  "Recently used": "Usados recientemente",
+  "Search icons": "Buscar iconos",
 };
 
 export default d;
