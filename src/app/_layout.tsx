@@ -10,6 +10,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DialogHost, EdgeSwipeBack, ToastHost, showDialog } from '@/components/ui';
 import { QuickMenuHost } from '@/features/tabbar/QuickMenu';
 import { DayDoneHost } from '@/features/today/DayDoneHost';
+import { CloudBackupWatcher } from '@/features/data/CloudBackupWatcher';
 import { SaveWatcher } from '@/features/data/SaveWatcher';
 import { AllSetHost } from '@/features/intro/AllSetHost';
 import { OpeningIntro } from '@/features/intro/OpeningIntro';
@@ -187,6 +188,7 @@ function Navigator() {
       </Stack>
       <DueBanner />
       <SaveWatcher />
+      <CloudBackupWatcher />
       <NotificationSync />
       <WidgetSync />
       <TimerWatcher />

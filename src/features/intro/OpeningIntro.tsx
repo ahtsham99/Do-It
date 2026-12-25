@@ -6,7 +6,7 @@ import { tap } from '@/components/ui';
 import { useStore } from '@/store/store';
 
 import { LogoMark } from './LogoMark';
-import { whenWelcomeReady } from './welcomeReady';
+import { markIntroDone, whenWelcomeReady } from './welcomeReady';
 
 /** Same size and colours as the native splash (app.json expo-splash-screen). */
 const SPLASH_SIZE = 120;
@@ -44,7 +44,7 @@ export function OpeningIntro() {
   const [navy] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
-    if (!show) return;
+    if (!show) return markIntroDone();
     let anim: Animated.CompositeAnimation | null = null;
     let live = true;
     AccessibilityInfo.isReduceMotionEnabled()

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -12,13 +12,13 @@ import { IntentBox } from '@/features/onboarding/IntentBox';
 import { SuggestionPicker } from '@/features/onboarding/SuggestionPicker';
 import { useIntentPicks } from '@/features/onboarding/useIntentPicks';
 import { Glow, Welcome } from '@/features/onboarding/Welcome';
-import { pickBackup } from '@/lib/backup';
+import { offerCloudRestore, restoreFromBackup } from '@/features/data/restoreFlow';
 import { ONBOARDING_PERSONAS, PERSONAS, SUGGESTIONS, suggestionKey } from '@/features/onboarding/suggestions';
 import { pick } from '@/features/nudges/messages';
 import { requestNotificationPermission, supportsLocalNotifications } from '@/lib/notifications';
 import { updateSettings } from '@/store/actions/settings';
-import { NotABackupError, restoreAll } from '@/store/store';
 import { useSettings } from '@/store/hooks';
+import { getState } from '@/store/store';
 import type { Persona, Tone } from '@/store/types';
 import { space, useTheme } from '@/theme';
 import { t, tk } from '@/lib/i18n';
@@ -119,22 +119,32 @@ export default function Onboarding() {
     }
   };
 
-  /** Coming back to Do It: bring a backup file in and skip setup. */
-  const restore = async () => {
-    const text = await pickBackup().catch(() => null);
-    if (!text) return;
-    setRestoring(true);
-    try {
-      const r = await restoreAll(text);
-      updateSettings({ onboarded: true });
-      showToast(t('Restored {tasks} plans and {habits} habits', { tasks: r.tasks, habits: r.habits }));
-      router.replace('/');
-    } catch (e) {
-      showToast(e instanceof NotABackupError ? t('That file isn’t a Do It backup.') : t('Couldn’t restore that backup'), 'alert-circle-outline');
-    } finally {
-      setRestoring(false);
+  /** Coming back to Do It: bring a backup in (iCloud or a file) and skip setup. */
+  const restored = async () => {
+    // A new phone (or a reinstall) hasn't been asked yet, and reminders are silent until it is.
+    if (supportsLocalNotifications && getState().settings.notificationsEnabled) {
+      const ok = await requestNotificationPermission().catch(() => false);
+      if (!ok) updateSettings({ notificationsEnabled: false });
     }
+    updateSettings({ onboarded: true });
+    router.replace('/');
   };
+  const restore = () => restoreFromBackup({ confirm: false, setBusy: setRestoring, onRestored: restored });
+
+  // New phone or reinstalled: if iCloud has a backup, offer it straight away.
+  const offered = useRef(false);
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => {
+      here.current = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (step !== 'welcome' || !fontsReady || offered.current) return;
+    offered.current = true;
+    offerCloudRestore({ wanted: () => here.current && !getState().settings.onboarded, setBusy: setRestoring, onRestored: restored }).catch(() => {});
+  }, [step, fontsReady]);
 
   if (!fontsReady) return <View style={{ flex: 1, backgroundColor: HEADER_GLOW[2] }} />;
   if (step === 'welcome') return <Welcome onStart={next} onRestore={restore} restoring={restoring} />;
