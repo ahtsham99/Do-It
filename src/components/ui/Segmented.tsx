@@ -20,7 +20,7 @@ export function Segmented<T extends string>({
   tone?: 'surface' | 'accent' | 'ink';
 }) {
   const { c } = useTheme();
-  const activeBg = { surface: c.surface, accent: c.accent, ink: c.ink }[tone];
+  const activeBg = { surface: c.picked, accent: c.accent, ink: c.ink }[tone];
   const activeFg = { surface: c.text, accent: c.accentText, ink: c.inkText }[tone];
   return (
     <View
@@ -44,7 +44,7 @@ export function Segmented<T extends string>({
               {t(o.label)}
             </Text>
             {o.badge != null && (
-              <Text variant="small" color={fg} style={{ opacity: 0.6 }}>
+              <Text variant="small" color={fg}>
                 {o.badge}
               </Text>
             )}

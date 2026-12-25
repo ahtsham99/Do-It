@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
-import { Card, Icon, Label, ListRow, Press, Screen, Text, Toggle, showDialog, showToast } from '@/components/ui';
+import { Card, Icon, ListRow, Press, Screen, Section, Text, Toggle, showDialog, showToast } from '@/components/ui';
 import { useNudges } from '@/features/nudges/useNudges';
 import { PERSONAS } from '@/features/onboarding/suggestions';
 import { AboutYou } from '@/features/profile/AboutYou';
@@ -19,7 +19,7 @@ import { updateSettings } from '@/store/actions/settings';
 import { useSettings, useTasks } from '@/store/hooks';
 import { listSnapshots, readSnapshot } from '@/store/snapshots';
 import { restoreAll, useStore } from '@/store/store';
-import { SERIF, radius, space, useTheme } from '@/theme';
+import { SERIF, fieldLine, radius, space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 
 /** Profile: who you are, what you've done, and your data. */
@@ -183,7 +183,7 @@ export default function ProfileScreen() {
           </Text>
           {n.bestStreak > 0 && (
             <View style={[styles.pill, { backgroundColor: c.accentSoft }]}>
-              <Text variant="small" color={c.accent} style={{ fontWeight: '600' }}>
+              <Text variant="small" color={c.accentInk} style={{ fontWeight: '600' }}>
                 🔥 {t('{n}-day streak', { n: n.streak })}{n.bestStreak > n.streak ? ` · ${t('best {n}', { n: n.bestStreak })}` : ''}
               </Text>
             </View>
@@ -191,8 +191,7 @@ export default function ProfileScreen() {
         </View>
 
         {/* Your why */}
-        <View style={{ gap: space.sm }}>
-          <Label>{t('Your why')}</Label>
+        <Section title={t('Your why')}>
           <Card style={{ gap: space.xs }}>
             <TextInput
               value={s.why}
@@ -208,28 +207,27 @@ export default function ProfileScreen() {
               {t('We’ll show this on Today when things pile up.')}
             </Text>
           </Card>
-        </View>
+        </Section>
 
         {/* All time */}
-        <View style={{ gap: space.sm }}>
-          <Label>{t('All time')}</Label>
+        <Section title={t('All time')}>
           <View style={styles.grid}>
             <Stat value={String(totals.plansDone)} label={t('Plans done')} />
             <Stat value={String(totals.checkIns)} label={t('Habit check-ins')} />
             <Stat value={focus} label={t('Focused')} />
             <Stat value={String(totals.remindersDone)} label={t('Reminders done')} />
           </View>
-        </View>
+        </Section>
 
         {/* Milestones */}
         <View style={{ gap: space.sm }}>
           <Pressable onPress={() => router.push('/milestones')} accessibilityRole="button" style={styles.milestonesHead} hitSlop={8}>
-            <Label>{t('Milestones · {earned} of {n}', { earned, n: badges.length })}</Label>
+            <Text variant="section">{t('Milestones · {earned} of {n}', { earned, n: badges.length })}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-              <Text variant="small" color={c.accent} style={{ fontWeight: '600' }}>
+              <Text variant="small" color={c.accentInk} style={{ fontWeight: '600' }}>
                 {t('See all')}
               </Text>
-              <Icon name="chevron-forward" size={14} color={c.accent} />
+              <Icon name="chevron-forward" size={14} color={c.accentInk} />
             </View>
           </Pressable>
           <Card padded={false}>
@@ -258,8 +256,7 @@ export default function ProfileScreen() {
 
         {/* Plan: hidden until Premium can be bought. */}
         {PREMIUM_AVAILABLE && (
-          <View style={{ gap: space.sm }}>
-            <Label>{t('Plan')}</Label>
+          <Section title={t('Plan')}>
             <View style={[styles.plan, { backgroundColor: c.accent }]}>
               <View style={{ flex: 1, gap: 2 }}>
                 <Text color={c.accentText} style={{ fontWeight: '700', fontSize: 16 }}>
@@ -285,7 +282,7 @@ export default function ProfileScreen() {
                 </Press>
               )}
             </View>
-          </View>
+          </Section>
         )}
 
         {/* Shortcuts */}
@@ -296,8 +293,7 @@ export default function ProfileScreen() {
         </Card>
 
         {/* Your data */}
-        <View style={{ gap: space.sm }}>
-          <Label>{t('Your data')}</Label>
+        <Section title={t('Your data')}>
           <Card padded={false} style={{ paddingHorizontal: space.xl - 4 }}>
             {cloudSupported && (
               <ListRow
@@ -319,7 +315,7 @@ export default function ProfileScreen() {
                 ? t('No account needed. Your iCloud backup comes back on a new iPhone, or if you delete and reinstall Do It: just sign in with the same Apple ID.')
                 : t('Everything lives on this phone. A backup keeps it safe if you switch phones.')}
           </Text>
-        </View>
+        </Section>
       </Screen>
       {emojiOpen && (
         <>
@@ -361,9 +357,9 @@ const styles = StyleSheet.create({
   emojiPop: { position: 'absolute', left: 0, right: 0, paddingHorizontal: space.xl - 4, maxWidth: 640, width: '100%', alignSelf: 'center' },
   emojis: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4, padding: space.sm },
   emoji: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  name: { fontSize: 40, lineHeight: 48, textAlign: 'center', minWidth: 200, paddingVertical: 0 },
+  name: { fontSize: 40, ...fieldLine(48), textAlign: 'center', minWidth: 200, paddingVertical: 0 },
   pill: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: radius.pill },
-  why: { fontSize: 22, lineHeight: 28, fontStyle: 'italic', minHeight: 84, paddingVertical: 0, textAlignVertical: 'top' },
+  why: { fontSize: 22, ...fieldLine(28), fontStyle: 'italic', minHeight: 84, paddingVertical: 0, textAlignVertical: 'top' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   stat: { flexBasis: '45%', flexGrow: 1, gap: 2 },
   badges: { gap: space.md, padding: space.lg },

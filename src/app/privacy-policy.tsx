@@ -43,7 +43,7 @@ export default function PrivacyPolicyScreen() {
           <Text style={{ fontFamily: SERIF, fontSize: 22, lineHeight: 28 }}>{t('Contact')}</Text>
           <Text tone="muted" style={{ lineHeight: 23 }}>
             {t('Questions?')}{' '}
-            <Text color={c.accent} style={{ fontWeight: '600' }} onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`)}>
+            <Text color={c.accentInk} style={{ fontWeight: '600' }} onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`)}>
               {SUPPORT_EMAIL}
             </Text>
           </Text>

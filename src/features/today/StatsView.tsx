@@ -11,7 +11,7 @@ import { WeekGrid } from '@/features/habits/WeekGrid';
 import { missedWeek } from '@/features/nudges/missedWeek';
 import { useNudges } from '@/features/nudges/useNudges';
 import { occurrencesInRange } from '@/features/tasks/logic';
-import { addDays, formatDay, range, weekdayShort } from '@/lib/dates';
+import { addDays, formatDay, range, weekdayLetter } from '@/lib/dates';
 import { useGoals, useHabits, useReminders, useSettings, useTasks } from '@/store/hooks';
 import type { Habit } from '@/store/types';
 import { useStore } from '@/store/store';
@@ -62,13 +62,6 @@ export function StatsView() {
 
   return (
     <>
-      <View style={{ gap: 2 }}>
-        <Text style={{ fontFamily: SERIF, fontSize: 46, lineHeight: 50, letterSpacing: -0.8 }}>{t('Your progress')}</Text>
-        <Text variant="small" tone="muted">
-          {t('The last 7 days')}
-        </Text>
-      </View>
-
       {/* Streak */}
       <Press haptic={false} onPress={() => router.push('/streaks')}>
         <Card style={{ gap: space.md }}>
@@ -77,7 +70,7 @@ export function StatsView() {
             <View style={{ flex: 1 }}>
               <Text style={{ fontFamily: SERIF, fontSize: 44, lineHeight: 48 }}>
                 {n.streak}
-                <Text variant="caption" tone="muted" style={{ textTransform: 'uppercase', fontSize: 11, letterSpacing: 1.2 }}>
+                <Text variant="label" tone="muted">
                   {'  '}
                   {t('day streak')}
                 </Text>
@@ -86,7 +79,7 @@ export function StatsView() {
                 {t('Best {bestStreak}', { bestStreak: n.bestStreak })} · {tn(activeDays.length, '{n} day active in total', '{n} days active in total')}
               </Text>
             </View>
-            <Icon name="chevron-forward" size={18} color={c.textFaint} />
+            <Icon name="chevron-forward" size={18} color={c.outline} />
           </View>
           <View style={styles.dots}>
             {last14.map((d) => (
@@ -118,7 +111,7 @@ export function StatsView() {
           title={HISTORY_RANGES.find((r) => r.id === histRange)!.title}
           right={
             <Press onPress={openHistory} hitSlop={10}>
-              <Text variant="small" color={c.accent} style={{ fontWeight: '600' }}>
+              <Text variant="small" color={c.accentInk} style={{ fontWeight: '600' }}>
                 {t('See all ›')}
               </Text>
             </Press>
@@ -157,7 +150,7 @@ export function StatsView() {
           <View style={{ flexDirection: 'row' }}>
             {week.days.map((d) => (
               <Text key={d} variant="small" tone={d === n.today ? 'default' : 'muted'} style={{ flex: 1, textAlign: 'center', fontSize: 11, fontWeight: d === n.today ? '700' : '400' }}>
-                {weekdayShort(d).slice(0, 1)}
+                {weekdayLetter(d)}
               </Text>
             ))}
           </View>
@@ -232,14 +225,17 @@ function MissedCard() {
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: SERIF, fontSize: 34, lineHeight: 40 }}>
             {m.thisWeek}
-            <Text variant="caption" tone="muted" style={{ textTransform: 'uppercase', fontSize: 11, letterSpacing: 1.2 }}>
+            <Text variant="label" tone="muted">
               {'  '}
               {tn(m.thisWeek, 'plan missed this week', 'plans missed this week')}
             </Text>
           </Text>
-          <Text variant="small" tone="muted">
-            {t('Last week: {n}', { n: m.lastWeek })}
-          </Text>
+          {/* With plans missed this week, the line below already compares the two. */}
+          {m.thisWeek === 0 && m.lastWeek > 0 && (
+            <Text variant="small" tone="muted">
+              {t('Last week: {n}', { n: m.lastWeek })}
+            </Text>
+          )}
         </View>
       </View>
       <Text variant="small">{line}</Text>
@@ -265,7 +261,7 @@ function Stat({ value, label, icon, onPress }: { value: string; label: string; i
   const { c } = useTheme();
   const body = (
     <Card style={{ gap: 2, paddingVertical: space.md, paddingHorizontal: space.lg, borderRadius: radius.lg }}>
-      <Icon name={icon} size={16} color={c.accent} />
+      <Icon name={icon} size={16} color={c.accentInk} />
       <Text style={{ fontFamily: SERIF, fontSize: 34, lineHeight: 40 }}>{value}</Text>
       <Text variant="small" tone="muted" style={{ fontSize: 13 }}>
         {label}

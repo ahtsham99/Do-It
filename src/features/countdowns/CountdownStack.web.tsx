@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import type { Countdown } from '@/store/types';
-import { space, useTheme } from '@/theme';
+import { radius, space, useTheme } from '@/theme';
 
 import { CountdownCard } from './CountdownCard';
 import { t } from '@/lib/i18n';
@@ -22,6 +22,7 @@ export function CountdownStack({ items }: { items: Countdown[] }) {
   const [index, setIndex] = useState(0);
   const scroller = useRef<HTMLElement | null>(null);
   const cards = useRef<(HTMLElement | null)[]>([]);
+  const fades = useRef<(HTMLElement | null)[]>([]);
   const frame = useRef(0);
 
   const paint = useCallback(() => {
@@ -29,16 +30,17 @@ export function CountdownStack({ items }: { items: Countdown[] }) {
     if (!el || !w) return;
     const x = el.scrollLeft;
     cards.current.forEach((card, k) => {
-      if (!card) return;
+      const fade = fades.current[k];
+      if (!card || !fade) return;
       const p = x / w - k; // > 0: this card is sliding away; < 0: it waits behind
       if (p >= 0) {
         card.style.transform = 'translate3d(0,0,0)';
-        card.style.opacity = '1';
+        fade.style.opacity = '1';
       } else {
         const depth = Math.min(3, -p);
         // Pin it under the top card (cancel the scroll), smaller and lower the further back it is.
         card.style.transform = `translate3d(${p * w}px, ${depth * PEEK}px, 0) scale(${1 - depth * SCALE})`;
-        card.style.opacity = String(depth >= 3 ? 0 : 1 - depth * 0.28);
+        fade.style.opacity = String(depth >= 3 ? 0 : 1 - depth * 0.28);
       }
     });
     const i = Math.round(x / w);
@@ -79,7 +81,16 @@ export function CountdownStack({ items }: { items: Countdown[] }) {
                   cards.current[k] = r as unknown as HTMLElement | null;
                 }}
                 style={[{ width: w, paddingBottom: PEEK * 2, position: 'relative', zIndex: items.length - k }, styles.card]}>
-                <CountdownCard item={item} hero flat />
+                {/* Page colour under each card: a pale card shows the page through it, not the text of the next one. */}
+                <View style={[styles.under, { backgroundColor: c.bg }]}>
+                  <View
+                    ref={(r) => {
+                      fades.current[k] = r as unknown as HTMLElement | null;
+                    }}
+                    style={styles.fill}>
+                    <CountdownCard item={item} hero stacked next={k === 0} />
+                  </View>
+                </View>
               </View>
             ))}
           </ScrollView>
@@ -87,7 +98,7 @@ export function CountdownStack({ items }: { items: Countdown[] }) {
       </View>
       <View style={styles.dots} accessibilityLabel={t('Countdown {n} of {total}', { n: index + 1, total: items.length })}>
         {items.map((it, k) => (
-          <View key={it.id} style={[styles.dot, { backgroundColor: k === index ? c.text : c.border, width: k === index ? 16 : 6 }]} />
+          <View key={it.id} style={[styles.dot, { backgroundColor: k === index ? c.text : c.outline, width: k === index ? 16 : 6 }]} />
         ))}
       </View>
     </View>
@@ -96,7 +107,9 @@ export function CountdownStack({ items }: { items: Countdown[] }) {
 
 const styles = StyleSheet.create({
   snapX: { scrollSnapType: 'x mandatory', overscrollBehaviorX: 'contain' } as object,
-  card: { scrollSnapAlign: 'start', scrollSnapStop: 'always', willChange: 'transform, opacity', transformOrigin: 'center center' } as object,
+  card: { scrollSnapAlign: 'start', scrollSnapStop: 'always', willChange: 'transform', transformOrigin: 'center center' } as object,
+  under: { flexGrow: 1, borderRadius: radius.xl },
+  fill: { flexGrow: 1 },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 5 },
   dot: { height: 6, borderRadius: 3 },
 });

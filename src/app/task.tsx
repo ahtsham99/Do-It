@@ -252,7 +252,7 @@ export default function TaskEditor() {
                 <Text tone={repeating ? undefined : 'muted'} numberOfLines={1} style={{ flexShrink: 1, fontWeight: repeating ? '600' : '400' }}>
                   {repeatText}
                 </Text>
-                <Icon name="chevron-forward" size={16} color={c.textFaint} />
+                <Icon name="chevron-forward" size={16} color={c.outline} />
               </View>
             </Press>
             <View style={{ height: 1, backgroundColor: c.border }} />

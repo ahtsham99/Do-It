@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
-import { Chip, Icon, Label, Press, Text, resolveFont } from '@/components/ui';
+import { Chip, Icon, Press, Section, Text, resolveFont } from '@/components/ui';
 import { MAIN_PERSONAS, MORE_PERSONAS } from '@/features/onboarding/suggestions';
 import { updateSettings } from '@/store/actions/settings';
 import { useSettings } from '@/store/hooks';
@@ -26,8 +26,7 @@ export function AboutYou() {
   };
 
   return (
-    <View style={{ gap: space.sm }}>
-      <Label>{t('About you')}</Label>
+    <Section title={t('About you')}>
       <View style={styles.wrap}>
         {MAIN_PERSONAS.map((p) => (
           <Chip key={p.value} label={p.label} icon={p.icon} selected={persona === p.value} onPress={() => updateSettings({ persona: p.value, personaLabel: '' })} />
@@ -79,7 +78,7 @@ export function AboutYou() {
       <Text variant="small" tone="muted">
         {t('Only used to suggest habits and reminders.')}
       </Text>
-    </View>
+    </Section>
   );
 }
 

@@ -16,12 +16,21 @@ export interface ThemeColors {
   bg: string;
   surface: string;
   surfaceAlt: string;
+  /** The picked part of a switch that sits on surfaceAlt. */
+  picked: string;
+  /** Hairlines and card edges. For a shape people have to spot, use `outline`. */
   border: string;
+  /** Empty tick circles, unpicked radios and quiet icons (arrows, bells): 3:1 or more. */
+  outline: string;
   text: string;
   textMuted: string;
   textFaint: string;
+  /** Quiet text at the top of a page, over the glow. */
+  textOnGlow: string;
   /** Deep green: primary buttons, hero cards, selected states. */
   accent: string;
+  /** The accent as small text and icons: the same colour, lighter at night so it can be read. */
+  accentInk: string;
   accentText: string;
   accentSoft: string;
   /** Near-black "ink" used for strong selected pills. */
@@ -52,21 +61,25 @@ export const light: ThemeColors = {
   bg: '#F8F7F3',
   surface: '#FFFFFF',
   surfaceAlt: '#F0EFE9',
+  picked: '#FFFFFF',
   border: '#E5E3DB',
+  outline: '#918F8A',
   text: '#1E1C19',
-  textMuted: '#6F6C66',
-  textFaint: '#ABA8A0',
+  textMuted: '#625F5A',
+  textFaint: '#6E6C66',
+  textOnGlow: '#625F5A',
   accent: '#2F4F40',
+  accentInk: '#2F4F40',
   accentText: '#FFFFFF',
   accentSoft: '#E8EEEA',
   ink: '#1E1C19',
   inkText: '#FFFFFF',
   flame: '#C8553D',
-  danger: '#B4513E',
+  danger: '#A94C3A',
   dangerSoft: '#F6E4DF',
   success: '#3C7A5C',
   successSoft: '#E1EEE7',
-  warning: '#A97B2F',
+  warning: '#916A28',
   warningSoft: '#F5ECD8',
   tabBar: 'rgba(251,250,247,0.8)',
   overlay: 'rgba(30,28,25,0.4)',
@@ -147,26 +160,57 @@ export type DayBackground = 'paper' | 'sand' | 'latte' | 'peach' | 'blush';
 /** 'jet' was removed (too close to Black); anyone on it now gets Black (see darkFor and safeSettings). */
 export type NightBackground = 'black' | 'matte' | 'navy';
 
-/** Day backgrounds: from bright paper to a soft beige that's easier on the eyes. */
-export const DAY_BACKGROUNDS: Record<DayBackground, { label: string; bg: string; surface: string; surfaceAlt: string; border: string }> = {
-  paper: { label: 'Paper', bg: '#F8F7F3', surface: '#FFFFFF', surfaceAlt: '#F0EFE9', border: '#E5E3DB' },
-  sand: { label: 'Sand', bg: '#EFE3CE', surface: '#FAF4EA', surfaceAlt: '#E6D7BF', border: '#DBCBB0' },
-  latte: { label: 'Latte', bg: '#E4D4BC', surface: '#F4ECDF', surfaceAlt: '#D8C5A9', border: '#CCB696' },
-  peach: { label: 'Peach', bg: '#FAE3DD', surface: '#FFF8F5', surfaceAlt: '#F4D6CE', border: '#ECCAC1' },
-  blush: { label: 'Blush', bg: '#F9E1E6', surface: '#FFF6F8', surfaceAlt: '#F3D3DB', border: '#EBC8D1' },
+interface DaySet {
+  label: string;
+  bg: string;
+  surface: string;
+  surfaceAlt: string;
+  border: string;
+  outline: string;
+  muted: string;
+  faint: string;
+  danger: string;
+  warning: string;
+}
+
+/**
+ * Day backgrounds: from bright paper to a soft beige that's easier on the eyes.
+ * Each has its own greys, deeper on the deeper backgrounds, so small text reads
+ * just as well on all of them (checked in __tests__/readable.test.ts).
+ */
+export const DAY_BACKGROUNDS: Record<DayBackground, DaySet> = {
+  paper: { label: 'Paper', bg: '#F8F7F3', surface: '#FFFFFF', surfaceAlt: '#F0EFE9', border: '#E5E3DB', outline: '#918F8A', muted: '#625F5A', faint: '#6E6C66', danger: '#A94C3A', warning: '#916A28' },
+  sand: { label: 'Sand', bg: '#EFE3CE', surface: '#FAF4EA', surfaceAlt: '#E6D7BF', border: '#DBCBB0', outline: '#8A806F', muted: '#54524D', faint: '#605E58', danger: '#A34938', warning: '#835F24' },
+  latte: { label: 'Latte', bg: '#E4D4BC', surface: '#F4ECDF', surfaceAlt: '#D8C5A9', border: '#CCB696', outline: '#837562', muted: '#484641', faint: '#55534E', danger: '#964334', warning: '#775721' },
+  peach: { label: 'Peach', bg: '#FAE3DD', surface: '#FFF8F5', surfaceAlt: '#F4D6CE', border: '#ECCAC1', outline: '#937F79', muted: '#56534E', faint: '#63615B', danger: '#A94C3A', warning: '#856125' },
+  blush: { label: 'Blush', bg: '#F9E1E6', surface: '#FFF6F8', surfaceAlt: '#F3D3DB', border: '#EBC8D1', outline: '#937E82', muted: '#56534E', faint: '#625F5A', danger: '#A74B39', warning: '#856125' },
 };
+
+interface NightSet {
+  label: string;
+  bg: string;
+  surface: string;
+  surfaceAlt: string;
+  border: string;
+  tabBar: string;
+  /** How much of the text colour shows in outlines, quiet text and the quietest text. */
+  outline: number;
+  muted: number;
+  faint: number;
+  shade?: [string, string, string];
+}
 
 /**
  * Night backgrounds: pitch black, a soft matte black, or navy.
  * A background with its own `shade` (Navy) uses it in place of the app colour
  * glow: lighter at the top, fading to deep midnight, like the shaded widgets.
  */
-export const NIGHT_BACKGROUNDS: Record<NightBackground, { label: string; bg: string; surface: string; surfaceAlt: string; border: string; tabBar: string; shade?: [string, string, string] }> = {
+export const NIGHT_BACKGROUNDS: Record<NightBackground, NightSet> = {
   // Pitch black (what Jet was), so anyone moved from Jet sees no change.
-  black: { label: 'Black', bg: '#000000', surface: '#0E0E0E', surfaceAlt: '#181818', border: '#1E1E1E', tabBar: 'rgba(22,22,22,0.8)' },
-  matte: { label: 'Matte', bg: '#0E0E0D', surface: '#1A1A19', surfaceAlt: '#232322', border: '#2B2B2A', tabBar: 'rgba(36,36,35,0.8)' },
+  black: { label: 'Black', bg: '#000000', surface: '#0E0E0E', surfaceAlt: '#181818', border: '#1E1E1E', tabBar: 'rgba(22,22,22,0.8)', outline: 0.37, muted: 0.62, faint: 0.49 },
+  matte: { label: 'Matte', bg: '#0E0E0D', surface: '#1A1A19', surfaceAlt: '#232322', border: '#2B2B2A', tabBar: 'rgba(36,36,35,0.8)', outline: 0.37, muted: 0.65, faint: 0.51 },
   // The Streak widget's navy (#13243F), shaded.
-  navy: { label: tk('Navy'), bg: '#0A1222', surface: '#1A2944', surfaceAlt: '#233553', border: '#2B3E5F', tabBar: 'rgba(26,41,68,0.86)', shade: ['#2E3F5E', '#17253F', '#0D182B'] },
+  navy: { label: tk('Navy'), bg: '#0A1222', surface: '#1A2944', surfaceAlt: '#233553', border: '#2B3E5F', tabBar: 'rgba(26,41,68,0.86)', outline: 0.38, muted: 0.73, faint: 0.56, shade: ['#2E3F5E', '#17253F', '#0D182B'] },
 };
 
 // ---------- Custom colour ----------
@@ -202,12 +246,24 @@ function luminance(hex: string) {
 }
 
 /** WCAG contrast ratio between two #RRGGBB colours (1 to 21). */
-function contrast(a: string, b: string) {
+export function contrast(a: string, b: string) {
   const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
   return (x + 0.05) / (y + 0.05);
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/**
+ * `hex` lighter (on dark) or darker (on light) in its own hue, only as far as it
+ * takes to read as small text on every one of `on`. Already readable: no change.
+ */
+function shadeToRead(hex: string, on: string[]) {
+  const [h, s, start] = hexToHsl(hex);
+  const step = luminance(on[0]) > 0.4 ? -0.005 : 0.005;
+  let out = hex;
+  for (let l = start; l > 0.04 && l < 0.96 && on.some((b) => contrast(out, b) < 4.5); l += step) out = hslToHex(h, s, l + step);
+  return out;
+}
 
 /** Button text for an accent: white unless the accent is too light for it. */
 function accentTextOn(bg: string) {
@@ -265,9 +321,17 @@ export function lightFor(choice: string, custom?: string, bgChoice: DayBackgroun
     bg: b.bg,
     surface: b.surface,
     surfaceAlt: b.surfaceAlt,
+    picked: b.surface,
     border: b.border,
+    outline: b.outline,
+    textMuted: b.muted,
+    textFaint: b.faint,
+    textOnGlow: b.muted,
+    danger: b.danger,
+    warning: b.warning,
     tabBar: hexAlpha(b.surface, 0.82),
     accent: d.accent,
+    accentInk: shadeToRead(d.accent, [b.bg, b.surface, wash(b.surface, d.accent, 0.12)]),
     accentSoft: hexAlpha(d.accent, 0.12),
     success: d.accent,
     successSoft: hexAlpha(d.accent, 0.12),
@@ -276,6 +340,8 @@ export function lightFor(choice: string, custom?: string, bgChoice: DayBackgroun
     dots: d.accent,
   };
 }
+
+const NIGHT_TEXT = '#F4F3EE';
 
 /** Night mode: dark background, dark cards, and the chosen glow colour. */
 export function darkFor(choice: string, custom?: string, bgChoice: NightBackground = 'black'): ThemeColors {
@@ -286,14 +352,20 @@ export function darkFor(choice: string, custom?: string, bgChoice: NightBackgrou
     bg: b.bg,
     surface: b.surface,
     surfaceAlt: b.surfaceAlt,
+    // Lighter than the rest: a darker one would look switched off.
+    picked: wash(b.surfaceAlt, NIGHT_TEXT, 0.2),
     border: b.border,
-    text: '#F4F3EE',
-    textMuted: 'rgba(244,243,238,0.62)',
-    textFaint: 'rgba(244,243,238,0.36)',
+    outline: hexAlpha(NIGHT_TEXT, b.outline),
+    text: NIGHT_TEXT,
+    textMuted: hexAlpha(NIGHT_TEXT, b.muted),
+    textFaint: hexAlpha(NIGHT_TEXT, b.faint),
+    // The glow is a mid green (or the chosen colour) up there, so quiet text has to be close to white.
+    textOnGlow: hexAlpha(NIGHT_TEXT, 0.86),
     accent: n.accent,
+    accentInk: shadeToRead(n.accent, [b.bg, b.surface, wash(b.surface, n.accent, 0.22)]),
     accentText: n.accentText,
     accentSoft: hexAlpha(n.accent, 0.22),
-    ink: '#F4F3EE',
+    ink: NIGHT_TEXT,
     inkText: b.bg,
     flame: '#FF8A5C',
     danger: '#FF7A66',

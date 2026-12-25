@@ -11,6 +11,7 @@ import type { AppState, Habit } from '@/store/types';
 import { DEFAULT_ITEM_COLOR, itemColor, textOn } from '@/theme/colors';
 
 import type { WidgetTheme } from './theme';
+import { widgetIcon, type WidgetArt } from './widgetIcon';
 
 /*
  * What the home-screen widgets show. Plain data only: widgets run in their own
@@ -157,8 +158,12 @@ export interface StreakWidgetProps extends Themed {
 }
 
 export interface CountdownWidgetProps extends Themed {
-  /** color/ink by day, colorDark/inkDark at night: the colour picked for it, never the app colour. */
-  items: { title: string; icon: string; big: string; small: string; color: string; ink: string; colorDark: string; inkDark: string }[];
+  /**
+   * `icon` is an emoji; `symbol` is one of Apple's symbols, for the white line icons;
+   * `art` is a picture file, for Premium's glossy icons ('' when there isn't one).
+   * color/ink by day, colorDark/inkDark at night: the colour picked for it, never the app colour.
+   */
+  items: { title: string; icon: string; symbol: string; art: string; big: string; small: string; color: string; ink: string; colorDark: string; inkDark: string }[];
   empty: string;
 }
 
@@ -176,7 +181,7 @@ function habitItem(h: Habit, day: DayKey): WidgetItem {
     day,
     title: h.name,
     sub: target > 1 ? `${count}/${target}` : '',
-    icon: h.icon || '',
+    icon: widgetIcon(h.icon).icon,
     done: h.history.includes(day),
     count,
     target,
@@ -316,7 +321,7 @@ export function focusWidgetProps(state: AppState, now = Date.now()): FocusWidget
   };
 }
 
-export function countdownWidgetProps(state: AppState, day: DayKey): CountdownWidgetProps {
+export function countdownWidgetProps(state: AppState, day: DayKey, art?: WidgetArt): CountdownWidgetProps {
   const upcoming = sortCountdowns(state.countdowns.filter((c) => !c.deletedAt && isUpcoming(c, day)), day).slice(0, 3);
   return {
     items: upcoming.map((c) => {
@@ -325,7 +330,7 @@ export function countdownWidgetProps(state: AppState, day: DayKey): CountdownWid
       const hex = /^#[0-9a-f]{6}$/i.test(c.color ?? '') ? c.color : DEFAULT_ITEM_COLOR;
       return {
         title: c.title,
-        icon: c.icon || '',
+        ...widgetIcon(c.icon, art),
         color: itemColor(hex, false),
         ink: textOn(itemColor(hex, false)),
         colorDark: itemColor(hex, true),
@@ -408,8 +413,8 @@ export function remindersTimeline(state: AppState, today: DayKey, now = new Date
   return dayTimeline(today, now, (d) => remindersWidgetProps(state, d));
 }
 
-export function countdownTimeline(state: AppState, today: DayKey, now = new Date()) {
-  return dayTimeline(today, now, (d) => countdownWidgetProps(state, d));
+export function countdownTimeline(state: AppState, today: DayKey, art?: WidgetArt, now = new Date()) {
+  return dayTimeline(today, now, (d) => countdownWidgetProps(state, d, art));
 }
 
 export function streakTimeline(state: AppState, today: DayKey, now = new Date()) {

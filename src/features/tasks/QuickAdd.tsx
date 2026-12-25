@@ -45,12 +45,12 @@ export function QuickAdd({ date, placeholder = t('Add to your day… e.g. Gym at
           accessibilityRole="button"
           accessibilityLabel={t('Add with details')}
           style={[styles.plus, { backgroundColor: c.accentSoft }]}>
-          <Icon name="add" size={20} color={c.accent} />
+          <Icon name="add" size={20} color={c.accentInk} />
         </Press>
         <HighlightInput
           value={text}
           spans={parsed.spans}
-          highlight={{ color: c.accent, backgroundColor: c.accentSoft }}
+          highlight={{ color: c.accentInk, backgroundColor: c.accentSoft }}
           accessibilityLabel={t('Add a plan')}
           onChangeText={(t) => setText(use24h ? to24hText(t) : t)}
           placeholder={placeholder}
@@ -86,8 +86,8 @@ function Chip({ icon, label }: { icon: React.ComponentProps<typeof Icon>['name']
   const { c } = useTheme();
   return (
     <View style={[styles.chip, { backgroundColor: c.accentSoft }]}>
-      <Icon name={icon} size={13} color={c.accent} />
-      <Text variant="small" color={c.accent} style={{ fontSize: 12, fontWeight: '600' }}>
+      <Icon name={icon} size={13} color={c.accentInk} />
+      <Text variant="small" color={c.accentInk} style={{ fontSize: 12, fontWeight: '600' }}>
         {label}
       </Text>
     </View>

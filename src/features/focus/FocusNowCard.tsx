@@ -25,7 +25,7 @@ export function FocusNowCard({ compact }: { compact?: boolean }) {
         <Icon name={timer.status === 'paused' ? 'pause' : isBreak ? 'cafe-outline' : 'timer-outline'} size={compact ? 15 : 20} color={c.textMuted} />
       </TimerRing>
       <View style={{ flex: 1, gap: 2 }}>
-        <Text variant="caption" tone="muted" style={{ textTransform: 'uppercase' }}>
+        <Text variant="caption" tone="muted">
           {timer.status === 'paused' ? t('Paused') : isBreak ? t('On a break') : t('Focusing')}
         </Text>
         <Text numberOfLines={1}>{timer.label || t('Focus session')}{(timer.rounds ?? 1) > 1 ? ` · ${timer.round ?? 1}/${timer.rounds}` : ''}</Text>

@@ -6,6 +6,7 @@ import type { AppState } from '@/store/types';
 
 import { nextPartChange, todayActivityProps, type TodayActivityProps } from './activity';
 import { activityArtDir } from './activityArt.ios';
+import { glossyArtFiles } from './glossyArt.ios';
 import { ensureWidgetFonts } from './widgetFonts.ios';
 import AddPlanWidget from './AddPlanWidget';
 import CountdownWidget from './CountdownWidget';
@@ -70,7 +71,8 @@ export function syncWidget(getState: () => AppState): Promise<void> {
     push('TodayWidget', TodayWidget as unknown as AnyWidget, widgetTimeline(state, today), hadTaps, theme);
     push('HabitsWidget', HabitsWidget as unknown as AnyWidget, habitsTimeline(state, today), hadTaps, theme);
     push('RemindersWidget', RemindersWidget as unknown as AnyWidget, remindersTimeline(state, today), hadTaps, theme);
-    push('CountdownWidget', CountdownWidget as unknown as AnyWidget, countdownTimeline(state, today), false, theme);
+    const art = await glossyArtFiles(state.countdowns.filter((c) => !c.deletedAt).map((c) => c.icon));
+    push('CountdownWidget', CountdownWidget as unknown as AnyWidget, countdownTimeline(state, today, art), false, theme);
     push('StreakWidget', StreakWidget as unknown as AnyWidget, streakTimeline(state, today), false, theme);
     push('NotesWidget', NotesWidget as unknown as AnyWidget, notesTimeline(state), false, theme);
     push('AddPlanWidget', AddPlanWidget as unknown as AnyWidget, addPlanTimeline(state, today), false, theme);

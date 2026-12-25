@@ -52,8 +52,8 @@ export function PremiumPalettes() {
         </Text>
         {!unlocked && (
           <View style={[styles.badge, { backgroundColor: c.accentSoft }]}>
-            <Icon name="sparkles" size={11} color={c.accent} />
-            <Text variant="small" color={c.accent} style={{ fontSize: 11, fontWeight: '600' }}>
+            <Icon name="sparkles" size={11} color={c.accentInk} />
+            <Text variant="small" color={c.accentInk} style={{ fontSize: 11, fontWeight: '600' }}>
               {t('Premium')}
             </Text>
           </View>
@@ -69,7 +69,7 @@ export function PremiumPalettes() {
                 {t('Previewing')} <Text variant="small" style={{ fontWeight: '700' }}>{t(NIGHT_COLORS[preview].label)}</Text>. Premium palettes are coming soon.
               </Text>
               <Press onPress={() => setColorPreview(null)} hitSlop={8} accessibilityLabel={t('Stop preview')}>
-                <Text variant="small" color={c.accent} style={{ fontWeight: '700' }}>
+                <Text variant="small" color={c.accentInk} style={{ fontWeight: '700' }}>
                   {t('Stop')}
                 </Text>
               </Press>
