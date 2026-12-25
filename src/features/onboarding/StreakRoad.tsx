@@ -132,6 +132,8 @@ export function StreakRoad({ width, height, active, reduce }: { width: number; h
 
       <View
         style={{
+          // A map, not text: it keeps its sides in Arabic and Urdu, so each label stays by its stop.
+          direction: 'ltr',
           position: 'absolute',
           left: 0,
           top: roadTop,
@@ -195,7 +197,10 @@ export function StreakRoad({ width, height, active, reduce }: { width: number; h
               {/* A fixed-width slot beside the 26 pt stop, so the pill sizes to its text instead of the stop's width. */}
               <View style={[styles.labelSlot, left ? { right: 34, alignItems: 'flex-end' } : { left: 34, alignItems: 'flex-start' }]}>
                 <View style={styles.label}>
-                  <Text numberOfLines={1} style={[styles.labelDay, OB_FONTS.textBold, left && { textAlign: 'right' }]} color={on ? (last ? '#FFD23F' : EMBER) : '#8A97C2'}>
+                  <Text
+                    numberOfLines={1}
+                    style={[styles.labelDay, OB_FONTS.textBold, left && { textAlign: 'right' }]}
+                    color={on ? (last ? '#FFD23F' : EMBER) : '#8A97C2'}>
                     {t('Day {n}', { n: m.day })}
                   </Text>
                   <Text numberOfLines={1} style={[styles.labelText, OB_FONTS.textMedium, left && { textAlign: 'right' }]} color={on ? '#fff' : '#8A97C2'}>
