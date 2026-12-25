@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { Fragment, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { Button, Card, Icon, PopTick, Press, SwipeToDelete, Text } from '@/components/ui';
 import { deleteTaskWithUndo } from '@/features/delete/deleteWithUndo';
@@ -81,7 +81,9 @@ export function DayPlan({ day, items: all, compact }: { day: DayKey; items: Occu
   const nowIndex = between ? timed.findIndex((o) => o.task.time! > now) : -1;
   const showNowAtEnd = between && timed.length > 0 && nowIndex === -1;
   const anytimeLabel = anytime.length ? t('Anytime') : '';
-  const timeW = timeWidth([...anytimeLabel.split(' '), ...timed.map((o) => formatTime(o.task.time!, use24h))]);
+  // Follows the phone's text size, up to a point, so larger times fit too.
+  const { fontScale } = useWindowDimensions();
+  const timeW = Math.round(timeWidth([...anytimeLabel.split(' '), ...timed.map((o) => formatTime(o.task.time!, use24h))]) * Math.min(1.4, Math.max(1, fontScale)));
   // Only what's left of the gap you're in counts as free.
   if (nowIndex >= 0) free[nowIndex] = Math.min(free[nowIndex], minutesTo(endMin({ time: timed[nowIndex].task.time! }), now));
 

@@ -264,7 +264,7 @@ export default function ProfileScreen() {
                     })
                   }
                   style={[styles.planBtn, { backgroundColor: c.accentText }]}>
-                  <Text variant="small" color={c.accentInk} style={{ fontWeight: '700' }}>
+                  <Text variant="small" color={c.accent} style={{ fontWeight: '700' }}>
                     {t('See Premium')}
                   </Text>
                 </Press>
