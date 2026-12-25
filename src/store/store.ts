@@ -302,6 +302,8 @@ const text = (v: unknown, d = '') => (typeof v === 'string' ? v : d);
  * every time the app opens.
  */
 function safeSettings(s: AppState['settings']): AppState['settings'] {
+  // Jet was removed as a night background (almost the same as Black): it's now Black.
+  if ((s.nightBackground as string) === 'jet') s = { ...s, nightBackground: 'black' };
   const a = typeof s.avatar === 'string' ? s.avatar : '';
   const ok = a === '' || /^data:image\/(png|jpe?g|webp|gif);base64,/.test(a) || a.startsWith('file:') || (a.length <= 16 && !/[:/]/.test(a));
   return ok ? s : { ...s, avatar: '' };

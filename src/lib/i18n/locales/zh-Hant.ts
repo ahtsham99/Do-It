@@ -1398,6 +1398,8 @@ const d: Dictionary = {
   "We won’t let": "我們不會讓它",
   "it slip.": "溜走。",
   "Answer emails": "回覆郵件",
+  "Counting down to…": "倒數到…",
+  "{n} days active in total": { other: "共活躍 {n} 天" },
 };
 
 export default d;

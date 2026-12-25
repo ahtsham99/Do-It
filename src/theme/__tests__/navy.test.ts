@@ -12,6 +12,6 @@ describe('Navy night background', () => {
   });
 
   it('leaves the other night backgrounds on the app colour glow', () => {
-    expect(darkFor('ember', undefined, 'jet').glow).toEqual(darkFor('ember').glow);
+    expect(darkFor('ember', undefined, 'matte').glow).toEqual(darkFor('ember').glow);
   });
 });

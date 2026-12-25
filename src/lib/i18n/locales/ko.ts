@@ -1398,6 +1398,8 @@ const d: Dictionary = {
   "We won’t let": "놓치게",
   "it slip.": "두지 않을게요.",
   "Answer emails": "이메일 답장하기",
+  "Counting down to…": "카운트다운할 날…",
+  "{n} days active in total": { other: "총 {n}일 활동" },
 };
 
 export default d;

@@ -1398,6 +1398,8 @@ const d: Dictionary = {
   "We won’t let": "हम इसे",
   "it slip.": "छूटने नहीं देंगे।",
   "Answer emails": "ईमेल का जवाब दें",
+  "Counting down to…": "किसकी उलटी गिनती…",
+  "{n} days active in total": { one: "कुल {n} सक्रिय दिन", other: "कुल {n} सक्रिय दिन" },
 };
 
 export default d;

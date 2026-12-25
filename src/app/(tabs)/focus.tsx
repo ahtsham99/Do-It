@@ -191,7 +191,7 @@ export default function FocusScreen() {
         <View style={styles.body}>
           <View style={{ alignItems: 'center', gap: space.md, alignSelf: 'stretch' }}>
             <View pointerEvents={idle ? 'auto' : 'none'} style={{ opacity: idle ? 1 : 0.5, width: '100%', maxWidth: 360 }}>
-              <Segmented options={KINDS} value={shownKind} onChange={setKind} tone="ink" />
+              <Segmented options={KINDS} value={shownKind} onChange={setKind} tone="accent" />
             </View>
             <Press
               disabled={!idle}

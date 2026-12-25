@@ -1398,6 +1398,8 @@ const d: Dictionary = {
   "We won’t let": "لن نتركه",
   "it slip.": "يفلت منك.",
   "Answer emails": "الرد على الرسائل",
+  "Counting down to…": "العد التنازلي إلى…",
+  "{n} days active in total": { zero: "{n} يوم نشاط إجمالًا", one: "يوم نشاط واحد إجمالًا", two: "يوما نشاط إجمالًا", few: "{n} أيام نشاط إجمالًا", many: "{n} يوم نشاط إجمالًا", other: "{n} يوم نشاط إجمالًا" },
 };
 
 export default d;
