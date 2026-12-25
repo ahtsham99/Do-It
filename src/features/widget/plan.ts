@@ -11,6 +11,7 @@ import type { AppState, Habit } from '@/store/types';
 import { DEFAULT_ITEM_COLOR, itemColor, textOn } from '@/theme/colors';
 
 import type { WidgetTheme } from './theme';
+import { widgetIcon } from './widgetIcon';
 
 /*
  * What the home-screen widgets show. Plain data only: widgets run in their own
@@ -157,8 +158,11 @@ export interface StreakWidgetProps extends Themed {
 }
 
 export interface CountdownWidgetProps extends Themed {
-  /** color/ink by day, colorDark/inkDark at night: the colour picked for it, never the app colour. */
-  items: { title: string; icon: string; big: string; small: string; color: string; ink: string; colorDark: string; inkDark: string }[];
+  /**
+   * `icon` is an emoji; `symbol` is one of Apple's symbols, for the white line icons ('' when there isn't one).
+   * color/ink by day, colorDark/inkDark at night: the colour picked for it, never the app colour.
+   */
+  items: { title: string; icon: string; symbol: string; big: string; small: string; color: string; ink: string; colorDark: string; inkDark: string }[];
   empty: string;
 }
 
@@ -176,7 +180,7 @@ function habitItem(h: Habit, day: DayKey): WidgetItem {
     day,
     title: h.name,
     sub: target > 1 ? `${count}/${target}` : '',
-    icon: h.icon || '',
+    icon: widgetIcon(h.icon).icon,
     done: h.history.includes(day),
     count,
     target,
@@ -325,7 +329,7 @@ export function countdownWidgetProps(state: AppState, day: DayKey): CountdownWid
       const hex = /^#[0-9a-f]{6}$/i.test(c.color ?? '') ? c.color : DEFAULT_ITEM_COLOR;
       return {
         title: c.title,
-        icon: c.icon || '',
+        ...widgetIcon(c.icon),
         color: itemColor(hex, false),
         ink: textOn(itemColor(hex, false)),
         colorDark: itemColor(hex, true),
