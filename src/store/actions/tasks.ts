@@ -3,7 +3,7 @@ import { uid } from '@/lib/id';
 
 import { addDays } from '@/lib/dates';
 
-import { markActive, markPlanned } from './stats';
+import { markActive, markEarly, markPlanned, markPlannedAhead } from './stats';
 import { setState } from '../store';
 import type { Task } from '../types';
 
@@ -32,11 +32,17 @@ export function addTask(input: TaskInput): Task {
 function plannedFor(date: DayKey) {
   const t = todayKey();
   if (date === t || date === addDays(t, 1)) markPlanned(t);
+  if (date === addDays(t, 1)) markPlannedAhead(t);
+}
+
+/** A one-off plan moved to a later day counts as pushed back once more. */
+function pushed(x: Task, date: DayKey): Pick<Task, 'pushedBack'> | object {
+  return x.repeat === 'none' && date > x.date ? { pushedBack: (x.pushedBack ?? 0) + 1 } : {};
 }
 
 export function updateTask(id: string, patch: Partial<Task>) {
   setState((s) => ({
-    tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...patch, updatedAt: Date.now() } : t)),
+    tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...(patch.date && !patch.deletedAt ? pushed(t, patch.date) : {}), ...patch, updatedAt: Date.now() } : t)),
   }));
   if (patch.date && !patch.deletedAt) plannedFor(patch.date);
 }
@@ -60,7 +66,10 @@ export function toggleTask(task: Task, day: DayKey) {
     ...(!done && task.missedDates?.includes(key) ? { missedDates: task.missedDates.filter((d) => d !== key) } : {}),
     snoozedUntil: null,
   });
-  if (!done) markActive(todayKey());
+  if (!done) {
+    markActive(todayKey());
+    if (key === todayKey() && new Date().getHours() < 8) markEarly();
+  }
   return !done;
 }
 
@@ -70,7 +79,7 @@ export function moveToToday(ids: string[]) {
   const set = new Set(ids);
   setState((s) => ({
     tasks: s.tasks.map((x) =>
-      set.has(x.id) && x.repeat === 'none' ? { ...x, date: t, time: null, updatedAt: Date.now() } : x,
+      set.has(x.id) && x.repeat === 'none' ? { ...x, ...pushed(x, t), date: t, time: null, updatedAt: Date.now() } : x,
     ),
   }));
   if (ids.length) plannedFor(t);
@@ -94,7 +103,7 @@ export function moveToDay(ids: string[], date: DayKey): [string, DayKey][] {
     tasks: s.tasks.map((x) => {
       if (!set.has(x.id) || x.repeat !== 'none') return x;
       moved.push([x.id, x.date]);
-      return { ...x, date, snoozedUntil: null, updatedAt: Date.now() };
+      return { ...x, ...pushed(x, date), date, snoozedUntil: null, updatedAt: Date.now() };
     }),
   }));
   if (moved.length) plannedFor(date);
@@ -103,7 +112,15 @@ export function moveToDay(ids: string[], date: DayKey): [string, DayKey][] {
 
 export function restoreDates(moved: [string, DayKey][]) {
   const map = new Map(moved);
-  setState((s) => ({ tasks: s.tasks.map((x) => (map.has(x.id) ? { ...x, date: map.get(x.id)!, updatedAt: Date.now() } : x)) }));
+  // Undo of a move: it wasn't pushed back after all.
+  setState((s) => ({
+    tasks: s.tasks.map((x) => {
+      if (!map.has(x.id)) return x;
+      const date = map.get(x.id)!;
+      const undoPush = date < x.date && x.pushedBack ? { pushedBack: x.pushedBack - 1 } : {};
+      return { ...x, ...undoPush, date, updatedAt: Date.now() };
+    }),
+  }));
 }
 
 /**

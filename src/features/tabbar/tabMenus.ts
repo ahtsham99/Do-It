@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 
+import { isUpcoming } from '@/features/countdowns/logic';
 import { ALL_FOLDERS, folderName } from '@/features/goals/FolderMenu';
 import { recall } from '@/lib/uiMemory';
 import { t } from '@/lib/i18n';
@@ -60,7 +61,6 @@ export function tabMenu(name: string, open: () => void): { title?: string; items
             selected: picked === f.id,
             onPress: go('goals', f.id),
           })),
-          { key: 'countdowns', label: t('Countdowns'), icon: 'hourglass-outline', onPress: () => (open(), router.push('/countdowns')) },
         ],
       };
     }
@@ -68,10 +68,13 @@ export function tabMenu(name: string, open: () => void): { title?: string; items
       const view = recall<string>('reminders.view', 'reminders');
       const open_ = s.reminders.filter((r) => !r.deletedAt && !r.done).length;
       const notes = s.notes.filter((n) => !n.deletedAt).length;
+      const countdowns = s.countdowns.filter((x) => !x.deletedAt && isUpcoming(x)).length;
       return {
         items: [
-          { key: 'reminders', label: t('Reminders'), icon: 'alarm-outline', detail: open_ ? String(open_) : undefined, selected: view !== 'notes', onPress: go('reminders', 'reminders') },
-          { key: 'notes', label: t('Notes'), icon: 'document-text-outline', detail: notes ? String(notes) : undefined, selected: view === 'notes', onPress: go('reminders', 'notes') },
+          { key: 'reminders', label: t('Reminders'), icon: 'alarm-outline', detail: open_ ? String(open_) : undefined, selected: view !== 'countdowns', onPress: go('reminders', 'reminders') },
+          { key: 'countdowns', label: t('Countdowns'), icon: 'hourglass-outline', detail: countdowns ? String(countdowns) : undefined, selected: view === 'countdowns', onPress: go('reminders', 'countdowns') },
+          // Notes are their own page now, one tap from the Reminders tab.
+          { key: 'notes', label: t('Notes'), icon: 'document-text-outline', detail: notes ? String(notes) : undefined, onPress: () => (open(), router.push('/notes')) },
         ],
       };
     }

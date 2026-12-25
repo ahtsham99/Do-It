@@ -1,5 +1,14 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View, useWindowDimensions, type AccessibilityActionEvent } from 'react-native';
+import {
+  ActivityIndicator,
+  Image,
+  Pressable,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+  type AccessibilityActionEvent,
+  type ImageSourcePropType,
+} from 'react-native';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -16,12 +25,13 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Icon, Press, Text, tap } from '@/components/ui';
 import { useTopInset } from '@/hooks/useTopInset';
 import { t, tk } from '@/lib/i18n';
+import { markPromise } from '@/store/actions/stats';
 import { useTheme } from '@/theme';
 
 import { OB_FONTS } from './fonts';
@@ -30,29 +40,40 @@ import { EMBER, PromiseFlame } from './PromiseFlame';
 import { gaussianStops } from './softGlow';
 import { StreakRoad } from './StreakRoad';
 
-/** Each slide has its own colour: light centre, strong middle, deep edge (all one hue). */
+/**
+ * Each slide has its own colour: light centre, strong middle, deep edge (all one hue).
+ * The deep edge is also the ink of the slide's two-colour mountain print, so the
+ * print fades into it under the words.
+ *
+ * `peak` is the print: its size in pixels, and the pixel that's pinned to a spot
+ * in the slide (`ay` rows down; `ax`, when set, is centred across the screen).
+ */
 const SLIDES = [
   {
     key: 'plan',
-    glow: ['#3FD68A', '#14965A', '#0B3D2A'],
+    glow: ['#3FD68A', '#14965A', '#0A4834'],
+    peak: { src: require('../../../assets/images/welcome/peak-1.webp'), w: 1320, h: 2476, ay: 1508 },
     title: [tk('Remember it.'), tk('Start it.')],
     body: tk('Things you put off get forgotten. Do It keeps them in front of you until they’re done.'),
   },
   {
     key: 'nudge',
-    glow: ['#A98BFF', '#5B36C9', '#170A3D'],
+    glow: ['#9FDCFF', '#3D9BE0', '#16609F'],
+    peak: { src: require('../../../assets/images/welcome/peak-2.webp'), w: 1320, h: 2921, ay: 1411 },
     title: [tk('We won’t let'), tk('it slip.')],
     body: tk('Gentle at first. Firmer each time you put it off. You choose how pushy.'),
   },
   {
     key: 'streak',
-    glow: ['#2C3F78', '#17224A', '#0A0F22'],
+    glow: ['#2C3F78', '#17224A', '#0E183A'],
+    peak: { src: require('../../../assets/images/welcome/peak-3.webp'), w: 1320, h: 2594, ax: 631, ay: 739 },
     title: [tk('Small steps.'), tk('Big streaks.')],
     body: tk('Around day 66, it becomes a habit. Miss a day? That’s fine. Just never miss two in a row.'),
   },
   {
     key: 'promise',
-    glow: ['#2E3F7C', '#172150', '#0A0F22'],
+    glow: ['#2E3F7C', '#172150', '#0E183A'],
+    peak: { src: require('../../../assets/images/welcome/peak-4.webp'), w: 1320, h: 2472, ay: 1404 },
     title: [tk('“I’ll stop putting'), tk('things off.”')],
     body: tk('Make the promise to yourself. Do It will nudge you and count every day you keep it.'),
   },
@@ -69,7 +90,9 @@ const FIRE_MS = 1500;
 const LEAVE_MS = 380;
 /** Natural heights of the pictures; they shrink to fit shorter screens. */
 const PLAN_H = 340;
-const NUDGE_H = 330;
+/** Slide 1's cards are drawn a little smaller than natural, to leave room for the mountain. */
+const PLAN_SCALE = 0.84;
+const NUDGE_H = 250;
 const FLAME_H = 270;
 const QUOTES = /^[“"„«「『]/;
 /** Card shadows on the green slide are tinted green, not grey. */
@@ -130,6 +153,7 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
     if (done.current) return;
     done.current = true;
     setPromised(true);
+    markPromise();
     tap('success');
     if (reduce) {
       lit.set(1);
@@ -182,12 +206,22 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
 
   const last = page === LAST;
   const fit = (natural: number) => Math.min(1, heroH / natural);
+  // The cards sit a little smaller, so Nanga Parbat and the hiker show beneath them.
+  const planScale = Math.min(PLAN_SCALE, heroH / PLAN_H);
+  // Where each print's pinned pixel goes: Nanga Parbat's summit just under the
+  // cards, Everest's under the tone pills, K2's summit exactly at the road's
+  // Day 100 stop (StreakRoad puts it 112 + 18 below its top), and the far
+  // horizon of the summit picture under the "hold the flame" hint.
+  const peakAt = [top + 20 + PLAN_H * planScale - 6, top + 20 + NUDGE_H * fit(NUDGE_H) + 60, top + 12 + 112 + 18, top + 20 + FLAME_H * fit(FLAME_H) + 50];
+  const wordsTop = h - bottomH;
 
   return (
     <Animated.View style={[{ flex: 1 }, base]} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
       {SLIDES.map((s, i) => (
         <Fade key={s.key} x={x} index={i} w={w} style={StyleSheet.absoluteFill}>
           <Glow id={s.key} colors={s.glow} />
+          <Peak peak={s.peak} w={w} at={peakAt[i]} />
+          <Shade id={s.key} color={s.glow[2]} w={w} h={h} from={wordsTop - 20} to={wordsTop + 170} />
         </Fade>
       ))}
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, warm]}>
@@ -206,13 +240,13 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
         style={StyleSheet.absoluteFill}>
         <Page w={w} top={top + 20} heroH={heroH}>
           <Fade x={x} index={0} w={w}>
-            <Fit scale={fit(PLAN_H)} natural={PLAN_H}>
+            <Fit scale={planScale} natural={PLAN_H}>
               <PlanHero x={x} w={w} />
             </Fit>
           </Fade>
         </Page>
         <Page w={w} top={top + 20} heroH={heroH}>
-          <Drift x={x} index={1} w={w} depth={0.35} fade>
+          <Drift x={x} index={1} w={w} depth={0.35} fade touch>
             <Fit scale={fit(NUDGE_H)} natural={NUDGE_H}>
               <NudgeStack active={settled === 1} reduce={reduce} />
             </Fit>
@@ -248,26 +282,26 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
       <View pointerEvents="box-none" onLayout={(e) => setBottomH(e.nativeEvent.layout.height)}>
         <Words x={x} w={w} />
 
-        <View style={[styles.sheet, { marginBottom: Math.max(insets.bottom, 12) }]}>
+        <View style={[styles.actions, { marginBottom: Math.max(insets.bottom, 12) }]}>
           {last ? (
             <HoldButton hold={hold} onPressIn={startHold} onPressOut={endHold} onA11y={onA11y} />
           ) : (
-            <Press onPress={next} accessibilityRole="button" style={[styles.btn, { backgroundColor: INK }]}>
-              <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.btnText, OB_FONTS.textBold]} color="#fff">
+            <Press onPress={next} accessibilityRole="button" style={[styles.btn, { backgroundColor: '#fff' }]}>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.btnText, OB_FONTS.textBold]} color={INK}>
                 {page === 0 ? t('Get started') : t('Continue')}
               </Text>
             </Press>
           )}
-          <Press onPress={onRestore} disabled={restoring} accessibilityRole="button" style={[styles.btn, styles.btnOutline]}>
+          <Press onPress={onRestore} disabled={restoring} accessibilityRole="button" style={styles.link}>
             {restoring ? (
-              <ActivityIndicator color={INK} />
+              <ActivityIndicator color="#fff" />
             ) : (
-              <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.btnText, OB_FONTS.textMedium]} color={INK}>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.linkText, OB_FONTS.textBold]} color="rgba(255,255,255,0.85)">
                 {t('Restore from a backup')}
               </Text>
             )}
           </Press>
-          <Text style={[styles.note, OB_FONTS.textMedium]} color="#6E6E6E">
+          <Text style={[styles.note, OB_FONTS.textMedium]} color="rgba(255,255,255,0.55)">
             {t('No account. Everything stays on this phone.')}
           </Text>
         </View>
@@ -276,6 +310,38 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
       {/* Fades into the setup screens once the promise is made. */}
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }, fadeOut]} />
     </Animated.View>
+  );
+}
+
+type PeakArt = { src: ImageSourcePropType; w: number; h: number; ax?: number; ay: number };
+
+/**
+ * A slide's mountain print, filling the width and pinned so the pixel at
+ * (`ax`, `ay`) lands at `at` points down (and the middle, when `ax` is set). Drawn
+ * at its exact size, never stretched, so the dots stay round.
+ */
+function Peak({ peak, w, at }: { peak: PeakArt; w: number; at: number }) {
+  // Scale up just enough that a centred `ax` still leaves no gap at either edge.
+  const k = peak.ax == null ? w / peak.w : Math.max(w / peak.w, w / 2 / Math.min(peak.ax, peak.w - peak.ax));
+  const left = peak.ax == null ? (w - peak.w * k) / 2 : w / 2 - peak.ax * k;
+  // The sky runs well above the peaks, so the print always reaches the top edge.
+  const top = Math.min(0, at - peak.ay * k);
+  return <Image source={peak.src} style={{ position: 'absolute', left, top, width: peak.w * k, height: peak.h * k }} accessibilityIgnoresInvertColors />;
+}
+
+/** Fades the print into the slide's colour behind the words, so they always read. */
+function Shade({ id, color, w, h, from, to }: { id: string; color: string; w: number; h: number; from: number; to: number }) {
+  return (
+    <Svg width={w} height={h} style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Defs>
+        <LinearGradient id={`shade-${id}`} x1="0" y1={from} x2="0" y2={to} gradientUnits="userSpaceOnUse">
+          <Stop offset="0" stopColor={color} stopOpacity={0} />
+          <Stop offset="0.45" stopColor={color} stopOpacity={0.85} />
+          <Stop offset="1" stopColor={color} stopOpacity={1} />
+        </LinearGradient>
+      </Defs>
+      <Rect x={0} y={from} width={w} height={h - from} fill={`url(#shade-${id})`} />
+    </Svg>
   );
 }
 
@@ -297,17 +363,38 @@ function Fit({ scale, natural, center, children }: { scale: number; natural: num
 /** A warm, soft light around the flame: eased stops so there's no visible ring. */
 function WarmLight({ cy }: { cy: number }) {
   const stops = gaussianStops(0.7, 16, 0.5);
+  // Sized in points from its own layout, like Glow: a "100%" SVG on iOS can keep
+  // the size it first had, and then its edges showed as a faint square when the
+  // flame caught.
+  const [size, setSize] = useState({ w: 0, h: 0 });
   return (
-    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none">
-      <Defs>
-        <RadialGradient id="ob-warm" cx="50%" cy={`${Math.round(cy * 100)}%`} rx="75%" ry="48%" fx="50%" fy={`${Math.round(cy * 100)}%`}>
-          {stops.map(([o, a]) => (
-            <Stop key={o} offset={o} stopColor={o < 0.3 ? '#FF9A3C' : '#E8611C'} stopOpacity={a} />
-          ))}
-        </RadialGradient>
-      </Defs>
-      <Rect x="0" y="0" width="100%" height="100%" fill="url(#ob-warm)" />
-    </Svg>
+    <View
+      style={StyleSheet.absoluteFill}
+      onLayout={(e) => {
+        const { width: w, height: h } = e.nativeEvent.layout;
+        setSize((o) => (o.w === w && o.h === h ? o : { w, h }));
+      }}>
+      {size.h > 0 && (
+        <Svg width={size.w} height={size.h}>
+          <Defs>
+            <RadialGradient
+              id="ob-warm"
+              gradientUnits="userSpaceOnUse"
+              cx={size.w / 2}
+              cy={size.h * cy}
+              rx={size.w * 0.75}
+              ry={size.h * 0.48}
+              fx={size.w / 2}
+              fy={size.h * cy}>
+              {stops.map(([o, a]) => (
+                <Stop key={o} offset={o} stopColor={o < 0.3 ? '#FF9A3C' : '#E8611C'} stopOpacity={a} />
+              ))}
+            </RadialGradient>
+          </Defs>
+          <Rect x={0} y={0} width={size.w} height={size.h} fill="url(#ob-warm)" />
+        </Svg>
+      )}
+    </View>
   );
 }
 
@@ -333,11 +420,11 @@ function HoldButton({
       accessibilityLabel={t('Hold to promise')}
       accessibilityActions={[{ name: 'activate' }]}
       onAccessibilityAction={onA11y}>
-      <Animated.View style={[styles.btn, { backgroundColor: INK, overflow: 'hidden' }, press]}>
+      <Animated.View style={[styles.btn, { backgroundColor: '#fff', overflow: 'hidden' }, press]}>
         <Animated.View style={[styles.btnFill, fill]} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Icon name="flame" size={18} color="#fff" />
-          <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.btnText, OB_FONTS.textBold]} color="#fff">
+          <Icon name="flame" size={18} color={INK} />
+          <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.btnText, OB_FONTS.textBold]} color={INK}>
             {t('Hold to promise')}
           </Text>
         </View>
@@ -631,56 +718,7 @@ function PlanHero({ x, w }: { x: SharedValue<number>; w: number }) {
           </View>
         </Tilt>
       </Drift>
-      <Drift x={x} index={0} w={w} depth={0.2} spin={-4} style={StyleSheet.absoluteFill}>
-        <Tilt
-          deg={-3}
-          style={[
-            styles.card,
-            {
-              left: 20,
-              top: 226,
-              backgroundColor: INK,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 10,
-              paddingVertical: 12,
-              paddingHorizontal: 14,
-            },
-          ]}>
-          <Ring size={40} progress={0.65} color="#3FD68A" />
-          <View>
-            <Text style={[{ fontSize: 22, lineHeight: 24 }, OB_FONTS.display]} color="#fff">
-              18:42
-            </Text>
-            <Text style={[{ fontSize: 13 }, OB_FONTS.textMedium]} color="rgba(255,255,255,0.75)">
-              {t('Focus')}
-            </Text>
-          </View>
-        </Tilt>
-      </Drift>
     </View>
-  );
-}
-
-function Ring({ size, progress, color, stroke = 5 }: { size: number; progress: number; color: string; stroke?: number }) {
-  const r = (size - stroke) / 2;
-  const len = 2 * Math.PI * r;
-  return (
-    <Svg width={size} height={size}>
-      <Circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(255,255,255,0.16)" strokeWidth={stroke} fill="none" />
-      <Circle
-        cx={size / 2}
-        cy={size / 2}
-        r={r}
-        stroke={color}
-        strokeWidth={stroke}
-        fill="none"
-        strokeLinecap="round"
-        strokeDasharray={`${len} ${len}`}
-        strokeDashoffset={len * (1 - progress)}
-        transform={`rotate(-90 ${size / 2} ${size / 2})`}
-      />
-    </Svg>
   );
 }
 
@@ -694,23 +732,17 @@ const styles = StyleSheet.create({
   body: { fontSize: 16, lineHeight: 22, marginTop: 10, maxWidth: 360 },
   dots: { flexDirection: 'row', gap: 6, marginTop: 16 },
   dot: { height: 6, borderRadius: 3, backgroundColor: '#fff' },
-  sheet: {
-    marginHorizontal: 12,
-    backgroundColor: '#fff',
-    borderRadius: 32,
-    padding: 18,
-    paddingBottom: 14,
-    gap: 10,
-  },
+  actions: { marginHorizontal: 20, marginTop: 22, gap: 4 },
   btn: {
     height: 54,
     borderRadius: 27,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  btnOutline: { borderWidth: 1.5, borderColor: '#E2E2E2' },
+  link: { height: 44, alignItems: 'center', justifyContent: 'center' },
+  linkText: { fontSize: 15 },
   btnText: { fontSize: 17 },
-  note: { fontSize: 13, textAlign: 'center', marginTop: 2 },
+  note: { fontSize: 13, textAlign: 'center' },
   hang: { position: 'absolute', right: '100%', top: 0 },
   btnFill: {
     position: 'absolute',
@@ -719,7 +751,16 @@ const styles = StyleSheet.create({
     bottom: 0,
     backgroundColor: EMBER,
   },
-  hint: { fontSize: 15, marginTop: 6, letterSpacing: 0.2 },
+  hint: {
+    fontSize: 15,
+    marginTop: 6,
+    letterSpacing: 0.2,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 10,
+    overflow: 'hidden',
+    backgroundColor: 'rgba(14,24,58,0.75)',
+  },
   card: { backgroundColor: '#fff', borderRadius: 22 },
   square: {
     width: 124,
