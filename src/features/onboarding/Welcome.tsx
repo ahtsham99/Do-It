@@ -1,5 +1,6 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   Image,
   Platform,
@@ -12,6 +13,7 @@ import {
 } from 'react-native';
 import Animated, {
   Easing,
+  ReduceMotion,
   cancelAnimation,
   interpolate,
   interpolateColor,
@@ -43,53 +45,52 @@ import { gaussianStops } from './softGlow';
 import { StreakRoad } from './StreakRoad';
 
 /**
- * Each slide has its own colour: light centre, strong middle, deep edge (all one hue).
- * The deep edge is also the ink of the slide's two-colour mountain print, so the
- * print fades into it under the words.
+ * Every slide shares one navy: light centre, strong middle, deep edge. The deep
+ * edge is also the ink of the two-colour mountain prints, so each print fades into
+ * it under the words. Forest green and orange are the only accents.
  *
  * `peak` is the print: its size in pixels, and the pixel that's pinned to a spot
  * in the slide (`ay` rows down; `ax`, when set, is centred across the screen).
  */
+const NAVY = ['#2C3F78', '#17224A', '#0E183A'] as const;
 const SLIDES = [
   {
     key: 'plan',
-    glow: ['#3FD68A', '#14965A', '#0A4834'],
     peak: { src: require('../../../assets/images/welcome/peak-1.webp'), w: 1320, h: 2476, ay: 1508 },
     title: [tk('Remember it.'), tk('Start it.')],
     body: tk('Things you put off get forgotten. Do It keeps them in front of you until they’re done.'),
   },
   {
     key: 'nudge',
-    glow: ['#9FDCFF', '#3D9BE0', '#16609F'],
     peak: { src: require('../../../assets/images/welcome/peak-2.webp'), w: 1320, h: 2921, ay: 1411 },
     title: [tk('We won’t let'), tk('it slip.')],
     body: tk('Gentle at first. Firmer each time you put it off. You choose how pushy.'),
   },
   {
     key: 'streak',
-    glow: ['#2C3F78', '#17224A', '#0E183A'],
     peak: { src: require('../../../assets/images/welcome/peak-3.webp'), w: 1320, h: 2594, ax: 631, ay: 739 },
     title: [tk('Small steps.'), tk('Big streaks.')],
-    body: tk('Around day 66, it becomes a habit. Miss a day? That’s fine. Just never miss two in a row.'),
+    body: tk('Day by day, it becomes who you are. Miss a day? That’s fine. Just never miss two in a row.'),
   },
   {
     key: 'promise',
-    glow: ['#2E3F7C', '#172150', '#0E183A'],
     peak: { src: require('../../../assets/images/welcome/peak-4.webp'), w: 1320, h: 2472, ay: 1404 },
     title: [tk('“I’ll do the'), tk('hard work.”')],
     body: tk('Especially when you don’t feel like it. Do It will nudge you and count every day you keep your word.'),
   },
 ] as const;
 const LAST = SLIDES.length - 1;
-/** Each slide's deepest colour, blended into the next as you swipe. */
-const SLIDE_BASES = SLIDES.map((s) => s.glow[2]);
 
 const INK = '#111111';
+/** The logo's green, for ticks. */
+const FOREST = '#1F7A4D';
 /** How long the flame must be held to make the promise. */
-const HOLD_MS = 1300;
-/** How long the fire plays before setup starts, and the fade into it. */
-const FIRE_MS = 1500;
-const LEAVE_MS = 380;
+const HOLD_MS = 2400;
+/** How long the fire and "Promise made." stay before setup starts, and the fade into it. */
+const FIRE_MS = 3200;
+const LEAVE_MS = 500;
+/** The buzzes while holding: soft at first, firmer near the end. */
+const BUZZES = 9;
 /** Natural heights of the pictures; they shrink to fit shorter screens. */
 const PLAN_H = 340;
 /** Slide 1's cards are drawn a little smaller than natural, to leave room for the mountain. */
@@ -99,14 +100,15 @@ const FLAME_H = 270;
 /** The page's own top gap plus the "Hold the flame" hint under it. */
 const HINT_ROOM = 60;
 const QUOTES = /^[“"„«「『]/;
-/** Card shadows on the green slide are tinted green, not grey. */
-const CARD_SHADOW = { boxShadow: '0px 14px 32px rgba(4,38,22,0.5)' } as const;
+/** Card shadows are tinted navy, not grey. */
+const CARD_SHADOW = { boxShadow: '0px 14px 32px rgba(8,14,38,0.5)' } as const;
 
 /**
  * First thing a new person sees: four slides that come apart smoothly as you
  * swipe, every piece drifting at its own pace. The plan, the nudges that won't
  * let it slip, the streak road from Day 1 to Day 100, and finally a promise
- * made by holding the flame until it catches.
+ * made by holding the flame: the page goes quiet, the fire slowly catches, and
+ * Do It confirms the promise.
  */
 export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void; onRestore: () => void; restoring: boolean }) {
   const insets = useSafeAreaInsets();
@@ -152,6 +154,7 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
   const leave = useSharedValue(0);
   const done = useRef(false);
   const [promised, setPromised] = useState(false);
+  const [holding, setHolding] = useState(false);
 
   const finish = useCallback(() => {
     if (done.current) return;
@@ -159,9 +162,10 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
     setPromised(true);
     markPromise();
     tap('success');
+    AccessibilityInfo.announceForAccessibility(`${t('Promise made.')} ${t('Today is day 1. Do It will hold you to it.')}`);
     if (reduce) {
       lit.set(1);
-      setTimeout(onStart, 300);
+      setTimeout(onStart, 2000);
       return;
     }
     lit.set(withTiming(1, { duration: 1100, easing: Easing.out(Easing.cubic) }));
@@ -174,7 +178,8 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
     tap('light');
     cancelAnimation(hold);
     hold.set(
-      withTiming(1, { duration: HOLD_MS * (1 - hold.get()), easing: Easing.in(Easing.sin) }, (ok) => {
+      // Holding is the promise itself, so it takes the same time with Reduce Motion (which would finish it at once).
+      withTiming(1, { duration: HOLD_MS * (1 - hold.get()), easing: Easing.in(Easing.sin), reduceMotion: ReduceMotion.Never }, (ok) => {
         if (ok) scheduleOnRN(finish);
       }),
     );
@@ -183,14 +188,20 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
   const endHold = useCallback(() => {
     if (done.current) return;
     cancelAnimation(hold);
-    hold.set(withTiming(0, { duration: 420, easing: Easing.out(Easing.cubic) }));
+    hold.set(withTiming(0, { duration: 700, easing: Easing.out(Easing.cubic) }));
   }, [hold]);
 
   // Soft buzzes as the fire climbs.
   useAnimatedReaction(
-    () => Math.floor(hold.value * 6),
+    () => Math.floor(hold.value * BUZZES),
     (n, prev) => {
-      if (prev !== null && n > prev && n < 6) scheduleOnRN(tap, 'light');
+      if (prev !== null && n > prev && n < BUZZES) scheduleOnRN(tap, n > BUZZES * 0.6 ? 'medium' : 'light');
+    },
+  );
+  useAnimatedReaction(
+    () => hold.value > 0.06,
+    (on, prev) => {
+      if (prev !== null && on !== prev) scheduleOnRN(setHolding, on);
     },
   );
 
@@ -198,14 +209,17 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
 
   const next = () => scroller.current?.scrollTo({ x: (page + 1) * w, animated: true });
 
-  // Built here, not inside the worklet: calling a function (like .map's
-  // callback) inside a worklet crashed the release app on its first frame.
-  const stops = useMemo(() => SLIDES.map((_, i) => i * w), [w]);
-  const base = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(x.value, stops, SLIDE_BASES),
+  // While it's held, night falls over the mountain and the rest of the page goes
+  // quiet, so there's only the fire. Its warm light spreads as it catches.
+  const dusk = useAnimatedStyle(() => ({ opacity: Math.max(hold.value, lit.value) * 0.74 }));
+  const warm = useAnimatedStyle(() => ({ opacity: Math.max(hold.value * hold.value * 0.55, lit.value) }));
+  const quiet = useAnimatedStyle(() => ({ opacity: lit.value > 0 ? 0 : 1 - Math.min(1, hold.value * 2.5) }));
+  // The words and the button step aside for "Promise made."
+  const before = useAnimatedStyle(() => ({ opacity: interpolate(lit.value, [0, 0.35], [1, 0], 'clamp') }));
+  const after = useAnimatedStyle(() => ({
+    opacity: interpolate(lit.value, [0.4, 0.95], [0, 1], 'clamp'),
+    transform: [{ translateY: interpolate(lit.value, [0.4, 1], [18, 0], 'clamp') }],
   }));
-  // When the flame catches, a warm light spreads from it. The navy stays.
-  const warm = useAnimatedStyle(() => ({ opacity: lit.value }));
   const fadeOut = useAnimatedStyle(() => ({ opacity: leave.value }));
 
   const last = page === LAST;
@@ -222,14 +236,17 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
   const wordsTop = h - bottomH;
 
   return (
-    <Animated.View style={[{ flex: 1, overflow: 'hidden' }, base]} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+    <View
+      style={{ flex: 1, overflow: 'hidden', backgroundColor: NAVY[2] }}
+      onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
       {SLIDES.map((s, i) => (
         <Fade key={s.key} x={x} index={i} w={w} style={StyleSheet.absoluteFill}>
-          <Glow id={s.key} colors={s.glow} />
+          <Glow id={s.key} colors={NAVY} />
           <Peak peak={s.peak} w={w} at={peakAt[i]} onReady={i === 0 ? markWelcomeReady : undefined} />
-          <Shade id={s.key} color={s.glow[2]} w={w} h={h} from={wordsTop - 20} to={wordsTop + 170} />
+          <Shade id={s.key} color={NAVY[2]} w={w} h={h} from={wordsTop - 20} to={wordsTop + 170} />
         </Fade>
       ))}
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: NAVY[2] }, dusk]} />
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, warm]}>
         <WarmLight cy={(top + 20 + (FLAME_H * flameScale) / 2) / h} />
       </Animated.View>
@@ -278,21 +295,27 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
               <Fit scale={flameScale} natural={FLAME_H} center>
                 <PromiseFlame size={112} hold={hold} lit={lit} reduce={reduce} invite={settled === LAST} />
               </Fit>
-              <Text style={[styles.hint, OB_FONTS.textBold]} color="rgba(255,255,255,0.85)">
-                {t('Hold the flame to promise')}
-              </Text>
+              <Animated.View style={before}>
+                <Text style={[styles.hint, OB_FONTS.textBold]} color="rgba(255,255,255,0.85)">
+                  {holding ? t('Keep holding…') : t('Hold the flame to promise')}
+                </Text>
+              </Animated.View>
             </Pressable>
           </Drift>
         </Page>
       </Animated.ScrollView>
 
       <View pointerEvents="none" style={{ flex: 1 }} />
-      <View pointerEvents="box-none" onLayout={(e) => setBottomH(e.nativeEvent.layout.height)}>
-        <Words x={x} w={w} />
+      <View pointerEvents={promised ? 'none' : 'box-none'} onLayout={(e) => setBottomH(e.nativeEvent.layout.height)}>
+        <Animated.View pointerEvents="none" style={before}>
+          <Words x={x} w={w} />
+        </Animated.View>
 
         <View style={[styles.actions, { marginBottom: Math.max(insets.bottom, 12) }]}>
           {last ? (
-            <HoldButton hold={hold} onPressIn={startHold} onPressOut={endHold} onA11y={onA11y} />
+            <Animated.View style={before}>
+              <HoldButton hold={hold} holding={holding} onPressIn={startHold} onPressOut={endHold} onA11y={onA11y} />
+            </Animated.View>
           ) : (
             <Press onPress={next} accessibilityRole="button" style={[styles.btn, { backgroundColor: '#fff' }]}>
               <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.btnText, OB_FONTS.textBold]} color={INK}>
@@ -300,24 +323,36 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
               </Text>
             </Press>
           )}
-          <Press onPress={onRestore} disabled={restoring} accessibilityRole="button" style={styles.link}>
-            {restoring ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.linkText, OB_FONTS.textBold]} color="rgba(255,255,255,0.85)">
-                {t('Restore from a backup')}
-              </Text>
-            )}
-          </Press>
-          <Text style={[styles.note, OB_FONTS.textMedium]} color="rgba(255,255,255,0.55)">
-            {t('No account. Everything stays on this phone.')}
-          </Text>
+          <Animated.View style={quiet}>
+            <Press onPress={onRestore} disabled={restoring} accessibilityRole="button" style={styles.link}>
+              {restoring ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.linkText, OB_FONTS.textBold]} color="rgba(255,255,255,0.85)">
+                  {t('Restore from a backup')}
+                </Text>
+              )}
+            </Press>
+            <Text style={[styles.note, OB_FONTS.textMedium]} color="rgba(255,255,255,0.55)">
+              {t('No account. Everything stays on this phone.')}
+            </Text>
+          </Animated.View>
         </View>
       </View>
 
+      {/* The promise, confirmed under the burning flame. */}
+      <Animated.View pointerEvents="none" style={[styles.made, { top: wordsTop + 6 }, after]}>
+        <Text style={[styles.headline, OB_FONTS.display, { textAlign: 'center' }]} color="#fff">
+          {t('Promise made.')}
+        </Text>
+        <Text style={[styles.body, OB_FONTS.text, { textAlign: 'center' }]} color="rgba(255,255,255,0.86)">
+          {t('Today is day 1. Do It will hold you to it.')}
+        </Text>
+      </Animated.View>
+
       {/* Fades into the setup screens once the promise is made. */}
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }, fadeOut]} />
-    </Animated.View>
+    </View>
   );
 }
 
@@ -415,7 +450,7 @@ function WarmLight({ cy }: { cy: number }) {
               fx={size.w / 2}
               fy={size.h * cy}>
               {stops.map(([o, a]) => (
-                <Stop key={o} offset={o} stopColor={o < 0.3 ? '#FF9A3C' : '#E8611C'} stopOpacity={a} />
+                <Stop key={o} offset={o} stopColor={mix('#FF9A3C', '#E8611C', Math.min(1, o * 1.6))} stopOpacity={a} />
               ))}
             </RadialGradient>
           </Defs>
@@ -429,11 +464,13 @@ function WarmLight({ cy }: { cy: number }) {
 /** The main button on the last slide: hold it (or the flame) and it fills with fire. */
 function HoldButton({
   hold,
+  holding,
   onPressIn,
   onPressOut,
   onA11y,
 }: {
   hold: SharedValue<number>;
+  holding: boolean;
   onPressIn: () => void;
   onPressOut: () => void;
   onA11y: (e: AccessibilityActionEvent) => void;
@@ -453,7 +490,7 @@ function HoldButton({
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Icon name="flame" size={18} color={INK} />
           <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.btnText, OB_FONTS.textBold]} color={INK}>
-            {t('Hold to promise')}
+            {holding ? t('Keep holding…') : t('Hold to promise')}
           </Text>
         </View>
       </Animated.View>
@@ -607,7 +644,7 @@ function WordsBlock({
 function Dot({ x, w, index }: { x: SharedValue<number>; w: number; index: number }) {
   const st = useAnimatedStyle(() => {
     const d = w ? Math.min(1, Math.abs(x.value / w - index)) : index ? 1 : 0;
-    return { width: 6 + 16 * (1 - d), opacity: 0.4 + 0.6 * (1 - d) };
+    return { width: 6 + 16 * (1 - d), opacity: 0.4 + 0.6 * (1 - d), backgroundColor: interpolateColor(d, [0, 1], [EMBER, '#ffffff']) };
   });
   return <Animated.View style={[styles.dot, st]} />;
 }
@@ -714,7 +751,7 @@ function PlanHero({ x, w }: { x: SharedValue<number>; w: number }) {
               paddingHorizontal: 16,
             },
           ]}>
-          <Text style={[styles.kicker, OB_FONTS.textBold]} color="#14965A">
+          <Text style={[styles.kicker, OB_FONTS.textBold]} color={FOREST}>
             {t('Today · {done} of {total}', {
               done: 3,
               total: 4,
@@ -722,7 +759,7 @@ function PlanHero({ x, w }: { x: SharedValue<number>; w: number }) {
           </Text>
           {rows.map((r, i) => (
             <View key={r.text} style={[styles.row, i < rows.length - 1 && styles.rowLine]}>
-              <Tick on={r.on} color="#14965A" />
+              <Tick on={r.on} color={FOREST} />
               <Text
                 numberOfLines={1}
                 style={[{ fontSize: 14, flex: 1 }, OB_FONTS.textMedium, r.on && { textDecorationLine: 'line-through' }]}
@@ -758,6 +795,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   body: { fontSize: 16, lineHeight: 22, marginTop: 10, maxWidth: 360 },
+  made: { position: 'absolute', left: 24, right: 24, alignItems: 'center' },
   dots: { flexDirection: 'row', gap: 6, marginTop: 16 },
   dot: { height: 6, borderRadius: 3, backgroundColor: '#fff' },
   actions: { marginHorizontal: 20, marginTop: 22, gap: 4 },

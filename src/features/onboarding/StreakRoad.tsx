@@ -27,15 +27,17 @@ import { glowLayers } from './softGlow';
 /** How far the light spreads either side of the lit road. */
 const GLOW_REACH = 18;
 
-/** Day 66 is the average time a new daily habit takes to feel automatic (Lally et al., 2010). */
+/** Plain markers along the way. No day promises a habit: how long that takes differs a lot between people. */
 const MILESTONES = [
   { day: 1, label: tk('Today') },
   { day: 7, label: tk('First week') },
-  { day: 66, label: tk('It’s a habit') },
+  { day: 50, label: tk('Halfway there') },
   { day: 100, label: tk('The new you') },
 ] as const;
 
 const SAMPLES = 64;
+/** Below this road height the middle labels would sit on top of each other, so only the ends keep theirs. */
+const LABELS_H = 140;
 /** Room for a milestone label ("Day 100" / "The new you", longer in some languages). */
 const LABEL_W = 150;
 const RUN_MS = 4800;
@@ -195,19 +197,21 @@ export function StreakRoad({ width, height, active, reduce }: { width: number; h
                 </View>
               </Pop>
               {/* A fixed-width slot beside the 26 pt stop, so the pill sizes to its text instead of the stop's width. */}
-              <View style={[styles.labelSlot, left ? { right: 34, alignItems: 'flex-end' } : { left: 34, alignItems: 'flex-start' }]}>
-                <View style={styles.label}>
-                  <Text
-                    numberOfLines={1}
-                    style={[styles.labelDay, OB_FONTS.textBold, left && { textAlign: 'right' }]}
-                    color={on ? (last ? '#FFD23F' : EMBER) : '#8A97C2'}>
-                    {t('Day {n}', { n: m.day })}
-                  </Text>
-                  <Text numberOfLines={1} style={[styles.labelText, OB_FONTS.textMedium, left && { textAlign: 'right' }]} color={on ? '#fff' : '#8A97C2'}>
-                    {t(m.label)}
-                  </Text>
+              {(H >= LABELS_H || m.day === 1 || last) && (
+                <View style={[styles.labelSlot, left ? { right: 34, alignItems: 'flex-end' } : { left: 34, alignItems: 'flex-start' }]}>
+                  <View style={styles.label}>
+                    <Text
+                      numberOfLines={1}
+                      style={[styles.labelDay, OB_FONTS.textBold, left && { textAlign: 'right' }]}
+                      color={on ? (last ? '#FFD23F' : EMBER) : '#8A97C2'}>
+                      {t('Day {n}', { n: m.day })}
+                    </Text>
+                    <Text numberOfLines={1} style={[styles.labelText, OB_FONTS.textMedium, left && { textAlign: 'right' }]} color={on ? '#fff' : '#8A97C2'}>
+                      {t(m.label)}
+                    </Text>
+                  </View>
                 </View>
-              </View>
+              )}
             </View>
           );
         })}
