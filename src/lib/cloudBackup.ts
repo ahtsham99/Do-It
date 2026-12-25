@@ -2,7 +2,7 @@ import { cloudNative, type CloudFile } from '../../modules/cloud-backup/src/Clou
 
 import { todayKey } from '@/lib/dates';
 import { storage } from '@/lib/storage';
-import { backupForCloud } from '@/store/store';
+import { CLOUD_OFF_KEY, backupForCloud } from '@/store/store';
 
 /**
  * Automatic backup to the person's own iCloud Drive (iPhone only).
@@ -31,7 +31,6 @@ const LATEST = /^Do It backup [a-z0-9]+\.json$/;
 const ANY_DAILY = /^Earlier copies\/Do It backup \d{4}-\d{2}-\d{2} [a-z0-9]+\.json$/;
 const KEEP_DAYS = 7;
 
-const OFF_KEY = 'cloudBackup:off';
 const ID_KEY = 'cloudBackup:id';
 const AT_KEY = 'cloudBackup:at';
 const DAY_KEY = 'cloudBackup:day';
@@ -43,13 +42,13 @@ export type CloudState = { kind: 'unsupported' } | { kind: 'off' } | { kind: 'un
 
 export async function cloudState(): Promise<CloudState> {
   if (!cloudNative) return { kind: 'unsupported' };
-  if (await storage.read(OFF_KEY, false)) return { kind: 'off' };
+  if (await storage.read(CLOUD_OFF_KEY, false)) return { kind: 'off' };
   if (!(await cloudNative.isAvailable().catch(() => false))) return { kind: 'unavailable' };
   return { kind: 'on', at: await storage.read(AT_KEY, 0) };
 }
 
 export async function setCloudBackupOn(on: boolean) {
-  await storage.write(OFF_KEY, !on, { quiet: true });
+  await storage.write(CLOUD_OFF_KEY, !on, { quiet: true });
   if (on) await backUpToCloud({ force: true });
 }
 
@@ -89,7 +88,7 @@ async function installId(): Promise<string | null> {
 }
 
 async function save(force: boolean): Promise<CloudResult> {
-  if (!cloudNative || (await storage.read(OFF_KEY, false))) return 'skipped';
+  if (!cloudNative || (await storage.read(CLOUD_OFF_KEY, false))) return 'skipped';
   const backup = backupForCloud();
   if (!backup) return 'skipped';
   const print = fingerprint(backup.json);

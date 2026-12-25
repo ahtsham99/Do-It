@@ -501,6 +501,9 @@ export function withOrder<T extends { order?: number }>(items: T[]): T[] {
   return items.map((r) => (typeof r.order === 'number' && Number.isFinite(r.order) ? r : { ...r, order: ++top }));
 }
 
+/** Set when iCloud backup is switched off (src/lib/cloudBackup.ts). Outlives "Erase everything". */
+export const CLOUD_OFF_KEY = 'cloudBackup:off';
+
 /**
  * Danger zone: wipe everything, restore points included (Settings → Erase
  * everything, after the person confirms it). The only path that removes saved
@@ -515,7 +518,10 @@ export async function resetAll() {
   await Promise.all(SLICES.map((s) => storage.remove(s)));
   await clearSnapshots();
   await storage.remove('schemaVersion').catch(() => {});
+  // Someone who turned iCloud backup off didn't ask for it to come back on.
+  const cloudOff = await storage.read(CLOUD_OFF_KEY, false);
   await storage.removeAll().catch(() => {});
+  if (cloudOff) await storage.write(CLOUD_OFF_KEY, true, { quiet: true });
   state = initialState(true);
   listeners.forEach((l) => l());
 }

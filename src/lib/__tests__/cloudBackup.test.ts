@@ -119,6 +119,9 @@ describe('iCloud backup', () => {
     mockICloud.available = true;
     await cloud.setCloudBackupOn(false);
     expect(await cloud.backUpToCloud({ force: true })).toBe('skipped');
+    // Erasing everything mustn't quietly turn it back on.
+    await store.resetAll();
+    expect((await cloud.cloudState()).kind).toBe('off');
     expect(mockFiles.size).toBe(0);
   });
 });
