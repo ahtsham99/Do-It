@@ -190,6 +190,8 @@ export function locale() {
  * The same, written the way iOS names a locale, with the clock fixed to 12 or
  * 24 hours: "en_GB@hours=h12". iPhone's own time picker has no 24-hour switch;
  * without this it follows the phone's clock, whatever the app's setting says.
+ * A plain "en_US" or "en_GB" isn't enough: those give way to 24-Hour Time in
+ * iPhone's own Settings.
  */
 export function clockLocale(use24h = false) {
   const hours = `hours=${use24h ? 'h23' : 'h12'}`;
