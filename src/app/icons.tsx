@@ -199,7 +199,7 @@ function Icons({ req }: { req: IconRequest }) {
           returnKeyType="search"
           clearButtonMode="while-editing"
           accessibilityLabel={t('Search icons')}
-          style={[styles.searchInput, { color: c.text }]}
+          style={[styles.searchInput, { color: c.text, outlineStyle: 'none' } as object]}
         />
       </View>
 
