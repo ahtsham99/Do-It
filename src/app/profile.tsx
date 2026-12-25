@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Card, Icon, ListRow, Press, Screen, Section, Text, showDialog, showToast } from '@/components/ui';
+import { Card, Icon, ListRow, Press, Screen, Section, Text, TextInput, showDialog, showToast } from '@/components/ui';
 import { useNudges } from '@/features/nudges/useNudges';
 import { PERSONAS } from '@/features/onboarding/suggestions';
 import { AboutYou } from '@/features/profile/AboutYou';

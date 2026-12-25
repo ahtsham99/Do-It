@@ -1,8 +1,9 @@
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { StyleSheet, View, type TextInputProps } from 'react-native';
 
 import { font, radius, space, useTheme } from '@/theme';
 
 import { Text } from './Text';
+import { TextInput } from './TextInput';
 
 export function Field({ label, style, ...rest }: TextInputProps & { label?: string }) {
   const { c, fonts } = useTheme();

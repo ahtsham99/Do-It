@@ -1,8 +1,8 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
-import { Glyph, Icon, IconButton, Press, Screen, Segmented, Text, showDialog, type IconName } from '@/components/ui';
+import { Glyph, Icon, IconButton, Press, Screen, Segmented, Text, TextInput, showDialog, type IconName } from '@/components/ui';
 import { DurationSheet, nativeDurationWheel } from '@/features/focus/DurationSheet';
 import { HistorySheet, SettingsSheet, TagSheet, type FocusKind, type Target } from '@/features/focus/FocusSheets';
 import { setFocusExpanded } from '@/features/focus/focusMode';

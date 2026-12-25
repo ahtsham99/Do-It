@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Button, Icon, Press, Text } from '@/components/ui';
+import { Button, Icon, Press, Text, TextInput } from '@/components/ui';
 import { useTopInset } from '@/hooks/useTopInset';
 import { MAIN_GOAL_FOLDER, type GoalFolder } from '@/store/types';
 import { font, radius, space, useTheme } from '@/theme';

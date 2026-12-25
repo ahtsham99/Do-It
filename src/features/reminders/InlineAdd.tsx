@@ -1,7 +1,7 @@
 import { forwardRef, useImperativeHandle, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Icon, Press, Text, type IconName } from '@/components/ui';
+import { Icon, Press, Text, TextInput, type IconName } from '@/components/ui';
 import { addReminder } from '@/store/actions/reminders';
 import { useSettings } from '@/store/hooks';
 import { font, radius, space, useTheme } from '@/theme';

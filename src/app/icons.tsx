@@ -1,9 +1,9 @@
 import { Redirect, router } from 'expo-router';
 import { memo, useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { FlatList, ScrollView, StyleSheet, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { FlatList, ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { Glyph, Icon, IconButton, Press, Text, showDialog } from '@/components/ui';
+import { Glyph, Icon, IconButton, Press, Text, TextInput, showDialog } from '@/components/ui';
 import { FAVOURITES } from '@/features/icons/favourites';
 import { groupsFor, inTurns, nicest, searchIcons, type IconItem } from '@/features/icons/iconCatalog';
 import { iconRequest, type IconRequest } from '@/features/icons/iconPick';
@@ -78,7 +78,7 @@ function Icons({ req }: { req: IconRequest }) {
   const list = useRef<ComponentRef<typeof FlatList<Row>>>(null);
   const chips = useRef<ComponentRef<typeof ScrollView>>(null);
   const chipAt = useRef<Record<string, { x: number; width: number }>>({});
-  const chipsW = useRef(0);
+  const chipsW = useRef({ all: 0, seen: 0 });
   const jumping = useRef<ReturnType<typeof setTimeout>>(undefined);
   const cell = Math.floor((Math.min(width, MAX_WIDTH) - space.lg * 2 - GAP * (COLS - 1)) / COLS);
 
@@ -147,9 +147,10 @@ function Icons({ req }: { req: IconRequest }) {
   const showChip = (id: string) => {
     const at = chipAt.current[id];
     if (!at) return;
-    // Layouts count from the left, scrolling from where the row starts.
-    const from = layoutRTL() ? chipsW.current - at.x - at.width : at.x;
-    chips.current?.scrollTo({ x: scrollX(Math.max(0, from - 16)), animated: true });
+    // A layout counts from the left; scrolling goes by how far the chip is from where the row starts.
+    const { all, seen } = chipsW.current;
+    const from = layoutRTL() ? all - at.x - at.width : at.x;
+    chips.current?.scrollTo({ x: scrollX(Math.max(0, from - 16), all - seen), animated: true });
   };
   // While a jump is on its way, the chips don't light up for the groups it passes.
   const hold = (ms: number) => {
@@ -214,7 +215,14 @@ function Icons({ req }: { req: IconRequest }) {
       </View>
 
       {!searching && (
-        <ScrollView ref={chips} horizontal onContentSizeChange={(w) => (chipsW.current = w)} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={{ flexGrow: 0, flexShrink: 0, height: 58 }}>
+        <ScrollView
+          ref={chips}
+          horizontal
+          onContentSizeChange={(w) => (chipsW.current.all = w)}
+          onLayout={(e) => (chipsW.current.seen = e.nativeEvent.layout.width)}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.chips}
+          style={{ flexGrow: 0, flexShrink: 0, height: 58 }}>
           {groups.map((g) => {
             const on = g.id === active;
             return (

@@ -1,8 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { Card, Empty, Fab, Glyph, Icon, Press, Screen, Section, Segmented, Text, showDialog, showToast } from '@/components/ui';
+import { Card, Empty, Fab, Glyph, Icon, Press, Screen, Section, Segmented, Text, TextInput, showDialog, showToast } from '@/components/ui';
 import { CountdownsBody } from '@/features/countdowns/CountdownsBody';
 import { listLabel } from '@/features/reminders/listLabel';
 import { isUpcoming } from '@/features/countdowns/logic';

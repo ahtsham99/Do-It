@@ -108,11 +108,13 @@ export function WeekView({ days, tasks, onOpenDay, hideHead }: { days: DayKey[];
   // Open on today (or the start of the week).
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const todayIdx = days.indexOf(today);
+  // By its first day, not `days`: that's a new list every minute, and the week would slide back by itself.
+  const first = days[0];
   useEffect(() => {
     if (!width || fits) return;
-    const x = Math.max(0, Math.min(todayIdx, 7) * colW - colW * 0.25);
-    requestAnimationFrame(() => scroller.current?.scrollTo({ x: todayIdx > 0 ? scrollX(x) : 0, animated: false }));
-  }, [width, fits, colW, todayIdx, days]);
+    const x = todayIdx > 0 ? Math.max(0, Math.min(todayIdx, 7) * colW - colW * 0.25) : 0;
+    requestAnimationFrame(() => scroller.current?.scrollTo({ x: scrollX(x, n * colW - avail), animated: false }));
+  }, [width, fits, colW, todayIdx, first, n, avail]);
 
   const addAt = (d: DayKey, hour: number) => router.push({ pathname: '/task', params: { date: d, time: `${pad(hour)}:00` } });
 

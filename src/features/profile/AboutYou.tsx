@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Chip, Icon, Press, Section, Text, resolveFont } from '@/components/ui';
+import { Chip, Icon, Press, Section, Text, TextInput, resolveFont } from '@/components/ui';
 import { MAIN_PERSONAS, MORE_PERSONAS } from '@/features/onboarding/suggestions';
 import { updateSettings } from '@/store/actions/settings';
 import { useSettings } from '@/store/hooks';

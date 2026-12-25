@@ -1,6 +1,7 @@
-import { Text, TextInput, type TextStyle } from 'react-native';
+import { Text, type TextStyle } from 'react-native';
 
 import { segments, type HighlightInputProps } from './highlightSegments';
+import { TextInput } from './ui/TextInput';
 
 export { segments, type HighlightInputProps } from './highlightSegments';
 

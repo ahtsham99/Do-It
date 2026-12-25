@@ -17,6 +17,7 @@ export { EdgeSwipeBack, useDragToClose, useEdgeSwipeBack } from './EdgeSwipeBack
 export { SheetHeader } from './SheetHeader';
 export { SheetScreen, useKeyboardHeight, useSheetClose } from './SheetScreen';
 export { Text, resolveFont } from './Text';
+export { TextInput } from './TextInput';
 export { DialogHost, showDialog, type DialogAction } from './Dialog';
 export { Toggle } from './Toggle';
 export { ToastHost, showToast } from './Toast';

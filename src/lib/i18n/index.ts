@@ -182,11 +182,20 @@ export function layoutRTL() {
 }
 
 /**
- * `x` for scrollTo on a sideways list, counted from the list's start. When it
- * runs right-to-left, a browser counts down from 0; iPhone still counts up.
+ * `x` for scrollTo on a sideways list, to be `x` from the list's start. `most` is
+ * how far the list can scroll (its content's width less its own). Running
+ * right-to-left, a browser counts down from 0 and iPhone counts from the left edge.
  */
-export function scrollX(x: number) {
-  return Platform.OS === 'web' && layoutRTL() ? -x : x;
+export function scrollX(x: number, most: number) {
+  if (!layoutRTL()) return x;
+  return Platform.OS === 'web' ? -x : most - x;
+}
+
+type SidewaysScroll = { contentOffset: { x: number }; contentSize: { width: number }; layoutMeasurement: { width: number } };
+
+/** The other way round: how far from its start a sideways list is, from its scroll event. */
+export function scrolledX({ contentOffset, contentSize, layoutMeasurement }: SidewaysScroll) {
+  return scrollX(contentOffset.x, contentSize.width - layoutMeasurement.width);
 }
 
 /**
@@ -201,11 +210,19 @@ export function screenLeft(x: number): { left: number } | { right: number } {
 /**
  * Where a text starts when its style doesn't say. In Arabic and Urdu iPhone starts
  * every text on the right; a browser goes by the letters, so a number, an emoji
- * or a name like "Sam" would stay on the left. (Text fields get the same from the
- * page's own styles, in public/index.html.)
+ * or a name like "Sam" would stay on the left.
  */
 export function textStart(): { textAlign: 'right' } | null {
   return Platform.OS === 'web' && layoutRTL() ? { textAlign: 'right' } : null;
+}
+
+/**
+ * The same for a text field, where it's the other way round: iPhone leaves its hint
+ * on the left until you tap it. (In a browser the page's own styles do this, in
+ * public/index.html.)
+ */
+export function fieldStart(): { textAlign: 'right' } | null {
+  return Platform.OS !== 'web' && layoutRTL() ? { textAlign: 'right' } : null;
 }
 
 /** Locale for Intl (dates, plurals). Latin digits everywhere, so numbers stay consistent. */

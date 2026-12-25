@@ -14,7 +14,7 @@ import { useTourOpen } from '@/features/tour/tour';
 import { laterReminder, useDueReminders } from '@/features/reminders/DueReminders';
 import { whenLabel } from '@/features/reminders/logic';
 import { formatTime } from '@/lib/dates';
-import { t } from '@/lib/i18n';
+import { scrolledX, t } from '@/lib/i18n';
 import { toggleReminder } from '@/store/actions/reminders';
 import { useSettings } from '@/store/hooks';
 import { radius, space, useTheme } from '@/theme';
@@ -122,8 +122,7 @@ export function DueBanner() {
               scrollEnabled={many}
               showsHorizontalScrollIndicator={false}
               scrollEventThrottle={32}
-              // Right-to-left, a browser counts the scroll down from 0.
-              onScroll={(e) => setIndex(Math.round(Math.abs(e.nativeEvent.contentOffset.x) / width))}>
+              onScroll={(e) => setIndex(Math.round(scrolledX(e.nativeEvent) / width))}>
               {alerts.map((a) => (
                 <AlertView key={a.key} alert={a} width={width} />
               ))}
