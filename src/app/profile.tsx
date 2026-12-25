@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
-import { useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Card, Icon, ListRow, Press, Screen, Section, Text, TextInput, showDialog, showToast } from '@/components/ui';
+import { Card, Icon, ListRow, Press, Screen, Section, Text, TextInput, Toggle, showDialog, showToast } from '@/components/ui';
 import { useNudges } from '@/features/nudges/useNudges';
 import { PERSONAS } from '@/features/onboarding/suggestions';
 import { AboutYou } from '@/features/profile/AboutYou';
@@ -11,13 +11,15 @@ import { milestones } from '@/features/profile/milestones';
 import { MilestoneIcon } from '@/features/profile/MilestoneIcon';
 import { useMilestoneTotals } from '@/features/profile/useMilestoneTotals';
 import { pickProfilePhoto } from '@/features/profile/pickPhoto';
+import { restoreFromBackup } from '@/features/data/restoreFlow';
+import { saveBackup } from '@/lib/backup';
+import { backUpToCloud, cloudState, cloudSupported, setCloudBackupOn, type CloudState } from '@/lib/cloudBackup';
 import { whenLabel } from '@/features/reminders/logic';
-import { pickBackup, saveBackup } from '@/lib/backup';
 import { PREMIUM_AVAILABLE, useEntitlements } from '@/lib/premium';
 import { updateSettings } from '@/store/actions/settings';
 import { useSettings, useTasks } from '@/store/hooks';
 import { listSnapshots, readSnapshot } from '@/store/snapshots';
-import { NotABackupError, restoreAll, useStore } from '@/store/store';
+import { restoreAll, useStore } from '@/store/store';
 import { SERIF, fieldLine, radius, space, useTheme } from '@/theme';
 import { locale, t } from '@/lib/i18n';
 
@@ -93,28 +95,38 @@ export default function ProfileScreen() {
       showToast(t('Couldn’t save the backup'), 'alert-circle-outline');
     }
   };
-  const restore = async () => {
-    const text = await pickBackup().catch(() => null);
-    if (!text) return;
-    showDialog({
-      title: t('Restore this backup?'),
-      message: t('Everything on this phone will be replaced with what’s in the backup.'),
-      actions: [
-        {
-          label: t('Restore'),
-          destructive: true,
-          onPress: async () => {
-            try {
-              const r = await restoreAll(text);
-              showToast(t('Restored {tasks} plans and {habits} habits', { tasks: r.tasks, habits: r.habits }));
-            } catch (e) {
-              showToast(e instanceof NotABackupError ? t('That file isn’t a Do It backup.') : t('Couldn’t restore that backup'), 'alert-circle-outline');
-            }
-          },
-        },
-      ],
-    });
+  const restore = () => restoreFromBackup({ confirm: true });
+
+  // iCloud backup (iPhone): on by default; shows when it last saved.
+  const [cloud, setCloud] = useState<CloudState | null>(null);
+  const refreshCloud = () => cloudState().then(setCloud, () => {});
+  useEffect(() => {
+    if (!cloudSupported) return;
+    // Save now so the time shown is current, then read the state.
+    backUpToCloud().finally(refreshCloud);
+  }, []);
+  const toggleCloud = async (on: boolean) => {
+    setCloud(on ? { kind: 'on', at: 0 } : { kind: 'off' });
+    await setCloudBackupOn(on);
+    refreshCloud();
   };
+  const backUpNow = async () => {
+    const r = await backUpToCloud({ force: true });
+    if (r === 'saved') showToast(t('Backed up to iCloud'), 'cloud-done-outline');
+    else if (r === 'unavailable') showToast(t('Turn on iCloud Drive in your iPhone’s Settings to back up'), 'cloud-offline-outline');
+    else if (r === 'skipped') showToast(t('Nothing to back up yet'), 'cloud-outline');
+    else showToast(t('Couldn’t back up to iCloud. Do It will try again.'), 'alert-circle-outline');
+    refreshCloud();
+  };
+  const cloudDetail = !cloud
+    ? t('Checking…')
+    : cloud.kind === 'off'
+      ? t('Off')
+      : cloud.kind === 'unavailable'
+        ? t('Turn on iCloud Drive in your iPhone’s Settings to back up')
+        : cloud.kind === 'on' && cloud.at
+          ? t('Last backup: {when}', { when: whenLabel(cloud.at, s.use24h) })
+          : t('Backs up automatically');
 
   /** Automatic restore points: pick one to go back to. */
   const earlier = async () => {
@@ -283,12 +295,25 @@ export default function ProfileScreen() {
         {/* Your data */}
         <Section title={t('Your data')}>
           <Card padded={false} style={{ paddingHorizontal: space.xl - 4 }}>
-            <ListRow icon="download-outline" label={t('Back up to a file')} onPress={backup} />
+            {cloudSupported && (
+              <ListRow
+                icon="cloud-outline"
+                label={t('iCloud backup')}
+                detail={cloudDetail}
+                onPress={cloud?.kind === 'on' ? backUpNow : undefined}
+                right={<Toggle value={cloud?.kind !== 'off'} onValueChange={toggleCloud} accessibilityLabel={t('iCloud backup')} />}
+              />
+            )}
+            <ListRow icon="download-outline" label={t('Back up to a file')} detail={t('Save it to Files, or email it to yourself')} onPress={backup} />
             <ListRow icon="push-outline" label={t('Restore from a backup')} onPress={restore} />
             <ListRow icon="time-outline" label={t('Restore an earlier copy')} last onPress={earlier} />
           </Card>
           <Text variant="small" tone="muted">
-            {Platform.OS === 'web' ? t('Everything lives on this device. A backup keeps it safe if you switch phones or clear your browser.') : t('Everything lives on this phone. A backup keeps it safe if you switch phones.')}
+            {Platform.OS === 'web'
+              ? t('Everything lives on this device. A backup keeps it safe if you switch phones or clear your browser.')
+              : cloud?.kind === 'on'
+                ? t('No account needed. Your iCloud backup comes back on a new iPhone, or if you delete and reinstall Do It: just sign in with the same Apple ID.')
+                : t('Everything lives on this phone. A backup keeps it safe if you switch phones.')}
           </Text>
         </Section>
       </Screen>

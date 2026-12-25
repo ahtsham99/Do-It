@@ -34,6 +34,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Icon, Press, Text, tap } from '@/components/ui';
 import { markWelcomeReady } from '@/features/intro/welcomeReady';
 import { useTopInset } from '@/hooks/useTopInset';
+import { cloudSupported } from '@/lib/cloudBackup';
 import { layoutRTL, t, tk } from '@/lib/i18n';
 import { markPromise } from '@/store/actions/stats';
 import { useTheme } from '@/theme';
@@ -329,12 +330,12 @@ export function Welcome({ onStart, onRestore, restoring }: { onStart: () => void
                 <ActivityIndicator color="#fff" />
               ) : (
                 <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.linkText, OB_FONTS.textBold]} color="rgba(255,255,255,0.85)">
-                  {t('Restore from a backup')}
+                  {cloudSupported ? t('Restore from iCloud or a file') : t('Restore from a backup')}
                 </Text>
               )}
             </Press>
             <Text style={[styles.note, OB_FONTS.textMedium]} color="rgba(255,255,255,0.55)">
-              {t('No account. Everything stays on this phone.')}
+              {cloudSupported ? t('No account. Backed up to your own iCloud.') : t('No account. Everything stays on this phone.')}
             </Text>
           </Animated.View>
         </View>

@@ -230,6 +230,18 @@ export async function takeDailySnapshot() {
   await snapshot('daily', backupJson(data), data);
 }
 
+/**
+ * What an automatic iCloud backup saves, or null when nothing should be saved:
+ * still loading, some data couldn't be read (so a backup would be missing it),
+ * or nothing has been made yet (so an empty app never replaces a good backup).
+ */
+export function backupForCloud(): { json: string; tasks: number; habits: number } | null {
+  if (!state.hydrated || blocked.size) return null;
+  const data = currentData();
+  if (!hasProgress(data)) return null;
+  return { json: backupJson(data), tasks: live(data.tasks), habits: live(data.habits) };
+}
+
 function currentData() {
   const data: Partial<Record<Slice, unknown>> = {};
   for (const s of SLICES) data[s] = state[s];
@@ -489,6 +501,9 @@ export function withOrder<T extends { order?: number }>(items: T[]): T[] {
   return items.map((r) => (typeof r.order === 'number' && Number.isFinite(r.order) ? r : { ...r, order: ++top }));
 }
 
+/** Set when iCloud backup is switched off (src/lib/cloudBackup.ts). Outlives "Erase everything". */
+export const CLOUD_OFF_KEY = 'cloudBackup:off';
+
 /**
  * Danger zone: wipe everything, restore points included (Settings → Erase
  * everything, after the person confirms it). The only path that removes saved
@@ -503,7 +518,10 @@ export async function resetAll() {
   await Promise.all(SLICES.map((s) => storage.remove(s)));
   await clearSnapshots();
   await storage.remove('schemaVersion').catch(() => {});
+  // Someone who turned iCloud backup off didn't ask for it to come back on.
+  const cloudOff = await storage.read(CLOUD_OFF_KEY, false);
   await storage.removeAll().catch(() => {});
+  if (cloudOff) await storage.write(CLOUD_OFF_KEY, true, { quiet: true });
   state = initialState(true);
   listeners.forEach((l) => l());
 }
