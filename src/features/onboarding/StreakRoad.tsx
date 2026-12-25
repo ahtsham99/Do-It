@@ -161,7 +161,8 @@ export function StreakRoad({ width, height, active, reduce }: { width: number; h
                 strokeWidth={GLOW_REACH * 2 + 4}
                 strokeLinecap="round"
                 fill="none"
-                strokeDasharray={`${road.len} ${road.len}`}
+                // The gap outlasts the road: at equal lengths the next dash starts right at Day 100, and iPhone draws its round tip there.
+                strokeDasharray={`${road.len} ${road.len * 2}`}
                 animatedProps={litProps}
               />
             </Mask>
