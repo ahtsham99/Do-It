@@ -8,8 +8,9 @@ import { Icon, Press, Text, type IconName } from '@/components/ui';
 import { completeTask } from '@/features/nudges/celebrate';
 import { missTask } from '@/features/nudges/missed';
 import { laterTask } from '@/features/nudges/later';
-import { pick } from '@/features/nudges/messages';
+import { headed, pick } from '@/features/nudges/messages';
 import { useNudges } from '@/features/nudges/useNudges';
+import { useTourOpen } from '@/features/tour/tour';
 import { laterReminder, useDueReminders } from '@/features/reminders/DueReminders';
 import { whenLabel } from '@/features/reminders/logic';
 import { formatTime } from '@/lib/dates';
@@ -45,11 +46,13 @@ function useDueAlerts(): Alert[] {
     for (const o of n.dueReminders) {
       const key = `${o.task.id}:${n.today}`;
       if (closed.has(key)) continue;
+      // "It’s time for:" on top, then the plan's name.
+      const { title, body } = headed(o.task.title, pick(o.task.time ? 'remindNow' : 'remindToday', tone, o.task.id));
       out.push({
         key,
         icon: 'alarm-outline',
-        title: `⏳ ${o.task.title}`,
-        body: pick(o.task.time ? 'remindNow' : 'remindToday', tone, o.task.id),
+        title: `⏳ ${title}`,
+        body,
         when: o.task.time ? formatTime(o.task.time, use24h) : t('Today'),
         open: () => router.push({ pathname: '/task', params: { id: o.task.id, day: o.day } }),
         done: () => completeTask(o.task, o.day),
@@ -88,9 +91,11 @@ export function DueBanner() {
   const { c, dark } = useTheme();
   const [width, setWidth] = useState(0);
   const [index, setIndex] = useState(0);
+  const touring = useTourOpen();
 
   // Only over the tabs: not over editors, sheets or onboarding.
-  if (segments[0] !== '(tabs)' || alerts.length === 0) return null;
+  // Kept out of the app tour too, so it doesn't sit behind the tips; it comes back when the tour ends.
+  if (segments[0] !== '(tabs)' || alerts.length === 0 || touring) return null;
   const at = Math.min(index, alerts.length - 1);
   const bg = dark ? '#262628' : c.surface;
   const many = alerts.length > 1;

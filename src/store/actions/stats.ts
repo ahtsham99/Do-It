@@ -21,6 +21,38 @@ export function markPlanned(day: DayKey = todayKey()) {
   markActive(day);
 }
 
+/** A day list in stats, kept to the last 400 days like activeDays. */
+function addDay(list: DayKey[] | undefined, day: DayKey): DayKey[] | null {
+  const l = Array.isArray(list) ? list : [];
+  return l.includes(day) ? null : [...l, day].sort().slice(-400);
+}
+
+/** A plan was finished before 8am today. */
+export function markEarly(day: DayKey = todayKey()) {
+  const { stats } = getState();
+  const earlyDays = addDay(stats.earlyDays, day);
+  if (earlyDays) setState(() => ({ stats: { ...stats, earlyDays } }));
+}
+
+/** Today you planned tomorrow (the night-before planner milestone). */
+export function markPlannedAhead(day: DayKey = todayKey()) {
+  const { stats } = getState();
+  const plannedAheadDays = addDay(stats.plannedAheadDays, day);
+  if (plannedAheadDays) setState(() => ({ stats: { ...stats, plannedAheadDays } }));
+}
+
+/** The flame was held on the welcome screen (kept from the first time). */
+export function markPromise(day: DayKey = todayKey()) {
+  const { stats } = getState();
+  if (!stats.promiseDay) setState(() => ({ stats: { ...stats, promiseDay: day } }));
+}
+
+/** The Day 365 moment was shown: never again. */
+export function markSummitShown() {
+  const { stats } = getState();
+  if (!stats.summitShownAt) setState(() => ({ stats: { ...stats, summitShownAt: Date.now() } }));
+}
+
 /** Remember that today's "Day done" moment was shown. */
 export function markCelebrated(day: DayKey = todayKey()) {
   const { stats } = getState();

@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import type { HostInstance } from 'react-native';
 
 import { tk } from '@/lib/i18n';
@@ -32,8 +33,8 @@ export const TOUR_STEPS: TourStep[] = [
   { spot: 'habits.tick', route: '/habits', title: tk('Tick a habit'), body: tk('Done it today? Tap its icon to tick it off. Tap the name to edit it.') },
   { spot: 'habits.add', route: '/habits', title: tk('Add a habit'), body: tk('Start with one small thing. Hold the + for ideas, or hold a habit to move it.') },
   { spot: 'goals.folders', route: '/goals', title: tk('Goal folders'), body: tk('Tap the title to switch folders or make a new one, like “2027” or “Gym”.') },
-  { spot: 'goals.add', route: '/goals', title: tk('Add a goal'), body: tk('Break a goal into steps, or track a number. Your countdowns live here too.') },
-  { spot: 'reminders.switch', route: '/reminders', title: tk('Reminders and notes'), body: tk('Switch between things to remember and your notes and lists.') },
+  { spot: 'goals.add', route: '/goals', title: tk('Add a goal'), body: tk('Break a goal into steps, or track a number.') },
+  { spot: 'reminders.switch', route: '/reminders', title: tk('Reminders and countdowns'), body: tk('Switch between things to remember and the days you’re counting down to. Your notes are at the top.') },
   { spot: 'focus.start', route: '/focus', title: tk('Focus'), body: tk('Pick what you’re working on, then press play. Tap the clock to change the length.') },
   { spot: 'tabs.bar', route: '/', low: true, title: tk('Hold a tab'), body: tk('Press and hold any tab for shortcuts, like Tomorrow, Notes or the stopwatch. Slide onto one and let go. The bar shrinks while you scroll.') },
   { spot: 'today.me', route: '/', title: tk('You and your settings'), body: tk('Your profile, look and backups. Open Widgets to style your Lock Screen Today card and Home Screen widgets. You can take this tour again here.') },
@@ -89,6 +90,13 @@ export function subscribeTour(fn: () => void) {
   return () => {
     listeners.delete(fn);
   };
+}
+
+const tourOpen = () => step >= 0 || offering;
+
+/** True while the tour, or its "Want a quick tour?" card, is on screen. */
+export function useTourOpen() {
+  return useSyncExternalStore(subscribeTour, tourOpen, tourOpen);
 }
 
 export function startTour() {

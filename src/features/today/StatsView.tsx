@@ -78,11 +78,12 @@ export function StatsView() {
               <Text style={{ fontFamily: SERIF, fontSize: 44, lineHeight: 48 }}>
                 {n.streak}
                 <Text variant="caption" tone="muted" style={{ textTransform: 'uppercase', fontSize: 11, letterSpacing: 1.2 }}>
-                  {'  '}day streak
+                  {'  '}
+                  {t('day streak')}
                 </Text>
               </Text>
               <Text variant="small" tone="muted">
-                Best {n.bestStreak} · {activeDays.length} days active in total
+                {t('Best {bestStreak}', { bestStreak: n.bestStreak })} · {tn(activeDays.length, '{n} day active in total', '{n} days active in total')}
               </Text>
             </View>
             <Icon name="chevron-forward" size={18} color={c.textFaint} />
@@ -224,8 +225,9 @@ function MissedCard() {
   return (
     <Card style={{ gap: space.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-        <View style={[styles.missIcon, { backgroundColor: miss }]}>
-          <Icon name="close" size={18} color="#fff" />
+        {/* Nothing missed is good news: a calm tick, not a warning ✕. */}
+        <View style={[styles.missIcon, { backgroundColor: m.thisWeek === 0 ? c.accent : miss }]}>
+          <Icon name={m.thisWeek === 0 ? 'checkmark' : 'close'} size={18} color={m.thisWeek === 0 ? c.accentText : '#fff'} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: SERIF, fontSize: 34, lineHeight: 40 }}>

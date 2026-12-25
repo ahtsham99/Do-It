@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { AccessibilityInfo, Animated, Easing, Modal, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import { Text, tap } from '@/components/ui';
+import { ModalGlow, Text, tap } from '@/components/ui';
 import { OB_FONTS } from '@/features/onboarding/fonts';
 import { useSettings } from '@/store/hooks';
 import { t } from '@/lib/i18n';
@@ -127,16 +126,18 @@ export function AllSetHost() {
     <Modal visible={open} transparent animationType="none" onRequestClose={close} statusBarTranslucent>
       <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityRole="button" accessibilityLabel={t('Continue')}>
         <Animated.View style={[styles.wrap, { backgroundColor: GLOW[2], opacity: fade }]}>
-          <Svg pointerEvents="none" style={StyleSheet.absoluteFill} width="100%" height="100%">
-            <Defs>
-              <RadialGradient id="allset" cx="50%" cy="40%" rx="130%" ry="62%">
-                <Stop offset="0" stopColor={GLOW[0]} stopOpacity={0.9} />
-                <Stop offset="0.5" stopColor={GLOW[1]} stopOpacity={0.6} />
-                <Stop offset="1" stopColor={GLOW[2]} stopOpacity={0} />
-              </RadialGradient>
-            </Defs>
-            <Rect x="0" y="0" width="100%" height="100%" fill="url(#allset)" />
-          </Svg>
+          <ModalGlow
+            id="allset"
+            cx={0.5}
+            cy={0.4}
+            rx={1.3}
+            ry={0.62}
+            stops={[
+              { offset: 0, color: GLOW[0], opacity: 0.9 },
+              { offset: 0.5, color: GLOW[1], opacity: 0.6 },
+              { offset: 1, color: GLOW[2], opacity: 0 },
+            ]}
+          />
 
           {!reduce && (
             <View pointerEvents="none" style={[styles.origin, { top: height * 0.4 }]}>
