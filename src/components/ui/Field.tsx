@@ -27,7 +27,7 @@ export function Field({ label, style, ...rest }: TextInputProps & { label?: stri
 
 export function Label({ children }: { children: string }) {
   return (
-    <Text variant="caption" tone="muted" style={{ textTransform: 'uppercase', marginLeft: 2 }}>
+    <Text variant="label" tone="muted" style={{ marginLeft: 2 }}>
       {children}
     </Text>
   );

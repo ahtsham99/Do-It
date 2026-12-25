@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Animated, StyleSheet } from 'react-native';
 
-import { useTheme } from '@/theme';
+import { textOn, useTheme } from '@/theme';
 
 import { Icon } from './Icon';
 import { Press, tap } from './Pressable';
@@ -19,7 +19,7 @@ export function Checkbox({
   color?: string;
   size?: number;
   label?: string;
-  /** Outline colour while unticked (defaults to the border colour). */
+  /** Outline colour while unticked. */
   ring?: string;
 }) {
   const { c } = useTheme();
@@ -44,17 +44,17 @@ export function Checkbox({
           width: size,
           height: size,
           borderRadius: size / 2,
-          borderColor: checked ? tint : (ring ?? c.border),
+          borderColor: checked ? tint : (ring ?? c.outline),
           backgroundColor: checked ? tint : 'transparent',
         },
       ]}>
-      {checked && <PopTick size={size * 0.65} pop={tapped} />}
+      {checked && <PopTick size={size * 0.65} pop={tapped} color={textOn(tint)} />}
     </Press>
   );
 }
 
-/** The tick springs in with a small overshoot when it appears. */
-function PopTick({ size, pop }: { size: number; pop: boolean }) {
+/** The tick springs in with a small overshoot when it appears (`pop`: only when it was ticked just now). */
+export function PopTick({ size, pop, color = '#fff' }: { size: number; pop: boolean; color?: string }) {
   const [v] = useState(() => new Animated.Value(pop ? 0 : 1));
   useEffect(() => {
     if (pop) Animated.spring(v, { toValue: 1, useNativeDriver: true, friction: 4, tension: 160 }).start();
@@ -63,7 +63,7 @@ function PopTick({ size, pop }: { size: number; pop: boolean }) {
   }, []);
   return (
     <Animated.View style={{ opacity: v.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] }), transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }) }, { rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['-25deg', '0deg'] }) }] }}>
-      <Icon name="checkmark" size={size} color="#fff" />
+      <Icon name="checkmark" size={size} color={color} />
     </Animated.View>
   );
 }

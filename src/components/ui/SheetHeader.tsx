@@ -37,7 +37,7 @@ export function SheetHeader({
         </Press>
       ) : (
         <Press onPress={leave} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('Back')} style={[styles.side, styles.back]}>
-          <Icon name="chevron-back" size={26} color={c.accent} />
+          <Icon name="chevron-back" size={26} color={c.accentInk} />
         </Press>
       )}
       <Text variant="bodyStrong">{t(title)}</Text>

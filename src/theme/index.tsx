@@ -10,7 +10,7 @@ import { useColorPreview } from './preview';
 import { displayFont, faceForWeight, facesFor, textFont, type FontChoice } from './fonts';
 
 export { setColorPreview, useColorPreview } from './preview';
-export { DAY_BACKGROUNDS, DEFAULT_ITEM_COLOR, FREE_COLORS, NIGHT_BACKGROUNDS, NIGHT_COLORS, PREMIUM_COLORS, SWATCHES, customColor, hexAlpha, hslToHex, textOn, wash } from './colors';
+export { DAY_BACKGROUNDS, DEFAULT_ITEM_COLOR, FREE_COLORS, NIGHT_BACKGROUNDS, NIGHT_COLORS, PREMIUM_COLORS, SWATCHES, contrast, customColor, hexAlpha, hslToHex, textOn, wash } from './colors';
 export type { DayBackground, NightBackground } from './colors';
 export type { NightColor, ThemeColors } from './colors';
 
@@ -30,7 +30,11 @@ export const font = {
   body: { fontSize: 16, fontWeight: '400' as const },
   bodyStrong: { fontSize: 16, fontWeight: '500' as const },
   small: { fontSize: 14, fontWeight: '400' as const },
-  caption: { fontSize: 12, fontWeight: '500' as const, letterSpacing: 2.2 },
+  /** Names a part of a page ("Your day", "Habits"). As written: no small capitals, no wide spacing. */
+  section: { fontSize: 15, fontWeight: '600' as const, letterSpacing: -0.1 },
+  /** Names a box in a form or a number on a card. */
+  label: { fontSize: 13, fontWeight: '500' as const },
+  caption: { fontSize: 12, fontWeight: '500' as const },
 };
 
 /** Soft card shadow, same on web and native. */
