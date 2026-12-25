@@ -55,7 +55,7 @@ async function copyArt(): Promise<string> {
     const asset = Asset.fromModule(mod);
     if (!asset.localUri) await asset.downloadAsync();
     if (!asset.localUri) return '';
-    new File(asset.localUri).copy(target);
+    await new File(asset.localUri).copy(target);
   }
   return dir.uri.endsWith('/') ? dir.uri : `${dir.uri}/`;
 }

@@ -119,7 +119,7 @@ async function attachment(name: keyof typeof IMAGES, id: string): Promise<Notifi
     if (!asset.localUri) return undefined;
     const copy = new File(Paths.cache, `notif-${id}.png`);
     if (copy.exists) copy.delete();
-    new File(asset.localUri).copy(copy);
+    await new File(asset.localUri).copy(copy);
     return [{ identifier: name, url: copy.uri, type: 'image/png', typeHint: 'public.png' }];
   } catch (e) {
     console.warn('[notifications] picture', e);
