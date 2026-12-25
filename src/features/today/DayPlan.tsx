@@ -380,7 +380,7 @@ const styles = StyleSheet.create({
   block: { borderRadius: radius.md, paddingLeft: 12, paddingTop: 6, marginBottom: 6, marginRight: 2 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   // Taller than one line of text, without pushing the title down.
-  icon: { marginVertical: -3 },
+  icon: { marginVertical: -5 },
   nest: { marginTop: 8, gap: 6 },
   nrow: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: radius.sm, paddingVertical: 6, paddingHorizontal: 8 },
   ndot: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
