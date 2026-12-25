@@ -1398,6 +1398,8 @@ const d: Dictionary = {
   "We won’t let": "لن نتركه",
   "it slip.": "يفلت منك.",
   "Answer emails": "الرد على الرسائل",
+  "Love and Family": "الحب والعائلة",
+  "No icons match \"{q}\"": "لا توجد أيقونات تطابق \"{q}\"",
   "Counting down to…": "العد التنازلي إلى…",
   "{n} days active in total": { zero: "{n} يوم نشاط إجمالًا", one: "يوم نشاط واحد إجمالًا", two: "يوما نشاط إجمالًا", few: "{n} أيام نشاط إجمالًا", many: "{n} يوم نشاط إجمالًا", other: "{n} يوم نشاط إجمالًا" },
   "All clear": "كل شيء منجز",
@@ -1458,6 +1460,8 @@ const d: Dictionary = {
   "Keep climbing": "واصل الصعود",
   "Milestone earned": "إنجاز جديد",
   "Share this moment": "شارك هذه اللحظة",
+  "Recently used": "المستخدمة مؤخرًا",
+  "Search icons": "ابحث عن أيقونات",
 };
 
 export default d;

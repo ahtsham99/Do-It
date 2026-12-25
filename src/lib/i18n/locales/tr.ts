@@ -1398,6 +1398,8 @@ const d: Dictionary = {
   "We won’t let": "Unutup",
   "it slip.": "gitmene izin vermeyiz.",
   "Answer emails": "E-postaları yanıtla",
+  "Love and Family": "Aşk ve Aile",
+  "No icons match \"{q}\"": "\"{q}\" ile eşleşen simge yok",
   "Counting down to…": "Geri sayım…",
   "{n} days active in total": { other: "Toplam {n} aktif gün" },
   "All clear": "Her şey tamam",
@@ -1458,6 +1460,8 @@ const d: Dictionary = {
   "Keep climbing": "Tırmanmaya devam",
   "Milestone earned": "Kilometre taşı kazanıldı",
   "Share this moment": "Bu anı paylaş",
+  "Recently used": "Son kullanılanlar",
+  "Search icons": "Simge ara",
 };
 
 export default d;

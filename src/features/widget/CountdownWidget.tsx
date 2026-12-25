@@ -1,5 +1,5 @@
 import { HStack, Image, Spacer, Text, VStack } from '@expo/ui/swift-ui';
-import { background, containerBackground, font, foregroundStyle, lineLimit, minimumScaleFactor, monospacedDigit, opacity, padding, shapes, widgetURL } from '@expo/ui/swift-ui/modifiers';
+import { background, containerBackground, font, foregroundStyle, frame, lineLimit, minimumScaleFactor, monospacedDigit, opacity, padding, shapes, widgetURL } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
 import type { CountdownWidgetProps } from './plan';
@@ -68,7 +68,7 @@ const CountdownWidget = (props: CountdownWidgetProps, env: WidgetEnvironment) =>
     return (
       <VStack alignment="leading" spacing={2} modifiers={[containerBackground(fill, 'widget'), widgetURL(url)]}>
         <HStack>
-          <Text modifiers={[f(24)]}>{first ? first.icon : '⏳'}</Text>
+          {first && first.symbol ? <Image systemName={first.symbol as 'hourglass'} size={22} color={fg} /> : <Text modifiers={[f(24)]}>{first ? first.icon : '⏳'}</Text>}
           <Spacer />
         </HStack>
         <Spacer />
@@ -83,7 +83,11 @@ const CountdownWidget = (props: CountdownWidgetProps, env: WidgetEnvironment) =>
     <VStack alignment="leading" spacing={7} modifiers={[containerBackground(P.shade ? { type: 'linearGradient', colors: P.shade, startPoint: { x: 0, y: 0 }, endPoint: { x: 0.7, y: 1 } } : bg, 'widget'), widgetURL(url)]}>
       {items.map((c: CountdownWidgetProps['items'][number], i: number) => (
         <HStack key={i} spacing={10}>
-          <Text modifiers={[f(20)]}>{c.icon}</Text>
+          {c.symbol ? (
+            <Image systemName={c.symbol as 'hourglass'} size={18} color={text} modifiers={[frame({ width: 26 })]} />
+          ) : (
+            <Text modifiers={[f(20), frame({ width: 26 })]}>{c.icon}</Text>
+          )}
           <VStack alignment="leading" spacing={0}>
             <Text modifiers={[f(15, 'bold'), foregroundStyle(text), lineLimit(1)]}>{c.title}</Text>
             <Text modifiers={[f(12, 'medium'), foregroundStyle(muted), lineLimit(1)]}>{c.small}</Text>

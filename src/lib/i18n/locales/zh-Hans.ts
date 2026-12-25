@@ -1398,6 +1398,8 @@ const d: Dictionary = {
   "We won’t let": "我们不会让它",
   "it slip.": "溜走。",
   "Answer emails": "回复邮件",
+  "Love and Family": "爱与家庭",
+  "No icons match \"{q}\"": "没有与“{q}”匹配的图标",
   "Counting down to…": "倒数到…",
   "{n} days active in total": { other: "共活跃 {n} 天" },
   "All clear": "全部完成",
@@ -1458,6 +1460,8 @@ const d: Dictionary = {
   "Keep climbing": "继续攀登",
   "Milestone earned": "获得里程碑",
   "Share this moment": "分享这一刻",
+  "Recently used": "最近使用",
+  "Search icons": "搜索图标",
 };
 
 export default d;

@@ -1398,6 +1398,8 @@ const d: Dictionary = {
   "We won’t let": "Kami tak akan",
   "it slip.": "biarkan ia terlepas.",
   "Answer emails": "Balas e-mel",
+  "Love and Family": "Cinta dan Keluarga",
+  "No icons match \"{q}\"": "Tiada ikon untuk \"{q}\"",
   "Counting down to…": "Kira detik ke…",
   "{n} days active in total": { other: "Jumlah {n} hari aktif" },
   "All clear": "Semua beres",
@@ -1458,6 +1460,8 @@ const d: Dictionary = {
   "Keep climbing": "Terus mendaki",
   "Milestone earned": "Pencapaian diperoleh",
   "Share this moment": "Kongsi detik ini",
+  "Recently used": "Digunakan baru-baru ini",
+  "Search icons": "Cari ikon",
 };
 
 export default d;

@@ -1398,6 +1398,8 @@ const d: Dictionary = {
   "We won’t let": "놓치게",
   "it slip.": "두지 않을게요.",
   "Answer emails": "이메일 답장하기",
+  "Love and Family": "사랑과 가족",
+  "No icons match \"{q}\"": "\"{q}\"와 일치하는 아이콘이 없어요",
   "Counting down to…": "카운트다운할 날…",
   "{n} days active in total": { other: "총 {n}일 활동" },
   "All clear": "모두 완료",
@@ -1458,6 +1460,8 @@ const d: Dictionary = {
   "Keep climbing": "계속 오르기",
   "Milestone earned": "마일스톤 달성",
   "Share this moment": "이 순간 공유하기",
+  "Recently used": "최근 사용",
+  "Search icons": "아이콘 검색",
 };
 
 export default d;

@@ -1398,6 +1398,8 @@ const d: Dictionary = {
   "We won’t let": "ہم اسے",
   "it slip.": "چھوٹنے نہیں دیں گے۔",
   "Answer emails": "ای میلز کا جواب دیں",
+  "Love and Family": "محبت اور خاندان",
+  "No icons match \"{q}\"": "\"{q}\" سے ملتا کوئی آئیکن نہیں",
   "Counting down to…": "کس کی الٹی گنتی…",
   "{n} days active in total": { one: "کل {n} فعال دن", other: "کل {n} فعال دن" },
   "All clear": "سب مکمل",
@@ -1458,6 +1460,8 @@ const d: Dictionary = {
   "Keep climbing": "چڑھتے رہیں",
   "Milestone earned": "سنگ میل حاصل",
   "Share this moment": "یہ لمحہ شیئر کریں",
+  "Recently used": "حال ہی میں استعمال شدہ",
+  "Search icons": "آئیکن تلاش کریں",
 };
 
 export default d;
