@@ -56,7 +56,7 @@ export function FoldableWeek({ open, onToggle, children }: { open: boolean; onTo
         accessibilityState={{ expanded: open }}
         style={styles.handleTap}>
         <Animated.View style={arrow}>
-          <Icon name="chevron-up" size={18} color={c.textFaint} />
+          <Icon name="chevron-up" size={18} color={c.outline} />
         </Animated.View>
       </Press>
     </View>

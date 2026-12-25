@@ -97,6 +97,10 @@ export function weekdayShort(key: DayKey) {
 export function weekdayLong(key: DayKey) {
   return fmt(fromKey(key), { weekday: 'long' });
 }
+/** One letter for a weekday. The first letter of its name won't do: every day starts the same in Arabic and Chinese. */
+export function weekdayLetter(key: DayKey) {
+  return fmt(fromKey(key), { weekday: 'narrow' });
+}
 /** One-letter weekday headers, starting on the first day of the week. */
 export function weekdayLetters(weekStartsOn: 0 | 1 = 1) {
   // 2024-01-07 was a Sunday.

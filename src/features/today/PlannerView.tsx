@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { Empty, Icon, IconButton, Press, Section, Text, showDialog, showToast } from '@/components/ui';
+import { Empty, Icon, IconButton, Press, Section, Text, showDialog, showToast, type IconName } from '@/components/ui';
 import { CountdownStack } from '@/features/countdowns/CountdownStack';
 import { FocusNowCard } from '@/features/focus/FocusNowCard';
 import { GoalCard } from '@/features/goals/GoalCard';
@@ -126,6 +126,13 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
     showToast(t('Moved {n} to tomorrow', { n: moved.length }), 'arrow-forward-circle-outline', { label: t('Undo'), onPress: () => restoreDates(moved) });
   };
 
+  // "Just five minutes": pick what you're putting off, and Focus opens on it, set to 5:00.
+  const startFive = () => {
+    const five = (taskId: string) => router.push({ pathname: '/focus', params: { taskId, at: String(Date.now()) } });
+    if (n.open.length === 1) return five(n.open[0].task.id);
+    showDialog({ title: t('What will you work on?'), actions: n.open.slice(0, 8).map((o) => ({ label: o.task.title, onPress: () => five(o.task.id) })) });
+  };
+
   const swipeWeek = useCallback((dir: 1 | -1) => setDay((d) => addDays(d, 7 * dir)), []);
   const pick = (d: DayKey) => {
     setDay(d);
@@ -177,7 +184,7 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
     <>
       <BrandRow
         left={
-          <Text variant="small" tone="muted" numberOfLines={1} style={{ fontWeight: '500' }}>
+          <Text variant="small" color={c.textOnGlow} numberOfLines={1} style={{ fontWeight: '500' }}>
             {dateLabel}
           </Text>
         }
@@ -190,11 +197,11 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
           <Text style={{ fontFamily: SERIF, fontSize: titleSize, lineHeight: titleSize + 6, letterSpacing: -1, flexShrink: 1 }} numberOfLines={1}>
             {titleText}
           </Text>
-          {layout !== 'month' && <Icon name={monthOpen ? 'chevron-up' : 'chevron-down'} size={18} color={c.textFaint} />}
+          {layout !== 'month' && <Icon name={monthOpen ? 'chevron-up' : 'chevron-down'} size={18} color={c.outline} />}
         </Press>
         {!isToday && (
           <Press onPress={() => pick(n.today)} style={[styles.todayPill, { backgroundColor: c.accentSoft }]} accessibilityRole="button">
-            <Text variant="small" color={c.accent} style={{ fontWeight: '600' }}>
+            <Text variant="small" color={c.accentInk} style={{ fontWeight: '600' }}>
               {t('Today')}
             </Text>
           </Press>
@@ -254,7 +261,7 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
               <TourSpot id="today.add">
                 <Press onPress={() => router.push({ pathname: '/task', params: { date: day } })} hitSlop={10} accessibilityLabel={t('Add a plan')}>
-                  <Text variant="small" color={c.accent} style={{ fontWeight: '600' }}>
+                  <Text variant="small" color={c.accentInk} style={{ fontWeight: '600' }}>
                     {t('+ Add')}
                   </Text>
                 </Press>
@@ -263,22 +270,10 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
           }>
           <DayPlan day={day} items={items} />
           {carryOver.length > 0 && (
-            <Press onPress={moveUnfinished} style={[styles.carry, { borderColor: c.border, backgroundColor: c.surface }]} accessibilityRole="button">
-              <Icon name="arrow-forward-circle-outline" size={18} color={c.accent} />
-              <Text variant="small" style={{ flex: 1, fontWeight: '600' }}>
-                {tn(carryOver.length, 'Move {n} unfinished plan to tomorrow', 'Move {n} unfinished plans to tomorrow')}
-              </Text>
-              <Icon name="chevron-forward" size={16} color={c.textFaint} />
-            </Press>
+            <Offer icon="arrow-forward-circle-outline" label={tn(carryOver.length, 'Move {n} unfinished plan to tomorrow', 'Move {n} unfinished plans to tomorrow')} onPress={moveUnfinished} />
           )}
           <QuickAdd date={day} placeholder={isToday ? t('Add to today… e.g. Gym at {time}', { time: use24h ? '07:00' : '7am' }) : t('Add to {day}… e.g. Call mum {time}', { day: formatDay(day), time: use24h ? '18:00' : '6pm' })} />
-          {isToday && n.open.length > 0 && timerIdle && (
-            <Press onPress={() => router.push('/focus')} style={{ alignSelf: 'center', padding: space.xs }}>
-              <Text variant="small" tone="muted" style={{ textDecorationLine: 'underline' }}>
-                {t('Putting something off? Focus on it for 5 minutes')}
-              </Text>
-            </Press>
-          )}
+          {isToday && n.open.length > 0 && timerIdle && <Offer icon="timer-outline" label={t('Putting something off?')} detail={t('Focus on it for 5 minutes')} onPress={startFive} />}
         </Section>
         </>
       )}
@@ -308,11 +303,15 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
                     <Text variant="small" tone="muted" style={{ fontSize: 12, fontWeight: '600' }}>
                       {countFor(h, n.today)}/{h.perDay}
                     </Text>
-                  ) : (
-                    <Text variant="small" color={streak > 0 ? c.flame : c.textFaint} style={{ fontSize: 12 }}>
-                      {streak > 0 ? `🔥 ${streak}` : '—'}
-                    </Text>
-                  )}
+                  ) : streak > 0 ? (
+                    // Two texts: a see-through grey would dim the flame too.
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                      <Text style={{ fontSize: 11 }}>🔥</Text>
+                      <Text variant="small" tone="muted" style={{ fontSize: 12, fontWeight: '600' }}>
+                        {streak}
+                      </Text>
+                    </View>
+                  ) : null}
                 </View>
               );
             })}
@@ -344,11 +343,7 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
           </View>
         </Section>
       ) : (
-        <Press onPress={() => router.push('/goal')} style={{ alignSelf: 'center', padding: space.sm }}>
-          <Text variant="small" tone="muted" style={{ textDecorationLine: 'underline' }}>
-            {t('Set a goal to work towards')}
-          </Text>
-        </Press>
+        <Offer icon="flag-outline" label={t('Set a goal to work towards')} onPress={() => router.push('/goal')} />
       )}
 
       <CountdownStack items={upcoming} />
@@ -356,11 +351,32 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
   );
 }
 
+/** One helpful next step, as a quiet pill the full width of the page. */
+function Offer({ icon, label, detail, onPress }: { icon: IconName; label: string; detail?: string; onPress: () => void }) {
+  const { c } = useTheme();
+  return (
+    <Press onPress={onPress} style={[styles.offer, { borderColor: c.border, backgroundColor: c.surface }]} accessibilityRole="button">
+      <Icon name={icon} size={18} color={c.accentInk} />
+      <View style={{ flex: 1 }}>
+        <Text variant="small" style={{ fontWeight: '600' }}>
+          {label}
+        </Text>
+        {detail && (
+          <Text variant="small" tone="muted" style={{ fontSize: 13 }}>
+            {detail}
+          </Text>
+        )}
+      </View>
+      <Icon name="chevron-forward" size={16} color={c.outline} />
+    </Press>
+  );
+}
+
 const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   titleBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
   todayPill: { height: 34, paddingHorizontal: 12, borderRadius: 17, justifyContent: 'center' },
-  carry: { flexDirection: 'row', alignItems: 'center', gap: space.sm, height: 46, paddingHorizontal: space.lg, borderRadius: 999, borderWidth: 1 },
+  offer: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 46, paddingVertical: space.sm, paddingHorizontal: space.lg, borderRadius: 23, borderWidth: 1 },
   count: { alignItems: 'flex-end', marginLeft: 'auto', paddingLeft: space.sm },
   charge: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: -2 },
 });

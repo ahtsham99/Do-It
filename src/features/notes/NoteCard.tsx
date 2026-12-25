@@ -69,7 +69,7 @@ export function NoteCard({ note, onMenu }: { note: Note; onMenu: () => void }) {
             </Press>
             <Text
               numberOfLines={2}
-              color={l.done ? c.textFaint : ink}
+              color={l.done ? c.textMuted : ink}
               style={[styles.body, { flex: 1 }, l.done && { textDecorationLine: 'line-through' }]}>
               {l.text.trim()}
             </Text>

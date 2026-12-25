@@ -13,7 +13,7 @@ import {
 } from "@/lib/dates";
 import { useSettings, useTasks } from "@/store/hooks";
 import { useStore } from "@/store/store";
-import { LOGO, SERIF, hexAlpha, textOn, useTheme } from "@/theme";
+import { LOGO, SERIF, hexAlpha, textOn, useTheme, wash } from "@/theme";
 import { locale, t, tn } from "@/lib/i18n";
 
 const TRACK = 300;
@@ -174,7 +174,9 @@ export function DayCard({
             <View style={styles.lanes}>
               {timed.map((o, i) => {
                 const p = placed[i];
-                const fill = solid(o.task.color);
+                const full = solid(o.task.color);
+                // Not done yet: a paler block, with its name still at full strength.
+                const fill = o.done ? full : wash(c.bg, full, 0.45);
                 const w = 100 / p.lanes;
                 return (
                   <View
@@ -188,7 +190,6 @@ export function DayCard({
                         left: `${p.lane * w}%`,
                         width: `${w}%`,
                         backgroundColor: fill,
-                        opacity: o.done ? 1 : 0.45,
                       },
                       p.lane < p.lanes - 1 && {
                         borderRightWidth: 2,
@@ -199,7 +200,7 @@ export function DayCard({
                     {named && (
                       <Text
                         numberOfLines={1}
-                        color={textOn(fill)}
+                        color={o.done ? textOn(full) : c.text}
                         style={{
                           fontSize: 11,
                           lineHeight: 14,

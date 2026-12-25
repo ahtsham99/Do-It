@@ -13,9 +13,10 @@ import { ReminderSheet } from '@/features/reminders/ReminderSheet';
 import { ReminderRow } from '@/features/reminders/ReminderRow';
 import { addList, clearDone, deleteList, restoreReminders, setAisle, setListType } from '@/store/actions/reminders';
 import { useCountdowns, useLists, useNotes, useReminders, useSettings } from '@/store/hooks';
+import { useTabBarBottom } from '@/hooks/useTopInset';
 import { recall, remember } from '@/lib/uiMemory';
 import { INBOX_LIST, type ReminderItem } from '@/store/types';
-import { font, radius, space, useTheme } from '@/theme';
+import { FAB_CLEARANCE, TAB_BAR_SPACE, font, radius, space, useTheme } from '@/theme';
 import { combine, todayKey } from '@/lib/dates';
 import { t } from '@/lib/i18n';
 import { TourSpot } from '@/features/tour/TourSpot';
@@ -33,6 +34,7 @@ type View_ = 'reminders' | 'countdowns';
  */
 export default function RemindersScreen() {
   const { c, fonts } = useTheme();
+  const tabBottom = useTabBarBottom();
   const params = useLocalSearchParams<{ view?: string }>();
   const [view, setViewState] = useState<View_>(() => (params.view === 'countdowns' ? 'countdowns' : recall<string>('reminders.view', 'reminders') === 'countdowns' ? 'countdowns' : 'reminders'));
   const [seen, setSeen] = useState(params.view);
@@ -167,7 +169,7 @@ export default function RemindersScreen() {
     <Screen
       title={view === 'countdowns' ? t('Countdowns') : t('Reminders')}
       subtitle={view === 'countdowns' ? t('The days worth watching') : allOpen.length ? t('{n} to remember', { n: allOpen.length }) : t('All clear')}
-      contentStyle={view === 'countdowns' ? { paddingBottom: 200 } : undefined}
+      contentStyle={{ paddingBottom: TAB_BAR_SPACE + tabBottom + FAB_CLEARANCE }}
       right={
         <Press onPress={() => router.push('/notes')} hitSlop={8} accessibilityLabel={t('Notes')} style={[styles.notesBtn, { backgroundColor: c.surface, borderColor: c.border }]}>
           <Icon name="document-text-outline" size={16} color={c.text} />
@@ -210,7 +212,7 @@ export default function RemindersScreen() {
                 {listLabel(l)}
               </Text>
               {n > 0 && (
-                <Text variant="small" color={on ? c.accentText : c.textMuted} style={{ opacity: 0.75 }}>
+                <Text variant="small" color={on ? c.accentText : c.textMuted}>
                   {n}
                 </Text>
               )}
@@ -256,7 +258,7 @@ export default function RemindersScreen() {
             const on = filter === f;
             return (
               <Press key={f ?? 'all'} haptic={false} onPress={() => setFilter(on ? null : f)} hitSlop={8} accessibilityRole="tab" accessibilityState={{ selected: on }}>
-                <Text variant="small" color={on ? c.accent : c.textMuted} style={{ fontWeight: on ? '700' : '500' }}>
+                <Text variant="small" color={on ? c.accentInk : c.textMuted} style={{ fontWeight: on ? '700' : '500' }}>
                   {label}
                 </Text>
               </Press>
@@ -275,8 +277,8 @@ export default function RemindersScreen() {
         isShopping ? (
           aisles.map((a) => (
             <View key={a.id} style={{ gap: space.xs }}>
-              <Text variant="caption" tone="muted" style={styles.aisle}>
-                {a.icon} {t(a.label).toUpperCase()} <Text variant="caption" tone="faint">{a.items.filter((r) => !r.done).length || ''}</Text>
+              <Text variant="section" accessibilityRole="header" style={styles.aisle}>
+                {a.icon} {t(a.label)} <Text variant="label" tone="muted">{a.items.filter((r) => !r.done).length || ''}</Text>
               </Text>
               <Card padded={false} style={{ paddingHorizontal: space.lg, overflow: 'hidden' }}>
                 {a.items.map((r, i) => (
@@ -311,7 +313,7 @@ export default function RemindersScreen() {
                 </Press>
               )}
               <Press onPress={clear} hitSlop={8}>
-                <Text variant="small" color={c.accent} style={{ fontWeight: '600' }}>
+                <Text variant="small" color={c.accentInk} style={{ fontWeight: '600' }}>
                   {t('Clear')}
                 </Text>
               </Press>
@@ -343,7 +345,7 @@ type Filter = 'today' | 'scheduled' | 'flagged';
 
 const styles = StyleSheet.create({
   summary: { flexDirection: 'row', flexWrap: 'wrap', gap: space.lg, paddingHorizontal: 4 },
-  aisle: { letterSpacing: 1.2, paddingHorizontal: 4, marginTop: space.xs },
+  aisle: { marginTop: space.xs },
   addField: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, height: 46, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth },
   notesBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 34, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1 },
   list: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1 },

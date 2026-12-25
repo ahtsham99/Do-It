@@ -31,8 +31,8 @@ export function Banner({
   const map = {
     danger: { bg: c.dangerSoft, fg: c.danger },
     warning: { bg: c.warningSoft, fg: c.warning },
-    accent: { bg: c.accentSoft, fg: c.accent },
-    success: { bg: c.successSoft, fg: c.success },
+    accent: { bg: c.accentSoft, fg: c.accentInk },
+    success: { bg: c.successSoft, fg: c.accentInk },
   }[kind];
   return (
     <Press onPress={onPress} disabled={!onPress} style={[styles.wrap, { backgroundColor: map.bg }]}>

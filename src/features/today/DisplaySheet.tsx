@@ -113,7 +113,7 @@ const LABELS: Record<PlanDisplay['layout'], string> = { day: tk('Day'), week: tk
 /** A little phone drawing of each layout. */
 function LayoutOption({ kind, on, onPress }: { kind: PlanDisplay['layout']; on: boolean; onPress: () => void }) {
   const { c } = useTheme();
-  const ink = on ? c.accent : c.textFaint;
+  const ink = on ? c.accentInk : c.textFaint;
   return (
     <Press onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={t('{name} layout', { name: t(LABELS[kind]) })} style={styles.layout}>
       <View style={[styles.phone, { borderColor: ink, backgroundColor: on ? c.accentSoft : 'transparent' }]}>

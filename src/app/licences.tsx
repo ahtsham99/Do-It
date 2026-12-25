@@ -37,7 +37,7 @@ export default function LicencesScreen() {
                 {t(p.use)}
               </Text>
             </View>
-            <Text variant="small" color={c.accent} accessibilityRole="link" style={{ fontWeight: '600' }} onPress={() => Linking.openURL(`https://${p.site}`)}>
+            <Text variant="small" tone="accent" accessibilityRole="link" style={{ fontWeight: '600' }} onPress={() => Linking.openURL(`https://${p.site}`)}>
               {p.site}
             </Text>
             {/* Legal text: always the original English, left to right. */}

@@ -60,7 +60,7 @@ function FocusSheet({ title, onClose, children }: { title: string; onClose: () =
 function Group({ label, children }: { label: string; children: ReactNode }) {
   return (
     <View style={{ gap: space.sm }}>
-      <Text variant="caption" tone="muted" style={styles.groupLabel}>
+      <Text variant="label" tone="muted">
         {label}
       </Text>
       <View style={styles.chips}>{children}</View>
@@ -135,7 +135,7 @@ export function SettingsSheet({
       )}
       {soundsSupported && (
         <View style={{ gap: space.sm }}>
-          <Text variant="caption" tone="muted" style={styles.groupLabel}>
+          <Text variant="label" tone="muted">
             {t('Sound')}
           </Text>
           <View style={styles.sounds}>
@@ -151,7 +151,7 @@ export function SettingsSheet({
                   <View style={[styles.soundDot, { backgroundColor: on ? c.accent : c.surfaceAlt }]}>
                     <Text style={{ fontSize: 22 }}>{x.icon}</Text>
                   </View>
-                  <Text variant="small" color={on ? c.accent : c.textMuted} style={{ fontWeight: '600' }}>
+                  <Text variant="small" color={on ? c.accentInk : c.textMuted} style={{ fontWeight: '600' }}>
                     {t(x.label)}
                   </Text>
                 </Press>
@@ -199,7 +199,7 @@ export function TagSheet({ options, value, custom, onPick, onCustom, onClose }: 
                 <Text variant="small" tone="faint">
                   {o.kind === 'habit' ? t('Habit') : t('Task')}
                 </Text>
-                {sel && <Icon name="checkmark" size={18} color={c.accent} />}
+                {sel && <Icon name="checkmark" size={18} color={c.accentInk} />}
               </Press>
             );
           })}
@@ -267,7 +267,7 @@ export function HistorySheet({ onClose }: { onClose: () => void }) {
             const hhmm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
             return (
               <View key={s.id} style={[styles.row, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border }]}>
-                <Icon name={s.completed ? 'checkmark-circle' : 'remove-circle-outline'} size={18} color={s.completed ? c.accent : c.textFaint} />
+                <Icon name={s.completed ? 'checkmark-circle' : 'remove-circle-outline'} size={18} color={s.completed ? c.accentInk : c.textFaint} />
                 <View style={{ flex: 1 }}>
                   <Text numberOfLines={1} style={{ fontWeight: '500' }}>
                     {s.label || t('Focus')}
@@ -292,7 +292,6 @@ const styles = StyleSheet.create({
   sheet: { borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: space.lg, gap: space.md, width: '100%', maxWidth: 640, alignSelf: 'center' },
   head: { flexDirection: 'row', alignItems: 'center' },
   close: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  groupLabel: { textTransform: 'uppercase', fontSize: 11 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   sounds: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space.md },
   sound: { width: '33.33%', alignItems: 'center', gap: 6 },

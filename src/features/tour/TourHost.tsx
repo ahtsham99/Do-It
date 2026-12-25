@@ -76,7 +76,7 @@ function TourOffer({ open }: { open: boolean }) {
         <View style={[styles.miniBar, { backgroundColor: c.surfaceAlt }]}>
           {tabs.map((m, i) => (
             <View key={m.icon} style={[styles.miniTab, i === 0 && { borderColor: c.accent, borderWidth: 2, backgroundColor: c.surface }]}>
-              <Icon name={m.icon} size={20} color={i === 0 ? c.accent : c.textMuted} />
+              <Icon name={m.icon} size={20} color={i === 0 ? c.accentInk : c.textMuted} />
             </View>
           ))}
         </View>
@@ -209,7 +209,7 @@ function TourSteps() {
           </Text>
           <View style={styles.dots}>
             {TOUR_STEPS.map((_, i) => (
-              <View key={i} style={[styles.dot, { backgroundColor: i === current ? c.accent : c.border, width: i === current ? 14 : 5 }]} />
+              <View key={i} style={[styles.dot, { backgroundColor: i === current ? c.accent : c.outline, width: i === current ? 14 : 5 }]} />
             ))}
           </View>
           <View style={styles.actions}>
