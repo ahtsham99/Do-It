@@ -3,6 +3,7 @@ import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'ex
 import { useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { useTheme } from '@/theme';
 
@@ -34,7 +35,29 @@ export function ScreenGlass({ visible = true, ...props }: Parameters<typeof Glas
     const id = setTimeout(() => setReady(true), 380);
     return () => clearTimeout(id);
   }, [focused, ready]);
-  return <GlassFill {...props} visible={visible && ready} />;
+  // Coloured glass (the + button) has a solid circle behind it until the glass has finished appearing. Otherwise its
+  // icon shows on its own for half a second, each time a tab first opens or the keyboard closes.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (!ready) return;
+    const id = setTimeout(() => setSettled(true), 600);
+    return () => clearTimeout(id);
+  }, [ready]);
+  const glass = <GlassFill {...props} visible={visible && ready} />;
+  if (!liquidGlass || !props.tint || !visible) return glass;
+  return (
+    <>
+      {/* Beside the glass, never around it, so fading it out is safe. */}
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          StyleSheet.absoluteFill,
+          { borderRadius: props.radius, backgroundColor: props.fallbackColor, opacity: settled ? 0 : 1, transitionProperty: 'opacity', transitionDuration: 250 },
+        ]}
+      />
+      {glass}
+    </>
+  );
 }
 
 /**
