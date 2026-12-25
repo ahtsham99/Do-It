@@ -11,7 +11,7 @@ import type { Plan } from '@/store/types';
  * upgrade UI stays hidden (App Review rejects placeholder purchase screens).
  * Flip to true once a purchase provider is wired up.
  */
-export const PREMIUM_AVAILABLE = false;
+export const PREMIUM_AVAILABLE = true;
 
 /**
  * Whether locked Premium items (palettes, colours, icons) should be shown.
