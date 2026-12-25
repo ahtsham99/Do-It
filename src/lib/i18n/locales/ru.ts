@@ -1108,6 +1108,7 @@ const d: Dictionary = {
   "{late}d overdue": "просрочено на {late} дн.",
   "{length} in a row.": "{length} подряд.",
   "{length} of focus": "{length} фокуса",
+  "{length} streak": "Серия {length}",
   "{m} min": "{m} мин",
   "{m}m": "{m} мин",
   "{name} and the other palette colours come with Do It Premium. Everything you use today stays free.": "{name} и другие цвета палитры входят в Do It Premium. Всё, чем ты пользуешься сегодня, остаётся бесплатным.",

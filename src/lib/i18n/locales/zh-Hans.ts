@@ -1108,6 +1108,7 @@ const d: Dictionary = {
   "{late}d overdue": "已逾期 {late} 天",
   "{length} in a row.": "连续 {length}。",
   "{length} of focus": "专注 {length}",
+  "{length} streak": "连续 {length}",
   "{m} min": "{m} 分钟",
   "{m}m": "{m} 分钟",
   "{name} and the other palette colours come with Do It Premium. Everything you use today stays free.": "{name}等调色板颜色属于 Do It 高级版。你现在用的一切都会继续免费。",

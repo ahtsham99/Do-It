@@ -1,6 +1,6 @@
 import * as Font from 'expo-font';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useColorScheme } from 'react-native';
+import { Platform, useColorScheme } from 'react-native';
 
 import { entitlementsFor } from '@/lib/premium';
 import { useStore } from '@/store/store';
@@ -36,6 +36,14 @@ export const font = {
   label: { fontSize: 13, fontWeight: '500' as const },
   caption: { fontSize: 12, fontWeight: '500' as const },
 };
+
+/**
+ * Line height for a text field (TextInput). None on iPhone: a closed field's
+ * view is used again for the next one, and React Native 0.88 then draws the
+ * new field's hint text with the old line height, too low or cut off. The
+ * font's own line height is close to the ones asked for.
+ */
+export const fieldLine = (lineHeight: number) => (Platform.OS === 'ios' ? null : { lineHeight });
 
 /** Soft card shadow, same on web and native. */
 export function cardShadow(c: ThemeColors) {

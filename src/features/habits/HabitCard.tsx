@@ -11,7 +11,7 @@ import { useSettings } from '@/store/hooks';
 import type { Habit } from '@/store/types';
 import { space, textOn, useTheme } from '@/theme';
 
-import { bestHabitStreak, habitStreak, streakLabel, weekCount } from './logic';
+import { bestHabitStreak, habitStreak, streakLabel, streakText, weekCount } from './logic';
 import { t } from '@/lib/i18n';
 import { TourSpot } from '@/features/tour/TourSpot';
 
@@ -67,7 +67,7 @@ export function HabitCard({ habit, tour }: { habit: Habit; tour?: boolean }) {
   const open = () => router.push({ pathname: '/habit', params: { id: habit.id } });
   const facts = [
     (habit.perDay ?? 1) > 1 ? t('{count}/{perDay} today · ', { count: countFor(habit, today), perDay: habit.perDay }).replace(/ · $/, '') : '',
-    streak > 0 ? t('{length} in a row', { length: streakLabel(habit, streak) }) : t('No streak yet'),
+    streak > 0 ? streakText(habit, streak) : t('No streak yet'),
     // Only when there's a better one to beat; on your best streak it would say the same thing twice.
     best > streak ? t('best {n}', { n: best }) : '',
     habit.frequency === 'weekly' ? t('{count}/{target} this week', { count: weekCount(habit, today, weekStartsOn), target: habit.timesPerWeek }) : '',

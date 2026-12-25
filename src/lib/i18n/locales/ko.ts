@@ -1108,6 +1108,7 @@ const d: Dictionary = {
   "{late}d overdue": "{late}일 지남",
   "{length} in a row.": "{length} 연속.",
   "{length} of focus": "{length} 집중",
+  "{length} streak": "{length} 연속",
   "{m} min": "{m}분",
   "{m}m": "{m}분",
   "{name} and the other palette colours come with Do It Premium. Everything you use today stays free.": "{name} 외 팔레트 색상은 Do It Premium에 포함돼요. 지금 쓰는 모든 기능은 계속 무료예요.",

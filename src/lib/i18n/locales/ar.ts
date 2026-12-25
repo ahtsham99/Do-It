@@ -1108,6 +1108,7 @@ const d: Dictionary = {
   "{late}d overdue": "متأخر {late} يوم",
   "{length} in a row.": "{length} متتالية.",
   "{length} of focus": "تركيز {length}",
+  "{length} streak": "سلسلة {length}",
   "{m} min": "{m} د",
   "{m}m": "{m} د",
   "{name} and the other palette colours come with Do It Premium. Everything you use today stays free.": "{name} وألوان اللوحات الأخرى تأتي مع Do It Premium. كل ما تستخدمه اليوم يبقى مجانيًا.",

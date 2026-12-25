@@ -17,7 +17,7 @@ import { updateSettings } from '@/store/actions/settings';
 import { useSettings, useTasks } from '@/store/hooks';
 import { listSnapshots, readSnapshot } from '@/store/snapshots';
 import { NotABackupError, restoreAll, useStore } from '@/store/store';
-import { SERIF, radius, space, useTheme } from '@/theme';
+import { SERIF, fieldLine, radius, space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 
 /** Profile: who you are, what you've done, and your data. */
@@ -332,9 +332,9 @@ const styles = StyleSheet.create({
   emojiPop: { position: 'absolute', left: 0, right: 0, paddingHorizontal: space.xl - 4, maxWidth: 640, width: '100%', alignSelf: 'center' },
   emojis: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4, padding: space.sm },
   emoji: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  name: { fontSize: 40, lineHeight: 48, textAlign: 'center', minWidth: 200, paddingVertical: 0 },
+  name: { fontSize: 40, ...fieldLine(48), textAlign: 'center', minWidth: 200, paddingVertical: 0 },
   pill: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: radius.pill },
-  why: { fontSize: 22, lineHeight: 28, fontStyle: 'italic', minHeight: 84, paddingVertical: 0, textAlignVertical: 'top' },
+  why: { fontSize: 22, ...fieldLine(28), fontStyle: 'italic', minHeight: 84, paddingVertical: 0, textAlignVertical: 'top' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   stat: { flexBasis: '45%', flexGrow: 1, gap: 2 },
   badges: { gap: space.md, padding: space.lg },

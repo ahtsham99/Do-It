@@ -14,7 +14,7 @@ import { isRTL, t } from '@/lib/i18n';
 import { addNote, deleteNote, updateNote } from '@/store/actions/notes';
 import { getState } from '@/store/store';
 import type { NoteLine } from '@/store/types';
-import { SWATCHES, hexAlpha, space, useTheme } from '@/theme';
+import { SWATCHES, fieldLine, hexAlpha, space, useTheme } from '@/theme';
 
 type Input = ComponentRef<typeof TextInput> & { setSelectionRange?: (a: number, b: number) => void };
 
@@ -364,5 +364,5 @@ const styles = StyleSheet.create({
   page: { paddingHorizontal: space.xl - 4, paddingTop: space.sm, gap: 4, width: '100%', maxWidth: 680, alignSelf: 'center' },
   title: { fontSize: 26, fontWeight: '700', paddingVertical: 6, marginBottom: 4, outlineStyle: 'none' } as never,
   line: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  input: { flex: 1, fontSize: 17, lineHeight: 24, paddingVertical: 4, paddingTop: 4, minHeight: 32, outlineStyle: 'none' } as never,
+  input: { flex: 1, fontSize: 17, ...fieldLine(24), paddingVertical: 4, paddingTop: 4, minHeight: 32, outlineStyle: 'none' } as never,
 });

@@ -1108,6 +1108,7 @@ const d: Dictionary = {
   "{late}d overdue": "{late} j de retard",
   "{length} in a row.": "{length} d’affilée.",
   "{length} of focus": "{length} de concentration",
+  "{length} streak": "Série de {length}",
   "{m} min": "{m} min",
   "{m}m": "{m} min",
   "{name} and the other palette colours come with Do It Premium. Everything you use today stays free.": "{name} et les autres couleurs de la palette arrivent avec Do It Premium. Tout ce que vous utilisez aujourd’hui reste gratuit.",

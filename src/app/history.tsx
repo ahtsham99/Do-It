@@ -5,7 +5,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Card, Glyph, Press, Section, SheetHeader, Text } from '@/components/ui';
 import { HistoryGrid } from '@/features/habits/HistoryGrid';
 import { HISTORY_RANGES, weeksFor, type HistoryRange } from '@/features/habits/historyRanges';
-import { bestHabitStreak, habitStreak, streakLabel } from '@/features/habits/logic';
+import { bestHabitStreak, habitStreak, streakText } from '@/features/habits/logic';
 import { RangePicker } from '@/features/habits/RangePicker';
 import { useSheetTopInset } from '@/hooks/useTopInset';
 import { addDays, diffDays, range, startOfWeek, todayKey, weekdayShort } from '@/lib/dates';
@@ -103,7 +103,7 @@ export default function HistoryScreen() {
                           {h.name}
                         </Text>
                         <Text variant="small" tone="muted">
-                          {t('{done} of {total}', { done: s.done, total: s.expected })} · {streak > 0 ? t('{length} in a row', { length: streakLabel(h, streak) }) : t('no streak now')}
+                          {t('{done} of {total}', { done: s.done, total: s.expected })} · {streak > 0 ? streakText(h, streak) : t('no streak now')}
                         </Text>
                       </View>
                       <Text style={{ fontFamily: SERIF, fontSize: 30, lineHeight: 34 }}>
