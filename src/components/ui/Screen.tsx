@@ -76,6 +76,8 @@ export function Screen({
   const titleEnd = useSharedValue(64);
   const [barTitle, setBarTitle] = useState<string | undefined>(undefined);
   const slimTitle = title ?? barTitle;
+  // At night the glow behind the top of the page is the app colour itself, so the way back is white there.
+  const overGlow = dark ? c.text : c.accentInk;
 
   // How far you've scrolled the same way in a row; the bar only folds or opens after a clear move,
   // so small jitters and the bounce at either end don't flip it back and forth.
@@ -148,40 +150,45 @@ export function Screen({
         scrollEventThrottle={16}
         {...scrollProps}
         onScroll={onScroll}>
-        {onBack && (
-          <Press onPress={onBack} hitSlop={10} accessibilityRole="button" accessibilityLabel={backLabel ?? t('Back')} style={styles.back}>
-            <Icon name="chevron-back" size={22} color={c.accent} />
-            {backLabel ? (
-              <Text color={c.accent} style={{ fontWeight: '600', fontSize: 17 }}>
-                {backLabel}
-              </Text>
-            ) : null}
-          </Press>
-        )}
-        {(title || right) && (
-          <Animated.View
-            style={[styles.header, styles.headerOrigin, headerStyle]}
-            onLayout={(e) => {
-              titleEnd.value = e.nativeEvent.layout.y + e.nativeEvent.layout.height;
-            }}>
-            <View style={{ flex: 1, gap: 4 }}>
-              {title &&
-                (onTitlePress ? (
-                  <TourSpot id={titleTour} style={{ alignSelf: 'flex-start', maxWidth: '100%' }}>
-                    <Press onPress={onTitlePress} accessibilityRole="button" accessibilityLabel={title} style={styles.titleButton}>
-                      <Text variant="display" numberOfLines={1} style={{ flexShrink: 1 }}>
-                        {title}
-                      </Text>
-                      <Icon name="chevron-down" size={20} color={c.text} />
-                    </Press>
-                  </TourSpot>
-                ) : (
-                  <Text variant="display">{title}</Text>
-                ))}
-              {subtitle && <Text tone="muted">{subtitle}</Text>}
-            </View>
-            {right && <View style={styles.right}>{right}</View>}
-          </Animated.View>
+        {/* One block with its own spacing, so the title sits at the same height on every page. */}
+        {(onBack || title || right) && (
+          <View style={styles.top}>
+            {onBack && (
+              <Press onPress={onBack} hitSlop={10} accessibilityRole="button" accessibilityLabel={backLabel ?? t('Back')} style={styles.back}>
+                <Icon name="chevron-back" size={22} color={overGlow} />
+                {backLabel ? (
+                  <Text color={overGlow} style={{ fontWeight: '600', fontSize: 17 }}>
+                    {backLabel}
+                  </Text>
+                ) : null}
+              </Press>
+            )}
+            {(title || right) && (
+              <Animated.View
+                style={[styles.header, styles.headerOrigin, headerStyle]}
+                onLayout={(e) => {
+                  titleEnd.value = e.nativeEvent.layout.y + e.nativeEvent.layout.height;
+                }}>
+                <View style={{ flex: 1, gap: 4 }}>
+                  {title &&
+                    (onTitlePress ? (
+                      <TourSpot id={titleTour} style={{ alignSelf: 'flex-start', maxWidth: '100%' }}>
+                        <Press onPress={onTitlePress} accessibilityRole="button" accessibilityLabel={title} style={styles.titleButton}>
+                          <Text variant="display" numberOfLines={1} style={{ flexShrink: 1 }}>
+                            {title}
+                          </Text>
+                          <Icon name="chevron-down" size={20} color={c.text} />
+                        </Press>
+                      </TourSpot>
+                    ) : (
+                      <Text variant="display">{title}</Text>
+                    ))}
+                  {subtitle && <Text color={c.textOnGlow}>{subtitle}</Text>}
+                </View>
+                {right && <View style={styles.right}>{right}</View>}
+              </Animated.View>
+            )}
+          </View>
         )}
         {children}
       </Animated.ScrollView>
@@ -206,7 +213,7 @@ export function Screen({
           </Press>
           {onBack && (
             <Press onPress={onBack} hitSlop={10} accessibilityRole="button" accessibilityLabel={backLabel ?? t('Back')} style={[styles.slimBack, { top }]}>
-              <Icon name="chevron-back" size={24} color={c.accent} />
+              <Icon name="chevron-back" size={24} color={c.accentInk} />
             </Press>
           )}
         </Animated.View>
@@ -224,6 +231,7 @@ const styles = StyleSheet.create({
     maxWidth: MAX_WIDTH,
     alignSelf: 'center',
   },
+  top: { gap: space.md },
   header: { flexDirection: 'row', alignItems: 'flex-start', paddingTop: space.sm },
   // Grows from the left when pulled down, like the system's big titles.
   headerOrigin: { transformOrigin: 'left top' },

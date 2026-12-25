@@ -1,6 +1,6 @@
 import { diffDays, todayKey } from '@/lib/dates';
 import type { Goal, GoalKind } from '@/store/types';
-import { t, tn } from '@/lib/i18n';
+import { isRTL, locale, t, tn } from '@/lib/i18n';
 
 export const GOAL_ICONS = [
   '🎯', '🏃', '📚', '💰', '🧠', '💪', '🥗', '✈️',
@@ -28,17 +28,31 @@ export function nextStep(g: Goal) {
   return g.kind === 'steps' ? g.steps.find((s) => !s.doneAt) ?? null : null;
 }
 
+/** "£", "€", "S$"… */
+const MONEY = /^[A-Z]{0,2}[$£€¥₹₺₽₩₱฿₫₪₦₨]$/;
+/** Where the money sign is written after the number, like any other unit. */
+const MONEY_AFTER = /^(ar|de|es-ES|fr|it|ru)/;
+
+/** "£450 of £1,200" for money, "7 of 12 books" for anything else. */
+function amountStatus(current: number, target: number, unit: string) {
+  const sign = MONEY.test(unit) && !MONEY_AFTER.test(locale()) ? unit : '';
+  const num = new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 });
+  // In right-to-left text the sign would swap sides after an Urdu word, so each amount is kept in one piece.
+  const show = (n: number) => (sign && isRTL() ? `\u2066${sign}${num.format(n)}\u2069` : sign + num.format(n));
+  return t('{current} of {target}{unit}', { current: show(current), target: show(target), unit: unit && !sign ? ` ${unit}` : '' });
+}
+
 /** One-line status for cards. */
 export function goalStatus(g: Goal): string {
   if (g.completedAt) return t('Achieved');
-  if (g.kind === 'number') {
-    const unit = g.unit?.trim() ? ` ${g.unit.trim()}` : '';
-    return t('{current} of {target}{unit}', { current: g.current ?? 0, target: g.target ?? 0, unit });
-  }
+  if (g.kind === 'number') return amountStatus(g.current ?? 0, g.target ?? 0, g.unit?.trim() ?? '');
   const next = nextStep(g);
   if (next) return t('Next: {step}', { step: next.title });
   return g.steps.length ? t('All steps done') : g.why?.trim() ? `“${g.why.trim()}”` : t('In progress');
 }
+
+/** Its target date has gone by and it isn't achieved. */
+export const isOverdue = (g: Goal, today = todayKey()) => !!g.targetDate && !g.completedAt && g.targetDate < today;
 
 export function daysLeftLabel(g: Goal, today = todayKey()): string | null {
   if (!g.targetDate || g.completedAt) return null;

@@ -1,6 +1,6 @@
 import { addDays, diffDays, startOfWeek, toKey, todayKey, type DayKey } from '@/lib/dates';
 import type { Habit } from '@/store/types';
-import { tn } from '@/lib/i18n';
+import { t, tn } from '@/lib/i18n';
 
 export const HABIT_ICONS = [
   '💧', '📖', '📚', '🏃', '🏋️', '🚴', '🧘', '😴',
@@ -44,6 +44,12 @@ export function habitStreak(habit: Habit, today: DayKey = todayKey(), weekStarts
 
 export function streakLabel(habit: Habit, streak: number) {
   return habit.frequency === 'daily' ? tn(streak, '{n} day', '{n} days') : tn(streak, '{n} week', '{n} weeks');
+}
+
+/** "24 days in a row"; one on its own isn't in a row yet, so it's "1 day streak". */
+export function streakText(habit: Habit, streak: number) {
+  const length = streakLabel(habit, streak);
+  return streak > 1 ? t('{length} in a row', { length }) : t('{length} streak', { length });
 }
 
 /** Is the habit still "due" today (for nudges)? */

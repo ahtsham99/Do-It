@@ -3,8 +3,9 @@ import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Card, Press, Text } from '@/components/ui';
+import { useNow } from '@/features/nudges/useNow';
 import { isOpen, occurrencesOn, type Occurrence } from '@/features/tasks/logic';
-import { fromKey, formatTime, nowTime, todayKey, weekdayShort, type DayKey } from '@/lib/dates';
+import { fromKey, formatTime, timeFromDate, toKey, weekdayShort, type DayKey } from '@/lib/dates';
 import { t } from '@/lib/i18n';
 import { useSettings } from '@/store/hooks';
 import type { Task } from '@/store/types';
@@ -64,13 +65,11 @@ export function WeekView({ days, tasks, onOpenDay, hideHead }: { days: DayKey[];
   const { c } = useTheme();
   const { use24h } = useSettings();
   const { showCompleted } = useDisplay();
-  const today = todayKey();
+  // Ticks every minute, so the line moves, and the highlighted day changes at midnight.
+  const date = useNow();
+  const today = toKey(date);
+  const now = timeFromDate(date);
   const [width, setWidth] = useState(0);
-  const [now, setNow] = useState(nowTime);
-  useEffect(() => {
-    const id = setInterval(() => setNow(nowTime()), 60_000);
-    return () => clearInterval(id);
-  }, []);
 
   const cols = useMemo(
     () =>
@@ -127,7 +126,7 @@ export function WeekView({ days, tasks, onOpenDay, hideHead }: { days: DayKey[];
           {headH > 0 && <View style={{ height: headH, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border }} />}
           {anytimeH > 0 && (
             <View style={[styles.anytimeLabel, { height: anytimeH, borderBottomColor: c.border }]}>
-              <Text variant="small" tone="faint" style={{ fontSize: 9, textAlign: 'center' }} numberOfLines={2}>
+              <Text variant="small" tone="faint" style={{ fontSize: 10, textAlign: 'center' }} numberOfLines={2}>
                 {t('Anytime')}
               </Text>
             </View>
@@ -152,8 +151,8 @@ export function WeekView({ days, tasks, onOpenDay, hideHead }: { days: DayKey[];
                   const isToday = d === today;
                   return (
                     <Press key={d} onPress={() => onOpenDay(d)} accessibilityRole="button" accessibilityLabel={t('Plan for {day}', { day: weekdayShort(d) })} style={[styles.head, { width: colW }, d < today && { opacity: 0.5 }]}>
-                      <Text variant="caption" color={isToday ? c.accent : c.textMuted} style={{ fontSize: 10, fontWeight: '600', letterSpacing: 0.8 }} numberOfLines={1}>
-                        {weekdayShort(d).toUpperCase()}
+                      <Text variant="caption" color={isToday ? c.accentInk : c.textMuted} style={{ fontWeight: '600' }} numberOfLines={1}>
+                        {weekdayShort(d)}
                       </Text>
                       <View style={[styles.num, isToday && { backgroundColor: c.accent }]}>
                         <Text color={isToday ? c.accentText : c.text} style={{ fontFamily: SERIF, fontSize: 19, lineHeight: 23 }}>
@@ -224,7 +223,7 @@ export function WeekView({ days, tasks, onOpenDay, hideHead }: { days: DayKey[];
 
 /** A plan on the grid: a solid block in its colour, sized by how long it takes. */
 function Event({ placed, colW, faded }: { placed: Placed; colW: number; faded: boolean }) {
-  const { c, paint } = useTheme();
+  const { c, paint, dark } = useTheme();
   const { use24h } = useSettings();
   const { occ, top, height, lane, lanes } = placed;
   const { task, day } = occ;
@@ -249,8 +248,7 @@ function Event({ placed, colW, faded }: { placed: Placed; colW: number; faded: b
           height: height - 2,
           left: 2 + lane * w,
           width: w - 2,
-          backgroundColor: done ? c.surfaceAlt : solid ? tint : hexAlpha(tint, 0.18),
-          borderLeftColor: done ? c.border : solid ? 'rgba(0,0,0,0.22)' : tint,
+          backgroundColor: done ? c.surfaceAlt : solid ? tint : hexAlpha(tint, dark ? 0.36 : 0.18),
         },
         faded && !done && { opacity: 0.6 },
       ]}>
@@ -258,7 +256,7 @@ function Event({ placed, colW, faded }: { placed: Placed; colW: number; faded: b
         {task.title}
       </Text>
       {showTime && (
-        <Text color={ink} numberOfLines={1} style={{ fontSize: 10, lineHeight: 13, opacity: 0.8 }}>
+        <Text color={ink} numberOfLines={1} style={{ fontSize: 11, lineHeight: 13 }}>
           {formatTime(task.time, use24h)}
         </Text>
       )}
@@ -293,11 +291,11 @@ const styles = StyleSheet.create({
   anytimeLabel: { justifyContent: 'center', paddingHorizontal: 2, borderBottomWidth: StyleSheet.hairlineWidth },
   anytimeCol: { paddingHorizontal: 2, paddingVertical: 4, gap: 3, borderLeftWidth: StyleSheet.hairlineWidth },
   chip: { height: CHIP_H, borderRadius: 6, paddingHorizontal: 5, justifyContent: 'center' },
-  hour: { position: 'absolute', right: 6, fontSize: 10 },
+  hour: { position: 'absolute', right: 6, fontSize: 11 },
   hourLine: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth },
   col: { borderLeftWidth: StyleSheet.hairlineWidth },
   slot: { position: 'absolute', left: 0, right: 0, height: HOUR_H },
-  event: { position: 'absolute', borderRadius: 6, borderLeftWidth: 3, paddingHorizontal: 4, paddingVertical: 2, overflow: 'hidden' },
+  event: { position: 'absolute', borderRadius: 6, paddingHorizontal: 5, paddingVertical: 2, overflow: 'hidden' },
   now: { position: 'absolute', left: -4, right: 0, flexDirection: 'row', alignItems: 'center' },
   nowDot: { width: 8, height: 8, borderRadius: 4 },
   nowLine: { flex: 1, height: 2 },

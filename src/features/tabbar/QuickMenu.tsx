@@ -218,7 +218,7 @@ function Menu({ spec, open, onGone }: { spec: QuickMenuSpec; open: boolean; onGo
               style={({ pressed }) => [styles.row, (lit || pressed) && { backgroundColor: c.surfaceAlt }]}>
               {item.icon && (
                 <View style={[styles.iconBox, { backgroundColor: item.selected ? c.accent : c.accentSoft }]}>
-                  <Icon name={item.icon} size={17} color={item.selected ? c.accentText : c.accent} />
+                  <Icon name={item.icon} size={17} color={item.selected ? c.accentText : c.accentInk} />
                 </View>
               )}
               <Text numberOfLines={1} style={{ flex: 1, fontSize: 15, fontWeight: item.selected ? '600' : '500' }}>
@@ -229,7 +229,7 @@ function Menu({ spec, open, onGone }: { spec: QuickMenuSpec; open: boolean; onGo
                   {item.detail}
                 </Text>
               ) : null}
-              {item.selected && <Icon name="checkmark" size={18} color={c.accent} />}
+              {item.selected && <Icon name="checkmark" size={18} color={c.accentInk} />}
             </Pressable>
           );
         })}

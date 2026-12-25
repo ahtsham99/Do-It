@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Text } from '@/components/ui';
-import { addDays, range, startOfWeek, todayKey, weekdayLetters, weekdayShort } from '@/lib/dates';
+import { addDays, range, startOfWeek, todayKey, weekdayLetter, weekdayLetters } from '@/lib/dates';
 import type { Habit } from '@/store/types';
 import { useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
@@ -31,8 +31,8 @@ export function HistoryGrid({ habit, weekStartsOn, weeks = 16 }: { habit: Habit;
       <View style={{ flexDirection: 'row', gap: 6, justifyContent: 'center' }}>
         {days.map((d) => (
           <View key={d} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
-            <Text variant="caption" tone={d === today ? 'default' : 'faint'} style={{ fontSize: 10 }}>
-              {weekdayShort(d).slice(0, 1)}
+            <Text variant="caption" tone={d === today ? 'default' : 'muted'} style={{ fontSize: 12, fontWeight: d === today ? '700' : '500' }}>
+              {weekdayLetter(d)}
             </Text>
             <View style={[{ width: '100%', aspectRatio: 1, maxWidth: 28, borderRadius: 999 }, fill(d)]} />
           </View>
@@ -54,7 +54,7 @@ export function HistoryGrid({ habit, weekStartsOn, weeks = 16 }: { habit: Habit;
           const rowStart = addDays(thisWeek, -((years - 1 - yi) * 52 + 51) * 7);
           return (
             <View key={yi} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Text variant="caption" tone="faint" style={{ fontSize: 9, width: 34 }}>
+              <Text variant="caption" tone="muted" style={{ fontSize: 11, width: 34 }}>
                 {rowStart.slice(0, 4)}
               </Text>
               <View style={{ flexDirection: 'row', gap: g }}>
@@ -115,7 +115,7 @@ export function HistoryGrid({ habit, weekStartsOn, weeks = 16 }: { habit: Habit;
       <View style={{ gap, marginRight: 2 }}>
         {weekdayLetters(weekStartsOn).map((l, i) => (
           <View key={i} style={{ height: size, justifyContent: 'center' }}>
-            <Text variant="caption" tone="faint" style={{ fontSize: 9 }}>
+            <Text variant="caption" tone="muted" style={{ fontSize: size < 14 ? 10 : 11 }}>
               {i % 2 === 0 ? l : ''}
             </Text>
           </View>

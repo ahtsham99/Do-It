@@ -5,13 +5,13 @@ import { Card, Glyph, Icon, Press, SwipeToDelete, Text, showToast, tap } from '@
 import { deleteHabitWithUndo } from '@/features/delete/deleteWithUndo';
 import { TimerRing } from '@/features/focus/TimerRing';
 import { randomLine } from '@/features/nudges/messages';
-import { range, startOfWeek, todayKey, weekdayShort } from '@/lib/dates';
+import { range, startOfWeek, todayKey, weekdayLetter, weekdayShort } from '@/lib/dates';
 import { countFor, setHabitDay, stepHabit } from '@/store/actions/habits';
 import { useSettings } from '@/store/hooks';
 import type { Habit } from '@/store/types';
-import { space, useTheme } from '@/theme';
+import { space, textOn, useTheme } from '@/theme';
 
-import { bestHabitStreak, habitStreak, streakLabel, weekCount } from './logic';
+import { bestHabitStreak, habitStreak, streakLabel, streakText, weekCount } from './logic';
 import { t } from '@/lib/i18n';
 import { TourSpot } from '@/features/tour/TourSpot';
 
@@ -49,7 +49,7 @@ export function HabitRing({ habit, size = 64, onPress }: { habit: Habit; size?: 
       </TimerRing>
       {done && (
         <View style={[styles.badge, { backgroundColor: color, borderColor: c.surface }]}>
-          <Icon name="checkmark" size={11} color="#fff" />
+          <Icon name="checkmark" size={11} color={textOn(color)} />
         </View>
       )}
     </Press>
@@ -65,6 +65,15 @@ export function HabitCard({ habit, tour }: { habit: Habit; tour?: boolean }) {
   const best = Math.max(streak, bestHabitStreak(habit, weekStartsOn));
   const days = range(startOfWeek(today, weekStartsOn), 7);
   const open = () => router.push({ pathname: '/habit', params: { id: habit.id } });
+  const facts = [
+    (habit.perDay ?? 1) > 1 ? t('{count}/{perDay} today · ', { count: countFor(habit, today), perDay: habit.perDay }).replace(/ · $/, '') : '',
+    streak > 0 ? streakText(habit, streak) : t('No streak yet'),
+    // Only when there's a better one to beat; on your best streak it would say the same thing twice.
+    best > streak ? t('best {n}', { n: best }) : '',
+    habit.frequency === 'weekly' ? t('{count}/{target} this week', { count: weekCount(habit, today, weekStartsOn), target: habit.timesPerWeek }) : '',
+  ];
+  // A long line breaks between two facts, never inside one ("best / 13").
+  const status = facts.filter(Boolean).map((f) => f.replace(/ /g, '\u00A0')).join(' · ');
 
   return (
     <SwipeToDelete onDelete={() => deleteHabitWithUndo(habit)}>
@@ -81,10 +90,8 @@ export function HabitCard({ habit, tour }: { habit: Habit; tour?: boolean }) {
           <Text variant="heading" numberOfLines={1} style={{ fontSize: 16 }}>
             {habit.name}
           </Text>
-          <Text variant="small" tone="muted" numberOfLines={1} style={{ fontSize: 13 }}>
-            {(habit.perDay ?? 1) > 1 ? t('{count}/{perDay} today · ', { count: countFor(habit, today), perDay: habit.perDay }) : ''}
-            {streak > 0 ? t('{length} streak', { length: streakLabel(habit, streak) }) : t('No streak yet')} · {t('best {n}', { n: best })}
-            {habit.frequency === 'weekly' ? ` · ${t('{count}/{target} this week', { count: weekCount(habit, today, weekStartsOn), target: habit.timesPerWeek })}` : ''}
+          <Text variant="small" tone="muted" numberOfLines={2} style={{ fontSize: 13 }}>
+            {status}
           </Text>
         </Press>
         <Press onPress={open} hitSlop={12} accessibilityLabel={t('Edit {name}', { name: habit.name })} style={{ padding: 4 }}>
@@ -106,13 +113,13 @@ export function HabitCard({ habit, tour }: { habit: Habit; tour?: boolean }) {
                 styles.day,
                 {
                   // Ticked days use the app's one accent; the habit's own colour stays on its icon.
-                  borderColor: hit ? c.accent : d === today ? c.textMuted : c.border,
+                  borderColor: hit ? c.accent : d === today ? c.text : c.outline,
                   backgroundColor: hit ? c.accent : 'transparent',
-                  opacity: future ? 0.4 : 1,
+                  opacity: future ? 0.45 : 1,
                 },
               ]}>
-              <Text style={{ fontSize: 12, fontWeight: '500' }} color={hit ? c.accentText : c.textMuted}>
-                {weekdayShort(d).slice(0, 1)}
+              <Text style={{ fontSize: 12, fontWeight: d === today ? '700' : '500' }} color={hit ? c.accentText : d === today ? c.text : c.textMuted}>
+                {weekdayLetter(d)}
               </Text>
             </Press>
           );

@@ -5,7 +5,7 @@ import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useGoneItem } from '@/hooks/useGoneItem';
 import { ColorPicker, DateTimeField, IconPicker } from '@/components/pickers';
 import { Button, Card, Checkbox, Chip, Field, Glyph, Icon, IconButton, Label, Press, Segmented, SheetHeader, Text, Toggle, showDialog, showToast, SheetScreen } from '@/components/ui';
-import { GOAL_ICONS, GOAL_TEMPLATES, daysLeftLabel, goalProgress, isSimple } from '@/features/goals/logic';
+import { GOAL_ICONS, GOAL_TEMPLATES, daysLeftLabel, goalProgress, isOverdue, isSimple } from '@/features/goals/logic';
 import { addDays, todayKey } from '@/lib/dates';
 import { addGoal, deleteGoal, linkHabit, logProgress, newStep, setAchieved, toggleStep, updateGoal, type GoalInput } from '@/store/actions/goals';
 import { addTask } from '@/store/actions/tasks';
@@ -147,11 +147,11 @@ export default function GoalScreen() {
         <Card style={{ gap: simple ? space.sm : space.lg }}>
           {simple && (
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
-              <Text variant="caption" tone="muted" style={{ textTransform: 'uppercase' }}>
+              <Text variant="label" tone="muted">
                 {t('Small steps · optional')}
               </Text>
               {left && (
-                <Text variant="small" tone={left.includes('past') ? 'danger' : 'muted'} style={{ fontWeight: '500' }}>
+                <Text variant="small" tone={isOverdue(g as Goal) ? 'danger' : 'muted'} style={{ fontWeight: '500' }}>
                   {left}
                 </Text>
               )}
@@ -161,7 +161,7 @@ export default function GoalScreen() {
           <>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
             <View>
-              <Text variant="caption" tone="muted" style={{ textTransform: 'uppercase' }}>
+              <Text variant="label" tone="muted">
                 {t('Progress')}
               </Text>
               <Text style={{ fontFamily: SERIF, fontSize: 56, lineHeight: 60 }}>
@@ -170,7 +170,7 @@ export default function GoalScreen() {
               </Text>
             </View>
             {left && (
-              <Text variant="small" tone={left.includes('past') ? 'danger' : 'muted'} style={{ fontWeight: '500', paddingBottom: 10 }}>
+              <Text variant="small" tone={isOverdue(g as Goal) ? 'danger' : 'muted'} style={{ fontWeight: '500', paddingBottom: 10 }}>
                 {left}
               </Text>
             )}

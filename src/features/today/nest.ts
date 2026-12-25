@@ -22,6 +22,20 @@ export function endMin(x: Timed) {
   return Math.min(23 * 60 + 59, toMin(x.time) + (x.duration ?? 0));
 }
 
+/** Started and not over yet. Only a plan with a length can be under way. */
+export function isRunning(x: Timed, now: string) {
+  return !!x.duration && x.time <= now && toMin(now) < endMin(x);
+}
+
+/** Its time has gone by: the end of a plan with a length, the start of any other. */
+export function isOver(x: Timed, now: string) {
+  return x.duration ? endMin(x) <= toMin(now) : x.time < now;
+}
+
+/** Minutes from `now` until a time of day (0 once it has passed). */
+export function minutesTo(end: number, now: string) {
+  return Math.max(0, end - toMin(now));
+}
 
 export function nestTimed<T>(list: T[], get: (x: T) => Timed): Nested<T>[] {
   const sorted = [...list].sort((a, b) => {

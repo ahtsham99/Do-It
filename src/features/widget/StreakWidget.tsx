@@ -1,4 +1,4 @@
-import { AccessoryWidgetBackground, Circle, HStack, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
+import { Circle, HStack, Image, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
 import { containerBackground, font, foregroundStyle, frame, lineLimit, opacity, widgetURL } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
@@ -31,24 +31,41 @@ const StreakWidget = (props: StreakWidgetProps, env: WidgetEnvironment) => {
   const week = props.week ?? [];
 
   if (family === 'accessoryInline') {
-    return <Text>{`🔥 ${props.line}`}</Text>;
+    return (
+      <HStack spacing={4}>
+        <Image systemName="flame.fill" size={13} />
+        <Text>{props.line}</Text>
+      </HStack>
+    );
   }
   if (family === 'accessoryCircular') {
     return (
-      <ZStack modifiers={[widgetURL(url)]}>
-        <AccessoryWidgetBackground />
-        <VStack spacing={0}>
-          <Text modifiers={[f(13)]}>🔥</Text>
-          <Text modifiers={[f(20, 'bold'), lineLimit(1)]}>{String(props.streak)}</Text>
-        </VStack>
-      </ZStack>
+      <VStack spacing={1} modifiers={[widgetURL(url)]}>
+        <Image systemName="flame.fill" size={18} />
+        <Text modifiers={[f(24, 'bold'), lineLimit(1)]}>{String(props.streak)}</Text>
+      </VStack>
     );
   }
   if (family === 'accessoryRectangular') {
     return (
-      <VStack alignment="leading" spacing={1} modifiers={[widgetURL(url)]}>
-        <Text modifiers={[f(20, 'bold'), lineLimit(1)]}>{`🔥 ${props.streak} ${props.unit}`}</Text>
-        {props.best ? <Text modifiers={[f(13), lineLimit(1)]}>{props.best}</Text> : null}
+      <VStack alignment="leading" spacing={3} modifiers={[widgetURL(url)]}>
+        <HStack spacing={4}>
+          <Image systemName="flame.fill" size={14} />
+          <Text modifiers={[f(15, 'bold'), lineLimit(1)]}>{`${props.streak} ${props.unit}`}</Text>
+        </HStack>
+        {week.length ? (
+          <HStack spacing={5}>
+            {week.map((d: StreakWidgetProps['week'][number], i: number) => (
+              <Image
+                key={`w${i}`}
+                systemName={d.state === 1 ? 'circle.fill' : d.today ? 'circle.circle' : 'circle'}
+                size={12}
+                modifiers={[opacity(d.state === 0 && !d.today ? 0.5 : 1)]}
+              />
+            ))}
+          </HStack>
+        ) : null}
+        {props.best ? <Text modifiers={[f(11), lineLimit(1), opacity(0.8)]}>{props.best}</Text> : null}
       </VStack>
     );
   }

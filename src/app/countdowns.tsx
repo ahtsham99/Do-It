@@ -1,10 +1,10 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Empty, Fab, Field, Icon, IconButton, Press, Screen, Section, Segmented, Text, showDialog } from '@/components/ui';
+import { Empty, Fab, Field, Icon, IconButton, Press, Screen, Segmented, Text, showDialog } from '@/components/ui';
 import { useTabBarBottom } from '@/hooks/useTopInset';
-import { CountdownCard } from '@/features/countdowns/CountdownCard';
+import { CountdownGroups } from '@/features/countdowns/CountdownsBody';
 import { groupCountdowns, isUpcoming } from '@/features/countdowns/logic';
 import { todayKey } from '@/lib/dates';
 import { useCountdowns } from '@/store/hooks';
@@ -19,7 +19,9 @@ export default function CountdownsScreen() {
   const tabBottom = useTabBarBottom();
   const items = useCountdowns();
   const today = todayKey();
-  const [when, setWhen] = useState<When>('future');
+  // "Past countdowns ›" on the Reminders tab opens this on Past.
+  const params = useLocalSearchParams<{ when?: string }>();
+  const [when, setWhen] = useState<When>(params.when === 'past' ? 'past' : 'future');
   const [category, setCategory] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
@@ -48,14 +50,14 @@ export default function CountdownsScreen() {
       ],
     });
 
-  const close = () => (router.canGoBack() ? router.back() : router.replace('/goals'));
+  const close = () => (router.canGoBack() ? router.back() : router.replace({ pathname: '/reminders', params: { view: 'countdowns' } }));
 
   return (
-    // A page over Goals: iOS's swipe back (or ‹ Goals) returns to it.
+    // A page over Reminders → Countdowns: iOS's swipe back (or ‹ Reminders) returns to it.
     <View style={{ flex: 1 }}>
       <Screen
         onBack={close}
-        backLabel={t('Goals')}
+        backLabel={t('Reminders')}
         title={t('Countdowns')}
         subtitle={t('The days worth watching')}
         contentStyle={{ paddingBottom: tabBottom + 160 }}
@@ -94,19 +96,11 @@ export default function CountdownsScreen() {
             {query ? t('No matches.') : when === 'future' ? t('Nothing coming up here.') : t('Nothing in the past yet.')}
           </Text>
         ) : (
-          groups.map((g) => (
-            <Section key={g.category} title={category ? undefined : g.category}>
-              <View style={{ gap: 6 }}>
-                {g.items.map((x) => (
-                  <CountdownCard key={x.id} item={x} />
-                ))}
-              </View>
-            </Section>
-          ))
+          <CountdownGroups groups={groups} headings={!category} />
         )}
       </Screen>
 
-      <Fab page label={t('Add countdown')} onPress={add} lift={items.length > 0 ? 62 : 0} menu={() => [addItem('countdown', t('New countdown'), 'hourglass-outline', add), addItem('goal', t('New goal'), 'flag-outline', () => router.push('/goal'))]} />
+      <Fab page label={t('Add countdown')} onPress={add} lift={items.length > 0 ? 62 : 0} menu={() => [addItem('countdown', t('New countdown'), 'hourglass-outline', add)]} />
       {items.length > 0 && (
         <View pointerEvents="box-none" style={[styles.when, { bottom: tabBottom + 8 }]}>
           <View style={{ width: '100%', maxWidth: 600 }}>

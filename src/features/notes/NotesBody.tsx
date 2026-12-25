@@ -41,8 +41,8 @@ export function NotesBody({ notes, searching, query, setQuery, onAdd }: { notes:
   );
 
   const heading = (label: string, n: number) => (
-    <Text variant="small" tone="muted" style={styles.heading}>
-      {label} <Text variant="small" tone="faint">{n}</Text>
+    <Text variant="section" accessibilityRole="header">
+      {label} <Text variant="label" tone="muted">{n}</Text>
     </Text>
   );
 
@@ -79,5 +79,4 @@ export function NotesBody({ notes, searching, query, setQuery, onAdd }: { notes:
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
   col: { flex: 1, gap: space.md, minWidth: 0 },
-  heading: { fontWeight: '600', paddingHorizontal: 4 },
 });

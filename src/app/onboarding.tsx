@@ -169,7 +169,7 @@ export default function Onboarding() {
           </View>
           <Field placeholder={t('First name (optional)')} value={name} onChangeText={setName} returnKeyType="next" onSubmitEditing={next} />
           <View style={{ gap: space.sm }}>
-            <Text variant="caption" tone="muted" style={styles.group}>
+            <Text variant="label" tone="muted" style={styles.group}>
               {t('Or pick an emoji')}
             </Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 6, paddingTop: space.sm }}>
@@ -241,7 +241,7 @@ export default function Onboarding() {
           <IntentBox value={intent.text} onChange={intent.setText} />
           {intent.matches.length > 0 && (
             <>
-              <Text variant="caption" tone="muted" style={styles.group}>
+              <Text variant="label" tone="muted" style={styles.group}>
                 {t('Based on what you wrote')}
               </Text>
               <SuggestionPicker items={intent.matches} selected={selected} onToggle={toggle} />
@@ -249,7 +249,7 @@ export default function Onboarding() {
           )}
           {persona && (
             <>
-              <Text variant="caption" tone="muted" style={styles.group}>
+              <Text variant="label" tone="muted" style={styles.group}>
                 {t('Starter kit · {role}', { role: t(PERSONAS.find((p) => p.value === persona)?.label ?? '') })}
               </Text>
               <SuggestionPicker items={SUGGESTIONS[persona]} selected={selected} onToggle={toggle} />
@@ -292,7 +292,7 @@ export default function Onboarding() {
           })}
           {blocker && (
             <Card style={{ gap: space.sm, marginTop: space.sm }}>
-              <Text variant="caption" tone="muted" style={{ textTransform: 'uppercase' }}>
+              <Text variant="label" tone="muted">
                 {t('Your reminders will sound like this')}
               </Text>
               <Text variant="heading">“{pick('overdue', tone, 'onboarding')}”</Text>
@@ -409,7 +409,7 @@ function Tip({ icon, text }: { icon: React.ComponentProps<typeof Icon>['name']; 
   return (
     <Card style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
       <View style={[styles.personaIcon, { backgroundColor: c.accentSoft }]}>
-        <Icon name={icon} size={20} color={c.accent} />
+        <Icon name={icon} size={20} color={c.accentInk} />
       </View>
       <Text style={{ flex: 1 }}>{text}</Text>
     </Card>
@@ -417,7 +417,7 @@ function Tip({ icon, text }: { icon: React.ComponentProps<typeof Icon>['name']; 
 }
 
 const styles = StyleSheet.create({
-  group: { textTransform: 'uppercase', fontSize: 11, marginBottom: -space.sm, marginTop: space.sm },
+  group: { marginBottom: -space.sm, marginTop: space.sm },
   header: { borderBottomLeftRadius: 28, borderBottomRightRadius: 28, overflow: 'hidden', paddingBottom: space.xl },
   headerInner: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: space.xl },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 32, marginBottom: space.xl },

@@ -11,6 +11,7 @@ import type { AppState, Habit } from '@/store/types';
 import { DEFAULT_ITEM_COLOR, itemColor, textOn } from '@/theme/colors';
 
 import type { WidgetTheme } from './theme';
+import { widgetIcon, type WidgetArt } from './widgetIcon';
 
 /*
  * What the home-screen widgets show. Plain data only: widgets run in their own
@@ -71,6 +72,8 @@ export interface TodayWidgetProps extends Tappable {
   streak: string;
   /** Short "{n} left" for the Lock Screen. */
   leftShort: string[];
+  /** "done", under the Lock Screen ring. */
+  doneLabel: string;
 }
 
 export interface HabitsWidgetProps extends Tappable {
@@ -88,11 +91,15 @@ export interface RemindersWidgetProps extends Tappable {
   open: number;
   /** "New reminder", on the Lock Screen pieces that open a new one. */
   newLabel: string;
+  /** One word under the round Lock Screen button. */
+  short: string;
 }
 
 /** Lock Screen "Add a plan": one tap opens a new plan for today, keyboard up. */
 export interface AddPlanWidgetProps extends Themed {
   label: string;
+  /** One word under the round Lock Screen button. */
+  short: string;
   /** Plans still open today. */
   left: number;
   /** What's left today, e.g. "3 left" or "Nothing planned". */
@@ -131,6 +138,8 @@ export interface NotesWidgetProps extends Themed {
   title: string;
   /** The big "write something" button. */
   newLabel: string;
+  /** One word under the round Lock Screen button. */
+  short: string;
   /** Small text under it on the small widget. */
   hint: string;
   count: number;
@@ -149,8 +158,12 @@ export interface StreakWidgetProps extends Themed {
 }
 
 export interface CountdownWidgetProps extends Themed {
-  /** color/ink by day, colorDark/inkDark at night: the colour picked for it, never the app colour. */
-  items: { title: string; icon: string; big: string; small: string; color: string; ink: string; colorDark: string; inkDark: string }[];
+  /**
+   * `icon` is an emoji; `symbol` is one of Apple's symbols, for the white line icons;
+   * `art` is a picture file, for Premium's glossy icons ('' when there isn't one).
+   * color/ink by day, colorDark/inkDark at night: the colour picked for it, never the app colour.
+   */
+  items: { title: string; icon: string; symbol: string; art: string; big: string; small: string; color: string; ink: string; colorDark: string; inkDark: string }[];
   empty: string;
 }
 
@@ -168,7 +181,7 @@ function habitItem(h: Habit, day: DayKey): WidgetItem {
     day,
     title: h.name,
     sub: target > 1 ? `${count}/${target}` : '',
-    icon: h.icon || '',
+    icon: widgetIcon(h.icon).icon,
     done: h.history.includes(day),
     count,
     target,
@@ -217,6 +230,7 @@ export function widgetPropsFor(state: AppState, day: DayKey, isToday: boolean): 
     left,
     headlines: headlinesUpTo(everything.length),
     leftShort: Array.from({ length: everything.length + 1 }, (_, n) => (n ? t('{n} left', { n }) : '✓')),
+    doneLabel: t('done'),
     items: everything.slice(0, MAX_ROWS),
     moreLabel: t('{n} more', { n: '{n}' }),
     empty: everything.length ? t('All done for today. Enjoy the quiet.') : t('Nothing planned'),
@@ -235,6 +249,7 @@ export function addPlanWidgetProps(state: AppState, day: DayKey): AddPlanWidgetP
   const time = first?.task.time ? formatTime(first.task.time, state.settings.use24h) : '';
   return {
     label: t('Add a plan'),
+    short: t('Plan'),
     left: open.length,
     line: open.length ? t('{n} left', { n: open.length }) : t('Nothing planned'),
     next: first ? (time ? `${time} ${first.task.title}` : first.task.title) : '',
@@ -263,6 +278,7 @@ export function remindersWidgetProps(state: AppState, day: DayKey): RemindersWid
     moreLabel: t('{n} more', { n: '{n}' }),
     open: open.length,
     newLabel: t('New reminder'),
+    short: t('Reminder'),
     items: open.slice(0, MAX_ROWS).map((r) => ({
       id: r.id,
       k: 'reminder',
@@ -305,7 +321,7 @@ export function focusWidgetProps(state: AppState, now = Date.now()): FocusWidget
   };
 }
 
-export function countdownWidgetProps(state: AppState, day: DayKey): CountdownWidgetProps {
+export function countdownWidgetProps(state: AppState, day: DayKey, art?: WidgetArt): CountdownWidgetProps {
   const upcoming = sortCountdowns(state.countdowns.filter((c) => !c.deletedAt && isUpcoming(c, day)), day).slice(0, 3);
   return {
     items: upcoming.map((c) => {
@@ -314,7 +330,7 @@ export function countdownWidgetProps(state: AppState, day: DayKey): CountdownWid
       const hex = /^#[0-9a-f]{6}$/i.test(c.color ?? '') ? c.color : DEFAULT_ITEM_COLOR;
       return {
         title: c.title,
-        icon: c.icon || '',
+        ...widgetIcon(c.icon, art),
         color: itemColor(hex, false),
         ink: textOn(itemColor(hex, false)),
         colorDark: itemColor(hex, true),
@@ -358,6 +374,7 @@ export function notesWidgetProps(state: AppState): NotesWidgetProps {
   return {
     title: t('Notes'),
     newLabel: t('New idea'),
+    short: t('Note'),
     hint: t('Tap and start typing'),
     count: live.length,
     notes: live.slice(0, 8).map((n) => {
@@ -396,8 +413,8 @@ export function remindersTimeline(state: AppState, today: DayKey, now = new Date
   return dayTimeline(today, now, (d) => remindersWidgetProps(state, d));
 }
 
-export function countdownTimeline(state: AppState, today: DayKey, now = new Date()) {
-  return dayTimeline(today, now, (d) => countdownWidgetProps(state, d));
+export function countdownTimeline(state: AppState, today: DayKey, art?: WidgetArt, now = new Date()) {
+  return dayTimeline(today, now, (d) => countdownWidgetProps(state, d, art));
 }
 
 export function streakTimeline(state: AppState, today: DayKey, now = new Date()) {

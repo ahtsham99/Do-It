@@ -31,8 +31,8 @@ export function Banner({
   const map = {
     danger: { bg: c.dangerSoft, fg: c.danger },
     warning: { bg: c.warningSoft, fg: c.warning },
-    accent: { bg: c.accentSoft, fg: c.accent },
-    success: { bg: c.successSoft, fg: c.success },
+    accent: { bg: c.accentSoft, fg: c.accentInk },
+    success: { bg: c.successSoft, fg: c.accentInk },
   }[kind];
   return (
     <Press onPress={onPress} disabled={!onPress} style={[styles.wrap, { backgroundColor: map.bg }]}>
@@ -55,8 +55,8 @@ export function Banner({
         )}
       </View>
       {onDismiss && (
-        <Press onPress={onDismiss} hitSlop={14} accessibilityLabel={t('Dismiss')} style={{ padding: 4 }}>
-          <Icon name="close" size={20} color={c.textMuted} />
+        <Press onPress={onDismiss} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('Dismiss')} style={{ padding: 6 }}>
+          <Icon name="close" size={24} color={c.textMuted} />
         </Press>
       )}
     </Press>

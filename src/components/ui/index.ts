@@ -1,7 +1,7 @@
 export { Banner } from './Banner';
 export { Button, IconButton } from './Button';
 export { Card } from './Card';
-export { Checkbox } from './Checkbox';
+export { Checkbox, PopTick } from './Checkbox';
 export { Chip } from './Chip';
 export { Empty } from './Empty';
 export { Fab } from './Fab';
@@ -23,5 +23,6 @@ export { ToastHost, showToast } from './Toast';
 export { ListRow } from './ListRow';
 export { Glyph } from './Glyph';
 export { Glow } from './Glow';
+export { ModalGlow } from './ModalGlow';
 export { SwipeToDelete } from './SwipeToDelete';
 export { ReorderList } from './ReorderList';

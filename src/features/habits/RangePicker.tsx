@@ -13,7 +13,7 @@ export function RangePicker({ value, onChange }: { value: HistoryRange; onChange
       {HISTORY_RANGES.map((r) => {
         const on = r.id === value;
         return (
-          <Press key={r.id} onPress={() => onChange(r.id)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={[styles.item, on && { backgroundColor: c.surface }]}>
+          <Press key={r.id} onPress={() => onChange(r.id)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={[styles.item, on && { backgroundColor: c.picked }]}>
             <Text variant="small" color={on ? c.text : c.textMuted} style={{ fontWeight: on ? '700' : '500' }}>
               {r.id === 'Max' ? t('Max') : r.id}
             </Text>

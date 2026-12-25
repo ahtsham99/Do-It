@@ -40,7 +40,7 @@ export default function LanguageScreen() {
               </Text>
             )}
           </View>
-          {on && <Icon name="checkmark" size={22} color={c.accent} />}
+          {on && <Icon name="checkmark" size={22} color={c.accentInk} />}
         </View>
       </Press>
     );

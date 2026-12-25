@@ -18,12 +18,13 @@ function files(dir, out = []) {
 
 if (fs.existsSync(sw)) {
   const id = process.env.VERCEL_GIT_COMMIT_SHA || process.env.COMMIT_REF || Date.now().toString(36);
-  // The app's code (every screen and language), icons and images. Fonts are
-  // left out (only the chosen ones are used) and are cached when first loaded.
+  // The app's code (every screen and language), icons and images. Fonts and the
+  // glossy countdown icons are left out (only the chosen ones are used) and are
+  // cached when first loaded.
   const precache = [
     '/',
     ...files(dist).filter(
-      (f) => !/\.(ttf|otf|woff2?|map)$/i.test(f) && !['/index.html', '/sw.js', '/privacy.html', '/metadata.json'].includes(f),
+      (f) => !/\.(ttf|otf|woff2?|map)$|\/images\/glossy\//i.test(f) && !['/index.html', '/sw.js', '/privacy.html', '/metadata.json', '/og-image.jpg'].includes(f),
     ),
   ];
   const src = fs.readFileSync(sw, 'utf8');

@@ -6,6 +6,7 @@ import type { AppState } from '@/store/types';
 
 import { nextPartChange, todayActivityProps, type TodayActivityProps } from './activity';
 import { activityArtDir } from './activityArt.ios';
+import { glossyArtFiles } from './glossyArt.ios';
 import { ensureWidgetFonts } from './widgetFonts.ios';
 import AddPlanWidget from './AddPlanWidget';
 import CountdownWidget from './CountdownWidget';
@@ -14,6 +15,8 @@ import HabitsWidget from './HabitsWidget';
 import NotesWidget from './NotesWidget';
 import RemindersWidget from './RemindersWidget';
 import StreakWidget from './StreakWidget';
+import FocusActivity from './FocusActivity';
+import { focusActivityProps } from './focusActivity';
 import TodayActivity from './TodayActivity';
 import TodayWidget from './TodayWidget';
 import { widgetTheme, type WidgetTheme } from './theme';
@@ -68,11 +71,13 @@ export function syncWidget(getState: () => AppState): Promise<void> {
     push('TodayWidget', TodayWidget as unknown as AnyWidget, widgetTimeline(state, today), hadTaps, theme);
     push('HabitsWidget', HabitsWidget as unknown as AnyWidget, habitsTimeline(state, today), hadTaps, theme);
     push('RemindersWidget', RemindersWidget as unknown as AnyWidget, remindersTimeline(state, today), hadTaps, theme);
-    push('CountdownWidget', CountdownWidget as unknown as AnyWidget, countdownTimeline(state, today), false, theme);
+    const art = await glossyArtFiles(state.countdowns.filter((c) => !c.deletedAt).map((c) => c.icon));
+    push('CountdownWidget', CountdownWidget as unknown as AnyWidget, countdownTimeline(state, today, art), false, theme);
     push('StreakWidget', StreakWidget as unknown as AnyWidget, streakTimeline(state, today), false, theme);
     push('NotesWidget', NotesWidget as unknown as AnyWidget, notesTimeline(state), false, theme);
     push('AddPlanWidget', AddPlanWidget as unknown as AnyWidget, addPlanTimeline(state, today), false, theme);
     push('FocusWidget', FocusWidget as unknown as AnyWidget, focusTimeline(state), false, theme);
+    await syncFocusActivity(state);
     await syncTodayActivity(state, today, hadTaps);
   };
   const next = chain.then(run, run);
@@ -130,11 +135,19 @@ async function syncTodayActivity(state: AppState, today: string, force: boolean)
     // redraws the card then. Keyed in so each app open re-arms it.
     const staleAt = props ? nextPartChange(props.parts, props.day, now) : null;
     const key = JSON.stringify([props, staleAt?.getTime()]);
-    if (key === lastActivity && !force) return;
-    const running = TodayActivity.getInstances();
+    const again = restartToday;
+    restartToday = false;
+    if (key === lastActivity && !force && !again) return;
+    let running = TodayActivity.getInstances();
+    if (again && props && running.length) {
+      // Keep the page the person was on, then start it fresh after the focus card.
+      props.page = running[0]?.getProps()?.page ?? 0;
+      await Promise.all(running.map((a) => a.end('immediate')));
+      running = [];
+    }
     // Stay on the page the person flipped to on the Lock Screen (the card
     // clamps it if there are fewer pages now).
-    if (props) props.page = running[0]?.getProps()?.page ?? 0;
+    if (props && running.length) props.page = running[0]?.getProps()?.page ?? 0;
     if (!props) {
       await Promise.all(running.map((a) => a.end('immediate')));
     } else if (props.allDone) {
@@ -152,5 +165,46 @@ async function syncTodayActivity(state: AppState, today: string, force: boolean)
   } catch (e) {
     // Live Activities switched off in iOS Settings, or an older iOS.
     console.warn('[live activity]', e);
+  }
+}
+
+let lastFocus = '';
+/** Set when a focus card starts: the Today card is started again after it. */
+let restartToday = false;
+
+/**
+ * The focus timer on the Lock Screen and in the Dynamic Island (Live
+ * Activity). It starts with a session (iOS only lets the app start one while
+ * it's open, which it is when a session starts), follows pause and resume, and
+ * goes away when the session ends. iOS ticks the clock itself in between.
+ */
+async function syncFocusActivity(state: AppState) {
+  try {
+    const props = focusActivityProps(state);
+    // Only real changes redraw the card: the clock's span moves with the time
+    // while paused, and the running clock's text isn't shown (iOS ticks it).
+    const key = JSON.stringify(props && (props.status === 'paused' ? { ...props, from: 0, to: 0 } : { ...props, shown: '' }));
+    if (key === lastFocus) return;
+    const running = FocusActivity.getInstances();
+    if (!props) {
+      await Promise.all(running.map((a) => a.end('immediate')));
+    } else {
+      // iOS redraws the card when the timer runs out, so it can say it's done.
+      const stale = props.status === 'running' && props.kind !== 'stopwatch' ? new Date(props.to) : undefined;
+      if (running.length) {
+        await running[0].update(props, stale);
+        await Promise.all(running.slice(1).map((a) => a.end('immediate')));
+      } else {
+        FocusActivity.start(props, 'doit:///focus', stale);
+        // iOS gives the Dynamic Island to whichever of our cards started
+        // first. Start the Today card again behind the new focus card, so the
+        // running clock is the one shown wide (and on top on the Lock Screen).
+        restartToday = true;
+      }
+    }
+    lastFocus = key;
+  } catch (e) {
+    // Live Activities switched off in iOS Settings, or an older iOS.
+    console.warn('[focus activity]', e);
   }
 }

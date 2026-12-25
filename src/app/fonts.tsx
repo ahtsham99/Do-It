@@ -38,7 +38,7 @@ export default function FontsScreen() {
       </View>
       <ScrollView contentContainerStyle={styles.content}>
         <Card style={{ gap: space.sm }}>
-          <Text variant="caption" tone="muted" style={{ textTransform: 'uppercase' }}>
+          <Text variant="label" tone="muted">
             {t('Preview')}
           </Text>
           <Text variant="display" style={{ fontFamily: LOGO, letterSpacing: -0.8 }}>
@@ -121,7 +121,7 @@ export default function FontsScreen() {
                       {t(f.blurb)}
                     </Text>
                   </View>
-                  {on && <Icon name="checkmark-circle" size={22} color={c.accent} />}
+                  {on && <Icon name="checkmark-circle" size={22} color={c.accentInk} />}
                 </Press>
               );
             })}
@@ -154,7 +154,7 @@ function Option({ selected, onPress, children }: { selected: boolean; onPress: (
       {children}
       {selected && (
         <View style={styles.tick}>
-          <Icon name="checkmark-circle" size={20} color={c.accent} />
+          <Icon name="checkmark-circle" size={20} color={c.accentInk} />
         </View>
       )}
     </Press>

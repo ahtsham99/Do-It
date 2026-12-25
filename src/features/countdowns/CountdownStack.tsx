@@ -3,7 +3,7 @@ import { Animated, Platform, StyleSheet, View } from 'react-native';
 
 import { tap } from '@/components/ui';
 import type { Countdown } from '@/store/types';
-import { space, useTheme } from '@/theme';
+import { radius, space, useTheme } from '@/theme';
 
 import { CountdownCard } from './CountdownCard';
 import { t } from '@/lib/i18n';
@@ -55,9 +55,15 @@ export function CountdownStack({ items }: { items: Countdown[] }) {
           { translateY: x.interpolate({ inputRange: [at(-3), at(-2), at(-1), at(0)], outputRange: [PEEK * 3, PEEK * 2, PEEK, 0], extrapolate: 'clamp' }) },
           { scale: x.interpolate({ inputRange: [at(-3), at(-2), at(-1), at(0)], outputRange: [1 - SCALE * 3, 1 - SCALE * 2, 1 - SCALE, 1], extrapolate: 'clamp' }) },
         ],
-        opacity: x.interpolate({ inputRange: [at(-3), at(-2), at(-1), at(0)], outputRange: [0, 0.45, 0.75, 1], extrapolate: 'clamp' }),
       };
     });
+  }, [items, w, x]);
+  // The further back, the paler.
+  const fades = useMemo(() => {
+    if (!w) return [];
+    return items.map((_, k) => ({
+      opacity: x.interpolate({ inputRange: [k - 3, k - 2, k - 1, k].map((n) => n * w), outputRange: [0, 0.45, 0.75, 1], extrapolate: 'clamp' }),
+    }));
   }, [items, w, x]);
 
   if (items.length === 0) return null;
@@ -79,7 +85,12 @@ export function CountdownStack({ items }: { items: Countdown[] }) {
             style={[{ width: w }, Platform.OS === 'web' && styles.snapX]}>
             {items.map((item, k) => (
               <Animated.View key={item.id} style={[{ width: w, paddingBottom: PEEK * 2, position: 'relative' }, layers[k], Platform.OS === 'web' && styles.layer, Platform.OS === 'web' && styles.snapStart]}>
-                <CountdownCard item={item} hero flat />
+                {/* Page colour under each card: a pale card shows the page through it, not the text of the next one. */}
+                <View style={[styles.under, { backgroundColor: c.bg }]}>
+                  <Animated.View style={[styles.fill, fades[k]]}>
+                    <CountdownCard item={item} hero stacked next={k === 0} />
+                  </Animated.View>
+                </View>
               </Animated.View>
             ))}
           </Animated.ScrollView>
@@ -87,7 +98,7 @@ export function CountdownStack({ items }: { items: Countdown[] }) {
       </View>
       <View style={styles.dots} accessibilityLabel={t('Countdown {n} of {total}', { n: index + 1, total: items.length })}>
         {items.map((it, k) => (
-          <View key={it.id} style={[styles.dot, { backgroundColor: k === index ? c.text : c.border, width: k === index ? 16 : 6 }]} />
+          <View key={it.id} style={[styles.dot, { backgroundColor: k === index ? c.text : c.outline, width: k === index ? 16 : 6 }]} />
         ))}
       </View>
     </View>
@@ -99,6 +110,8 @@ const styles = StyleSheet.create({
   layer: { willChange: 'transform' } as object,
   snapX: { scrollSnapType: 'x mandatory', overscrollBehaviorX: 'contain' } as object,
   snapStart: { scrollSnapAlign: 'start', scrollSnapStop: 'always' } as object,
+  under: { flexGrow: 1, borderRadius: radius.xl },
+  fill: { flexGrow: 1 },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 5 },
   dot: { height: 6, borderRadius: 3 },
 });

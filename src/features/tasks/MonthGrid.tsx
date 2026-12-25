@@ -62,7 +62,7 @@ export function MonthGrid({
                   ]}>
                   <Text
                     style={{ fontWeight: isToday || isSel ? '600' : '400' }}
-                    color={isSel ? c.accentText : isToday ? c.accent : inMonth ? c.text : c.textFaint}>
+                    color={isSel ? c.accentText : isToday ? c.accentInk : inMonth ? c.text : c.textFaint}>
                     {fromKey(d).getDate()}
                   </Text>
                 </View>

@@ -79,8 +79,9 @@ export default function FocusScreen() {
   };
 
   // Opened from a reminder or habit: preselect it (once per link).
-  const params = useLocalSearchParams<{ taskId?: string; habitId?: string }>();
-  const paramKey = params.taskId ? `t:${params.taskId}` : params.habitId ? `h:${params.habitId}` : '';
+  // `at` marks each tap, so picking the same plan again later works too.
+  const params = useLocalSearchParams<{ taskId?: string; habitId?: string; at?: string }>();
+  const paramKey = params.taskId ? `t:${params.taskId}:${params.at ?? ''}` : params.habitId ? `h:${params.habitId}` : '';
   const [seenKey, setSeenKey] = useState('');
   if (paramKey && paramKey !== seenKey) {
     setSeenKey(paramKey);
@@ -191,7 +192,7 @@ export default function FocusScreen() {
         <View style={styles.body}>
           <View style={{ alignItems: 'center', gap: space.md, alignSelf: 'stretch' }}>
             <View pointerEvents={idle ? 'auto' : 'none'} style={{ opacity: idle ? 1 : 0.5, width: '100%', maxWidth: 360 }}>
-              <Segmented options={KINDS} value={shownKind} onChange={setKind} tone="ink" />
+              <Segmented options={KINDS} value={shownKind} onChange={setKind} tone="accent" />
             </View>
             <Press
               disabled={!idle}
@@ -215,7 +216,7 @@ export default function FocusScreen() {
             accessibilityLabel={idle ? t('Tap to change the length') : t('Full screen')}>
             <TimerRing size={ring} stroke={14} progress={progress} color={isBreak ? c.warning : c.accent}>
               {status ? (
-                <Text variant="caption" tone="muted" style={{ textTransform: 'uppercase', letterSpacing: 1 }}>
+                <Text variant="label" tone="muted">
                   {status}
                 </Text>
               ) : null}

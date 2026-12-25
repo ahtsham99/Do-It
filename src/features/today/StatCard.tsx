@@ -10,7 +10,7 @@ export function StatCard({ value, unit, note, href }: { value: string | number; 
     <Card style={{ paddingVertical: space.sm + 2, paddingHorizontal: space.md + 2, borderRadius: radius.lg, gap: 2, flex: 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
         <Text style={{ fontFamily: SERIF, fontSize: 32, lineHeight: 36 }}>{value}</Text>
-        <Text variant="caption" tone="muted" style={{ textTransform: 'uppercase', fontSize: 11, letterSpacing: 1.2, flexShrink: 1 }}>
+        <Text variant="label" tone="muted" style={{ flexShrink: 1 }}>
           {unit}
         </Text>
       </View>

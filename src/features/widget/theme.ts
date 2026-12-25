@@ -44,7 +44,7 @@ export interface WidgetTheme {
 
 
 /** Mix a #RRGGBB colour toward another by k (0–1). */
-function mix(hex: string, to: string, k: number) {
+export function mix(hex: string, to: string, k: number) {
   if (!/^#[0-9a-f]{6}$/i.test(hex)) return hex;
   const a = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   const b = [1, 3, 5].map((i) => parseInt(to.slice(i, i + 2), 16));
@@ -52,7 +52,7 @@ function mix(hex: string, to: string, k: number) {
 }
 
 /** Lighter top left, the colour itself, deeper bottom right. */
-function shadeOf(bg: string): [string, string, string] {
+export function shadeOf(bg: string): [string, string, string] {
   return [mix(bg, '#FFFFFF', 0.14), bg, mix(bg, '#000000', 0.4)];
 }
 

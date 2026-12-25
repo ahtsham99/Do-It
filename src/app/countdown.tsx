@@ -135,7 +135,7 @@ export default function CountdownEditor() {
           </Press>
           <View style={{ flex: 1 }}>
             <TextInput
-              placeholder={t('What are you counting down to?')}
+              placeholder={t('Counting down to…')}
               placeholderTextColor={c.textFaint}
               value={title}
               onChangeText={setTitle}
@@ -298,7 +298,7 @@ function Value({ text }: { text: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
       <Text tone="muted">{text}</Text>
-      <Icon name="chevron-forward" size={16} color={c.textFaint} />
+      <Icon name="chevron-forward" size={16} color={c.outline} />
     </View>
   );
 }
@@ -307,7 +307,7 @@ function AddPill({ icon, label, onPress }: { icon: IconName; label: string; onPr
   const { c } = useTheme();
   return (
     <Press onPress={onPress} accessibilityRole="button" style={[styles.pill, { backgroundColor: c.accentSoft }]}>
-      <Icon name={icon} size={16} color={c.accent} />
+      <Icon name={icon} size={16} color={c.accentInk} />
       <Text variant="small" tone="accent" style={{ fontWeight: '600' }}>
         {label}
       </Text>

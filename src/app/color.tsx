@@ -9,7 +9,7 @@ import { Button, Card, Label, Press, SheetHeader, Text } from '@/components/ui';
 import { useSheetTopInset } from '@/hooks/useTopInset';
 import { updateSettings } from '@/store/actions/settings';
 import { useSettings } from '@/store/hooks';
-import { customColor, hslToHex, radius, space, useTheme } from '@/theme';
+import { contrast, customColor, hslToHex, radius, space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 
 const HUES = [0, 25, 45, 60, 100, 145, 175, 200, 225, 260, 290, 330];
@@ -86,7 +86,8 @@ function Dot({ color, on, onPress }: { color: string; on: boolean; onPress: () =
   const { c } = useTheme();
   return (
     <Press onPress={onPress} accessibilityLabel={t('Colour {color}', { color })} accessibilityState={{ selected: on }} style={[styles.dot, { borderColor: on ? c.text : 'transparent' }]}>
-      <View style={{ flex: 1, borderRadius: 99, backgroundColor: color }} />
+      {/* Black on a night card would be an empty gap, so a colour that close to the card gets a thin edge. */}
+      <View style={[{ flex: 1, borderRadius: 99, backgroundColor: color }, contrast(color, c.surface) < 1.25 && { borderWidth: 1, borderColor: c.outline }]} />
     </Press>
   );
 }
