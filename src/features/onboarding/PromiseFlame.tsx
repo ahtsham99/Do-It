@@ -129,7 +129,7 @@ export function PromiseFlame({
   const ringR = box / 2 - RING_REACH - RING;
   const ringLen = 2 * Math.PI * ringR;
   const ringLayers = useMemo(() => glowLayers(RING, RING_REACH, 14, 0.5), []);
-  const waveLayers = useMemo(() => glowLayers(2, 16, 12, 0.7), []);
+  const waveLayers = useMemo(() => glowLayers(4, WAVE_REACH, 14, 0.7), []);
 
   // A gentle flicker while holding, then a stronger one once lit.
   const flick = useSharedValue(0);
@@ -164,10 +164,14 @@ export function PromiseFlame({
     transform: [{ scale: 0.85 + breathe.value * 0.15 }],
   }));
 
-  // A ring of light bursts outward the moment the flame catches.
+  // A ring of light bursts outward the moment the flame catches. It's drawn at its full
+  // size and starts small: stretching a small drawing past its own box left pieces of
+  // the ring behind in Safari, cut off in a square around the flame.
+  const waveR = box * 0.72;
+  const waveBox = (waveR + WAVE_REACH + 4) * 2;
   const wave = useAnimatedStyle(() => ({
     opacity: interpolate(lit.value, [0, 0.06, 0.7], [0, 1, 0], 'clamp'),
-    transform: [{ scale: interpolate(lit.value, [0, 0.7], [0.6, 2.4], 'clamp') }],
+    transform: [{ scale: interpolate(lit.value, [0, 0.7], [0.25, 1], 'clamp') }],
   }));
 
   const ringProps = useAnimatedProps(() => ({
@@ -214,10 +218,10 @@ export function PromiseFlame({
         <SoftDisc id="pf-breathe" size={box * 1.15} color={EMBER} peak={0.35} />
       </Animated.View>
       {/* The moment it catches, a soft ring of light rolls outward. */}
-      <Animated.View pointerEvents="none" style={[styles.center, { width: box, height: box }, wave]}>
-        <Svg width={box} height={box}>
+      <Animated.View pointerEvents="none" style={[styles.center, { width: waveBox, height: waveBox }, wave]}>
+        <Svg width={waveBox} height={waveBox}>
           {waveLayers.map((l) => (
-            <Circle key={l.width} cx={box / 2} cy={box / 2} r={box * 0.3} stroke="#FFC27A" strokeOpacity={l.opacity} strokeWidth={l.width} fill="none" />
+            <Circle key={l.width} cx={waveBox / 2} cy={waveBox / 2} r={waveR} stroke="#FFC27A" strokeOpacity={l.opacity} strokeWidth={l.width} fill="none" />
           ))}
         </Svg>
       </Animated.View>
@@ -266,6 +270,8 @@ export function PromiseFlame({
 /** Ring stroke and how far its light spreads. */
 const RING = 5;
 const RING_REACH = 12;
+/** How far the light of the outward ring spreads. */
+const WAVE_REACH = 34;
 
 /** A round light that fades out like a Gaussian: bright in the middle, no visible edge. */
 function SoftDisc({ id, size, color, peak, cy = 0.5 }: { id: string; size: number; color: string; peak: number; cy?: number }) {

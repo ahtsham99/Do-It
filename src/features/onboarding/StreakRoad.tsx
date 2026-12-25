@@ -37,10 +37,18 @@ const MILESTONES = [
 
 const SAMPLES = 64;
 /** Below this road height the middle labels would sit on top of each other, so only the ends keep theirs. */
-const LABELS_H = 140;
+const LABELS_H = 165;
 /** Room for a milestone label ("Day 100" / "The new you", longer in some languages). */
 const LABEL_W = 150;
 const RUN_MS = 4800;
+
+/**
+ * How far from the middle the road can swing and still be on the mountain, `below`
+ * points under the summit. Measured from the K2 print (peak-3.webp), which is as wide
+ * as the screen: each side widens about 1.05 points per point down. The road and
+ * its light need a little of that.
+ */
+const onMountain = (below: number, W: number) => Math.max(0, below * 1.05 - 2 * ((W + 48) / 393));
 
 /** Where a day sits along the road: early days get more room than late ones. */
 const dayToT = (day: number) => Math.sqrt((day - 1) / 99);
@@ -55,7 +63,7 @@ export function StreakRoad({ width, height, active, reduce }: { width: number; h
   const H = height - roadTop;
   const W = width;
 
-  // Sample the road once: x zig-zags three times while y climbs.
+  // Sample the road once: x zig-zags while y climbs, in tighter bends as the mountain narrows.
   const road = useMemo(() => {
     const ts: number[] = [];
     const xs: number[] = [];
@@ -64,8 +72,8 @@ export function StreakRoad({ width, height, active, reduce }: { width: number; h
     let len = 0;
     for (let i = 0; i <= SAMPLES; i++) {
       const tt = i / SAMPLES;
-      const x = W * 0.5 - W * 0.36 * Math.cos(tt * Math.PI * 2.5);
       const y = H - 18 - tt * (H - 36);
+      const x = W * 0.5 - Math.min(W * 0.36, onMountain(y - 18, W)) * Math.cos(tt * Math.PI * 2.5);
       if (i > 0) len += Math.hypot(x - xs[i - 1], y - ys[i - 1]);
       ts.push(tt);
       xs.push(x);
