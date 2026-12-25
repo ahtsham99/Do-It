@@ -1400,6 +1400,13 @@ const d: Dictionary = {
   "Answer emails": "ईमेल का जवाब दें",
   "Counting down to…": "किसकी उलटी गिनती…",
   "{n} days active in total": { one: "कुल {n} सक्रिय दिन", other: "कुल {n} सक्रिय दिन" },
+  "All clear": "सब हो गया",
+  "Break a goal into steps, or track a number.": "लक्ष्य को चरणों में बाँटें, या कोई संख्या ट्रैक करें।",
+  "General": "सामान्य",
+  "Past countdowns": "पिछली उलटी गिनतियाँ",
+  "Reminders and countdowns": "रिमाइंडर और उलटी गिनती",
+  "Switch between things to remember and the days you’re counting down to. Your notes are at the top.": "याद रखने वाली चीज़ों और जिन दिनों की उलटी गिनती है, उनके बीच बदलें। आपके नोट्स ऊपर हैं।",
+  "What you’re working towards": "जिसके लिए आप मेहनत कर रहे हैं",
 };
 
 export default d;

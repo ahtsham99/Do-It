@@ -1400,6 +1400,13 @@ const d: Dictionary = {
   "Answer emails": "E-postaları yanıtla",
   "Counting down to…": "Geri sayım…",
   "{n} days active in total": { other: "Toplam {n} aktif gün" },
+  "All clear": "Her şey tamam",
+  "Break a goal into steps, or track a number.": "Bir hedefi adımlara böl ya da bir sayıyı takip et.",
+  "General": "Genel",
+  "Past countdowns": "Geçmiş geri sayımlar",
+  "Reminders and countdowns": "Hatırlatıcılar ve geri sayımlar",
+  "Switch between things to remember and the days you’re counting down to. Your notes are at the top.": "Hatırlanacak şeyler ile geri saydığın günler arasında geçiş yap. Notların en üstte.",
+  "What you’re working towards": "Ulaşmak için çalıştığın şeyler",
 };
 
 export default d;

@@ -1400,6 +1400,13 @@ const d: Dictionary = {
   "Answer emails": "이메일 답장하기",
   "Counting down to…": "카운트다운할 날…",
   "{n} days active in total": { other: "총 {n}일 활동" },
+  "All clear": "모두 완료",
+  "Break a goal into steps, or track a number.": "목표를 단계로 나누거나 숫자로 기록하세요.",
+  "General": "일반",
+  "Past countdowns": "지난 카운트다운",
+  "Reminders and countdowns": "리마인더와 카운트다운",
+  "Switch between things to remember and the days you’re counting down to. Your notes are at the top.": "기억할 일과 카운트다운 중인 날을 전환하세요. 메모는 위쪽에 있어요.",
+  "What you’re working towards": "이루고 싶은 것",
 };
 
 export default d;

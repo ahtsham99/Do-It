@@ -3,8 +3,6 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { Chip, Empty, Fab, IconButton, Press, ReorderList, Screen, Section, Text, showDialog, showToast } from '@/components/ui';
-import { CountdownCard } from '@/features/countdowns/CountdownCard';
-import { isUpcoming, sortCountdowns } from '@/features/countdowns/logic';
 import { ALL_FOLDERS, FolderMenu, FolderNamePrompt, folderName } from '@/features/goals/FolderMenu';
 import { GoalCard } from '@/features/goals/GoalCard';
 import { useQuick } from '@/features/tabbar/quick';
@@ -14,19 +12,16 @@ import { GOAL_TEMPLATES } from '@/features/goals/logic';
 import { recall, remember } from '@/lib/uiMemory';
 import { addGoalFolder, deleteGoalFolder, folderIdOf, renameGoalFolder, restoreGoalFolder } from '@/store/actions/goalFolders';
 import { reorderGoals } from '@/store/actions/goals';
-import { useCountdowns, useGoalFolders, useGoals } from '@/store/hooks';
+import { useGoalFolders, useGoals } from '@/store/hooks';
 import { MAIN_GOAL_FOLDER, type Goal } from '@/store/types';
-import { FAB_CLEARANCE, TAB_BAR_SPACE, space, useTheme } from '@/theme';
+import { FAB_CLEARANCE, TAB_BAR_SPACE, space } from '@/theme';
 import { t } from '@/lib/i18n';
 
-/** Goals, kept in folders (e.g. "2027", "Gym"), and the days you're counting down to. */
+/** Goals, kept in folders (e.g. "2027", "Gym"). Countdowns live on the Reminders tab. */
 export default function GoalsScreen() {
-  const { c } = useTheme();
   const tabBottom = useTabBarBottom();
   const goals = useGoals();
   const folders = useGoalFolders();
-  const countdowns = useCountdowns();
-  const upcoming = sortCountdowns(countdowns.filter((x) => isUpcoming(x)));
   const [dragging, setDragging] = useState(false);
   const [menu, setMenu] = useState(false);
   const [prompt, setPrompt] = useState<null | { mode: 'new' } | { mode: 'rename'; id: string; name: string }>(null);
@@ -54,7 +49,7 @@ export default function GoalsScreen() {
   const subtitle = shown.length
     ? `${t('{n} in progress', { n: active.length })}${achieved.length ? ` · ${t('{n} achieved', { n: achieved.length })}` : ''}`
     : current === ALL_FOLDERS
-      ? t('Goals and the days you’re counting down to')
+      ? t('What you’re working towards')
       : t('Nothing in this folder yet');
 
   const folderOptions = () => {
@@ -196,36 +191,6 @@ export default function GoalsScreen() {
           </Text>
         )}
 
-        <Section
-          title={t('Countdowns')}
-          right={
-            <View style={{ flexDirection: 'row', gap: space.lg }}>
-              <Press onPress={() => router.push('/countdown')} hitSlop={8}>
-                <Text variant="small" color={c.accent} style={{ fontWeight: '600' }}>
-                  {t('+ Add')}
-                </Text>
-              </Press>
-              {countdowns.length > 0 && (
-                <Press onPress={() => router.push('/countdowns')} hitSlop={8}>
-                  <Text variant="small" tone="muted">
-                    {t('All ›')}
-                  </Text>
-                </Press>
-              )}
-            </View>
-          }>
-          {upcoming.length ? (
-            <View style={{ gap: space.sm }}>
-              {upcoming.slice(0, 4).map((x) => (
-                <CountdownCard key={x.id} item={x} />
-              ))}
-            </View>
-          ) : (
-            <Text variant="small" tone="muted">
-              {t('Exams, trips, birthdays — add the days you’re counting down to.')}
-            </Text>
-          )}
-        </Section>
       </Screen>
       <Fab tour="goals.add" label={t('Add goal')} onPress={addHere} menu={() => [
           addItem('goal', t('New goal'), 'flag-outline', addHere, folderName(folder ?? folders.find((f) => f.id === MAIN_GOAL_FOLDER))),
@@ -235,7 +200,6 @@ export default function GoalsScreen() {
             .slice(0, 4)
             .map((f) => addItem(`goal-${f.id}`, t('New goal'), 'folder-outline', () => router.push({ pathname: '/goal', params: { folder: f.id } }), folderName(f))),
           addItem('folder', t('New folder'), 'folder-open-outline', () => setPrompt({ mode: 'new' })),
-          addItem('countdown', t('New countdown'), 'hourglass-outline', () => router.push('/countdown')),
         ]} />
     </>
   );

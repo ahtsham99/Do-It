@@ -1400,6 +1400,13 @@ const d: Dictionary = {
   "Answer emails": "回复邮件",
   "Counting down to…": "倒数到…",
   "{n} days active in total": { other: "共活跃 {n} 天" },
+  "All clear": "全部完成",
+  "Break a goal into steps, or track a number.": "把目标拆成步骤，或记录一个数字。",
+  "General": "常规",
+  "Past countdowns": "过去的倒数日",
+  "Reminders and countdowns": "提醒事项和倒数日",
+  "Switch between things to remember and the days you’re counting down to. Your notes are at the top.": "在要记住的事和正在倒数的日子之间切换。你的笔记在顶部。",
+  "What you’re working towards": "你正在努力的目标",
 };
 
 export default d;

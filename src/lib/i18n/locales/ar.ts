@@ -1400,6 +1400,13 @@ const d: Dictionary = {
   "Answer emails": "الرد على الرسائل",
   "Counting down to…": "العد التنازلي إلى…",
   "{n} days active in total": { zero: "{n} يوم نشاط إجمالًا", one: "يوم نشاط واحد إجمالًا", two: "يوما نشاط إجمالًا", few: "{n} أيام نشاط إجمالًا", many: "{n} يوم نشاط إجمالًا", other: "{n} يوم نشاط إجمالًا" },
+  "All clear": "كل شيء منجز",
+  "Break a goal into steps, or track a number.": "قسّم الهدف إلى خطوات، أو تتبّع رقمًا.",
+  "General": "عام",
+  "Past countdowns": "العدّ التنازلي السابق",
+  "Reminders and countdowns": "التذكيرات والعدّ التنازلي",
+  "Switch between things to remember and the days you’re counting down to. Your notes are at the top.": "بدّل بين ما تريد تذكّره والأيام التي تعدّ لها تنازليًا. ملاحظاتك في الأعلى.",
+  "What you’re working towards": "ما تعمل لتحقيقه",
 };
 
 export default d;

@@ -1400,6 +1400,13 @@ const d: Dictionary = {
   "Answer emails": "E-Mails beantworten",
   "Counting down to…": "Countdown bis…",
   "{n} days active in total": { one: "{n} aktiver Tag insgesamt", other: "{n} aktive Tage insgesamt" },
+  "All clear": "Alles erledigt",
+  "Break a goal into steps, or track a number.": "Teile ein Ziel in Schritte auf oder verfolge eine Zahl.",
+  "General": "Allgemein",
+  "Past countdowns": "Vergangene Countdowns",
+  "Reminders and countdowns": "Erinnerungen und Countdowns",
+  "Switch between things to remember and the days you’re counting down to. Your notes are at the top.": "Wechsle zwischen Dingen, an die du denken willst, und den Tagen, die du herunterzählst. Deine Notizen sind oben.",
+  "What you’re working towards": "Worauf du hinarbeitest",
 };
 
 export default d;

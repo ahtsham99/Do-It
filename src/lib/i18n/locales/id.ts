@@ -1400,6 +1400,13 @@ const d: Dictionary = {
   "Answer emails": "Balas email",
   "Counting down to…": "Hitung mundur ke…",
   "{n} days active in total": { other: "Total {n} hari aktif" },
+  "All clear": "Semua beres",
+  "Break a goal into steps, or track a number.": "Pecah tujuan menjadi langkah, atau lacak angka.",
+  "General": "Umum",
+  "Past countdowns": "Hitung mundur sebelumnya",
+  "Reminders and countdowns": "Pengingat dan hitung mundur",
+  "Switch between things to remember and the days you’re counting down to. Your notes are at the top.": "Beralih antara hal yang perlu diingat dan hari yang sedang kamu hitung mundur. Catatanmu ada di atas.",
+  "What you’re working towards": "Yang sedang kamu kejar",
 };
 
 export default d;

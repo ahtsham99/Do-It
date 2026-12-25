@@ -155,6 +155,7 @@ function Navigator() {
         <Stack.Screen name="note" options={PAGE} />
         <Stack.Screen name="settings" options={PAGE} />
         <Stack.Screen name="countdowns" options={PAGE} />
+        <Stack.Screen name="notes" options={PAGE} />
         <Stack.Screen name="progress" options={PAGE} />
         <Stack.Screen name="suggestions" options={PAGE} />
         <Stack.Screen name="streaks" options={PAGE} />
