@@ -73,7 +73,7 @@ export default function HistoryScreen() {
         <RangePicker value={r} onChange={setR} />
 
         <Card style={{ gap: space.md }}>
-          <Text variant="caption" tone="muted" style={{ textTransform: 'uppercase' }}>
+          <Text variant="section">
             {t('All habits')} · {t(HISTORY_RANGES.find((x) => x.id === r)!.title).toLowerCase()}
           </Text>
           <View style={{ flexDirection: 'row' }}>
@@ -103,10 +103,10 @@ export default function HistoryScreen() {
                           {h.name}
                         </Text>
                         <Text variant="small" tone="muted">
-                          {s.done} of {s.expected} · {streak > 0 ? t('{length} streak', { length: streakLabel(h, streak) }) : t('no streak now')}
+                          {t('{done} of {total}', { done: s.done, total: s.expected })} · {streak > 0 ? t('{length} in a row', { length: streakLabel(h, streak) }) : t('no streak now')}
                         </Text>
                       </View>
-                      <Text style={{ fontFamily: SERIF, fontSize: 30, lineHeight: 34 }} color={color}>
+                      <Text style={{ fontFamily: SERIF, fontSize: 30, lineHeight: 34 }}>
                         {s.pct}
                         <Text variant="small" tone="muted">
                           %

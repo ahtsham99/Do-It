@@ -54,7 +54,7 @@ export const InlineAdd = forwardRef<InlineAddHandle, { listId: string; shopping:
   return (
     <View style={[styles.box, { backgroundColor: c.surface, borderColor: focused ? c.accent : c.border, borderWidth: focused ? 1.5 : StyleSheet.hairlineWidth }]}>
       <View style={styles.row}>
-        <Icon name="add" size={22} color={focused ? c.accent : c.textFaint} />
+        <Icon name="add" size={22} color={focused ? c.accentInk : c.textFaint} />
         <TextInput
           ref={input}
           value={text}

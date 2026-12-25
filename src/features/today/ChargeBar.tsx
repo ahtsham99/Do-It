@@ -12,7 +12,7 @@ const PAD = 2;
  * a small pulse when it's full. Decorative; the count beside it says the numbers.
  */
 export function ChargeBar({ done, total }: { done: number; total: number }) {
-  const { c } = useTheme();
+  const { c, dark } = useTheme();
   const share = total > 0 ? Math.min(1, done / total) : 0;
   const full = total > 0 && done >= total;
   const [fill] = useState(() => new Animated.Value(share));
@@ -32,7 +32,8 @@ export function ChargeBar({ done, total }: { done: number; total: number }) {
       Animated.spring(pulse, { toValue: 0, friction: 4, tension: 120, useNativeDriver: true }),
     ]).start();
   }, [full, pulse]);
-  const color = full ? c.success : c.accent;
+  // At night it sits on the glow, which is the app colour itself, so it's white like the count above it.
+  const color = dark ? c.textOnGlow : full ? c.success : c.accent;
   return (
     <Animated.View
       aria-hidden

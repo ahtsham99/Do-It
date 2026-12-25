@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
-import { Card, Icon, Label, ListRow, Press, Screen, Text, showDialog, showToast } from '@/components/ui';
+import { Card, Icon, ListRow, Press, Screen, Section, Text, showDialog, showToast } from '@/components/ui';
 import { useNudges } from '@/features/nudges/useNudges';
 import { PERSONAS } from '@/features/onboarding/suggestions';
 import { AboutYou } from '@/features/profile/AboutYou';
@@ -171,7 +171,7 @@ export default function ProfileScreen() {
           </Text>
           {n.bestStreak > 0 && (
             <View style={[styles.pill, { backgroundColor: c.accentSoft }]}>
-              <Text variant="small" color={c.accent} style={{ fontWeight: '600' }}>
+              <Text variant="small" color={c.accentInk} style={{ fontWeight: '600' }}>
                 🔥 {t('{n}-day streak', { n: n.streak })}{n.bestStreak > n.streak ? ` · ${t('best {n}', { n: n.bestStreak })}` : ''}
               </Text>
             </View>
@@ -179,8 +179,7 @@ export default function ProfileScreen() {
         </View>
 
         {/* Your why */}
-        <View style={{ gap: space.sm }}>
-          <Label>{t('Your why')}</Label>
+        <Section title={t('Your why')}>
           <Card style={{ gap: space.xs }}>
             <TextInput
               value={s.why}
@@ -196,28 +195,27 @@ export default function ProfileScreen() {
               {t('We’ll show this on Today when things pile up.')}
             </Text>
           </Card>
-        </View>
+        </Section>
 
         {/* All time */}
-        <View style={{ gap: space.sm }}>
-          <Label>{t('All time')}</Label>
+        <Section title={t('All time')}>
           <View style={styles.grid}>
             <Stat value={String(totals.plansDone)} label={t('Plans done')} />
             <Stat value={String(totals.checkIns)} label={t('Habit check-ins')} />
             <Stat value={focus} label={t('Focused')} />
             <Stat value={String(totals.remindersDone)} label={t('Reminders done')} />
           </View>
-        </View>
+        </Section>
 
         {/* Milestones */}
         <View style={{ gap: space.sm }}>
           <Pressable onPress={() => router.push('/milestones')} accessibilityRole="button" style={styles.milestonesHead} hitSlop={8}>
-            <Label>{t('Milestones · {earned} of {n}', { earned, n: badges.length })}</Label>
+            <Text variant="section">{t('Milestones · {earned} of {n}', { earned, n: badges.length })}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-              <Text variant="small" color={c.accent} style={{ fontWeight: '600' }}>
+              <Text variant="small" color={c.accentInk} style={{ fontWeight: '600' }}>
                 {t('See all')}
               </Text>
-              <Icon name="chevron-forward" size={14} color={c.accent} />
+              <Icon name="chevron-forward" size={14} color={c.accentInk} />
             </View>
           </Pressable>
           <Card padded={false}>
@@ -246,8 +244,7 @@ export default function ProfileScreen() {
 
         {/* Plan: hidden until Premium can be bought. */}
         {PREMIUM_AVAILABLE && (
-          <View style={{ gap: space.sm }}>
-            <Label>{t('Plan')}</Label>
+          <Section title={t('Plan')}>
             <View style={[styles.plan, { backgroundColor: c.accent }]}>
               <View style={{ flex: 1, gap: 2 }}>
                 <Text color={c.accentText} style={{ fontWeight: '700', fontSize: 16 }}>
@@ -267,13 +264,13 @@ export default function ProfileScreen() {
                     })
                   }
                   style={[styles.planBtn, { backgroundColor: c.accentText }]}>
-                  <Text variant="small" color={c.accent} style={{ fontWeight: '700' }}>
+                  <Text variant="small" color={c.accentInk} style={{ fontWeight: '700' }}>
                     {t('See Premium')}
                   </Text>
                 </Press>
               )}
             </View>
-          </View>
+          </Section>
         )}
 
         {/* Shortcuts */}
@@ -284,8 +281,7 @@ export default function ProfileScreen() {
         </Card>
 
         {/* Your data */}
-        <View style={{ gap: space.sm }}>
-          <Label>{t('Your data')}</Label>
+        <Section title={t('Your data')}>
           <Card padded={false} style={{ paddingHorizontal: space.xl - 4 }}>
             <ListRow icon="download-outline" label={t('Back up to a file')} onPress={backup} />
             <ListRow icon="push-outline" label={t('Restore from a backup')} onPress={restore} />
@@ -294,7 +290,7 @@ export default function ProfileScreen() {
           <Text variant="small" tone="muted">
             {Platform.OS === 'web' ? t('Everything lives on this device. A backup keeps it safe if you switch phones or clear your browser.') : t('Everything lives on this phone. A backup keeps it safe if you switch phones.')}
           </Text>
-        </View>
+        </Section>
       </Screen>
       {emojiOpen && (
         <>

@@ -17,8 +17,8 @@ import { formatClock, useTick } from './useTick';
 import { t } from '@/lib/i18n';
 
 const INK = '#F2EFE8';
-const DIM = 'rgba(242,239,232,0.55)';
-const FAINT = 'rgba(242,239,232,0.28)';
+const DIM = 'rgba(242,239,232,0.62)';
+const FAINT = 'rgba(242,239,232,0.5)';
 
 /**
  * Full-screen focus: a calm dark page with the clock, the task and the ring.
@@ -103,7 +103,7 @@ function FocusModeView() {
         </View>
 
         <View style={styles.center}>
-          <Text style={{ color: DIM, fontSize: 13, letterSpacing: 1.6, textTransform: 'uppercase' }}>{state}</Text>
+          <Text style={{ color: DIM, fontSize: 15, fontWeight: '500' }}>{state}</Text>
           <GlowRing size={size} color={ringColor} progress={progress}>
             <Text accessibilityRole="timer" numberOfLines={1} style={{ color: INK, fontFamily: SERIF, fontSize: clockSize, lineHeight: clockSize + 10, fontVariant: ['tabular-nums'] }}>
               {clock}

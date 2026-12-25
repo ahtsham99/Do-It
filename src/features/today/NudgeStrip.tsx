@@ -15,7 +15,7 @@ export interface Nudge {
 /** One quiet line for the most important nudge, so Today stays calm. */
 export function NudgeStrip({ nudge, more, onMore }: { nudge: Nudge; more: number; onMore: () => void }) {
   const { c } = useTheme();
-  const fg = { accent: c.accent, danger: c.danger, warning: c.warning }[nudge.kind];
+  const fg = { accent: c.accentInk, danger: c.danger, warning: c.warning }[nudge.kind];
   return (
     <View style={[styles.row, { borderTopColor: c.border }]}>
       <Press onPress={nudge.onPress} style={styles.strip} accessibilityRole="button">
@@ -23,7 +23,7 @@ export function NudgeStrip({ nudge, more, onMore }: { nudge: Nudge; more: number
         <Text numberOfLines={1} style={{ flex: 1, fontSize: 14 }} tone="muted">
           {nudge.title}
         </Text>
-        <Icon name="chevron-forward" size={14} color={c.textFaint} />
+        <Icon name="chevron-forward" size={14} color={c.outline} />
       </Press>
       {more > 0 && (
         <Press onPress={onMore} hitSlop={8} accessibilityLabel={t('{n} more', { n: more })} style={[styles.more, { backgroundColor: c.surfaceAlt }]}>

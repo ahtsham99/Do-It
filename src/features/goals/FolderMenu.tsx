@@ -10,8 +10,12 @@ import { t } from '@/lib/i18n';
 /** "All goals", or one folder's id. */
 export const ALL_FOLDERS = 'all';
 
-/** A folder's name as shown (the main one is translated). */
-export const folderName = (f: GoalFolder | undefined) => (!f ? '' : f.id === MAIN_GOAL_FOLDER ? t(f.name) : f.name);
+/**
+ * A folder's name as shown. The main one is saved as "Goals", which would repeat
+ * the page's title, so it shows as "General" unless renamed (like the main list
+ * in Reminders).
+ */
+export const folderName = (f: GoalFolder | undefined) => (!f ? '' : f.id === MAIN_GOAL_FOLDER ? (f.name === 'Goals' ? t('General') : t(f.name)) : f.name);
 
 /** Drop-down under the Goals title: All, each folder, and New folder. */
 export function FolderMenu({
@@ -68,9 +72,9 @@ export function FolderMenu({
           accessibilityRole="menuitem"
           style={styles.row}>
           <View style={styles.check}>
-            <Icon name="add" size={18} color={c.accent} />
+            <Icon name="add" size={18} color={c.accentInk} />
           </View>
-          <Text color={c.accent} style={{ fontSize: 16, fontWeight: '600' }}>
+          <Text color={c.accentInk} style={{ fontSize: 16, fontWeight: '600' }}>
             {t('New folder')}
           </Text>
         </Press>

@@ -2,26 +2,46 @@ import { router } from 'expo-router';
 import { Fragment, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, Icon, Press, SwipeToDelete, Text } from '@/components/ui';
+import { Button, Card, Icon, PopTick, Press, SwipeToDelete, Text } from '@/components/ui';
 import { deleteTaskWithUndo } from '@/features/delete/deleteWithUndo';
 import { completeTask } from '@/features/nudges/celebrate';
 import { missTask, unmissTask } from '@/features/nudges/missed';
+import { useNow } from '@/features/nudges/useNow';
 import type { Occurrence } from '@/features/tasks/logic';
 import { Spotlight } from '@/features/spotlight/Spotlight';
 import { useDisplay } from '@/features/today/display';
-import { freeBefore, nestTimed } from '@/features/today/nest';
-import { addMinutesToTime, formatDuration, formatTime, nowTime, todayKey, type DayKey } from '@/lib/dates';
+import { endMin, freeBefore, isOver, isRunning, minutesTo, nestTimed } from '@/features/today/nest';
+import { timeWidth } from '@/features/today/timeColumn';
+import { addMinutesToTime, formatDuration, formatTime, timeFromDate, toKey, type DayKey } from '@/lib/dates';
 import { useSettings } from '@/store/hooks';
 import { hexAlpha, radius, space, textOn, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 
-const TIME_W = 54;
 /** iOS system orange: "Missed" (owned, not deleted). */
 const SYSTEM_ORANGE = { light: '#FF9500', dark: '#FF9F0A' };
 
+/** The time and length of a plan, for the timeline maths. */
+const span = (o: Occurrence) => ({ time: o.task.time!, duration: o.task.duration });
+
+interface Clock {
+  today: DayKey;
+  /** "HH:mm" */
+  now: string;
+}
+
+/** Where a plan stands: under way (its time is running), late (its time has gone by), or neither. */
+function standing({ task, day, done, missed }: Occurrence, { today, now }: Clock): 'running' | 'late' | null {
+  if (done || missed || day > today) return null;
+  if (day < today) return 'late';
+  if (!task.time) return null;
+  const x = { time: task.time, duration: task.duration };
+  return isRunning(x, now) ? 'running' : isOver(x, now) ? 'late' : null;
+}
+
 /**
  * The day as a simple timeline: "Anytime" first, then everything with a time
- * in order, with a "Now" line on today. Tap the circle to tick, tap the row to
+ * in order. On today, the plan that's under way says how long is left; between
+ * plans a "Now" line shows where you are. Tap the circle to tick, tap the row to
  * edit, swipe right to tick, swipe left for Missed or Delete.
  *
  * With "Show completed plans" off, done plans hide behind a tap. That tap only
@@ -44,18 +64,26 @@ export function DayPlan({ day, items: all, compact }: { day: DayKey; items: Occu
   const doneCount = all.filter((o) => o.done).length;
   const togglePeek = () => setPeek(peeking ? null : day);
   const { use24h } = useSettings();
-  const today = todayKey();
-  const now = nowTime();
+  // Ticks every minute, so the line and "left" move while the page is open.
+  const date = useNow();
+  const today = toKey(date);
+  const now = timeFromDate(date);
+  const clock = { today, now };
   const anytime = items.filter((o) => !o.task.time);
   // Plans that happen inside a longer plan (a break during work) sit inside its card.
   const nodes = nestTimed(
     items.filter((o) => o.task.time),
-    (o) => ({ time: o.task.time!, duration: o.task.duration }),
+    span,
   );
-  const free = freeBefore(nodes, (o) => ({ time: o.task.time!, duration: o.task.duration }));
+  const free = freeBefore(nodes, span);
   const timed = nodes.map((n) => n.item);
-  const nowIndex = day === today ? timed.findIndex((o) => o.task.time! > now) : -1;
-  const showNowAtEnd = day === today && timed.length > 0 && nowIndex === -1;
+  const between = day === today && !timed.some((o) => standing(o, clock) === 'running');
+  const nowIndex = between ? timed.findIndex((o) => o.task.time! > now) : -1;
+  const showNowAtEnd = between && timed.length > 0 && nowIndex === -1;
+  const anytimeLabel = anytime.length ? t('Anytime') : '';
+  const timeW = timeWidth([...anytimeLabel.split(' '), ...timed.map((o) => formatTime(o.task.time!, use24h))]);
+  // Only what's left of the gap you're in counts as free.
+  if (nowIndex >= 0) free[nowIndex] = Math.min(free[nowIndex], minutesTo(endMin({ time: timed[nowIndex].task.time! }), now));
 
   // Everything's done and completed plans are hidden.
   if (items.length === 0 && hiddenDone > 0) {
@@ -63,12 +91,12 @@ export function DayPlan({ day, items: all, compact }: { day: DayKey; items: Occu
       <Press onPress={togglePeek} accessibilityRole="button" accessibilityLabel={t('Show completed plans')}>
         {compact ? (
           <Text variant="small" tone="faint" style={{ paddingHorizontal: 4 }}>
-            All {hiddenDone} done ✓
+            {t('All {n} done', { n: hiddenDone })} ✓
           </Text>
         ) : (
           <Card style={{ alignItems: 'center', paddingVertical: space.lg, gap: 4 }}>
-            <Icon name="checkmark-done-outline" size={22} color={c.accent} />
-            <Text style={{ fontWeight: '500' }}>All {hiddenDone} done</Text>
+            <Icon name="checkmark-done-outline" size={22} color={c.accentInk} />
+            <Text style={{ fontWeight: '500' }}>{t('All {n} done', { n: hiddenDone })}</Text>
             <Text variant="small" tone="muted">
               {t('Tap to show completed plans')}
             </Text>
@@ -104,17 +132,17 @@ export function DayPlan({ day, items: all, compact }: { day: DayKey; items: Occu
     // Straight on the page, not inside another card, so the colour comes first.
     <View style={{ paddingVertical: space.xs }}>
       {anytime.map((o, i) => (
-        <Row key={`${o.task.id}:${o.day}`} occ={o} label={i === 0 ? t('Anytime') : ''} last={i === anytime.length - 1 && timed.length === 0} />
+        <Row key={`${o.task.id}:${o.day}`} occ={o} clock={clock} timeW={timeW} label={i === 0 ? anytimeLabel : ''} last={i === anytime.length - 1 && timed.length === 0} />
       ))}
       {nodes.map(({ item: o, children }, i) => (
         <Fragment key={`${o.task.id}:${o.day}`}>
+          {i === nowIndex && <NowLine now={now} use24h={use24h} timeW={timeW} />}
           {/* Free time since everything above ended, so time inside a long plan never counts. */}
-          {free[i] >= 30 && !compact && display.showFreeTime && <FreeGap minutes={free[i]} />}
-          {i === nowIndex && <NowLine now={now} use24h={use24h} />}
-          <Row occ={o} inner={children} label={formatTime(o.task.time!, use24h)} last={i === timed.length - 1 && !showNowAtEnd} />
+          {free[i] >= 30 && !compact && display.showFreeTime && <FreeGap minutes={free[i]} timeW={timeW} />}
+          <Row occ={o} clock={clock} timeW={timeW} inner={children} label={formatTime(o.task.time!, use24h)} last={i === timed.length - 1 && !showNowAtEnd} />
         </Fragment>
       ))}
-      {showNowAtEnd && <NowLine now={now} use24h={use24h} />}
+      {showNowAtEnd && <NowLine now={now} use24h={use24h} timeW={timeW} />}
       {/* Setting off: a small switch to show or hide the done ones, so a peek can be undone. */}
       {!display.showCompleted && doneCount > 0 && (
         <Press
@@ -122,7 +150,7 @@ export function DayPlan({ day, items: all, compact }: { day: DayKey; items: Occu
           accessibilityRole="button"
           accessibilityLabel={peeking ? t('Hide completed plans') : t('Show completed plans')}
           style={styles.peekRow}>
-          <View style={{ width: TIME_W }} />
+          <View style={{ width: timeW }} />
           <Icon name={peeking ? 'eye-off-outline' : 'checkmark-done-outline'} size={15} color={c.textFaint} />
           <Text variant="small" tone="faint" style={{ fontSize: 13 }}>
             {peeking ? t('Hide completed plans') : `${t('Show completed plans')} (${doneCount})`}
@@ -143,11 +171,11 @@ export function blockHeight(duration?: number | null) {
   return Math.round(Math.min(180, 50 + 40 * Math.log2(duration / 60)));
 }
 
-function FreeGap({ minutes }: { minutes: number }) {
+function FreeGap({ minutes, timeW }: { minutes: number; timeW: number }) {
   const { c } = useTheme();
   return (
     <View style={styles.freeRow}>
-      <View style={{ width: TIME_W }} />
+      <View style={{ width: timeW }} />
       <View style={styles.rail}>
         <View style={[styles.freeLine, { borderColor: c.border }]} />
       </View>
@@ -158,12 +186,12 @@ function FreeGap({ minutes }: { minutes: number }) {
   );
 }
 
-function NowLine({ now, use24h }: { now: string; use24h: boolean }) {
+function NowLine({ now, use24h, timeW }: { now: string; use24h: boolean; timeW: number }) {
   const { c } = useTheme();
   return (
     <View style={styles.nowRow} accessibilityLabel={t('Now, {time}', { time: formatTime(now, use24h) })}>
-      <Text variant="small" color={c.accent} style={{ width: TIME_W, fontSize: 11, fontWeight: '700' }}>
-        {t('NOW')}
+      <Text variant="small" color={c.accentInk} numberOfLines={1} style={[styles.nowLabel, { width: timeW + 12 }]}>
+        {t('Now')}
       </Text>
       <View style={[styles.nowDot, { backgroundColor: c.accent }]} />
       <View style={[styles.nowLine, { backgroundColor: c.accent }]} />
@@ -171,13 +199,21 @@ function NowLine({ now, use24h }: { now: string; use24h: boolean }) {
   );
 }
 
-function Row({ occ, label, last, inner = [] }: { occ: Occurrence; label: string; last: boolean; inner?: Occurrence[] }) {
+function Row({ occ, clock, timeW, label, last, inner = [] }: { occ: Occurrence; clock: Clock; timeW: number; label: string; last: boolean; inner?: Occurrence[] }) {
   const { c, paint, dark } = useTheme();
   const { task, day, done: ticked, missed } = occ;
   // Missed plans look closed like done ones (no strike-through, a ✕ instead of a tick).
   const done = ticked || missed;
   const miss = dark ? SYSTEM_ORANGE.dark : SYSTEM_ORANGE.light;
-  const late = !done && (day < todayKey() || (day === todayKey() && !!task.time && task.time < nowTime()));
+  const stands = standing(occ, clock);
+  const late = stands === 'late';
+  const running = stands === 'running';
+  // Only pop the tick when it was ticked here, not for plans that were done already.
+  const [tapped, setTapped] = useState(false);
+  const complete = () => {
+    setTapped(true);
+    completeTask(task, day);
+  };
   const { use24h } = useSettings();
   const end = task.time && task.duration ? addMinutesToTime(task.time, task.duration) : null;
   // Plans with a time range get a block as tall as their length, so the day's shape is visible at a glance.
@@ -191,7 +227,7 @@ function Row({ occ, label, last, inner = [] }: { occ: Occurrence; label: string;
     <Spotlight target={{ kind: 'task', id: task.id, day }} inset={-3}>
     <SwipeToDelete
       onDelete={() => deleteTaskWithUndo(task, day)}
-      onComplete={() => completeTask(task, day)}
+      onComplete={complete}
       done={ticked}
       borderRadius={radius.md}
       labelled
@@ -201,8 +237,9 @@ function Row({ occ, label, last, inner = [] }: { occ: Occurrence; label: string;
           : { label: t('Missed'), icon: 'close', color: miss, onPress: () => missTask(task, day) },
       ]}>
       <View style={[styles.row, { minHeight: blockH }]}>
-        <View style={{ width: TIME_W }}>
-          <Text variant="small" tone={late ? 'danger' : 'muted'} style={{ fontSize: 13, fontWeight: '500' }} numberOfLines={1}>
+        <View style={{ width: timeW }}>
+          {/* A time stays on one line; "Anytime" is a few words in some languages. */}
+          <Text variant="small" tone={late ? 'danger' : running ? 'accent' : 'muted'} style={{ fontSize: 13, fontWeight: running ? '600' : '500' }} numberOfLines={task.time ? 1 : 3}>
             {label}
           </Text>
           {end && (
@@ -215,13 +252,13 @@ function Row({ occ, label, last, inner = [] }: { occ: Occurrence; label: string;
           {!last && <View style={[styles.line, { backgroundColor: c.border }]} />}
           <Press
             haptic={false}
-            onPress={() => completeTask(task, day)}
+            onPress={complete}
             hitSlop={10}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: ticked }}
             accessibilityLabel={missed ? t('Missed: {title}. Tap if you did it after all', { title: task.title }) : t('Complete {title}', { title: task.title })}
-            style={[styles.dot, { borderColor: missed ? miss : ticked ? c.accent : late ? c.danger : c.border, backgroundColor: missed ? miss : ticked ? c.accent : c.bg }]}>
-            {ticked && <Icon name="checkmark" size={14} color={c.accentText} />}
+            style={[styles.dot, { borderColor: missed ? miss : ticked ? c.accent : late ? c.danger : running ? c.accentInk : c.outline, backgroundColor: missed ? miss : ticked ? c.accent : c.bg }]}>
+            {ticked && <PopTick size={14} pop={tapped} color={c.accentText} />}
             {missed && <Icon name="close" size={14} color="#fff" />}
           </Press>
         </View>
@@ -230,7 +267,7 @@ function Row({ occ, label, last, inner = [] }: { occ: Occurrence; label: string;
           style={[
             styles.body,
             task.duration || task.color
-              ? [styles.block, task.duration ? styles.fill : null, { backgroundColor: done ? c.surfaceAlt : solid ? tint : hexAlpha(tint, 0.16), borderLeftColor: done ? c.border : solid ? 'rgba(0,0,0,0.22)' : tint }]
+              ? [styles.block, task.duration ? styles.fill : null, { backgroundColor: done ? c.surfaceAlt : solid ? tint : hexAlpha(tint, dark ? 0.34 : 0.16) }]
               : null,
           ]}
           onPress={() => router.push({ pathname: '/task', params: { id: task.id, day } })}>
@@ -244,19 +281,23 @@ function Row({ occ, label, last, inner = [] }: { occ: Occurrence; label: string;
                   {t('Missed')}
                 </Text>
               )}
-              {task.duration ? (
-                <Text variant="small" tone="muted" color={ink && hexAlpha(ink, 0.8)} style={{ fontSize: 12 }}>
+              {running ? (
+                <Text variant="small" color={ink ?? c.text} style={{ fontSize: 12, fontWeight: '700' }}>
+                  {t('Now')} · {t('{length} left', { length: formatDuration(minutesTo(endMin(span(occ)), clock.now)) })}
+                </Text>
+              ) : task.duration ? (
+                <Text variant="small" tone="muted" color={ink} style={{ fontSize: 12, fontWeight: ink ? '500' : '400' }}>
                   {formatDuration(task.duration)}
                 </Text>
               ) : null}
-              {task.repeat !== 'none' && <Icon name="repeat" size={13} color={ink ? hexAlpha(ink, 0.75) : c.textFaint} />}
-              {task.reminder != null && <Icon name="notifications-outline" size={12} color={ink ? hexAlpha(ink, 0.75) : c.textFaint} />}
+              {task.repeat !== 'none' && <Icon name="repeat" size={13} color={ink ?? c.textFaint} />}
+              {task.reminder != null && <Icon name="notifications-outline" size={12} color={ink ?? c.textFaint} />}
             </View>
           )}
           {inner.length > 0 && (
             <View style={styles.nest}>
               {inner.map((o) => (
-                <NestedRow key={`${o.task.id}:${o.day}`} occ={o} parentSolid={solid} parentDone={done} ink={ink} tint={tint} />
+                <NestedRow key={`${o.task.id}:${o.day}`} occ={o} clock={clock} parentSolid={solid} parentDone={done} ink={ink} tint={tint} />
               ))}
             </View>
           )}
@@ -271,24 +312,24 @@ function Row({ occ, label, last, inner = [] }: { occ: Occurrence; label: string;
  * A plan inside a longer plan's card (a break during work): its time, a tick
  * circle and its title on one slim line. Tap the circle to tick, the row to edit.
  */
-function NestedRow({ occ, parentSolid, parentDone, ink, tint }: { occ: Occurrence; parentSolid: boolean; parentDone: boolean; ink?: string; tint: string }) {
+function NestedRow({ occ, clock, parentSolid, parentDone, ink, tint }: { occ: Occurrence; clock: Clock; parentSolid: boolean; parentDone: boolean; ink?: string; tint: string }) {
   const { c, dark } = useTheme();
   const { use24h } = useSettings();
   const { task, day, done: ticked, missed } = occ;
   const done = ticked || missed;
   const miss = dark ? SYSTEM_ORANGE.dark : SYSTEM_ORANGE.light;
-  const late = !done && (day < todayKey() || (day === todayKey() && !!task.time && task.time < nowTime()));
+  const late = standing(occ, clock) === 'late';
   const fg = ink ?? c.text;
   const onSolid = parentSolid && !parentDone;
   const bg = onSolid ? (dark ? 'rgba(0,0,0,0.2)' : 'rgba(255,255,255,0.22)') : hexAlpha(c.text, 0.06);
-  const ring = missed ? miss : done ? (onSolid ? fg : c.accent) : late ? c.danger : onSolid ? hexAlpha(fg, 0.75) : c.border;
+  const ring = missed ? miss : done ? (onSolid ? fg : c.accent) : late ? c.danger : onSolid ? hexAlpha(fg, 0.75) : c.outline;
   return (
     <Press
       haptic={false}
       onPress={() => router.push({ pathname: '/task', params: { id: task.id, day } })}
       accessibilityLabel={task.title}
       style={[styles.nrow, { backgroundColor: bg }]}>
-      <Text variant="small" color={late && !onSolid ? c.danger : hexAlpha(fg, 0.8)} style={{ fontSize: 12, fontWeight: '600', minWidth: 40 }} numberOfLines={1}>
+      <Text variant="small" color={late && !onSolid ? c.danger : hexAlpha(fg, 0.9)} style={{ fontSize: 12, fontWeight: '600', minWidth: 40 }} numberOfLines={1}>
         {formatTime(task.time!, use24h)}
       </Text>
       <Press
@@ -304,17 +345,17 @@ function NestedRow({ occ, parentSolid, parentDone, ink, tint }: { occ: Occurrenc
       </Press>
       <Text
         numberOfLines={1}
-        color={done ? hexAlpha(fg, 0.55) : fg}
+        color={done ? hexAlpha(fg, 0.75) : fg}
         style={[{ flex: 1, fontSize: 14, fontWeight: '600' }, ticked && { textDecorationLine: 'line-through' }]}>
         {task.title}
       </Text>
       {task.duration ? (
-        <Text variant="small" color={hexAlpha(fg, 0.7)} style={{ fontSize: 12 }}>
+        <Text variant="small" color={hexAlpha(fg, 0.85)} style={{ fontSize: 12 }}>
           {formatDuration(task.duration)}
         </Text>
       ) : null}
-      {task.repeat !== 'none' && <Icon name="repeat" size={12} color={hexAlpha(fg, 0.7)} />}
-      {task.reminder != null && <Icon name="notifications-outline" size={11} color={hexAlpha(fg, 0.7)} />}
+      {task.repeat !== 'none' && <Icon name="repeat" size={12} color={hexAlpha(fg, 0.85)} />}
+      {task.reminder != null && <Icon name="notifications-outline" size={11} color={hexAlpha(fg, 0.85)} />}
     </Press>
   );
 }
@@ -327,7 +368,7 @@ const styles = StyleSheet.create({
   body: { flex: 1, paddingLeft: 6, paddingTop: 2, paddingBottom: 8, paddingRight: 4 },
   // A block with a range fills its row, so there's no empty space under it.
   fill: { alignSelf: 'stretch' },
-  block: { borderRadius: radius.md, borderLeftWidth: 3, paddingLeft: 10, paddingTop: 6, marginBottom: 6, marginRight: 2 },
+  block: { borderRadius: radius.md, paddingLeft: 12, paddingTop: 6, marginBottom: 6, marginRight: 2 },
   nest: { marginTop: 8, gap: 6 },
   nrow: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: radius.sm, paddingVertical: 6, paddingHorizontal: 8 },
   ndot: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
@@ -335,6 +376,8 @@ const styles = StyleSheet.create({
   freeLine: { position: 'absolute', top: 0, bottom: 0, borderLeftWidth: 2, borderStyle: 'dashed' },
   peekRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8 },
   nowRow: { flexDirection: 'row', alignItems: 'center', height: 18 },
+  // Longer words ("Maintenant") may use the space up to the dot.
+  nowLabel: { marginRight: -12, fontSize: 11, fontWeight: '700' },
   nowDot: { width: 8, height: 8, borderRadius: 4, marginLeft: 13, marginRight: -2 },
   nowLine: { flex: 1, height: 2, borderRadius: 1 },
 });

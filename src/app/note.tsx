@@ -252,7 +252,7 @@ function NoteEditor({ id, quick }: { id?: string; quick: boolean }) {
       {tint && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: hexAlpha(tint, dark ? 0.16 : 0.12) }]} />}
       <View style={[styles.bar, { paddingTop: top + 6 }]}>
         <Press onPress={close} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('Notes')} style={styles.back}>
-          <Icon name="chevron-back" size={24} color={c.accent} />
+          <Icon name="chevron-back" size={24} color={c.accentInk} />
           <Text tone="accent" style={{ fontSize: 17 }}>
             {t('Notes')}
           </Text>
@@ -357,7 +357,8 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.md, paddingBottom: space.sm, width: '100%', maxWidth: 700, alignSelf: 'center' },
   back: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingVertical: 6 },
   tools: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  round: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  // The same size as the round buttons beside it.
+  round: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 20, height: 20, borderRadius: 10 },
   palette: { marginHorizontal: space.lg, marginBottom: space.sm, padding: space.md, borderRadius: 20, borderWidth: 1, maxWidth: 640, alignSelf: 'center', width: '100%' },
   page: { paddingHorizontal: space.xl - 4, paddingTop: space.sm, gap: 4, width: '100%', maxWidth: 680, alignSelf: 'center' },

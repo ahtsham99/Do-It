@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Card, Label, Screen, Text } from '@/components/ui';
+import { Card, Screen, Section, Text } from '@/components/ui';
 import { MILESTONE_COUNT, milestonesByGroup } from '@/features/profile/milestones';
 import { MilestoneIcon } from '@/features/profile/MilestoneIcon';
 import { useMilestoneTotals } from '@/features/profile/useMilestoneTotals';
@@ -26,8 +26,7 @@ export default function MilestonesScreen() {
       subtitle={t('{earned} of {n} earned. Small wins, every day.', { earned, n: MILESTONE_COUNT })}
       contentStyle={{ gap: space.xl, paddingBottom: space.xxl * 2 }}>
       {groups.map((g) => (
-        <View key={g.id} style={{ gap: space.sm }}>
-          <Label>{`${t(g.label)} · ${g.items.filter((m) => m.done).length}/${g.items.length}`}</Label>
+        <Section key={g.id} title={`${t(g.label)} · ${g.items.filter((m) => m.done).length}/${g.items.length}`}>
           <Card style={styles.grid}>
             {g.items.map((m) => (
               <View key={m.id} style={styles.item} accessibilityLabel={`${t(m.label)}${m.done ? t(', earned') : t(', not yet')}`}>
@@ -46,7 +45,7 @@ export default function MilestonesScreen() {
               </View>
             ))}
           </Card>
-        </View>
+        </Section>
       ))}
     </Screen>
   );

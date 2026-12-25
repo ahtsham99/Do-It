@@ -165,7 +165,7 @@ export default function HabitEditor() {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <View>
-      <Text variant="caption" tone="muted" style={{ textTransform: 'uppercase' }}>
+      <Text variant="label" tone="muted">
         {label}
       </Text>
       <Text variant="title">{value}</Text>
