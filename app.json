@@ -28,7 +28,8 @@
             "NSUbiquitousContainerName": "Do It",
             "NSUbiquitousContainerSupportedFolderLevels": "Any"
           }
-        }
+        },
+        "UIViewControllerBasedStatusBarAppearance": true
       },
       "privacyManifests": {
         "NSPrivacyTracking": false,

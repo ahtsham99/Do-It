@@ -4,6 +4,7 @@ import { Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'reac
 import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { GlassFill, liquidGlass } from '@/components/ui/Glass';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { tap } from '@/components/ui/Pressable';
@@ -172,9 +173,10 @@ function Menu({ spec, open, onGone }: { spec: QuickMenuSpec; open: boolean; onGo
 
   const backdrop = useAnimatedStyle(() => ({ opacity: p.value }));
   const card = useAnimatedStyle(() => ({
-    opacity: interpolate(p.value, [0, 0.6, 1], [0, 1, 1], 'clamp'),
     transform: [{ translateY: interpolate(p.value, [0, 1], [14, 0]) }, { scale: interpolate(p.value, [0, 1], [0.86, 1]) }],
   }));
+  // Liquid Glass can't be faded with opacity (it pops), so on iOS 26+ only the rows fade and the glass materialises by itself.
+  const fade = useAnimatedStyle(() => ({ opacity: interpolate(p.value, [0, 0.6, 1], [0, 1, 1], 'clamp') }));
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents={open ? 'auto' : 'none'}>
@@ -189,13 +191,16 @@ function Menu({ spec, open, onGone }: { spec: QuickMenuSpec; open: boolean; onGo
           {
             left,
             bottom: spec.bottom,
-            backgroundColor: c.surface,
-            borderColor: c.border,
+            backgroundColor: liquidGlass ? undefined : c.surface,
+            borderColor: liquidGlass ? 'transparent' : c.border,
             boxShadow: `0px 16px 40px ${dark ? 'rgba(0,0,0,0.5)' : 'rgba(30,28,25,0.18)'}`,
             transformOrigin: `${originX}px 100%`,
           },
           card,
+          ...(liquidGlass ? [] : [fade]),
         ]}>
+        {liquidGlass && <GlassFill radius={radius.xl} visible={open} fallbackColor={c.surface} />}
+        <Animated.View style={liquidGlass ? [styles.inner, fade] : styles.inner}>
         {spec.title ? (
           <Text variant="small" tone="faint" style={styles.title} numberOfLines={1}>
             {spec.title}
@@ -233,13 +238,16 @@ function Menu({ spec, open, onGone }: { spec: QuickMenuSpec; open: boolean; onGo
             </Pressable>
           );
         })}
+        </Animated.View>
       </Animated.View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { position: 'absolute', width: WIDTH, borderRadius: radius.xl, borderWidth: StyleSheet.hairlineWidth, padding: 6 },
+  card: { position: 'absolute', width: WIDTH, borderRadius: radius.xl, borderWidth: StyleSheet.hairlineWidth },
+  // Padding lives on the inner box so row positions (used for slide-to-pick) are measured from the card's edge.
+  inner: { padding: 6 },
   title: { paddingHorizontal: 12, paddingTop: 6, paddingBottom: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingHorizontal: 10, paddingVertical: 9, borderRadius: radius.md },
   iconBox: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },

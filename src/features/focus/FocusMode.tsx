@@ -20,16 +20,20 @@ const INK = '#F2EFE8';
 const DIM = 'rgba(242,239,232,0.62)';
 const FAINT = 'rgba(242,239,232,0.5)';
 
+/** True while the full-screen focus page covers the app. */
+export function useFocusModeOpen() {
+  const expanded = useFocusExpanded();
+  const status = useStore((s) => s.timer.status);
+  return expanded && status !== 'idle';
+}
+
 /**
  * Full-screen focus: a calm dark page with the clock, the task and the ring.
  * Tap anywhere to show the controls. Hides itself when the session ends so the
  * "Session complete" message can show.
  */
 export function FocusMode() {
-  const expanded = useFocusExpanded();
-  const status = useStore((s) => s.timer.status);
-  if (!expanded || status === 'idle') return null;
-  return <FocusModeView />;
+  return useFocusModeOpen() ? <FocusModeView /> : null;
 }
 
 function FocusModeView() {
