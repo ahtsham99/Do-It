@@ -127,9 +127,10 @@ const SHEET = { presentation: 'transparentModal', animation: 'none', contentStyl
 const PAGE = { animation: 'default', gestureEnabled: true } as const;
 
 /**
- * The photo viewer fades in full screen, and the icon picker opens over the
- * countdown sheet (so iOS shows it as a sheet too): these get the in-app edge
- * swipe instead, which follows your finger the same way.
+ * The photo viewer fades in full screen, and the icon page mostly opens over a
+ * plan's, habit's, goal's or countdown's sheet (so iOS shows it as a sheet
+ * too): these get the in-app edge swipe instead, which follows your finger the
+ * same way.
  */
 const SWIPE_BACK = new Set(['profile-photo', 'icons']);
 const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));

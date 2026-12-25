@@ -1,6 +1,7 @@
 import { Redirect, router } from 'expo-router';
 import { memo, useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { FlatList, ScrollView, StyleSheet, TextInput, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Glyph, Icon, IconButton, Press, Text, showDialog } from '@/components/ui';
 import { FAVOURITES } from '@/features/icons/favourites';
@@ -30,7 +31,13 @@ export default function IconsScreen() {
   const req = iconRequest();
   // Opened without anything to pick for (a reload on the web).
   if (!req) return <Redirect href="/" />;
-  return <Icons req={req} />;
+  return (
+    // Opened over a plan, habit, goal or countdown, iPhone shows this page as a sheet, which already starts below
+    // the clock. Measured again from where the page really is, the room for the clock isn't left twice.
+    <SafeAreaProvider>
+      <Icons req={req} />
+    </SafeAreaProvider>
+  );
 }
 
 /** An icon outside the groups' lists (recent, suggested): never locked. */
@@ -171,7 +178,7 @@ function Icons({ req }: { req: IconRequest }) {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: top }}>
+    <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: Math.max(top, space.sm) }}>
       <View style={styles.header}>
         <View style={[styles.side, { alignItems: 'flex-start' }]}>
           <IconButton icon="chevron-back" label={t('Back')} onPress={close} />
