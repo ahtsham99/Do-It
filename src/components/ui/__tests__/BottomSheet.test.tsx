@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, useEffect, type ReactNode } from 'react';
-import { Animated, StyleSheet, Text, type ViewStyle } from 'react-native';
-import { createRoot } from 'test-renderer';
+import { Animated, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { createRoot, type TestInstance } from 'test-renderer';
 
-import { BottomSheet } from '../BottomSheet';
+import { BottomSheet, SheetScroll } from '../BottomSheet';
 
 jest.mock('expo-router', () => ({ router: {} }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 59, bottom: 34, left: 0, right: 0 }) }));
@@ -20,6 +20,36 @@ const wait = ((value: Animated.Value, { toValue }: { toValue: number }) => ({
     before?.done?.({ finished: false });
   },
 })) as unknown as typeof Animated.timing;
+
+/**
+ * A finger that lands on `target`, moves down to each of `stops` (points from where it landed) and lets go.
+ * Goes by React Native's rules on iPhone: the innermost view that wants the finger as it lands gets it, and if
+ * none does, the Modal takes it. From then on only the views around the one that has it are asked.
+ */
+function drag(target: TestInstance, stops: number[]) {
+  const around = (n: TestInstance | null): TestInstance[] => (n ? [n, ...around(n.parent)] : []);
+  const at = { touchActive: true, startPageX: 200, startPageY: 300, currentPageX: 200, currentPageY: 300, previousPageX: 200, previousPageY: 300, startTimeStamp: 1, currentTimeStamp: 1, previousTimeStamp: 1 };
+  const event = { nativeEvent: { touches: [at] }, touchHistory: { touchBank: [at], numberActiveTouches: 1, indexOfSingleActiveTouch: 0, mostRecentTimeStamp: 1 } };
+  const call = (n: TestInstance, name: string) => n.props[name]?.(event);
+  const ask = (path: TestInstance[], name: string) => [...path].reverse().find((n) => call(n, `${name}Capture`) === true) ?? path.find((n) => call(n, name) === true);
+
+  let has = ask(around(target), 'onStartShouldSetResponder') ?? around(target).find((n) => n.type === 'Modal')!;
+  for (const stop of stops) {
+    Object.assign(at, { previousPageY: at.currentPageY, currentPageY: 300 + stop, previousTimeStamp: at.currentTimeStamp, currentTimeStamp: at.currentTimeStamp + 100 });
+    event.touchHistory.mostRecentTimeStamp = at.currentTimeStamp;
+    const wants = ask(around(has.parent), 'onMoveShouldSetResponder');
+    if (wants) {
+      call(wants, 'onResponderGrant');
+      if (call(has, 'onResponderTerminationRequest') === false) call(wants, 'onResponderReject');
+      else {
+        call(has, 'onResponderTerminate');
+        has = wants;
+      }
+    }
+    call(has, 'onResponderMove');
+  }
+  call(has, 'onResponderRelease');
+}
 
 function open(props: Partial<Parameters<typeof BottomSheet>[0]> = {}) {
   const root = createRoot();
@@ -46,6 +76,9 @@ function open(props: Partial<Parameters<typeof BottomSheet>[0]> = {}) {
     dark: () => style((p) => (StyleSheet.flatten(p.style) as ViewStyle)?.opacity !== undefined),
     sheet: () => style((p) => !!p.onLayout),
     text: () => JSON.stringify(root.container.queryAll((n) => n.type === 'Text').map((n) => n.children.join(''))),
+    drag: (is: (p: Record<string, any>) => boolean, stops: number[]) => act(async () => drag(find(is), stops)),
+    going: () => running?.to,
+    scroll: (y: number) => act(async () => find((p) => !!p.onScroll).props.onScroll({ nativeEvent: { contentOffset: { x: 0, y } } })),
   };
 }
 
@@ -53,6 +86,12 @@ beforeEach(() => {
   running = null;
   jest.spyOn(Animated, 'spring').mockImplementation(wait as unknown as typeof Animated.spring);
   jest.spyOn(Animated, 'timing').mockImplementation(wait);
+  jest.spyOn(Animated.Value.prototype, 'stopAnimation').mockImplementation(function (this: Animated.Value, answer) {
+    const before = running;
+    running = null;
+    before?.done?.({ finished: false });
+    answer?.((this as unknown as { __getValue: () => number }).__getValue());
+  });
 });
 
 const lowered = (s: ViewStyle) => (s.transform as { translateY?: number }[]).find((x) => x.translateY !== undefined)?.translateY;
@@ -120,5 +159,68 @@ describe('a pop-up from the bottom', () => {
     expect(s.dark().opacity).toBe(1);
     expect(lowered(s.sheet())).toBe(0);
     expect(s.text()).toBe('["Groceries"]');
+  });
+
+  it('follows a finger from any plain part of it, and closes when it is pulled far enough', async () => {
+    const s = open();
+    await s.draw(true);
+    await s.layout();
+    await s.finish();
+    // (The first 20 points are for telling a drag from a tap.)
+    await s.drag((p) => p.children === 'Groceries', [20, 60, 80]);
+    expect(lowered(s.sheet())).toBeCloseTo(60);
+    expect(s.dark().opacity).toBeCloseTo(1 - 60 / 400);
+    expect(s.going()).toBe(1);
+    await s.finish();
+    expect(s.onClose).not.toHaveBeenCalled();
+    await s.drag((p) => p.children === 'Groceries', [20, 120, 220]);
+    expect(lowered(s.sheet())).toBeCloseTo(200);
+    expect(s.going()).toBe(0);
+    expect(s.onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('moves with a pull on its list at the top, and leaves the finger to the list further down', async () => {
+    const s = open();
+    const list = (
+      <SheetScroll testID="list">
+        <Text>Milk</Text>
+      </SheetScroll>
+    );
+    await s.draw(true, list);
+    await s.layout();
+    await s.finish();
+    await s.scroll(30);
+    await s.drag((p) => p.children === 'Milk', [20, 120, 220]);
+    expect(lowered(s.sheet())).toBe(0);
+    expect(s.onClose).not.toHaveBeenCalled();
+    await s.scroll(0);
+    await s.drag((p) => p.children === 'Milk', [20, 120, 220]);
+    expect(s.onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('never moves with a pull on a form', async () => {
+    const s = open();
+    await s.draw(
+      true,
+      <SheetScroll pull={false}>
+        <Text>Notes</Text>
+      </SheetScroll>,
+    );
+    await s.layout();
+    await s.finish();
+    await s.drag((p) => p.children === 'Notes', [20, 120, 220]);
+    expect(lowered(s.sheet())).toBe(0);
+    expect(s.onClose).not.toHaveBeenCalled();
+  });
+
+  it('still slides all the way in when the wheel on it is turned meanwhile', async () => {
+    const s = open();
+    // iPhone's own wheel holds on to its finger.
+    await s.draw(true, <View testID="wheel" onStartShouldSetResponder={() => true} onResponderTerminationRequest={() => false} />);
+    await s.layout();
+    await s.at(0.5);
+    await s.drag((p) => p.testID === 'wheel', [20, 120, 220]);
+    expect(s.going()).toBe(1);
+    expect(s.onClose).not.toHaveBeenCalled();
   });
 });

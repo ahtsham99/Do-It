@@ -62,6 +62,9 @@ export function BottomSheet({
   return <Sheet key={turn} {...sheet} onGone={gone} />;
 }
 
+/** For a view that takes any finger the views inside it don't want. */
+const claim = () => true;
+
 /** Inside a BottomSheet: a list says, as a finger lands on it, whether that finger is for the list (true) or may move the sheet. */
 const KeepFinger = createContext<((keep: boolean) => void) | null>(null);
 
@@ -172,6 +175,10 @@ function Sheet({ visible, onClose, onShow, onGone, background, most = 0.88, foot
         if (enough && g.vy > -0.3) latest.current.shut(Math.max(g.vy, 1.2), dragged);
         else latest.current.arrive(g.vy);
       },
+      // It had already stopped for the finger, but what's under the finger keeps it (a text field, iPhone's wheel).
+      onPanResponderReject: () => {
+        if (arriving.current) latest.current.arrive();
+      },
       onPanResponderTerminate: () => {
         if (!leaving.current) latest.current.arrive();
       },
@@ -196,9 +203,11 @@ function Sheet({ visible, onClose, onShow, onGone, background, most = 0.88, foot
         <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.overlay, opacity: dim }]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={() => shut()} accessibilityRole="button" accessibilityLabel={t('Close')} />
         </Animated.View>
-        <View style={styles.place} pointerEvents="box-none">
+        <View {...drag.panHandlers} style={styles.place} pointerEvents="box-none">
           <Animated.View
-            {...drag.panHandlers}
+            // On iPhone the Modal takes a finger that nothing inside it wants, and from then on nothing inside it
+            // is asked again. So the sheet takes it first, and the drags around it (down, sideways) can have it from there.
+            onStartShouldSetResponder={claim}
             onLayout={measure}
             style={[
               styles.sheet,
