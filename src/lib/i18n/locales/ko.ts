@@ -1060,6 +1060,7 @@ const d: Dictionary = {
   "Your data stays in this browser, on this device.": "데이터는 이 브라우저, 이 기기에 보관돼요.",
   "Your data stays on this device.": "데이터는 이 기기에 보관돼요.",
   "Your data stays on your device": "데이터는 내 기기에 보관돼요",
+  "Your data stays only on this device or in your own iCloud.": "데이터는 이 기기나 나만의 iCloud에만 보관돼요.",
   "Your day": "나의 하루",
   "Your history": "나의 기록",
   "Your name": "이름",

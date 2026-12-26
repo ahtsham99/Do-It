@@ -1060,6 +1060,7 @@ const d: Dictionary = {
   "Your data stays in this browser, on this device.": "你的資料儲存在這個瀏覽器、這臺裝置上。",
   "Your data stays on this device.": "你的資料儲存在這臺裝置上。",
   "Your data stays on your device": "你的資料儲存在你的裝置上",
+  "Your data stays only on this device or in your own iCloud.": "你的資料只會儲存在這臺裝置或你自己的 iCloud 中。",
   "Your day": "你的一天",
   "Your history": "你的記錄",
   "Your name": "你的名字",

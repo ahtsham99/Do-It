@@ -1060,6 +1060,7 @@ const d: Dictionary = {
   "Your data stays in this browser, on this device.": "تبقى بياناتك في هذا المتصفح، على هذا الجهاز.",
   "Your data stays on this device.": "تبقى بياناتك على هذا الجهاز.",
   "Your data stays on your device": "تبقى بياناتك على جهازك",
+  "Your data stays only on this device or in your own iCloud.": "تبقى بياناتك على هذا الجهاز أو في iCloud الخاص بك فقط.",
   "Your day": "يومك",
   "Your history": "سجلّك",
   "Your name": "اسمك",
