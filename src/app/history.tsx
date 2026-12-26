@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
@@ -7,6 +7,7 @@ import { HistoryGrid } from '@/features/habits/HistoryGrid';
 import { HISTORY_RANGES, weeksFor, type HistoryRange } from '@/features/habits/historyRanges';
 import { bestHabitStreak, habitStreak, streakText } from '@/features/habits/logic';
 import { RangePicker } from '@/features/habits/RangePicker';
+import { useLinkParams } from '@/hooks/useLinkParams';
 import { useSheetTopInset } from '@/hooks/useTopInset';
 import { addDays, diffDays, range, startOfWeek, todayKey, weekdayShort } from '@/lib/dates';
 import { useHabits, useSettings } from '@/store/hooks';
@@ -45,7 +46,7 @@ export default function HistoryScreen() {
   const sheetTop = useSheetTopInset();
   const habits = useHabits();
   const { weekStartsOn } = useSettings();
-  const params = useLocalSearchParams<{ range?: string }>();
+  const params = useLinkParams<'range'>();
   const [r, setR] = useState<HistoryRange>((HISTORY_RANGES.find((x) => x.id === params.range)?.id as HistoryRange) ?? '1M');
   const today = todayKey();
   const weeks = weeksFor(r, habits, today);

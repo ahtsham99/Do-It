@@ -1,4 +1,3 @@
-import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
@@ -13,6 +12,7 @@ import { TimerRing } from '@/features/focus/TimerRing';
 import { formatClock, useTick } from '@/features/focus/useTick';
 import { isDueToday } from '@/features/habits/logic';
 import { isOpen, occurrencesOn } from '@/features/tasks/logic';
+import { useLinkParams } from '@/hooks/useLinkParams';
 import { todayKey } from '@/lib/dates';
 import { t } from '@/lib/i18n';
 import { recall, remember } from '@/lib/uiMemory';
@@ -79,7 +79,7 @@ export default function FocusScreen() {
 
   // Opened from a reminder or habit: preselect it (once per link).
   // `at` marks each tap, so picking the same plan again later works too.
-  const params = useLocalSearchParams<{ taskId?: string; habitId?: string; at?: string }>();
+  const params = useLinkParams<'taskId' | 'habitId' | 'at'>();
   const paramKey = params.taskId ? `t:${params.taskId}:${params.at ?? ''}` : params.habitId ? `h:${params.habitId}` : '';
   const [seenKey, setSeenKey] = useState('');
   if (paramKey && paramKey !== seenKey) {

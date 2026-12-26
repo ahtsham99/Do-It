@@ -1,8 +1,9 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { useGoneItem } from '@/hooks/useGoneItem';
+import { useLinkParams } from '@/hooks/useLinkParams';
 import { ColorPicker, DateTimeField } from '@/components/pickers';
 import { Button, Card, Checkbox, Chip, Field, Icon, IconButton, Label, Press, Segmented, SheetHeader, Text, TextInput, Toggle, showDialog, showToast, SheetScreen } from '@/components/ui';
 import { GOAL_TEMPLATES, daysLeftLabel, goalProgress, isOverdue, isSimple } from '@/features/goals/logic';
@@ -15,7 +16,7 @@ import { folderName } from '@/features/goals/FolderMenu';
 import { folderIdOf } from '@/store/actions/goalFolders';
 import { useGoalFolders, useHabits } from '@/store/hooks';
 import { useStore } from '@/store/store';
-import { MAIN_GOAL_FOLDER, type Goal, type GoalKind, type GoalStep } from '@/store/types';
+import type { Goal, GoalKind, GoalStep } from '@/store/types';
 import { SERIF, SWATCHES, font, hexAlpha, radius, space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 
@@ -33,7 +34,7 @@ function celebrate(title: string) {
  */
 export default function GoalScreen() {
   const { c, fonts, paint } = useTheme();
-  const params = useLocalSearchParams<{ id?: string; template?: string; folder?: string }>();
+  const params = useLinkParams<'id' | 'template' | 'folder'>();
   const folders = useGoalFolders();
   const existing = useStore((s) => s.goals.find((g) => g.id === params.id && !g.deletedAt));
   useGoneItem(params.id, !!existing, '/goals');
@@ -54,7 +55,7 @@ export default function GoalScreen() {
           target: template?.target ?? 10,
           current: 0,
           unit: template?.unit ? t(template.unit) : '',
-          folderId: params.folder || MAIN_GOAL_FOLDER,
+          folderId: folderIdOf({ folderId: params.folder }, folders),
         },
   );
   const [stepText, setStepText] = useState('');
