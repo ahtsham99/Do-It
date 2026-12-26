@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, PanResponder, StyleSheet, View, useWindowDimensions, type GestureResponderHandlers, type StyleProp, type ViewStyle } from 'react-native';
 
 import { layoutRTL } from '@/lib/i18n';
@@ -91,7 +91,7 @@ export function useEdgeSwipeBack({ onBack, enabled = true, after = 'leave' }: { 
     });
   });
 
-  const progress = x.interpolate({ inputRange: width ? [-width, 0, width] : [-1, 0, 1], outputRange: [1, 0, 1], extrapolate: 'clamp' });
+  const progress = useMemo(() => x.interpolate({ inputRange: width ? [-width, 0, width] : [-1, 0, 1], outputRange: [1, 0, 1], extrapolate: 'clamp' }), [x, width]);
   return { panHandlers: pan.panHandlers, x, progress, transform: { translateX: x } };
 }
 
@@ -132,48 +132,3 @@ const styles = StyleSheet.create({
   edgeLeft: { left: -1 },
   edgeRight: { right: -1 },
 });
-
-/**
- * For a plain bottom sheet: drag it down to close. Spread `panHandlers` on
- * the sheet and add `style`; lists inside keep scrolling, a drag anywhere else
- * (the title, the gaps) pulls the sheet down.
- */
-export function useDragToClose(onClose: () => void) {
-  const [y] = useState(() => new Animated.Value(0));
-  const latest = useRef(onClose);
-  useEffect(() => {
-    latest.current = onClose;
-  });
-  // eslint-disable-next-line react-hooks/refs
-  const [pan] = useState(() => {
-    const settle = () =>
-      Animated.spring(y, {
-        toValue: 0,
-        useNativeDriver: true,
-        damping: 22,
-        stiffness: 260,
-      }).start();
-    return PanResponder.create({
-      onMoveShouldSetPanResponder: (_, g) => g.dy > 8 && g.dy > Math.abs(g.dx) * 1.2,
-      onPanResponderMove: (_, g) => y.setValue(Math.max(0, g.dy)),
-      onPanResponderRelease: (_, g) => {
-        if (g.dy > 100 || (g.dy > 30 && g.vy > 0.8)) {
-          Animated.timing(y, {
-            toValue: 800,
-            duration: 180,
-            useNativeDriver: true,
-          }).start(() => {
-            latest.current();
-            y.setValue(0);
-          });
-        } else settle();
-      },
-      onPanResponderTerminate: settle,
-    });
-  });
-  return {
-    panHandlers: pan.panHandlers,
-    y,
-    style: { transform: [{ translateY: y }] },
-  };
-}

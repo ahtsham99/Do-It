@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
-import { Platform, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { DateTimeField } from '@/components/pickers';
-import { Button, Card, Chip, Field, Label, Text, showDialog, showToast } from '@/components/ui';
+import { Button, Card, Chip, Field, Label, SheetScroll, Text, showDialog, showToast } from '@/components/ui';
 import { addDays, combine, timeFromDate, toKey, todayKey } from '@/lib/dates';
 import { to24hText } from '@/lib/to24hText';
 import { addReminder, deleteReminder, setAisle, updateReminder } from '@/store/actions/reminders';
@@ -106,7 +106,7 @@ export function ReminderForm({
   return (
     <>
     {header(() => save(false), canSave)}
-    <ScrollView keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={contentStyle}>
+    <SheetScroll pull={false} keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={contentStyle}>
     <View style={{ gap: space.lg }}>
       <Field
         placeholder={shopping ? t('Add an item') : t('Add a reminder')}
@@ -183,7 +183,7 @@ export function ReminderForm({
         />
       )}
     </View>
-    </ScrollView>
+    </SheetScroll>
     </>
   );
 }

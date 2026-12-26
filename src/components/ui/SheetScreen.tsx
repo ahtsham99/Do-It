@@ -8,6 +8,13 @@ import { t } from '@/lib/i18n';
 
 import { useEdgeSwipeBack } from './EdgeSwipeBack';
 
+/**
+ * How sheets slide in: the spring iPhone moves its own pages with. Quick off the
+ * mark, a soft landing, and never past its place, which would show a strip of
+ * the page under the sheet.
+ */
+export const SHEET_SPRING = { stiffness: 1000, damping: 500, mass: 3, overshootClamping: true, useNativeDriver: true } as const;
+
 const SheetClose = createContext<(() => void) | null>(null);
 
 /** Inside a SheetScreen: close with the slide-down animation. */
@@ -44,7 +51,7 @@ export function SheetScreen({ children }: { children: ReactNode }) {
   const size = useRef(mid);
 
   useEffect(() => {
-    Animated.spring(y, { toValue: 0, useNativeDriver: true, damping: 24, stiffness: 240, mass: 0.9 }).start();
+    Animated.spring(y, { toValue: 0, ...SHEET_SPRING }).start();
   }, [y]);
 
   const close = () => {
