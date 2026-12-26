@@ -1,6 +1,6 @@
 import { BlurView } from 'expo-blur';
 import { createContext, useContext, useEffect, useMemo, useState, type ComponentRef, type ReactNode } from 'react';
-import { Keyboard, StyleSheet, View, type ScrollViewProps } from 'react-native';
+import { Keyboard, Platform, StyleSheet, View, type ScrollViewProps } from 'react-native';
 import Animated, { interpolate, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
 import { useTabBarBottom, useTopInset } from '@/hooks/useTopInset';
@@ -15,6 +15,7 @@ import { TourSpot } from '@/features/tour/TourSpot';
 import { foldBarOnUI } from '@/features/tabbar/barState';
 
 export const MAX_WIDTH = 640;
+const web = Platform.OS === 'web';
 
 type Row = ComponentRef<typeof View> | null;
 
@@ -138,9 +139,11 @@ export function Screen({
     [scroll, y],
   );
 
-  const slimStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(y.value, [titleEnd.value - 40, titleEnd.value - 8], [0, 1], 'clamp'),
-  }));
+  const slimStyle = useAnimatedStyle(() => {
+    const opacity = interpolate(y.value, [titleEnd.value - 40, titleEnd.value - 8], [0, 1], 'clamp');
+    // A browser also gives taps to what can't be seen, so the buttons under the bar (Today's "…") did nothing.
+    return web ? { opacity, display: opacity ? 'flex' : 'none' } : { opacity };
+  });
   const slimTextStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: interpolate(y.value, [titleEnd.value - 40, titleEnd.value - 8], [8, 0], 'clamp') }],
   }));
