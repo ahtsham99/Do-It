@@ -26,7 +26,7 @@ Run lint, typecheck, `npm test` and `npm run i18n:check` before declaring any ta
 ## Navigation & Routing
 
 - Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
+- Import `Link` and `router` from `expo-router`. Read what a link asked for with `useLinkParams` (`src/hooks/useLinkParams.ts`), not `useLocalSearchParams`.
 - Docs: https://docs.expo.dev/router/introduction.md
 
 ## Building with EAS
@@ -45,9 +45,10 @@ Docs: https://docs.expo.dev/eas/index.md
 - Routes in `src/app`, domain code in `src/features/*`, state in `src/store` (write only via `src/store/actions`).
 - Persist only through `src/lib/storage` (StorageDriver) so sync can be added later.
 - Never lose saved progress: a slice that fails to load is never written over (see `blocked` in `src/store/store.ts`), failed saves are retried, and restore points (`src/store/snapshots.ts`) are taken daily, before a schema change and before a restore. Bump `SCHEMA_VERSION` and add a step to `migrate()` for any shape change; only `resetAll()` removes data.
+- Check anything that comes from outside the app on its way in. Saved data, backups and other tabs: field by field in `src/store/safeData.ts` (a new field needs a line there). Links: `useLinkParams`, then `isDayKey`/`isTimeKey`. A colour, icon, tone or category used to look something up: `own()` from `src/lib/own.ts`.
 - Platform splits use `.web.ts(x)` files (see `src/lib/notifications`, `src/components/pickers`).
 - `useStore` selectors must return stable references; derive lists with `useMemo`.
-- Web is a single-page PWA export: `public/index.html` is the HTML template; `npm run build:web` → `dist/`.
+- Web is a single-page PWA export: `public/index.html` is the HTML template; `npm run build:web` → `dist/`. It may only run and load its own files (Content-Security-Policy in `vercel.json` and `netlify.toml`), so no scripts written in the page and nothing from other sites.
 
 ## Shipping (EAS Workflows + EAS Update)
 

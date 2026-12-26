@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
@@ -14,6 +14,7 @@ import { ReminderSheet } from '@/features/reminders/ReminderSheet';
 import { ReminderRow } from '@/features/reminders/ReminderRow';
 import { addList, clearDone, deleteList, restoreReminders, setAisle, setListIcon, setListType } from '@/store/actions/reminders';
 import { useCountdowns, useLists, useNotes, useReminders, useSettings } from '@/store/hooks';
+import { useLinkParams } from '@/hooks/useLinkParams';
 import { useTabBarBottom } from '@/hooks/useTopInset';
 import { recall, remember } from '@/lib/uiMemory';
 import { INBOX_LIST, type ReminderItem } from '@/store/types';
@@ -36,7 +37,7 @@ type View_ = 'reminders' | 'countdowns';
 export default function RemindersScreen() {
   const { c, fonts } = useTheme();
   const tabBottom = useTabBarBottom();
-  const params = useLocalSearchParams<{ view?: string }>();
+  const params = useLinkParams<'view'>();
   const [view, setViewState] = useState<View_>(() => (params.view === 'countdowns' ? 'countdowns' : recall<string>('reminders.view', 'reminders') === 'countdowns' ? 'countdowns' : 'reminders'));
   const [seen, setSeen] = useState(params.view);
   if (params.view !== seen) {

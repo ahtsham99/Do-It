@@ -1,8 +1,9 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { useGoneItem } from '@/hooks/useGoneItem';
+import { useLinkParams } from '@/hooks/useLinkParams';
 import { ColorPicker } from '@/components/pickers';
 import { Button, Card, Chip, Field, IconButton, Label, Segmented, SheetHeader, Text, showDialog, SheetScreen } from '@/components/ui';
 import { HistoryGrid } from '@/features/habits/HistoryGrid';
@@ -18,7 +19,7 @@ import { t } from '@/lib/i18n';
 
 export default function HabitEditor() {
   const { c, paint } = useTheme();
-  const params = useLocalSearchParams<{ id?: string; name?: string; icon?: string }>();
+  const params = useLinkParams<'id' | 'name' | 'icon'>();
   const existing = useStore((s) => s.habits.find((h) => h.id === params.id && !h.deletedAt));
   useGoneItem(params.id, !!existing, '/habits');
   const { weekStartsOn } = useSettings();

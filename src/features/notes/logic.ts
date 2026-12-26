@@ -33,4 +33,4 @@ export function noteLabel(n: Pick<Note, 'title' | 'lines'>) {
 }
 
 /** "doit:///note?quick=1" (the Notes widget's "New idea"): a new note, keyboard up. */
-export const isQuickNoteUrl = (url: string | null | undefined) => !!url && /\/note\?(?:[^#]*&)?quick=1(?:&|#|$)/.test(url) && !/[?&]id=/.test(url);
+export const isQuickNoteUrl = (url: string | null | undefined) => !!url && /^[^?#]*\/note\?(?:[^#]*&)?quick=1(?:&|#|$)/.test(url) && !/[?&]id=/.test(url);

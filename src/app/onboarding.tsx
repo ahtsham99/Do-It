@@ -13,7 +13,7 @@ import { SuggestionPicker } from '@/features/onboarding/SuggestionPicker';
 import { useIntentPicks } from '@/features/onboarding/useIntentPicks';
 import { Glow, Welcome } from '@/features/onboarding/Welcome';
 import { offerCloudRestore, restoreFromBackup } from '@/features/data/restoreFlow';
-import { ONBOARDING_PERSONAS, PERSONAS, SUGGESTIONS, suggestionKey } from '@/features/onboarding/suggestions';
+import { ONBOARDING_PERSONAS, PERSONAS, suggestionKey, suggestionsFor } from '@/features/onboarding/suggestions';
 import { pick } from '@/features/nudges/messages';
 import { requestNotificationPermission, supportsLocalNotifications } from '@/lib/notifications';
 import { updateSettings } from '@/store/actions/settings';
@@ -74,7 +74,7 @@ export default function Onboarding() {
   const choosePersona = (p: Persona) => {
     setPersona(p);
     // Pre-tick the first two habits and the first task as a gentle start.
-    const list = SUGGESTIONS[p];
+    const list = suggestionsFor(p);
     const pre = [...list.filter((s) => s.kind === 'habit').slice(0, 2), ...list.filter((s) => s.kind === 'task').slice(0, 1)];
     setSelected(new Set(pre.map(suggestionKey)));
   };
@@ -86,7 +86,7 @@ export default function Onboarding() {
   };
 
   const finish = async () => {
-    applySuggestions(intent.chosen(persona ? SUGGESTIONS[persona] : []));
+    applySuggestions(intent.chosen(persona ? suggestionsFor(persona) : []));
     let notificationsEnabled = settings.notificationsEnabled;
     if (supportsLocalNotifications) notificationsEnabled = await requestNotificationPermission().catch(() => false);
     updateSettings({
@@ -262,7 +262,7 @@ export default function Onboarding() {
               <Text variant="label" tone="muted" style={styles.group}>
                 {t('Starter kit · {role}', { role: t(PERSONAS.find((p) => p.value === persona)?.label ?? '') })}
               </Text>
-              <SuggestionPicker items={SUGGESTIONS[persona]} selected={selected} onToggle={toggle} />
+              <SuggestionPicker items={suggestionsFor(persona)} selected={selected} onToggle={toggle} />
             </>
           )}
         </View>

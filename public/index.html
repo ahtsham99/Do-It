@@ -58,12 +58,7 @@
   <body>
     <noscript>You need to enable JavaScript to run Do It.</noscript>
     <div id="root"></div>
-    <script>
-      if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
-        window.addEventListener('load', function () {
-          navigator.serviceWorker.register('/sw.js').catch(function () {});
-        });
-      }
-    </script>
+    <!-- In a file of its own: scripts written in the page are blocked (Content-Security-Policy in vercel.json). -->
+    <script src="/register-sw.js" defer></script>
   </body>
 </html>

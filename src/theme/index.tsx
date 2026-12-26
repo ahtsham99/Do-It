@@ -2,10 +2,11 @@ import * as Font from 'expo-font';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Platform, useColorScheme } from 'react-native';
 
+import { own } from '@/lib/own';
 import { entitlementsFor } from '@/lib/premium';
 import { useStore } from '@/store/store';
 
-import { NIGHT_COLORS, darkFor, itemColor, light, lightFor, type DayBackground, type NightBackground, type NightColor, type ThemeColors } from './colors';
+import { NIGHT_COLORS, darkFor, itemColor, light, lightFor, type DayBackground, type NightBackground, type ThemeColors } from './colors';
 import { useColorPreview } from './preview';
 import { displayFont, faceForWeight, facesFor, textFont, type FontChoice } from './fonts';
 
@@ -95,7 +96,7 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
   const plan = useStore((s) => s.settings.plan);
   const preview = useColorPreview();
   // Premium palettes need Premium (a preview in Settings shows one for a moment).
-  const locked = NIGHT_COLORS[saved as NightColor]?.premium && !entitlementsFor(plan).has('themes');
+  const locked = own(NIGHT_COLORS, saved)?.premium && !entitlementsFor(plan).has('themes');
   const night = preview ?? (locked ? 'forest' : saved);
   const custom = useStore((s) => s.settings.customColor);
   const dayBg = useStore((s) => s.settings.dayBackground);

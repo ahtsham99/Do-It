@@ -13,7 +13,7 @@ export function to24hText(text: string): string {
   return (
     text
       // Ranges: "7-8am", "7am-8:30pm", "11–1pm"
-      .replace(/\b(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\s*(-|–)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)\b/gi, (all, h1, m1, mer1, sep, h2, m2, mer2) => {
+      .replace(/\b(\d{1,2})(?:[:.](\d{2}))?(?:\s*(am|pm))?\s*(-|–)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)\b/gi, (all, h1, m1, mer1, sep, h2, m2, mer2) => {
         if (+h1 < 1 || +h1 > 12 || +h2 < 1 || +h2 > 12) return all;
         let sh = to24(+h1, mer1 ?? mer2);
         const eh = to24(+h2, mer2);

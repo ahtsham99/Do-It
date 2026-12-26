@@ -1,5 +1,5 @@
 import * as Linking from 'expo-linking';
-import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
 import { AppState, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type TextInputProps } from 'react-native';
 
@@ -9,6 +9,7 @@ import { deleteNoteWithUndo } from '@/features/delete/deleteWithUndo';
 import { addOpenItemsToToday } from '@/features/notes/menu';
 import { isEmptyNote, isQuickNoteUrl, newLine, noteLabel, openItems } from '@/features/notes/logic';
 import { useGoneItem } from '@/hooks/useGoneItem';
+import { useLinkParams } from '@/hooks/useLinkParams';
 import { useTopInset } from '@/hooks/useTopInset';
 import { layoutRTL, t } from '@/lib/i18n';
 import { addNote, deleteNote, updateNote } from '@/store/actions/notes';
@@ -53,7 +54,7 @@ function GrowInput({ inputRef, style, value, ...props }: TextInputProps & { inpu
  * a clean page for the next idea. The last one is already saved.
  */
 export default function NoteScreen() {
-  const { id, quick } = useLocalSearchParams<{ id?: string; quick?: string }>();
+  const { id, quick } = useLinkParams<'id' | 'quick'>();
   const focused = useIsFocused();
   const live = useRef(focused);
   useEffect(() => {

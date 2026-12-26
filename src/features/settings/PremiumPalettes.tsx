@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Mask, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { Icon, Press, Text } from '@/components/ui';
+import { own } from '@/lib/own';
 import { useEntitlements } from '@/lib/premium';
 import { updateSettings } from '@/store/actions/settings';
 import { useSettings } from '@/store/hooks';
@@ -21,7 +22,7 @@ export function PremiumPalettes() {
   const { has } = useEntitlements();
   const unlocked = has('themes');
   const preview = useColorPreview();
-  const usingOne = !!NIGHT_COLORS[nightColor as NightColor]?.premium && unlocked;
+  const usingOne = !!own(NIGHT_COLORS, nightColor)?.premium && unlocked;
   const [open, setOpen] = useState(usingOne);
   const shown = open || usingOne || !!preview;
 

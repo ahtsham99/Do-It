@@ -1,6 +1,7 @@
+import { own } from '@/lib/own';
 import { entitlementsFor } from '@/lib/premium';
 import type { Settings } from '@/store/types';
-import { NIGHT_COLORS, colorFor, darkFor, lightFor, textOn, type DayBackground, type NightBackground, type NightColor } from '@/theme/colors';
+import { NIGHT_COLORS, colorFor, darkFor, lightFor, textOn, type DayBackground, type NightBackground } from '@/theme/colors';
 
 /*
  * The app's look, handed to the widgets. Widgets run in their own small
@@ -65,7 +66,7 @@ function alpha(hex: string, a: number) {
 /** The app colour the person can actually use (a premium one needs Premium, as in the app). */
 function appColor(settings: Settings): string {
   const saved = settings.nightColor;
-  const locked = saved !== 'custom' && NIGHT_COLORS[saved as NightColor]?.premium && !entitlementsFor(settings.plan).has('themes');
+  const locked = saved !== 'custom' && own(NIGHT_COLORS, saved)?.premium && !entitlementsFor(settings.plan).has('themes');
   return locked ? 'forest' : saved;
 }
 

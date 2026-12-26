@@ -35,7 +35,8 @@ export default function GoalsScreen() {
   const folder = folders.find((f) => f.id === current);
 
   const byFolder = useMemo(() => {
-    const m: Record<string, Goal[]> = {};
+    // Nothing but folder ids in here: a plain {} already answers to a few names (see lib/own).
+    const m: Record<string, Goal[]> = Object.create(null);
     for (const g of goals) (m[folderIdOf(g, folders)] ??= []).push(g);
     return m;
   }, [goals, folders]);

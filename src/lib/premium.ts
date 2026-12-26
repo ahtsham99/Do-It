@@ -1,10 +1,16 @@
 import { useStore } from '@/store/store';
 import type { Plan } from '@/store/types';
 
+import { own } from './own';
+
 /**
  * Premium tier scaffolding. Everything is free today; when a paid tier ships,
  * gate features by checking `useEntitlements()` / `<PremiumGate>` and wire
  * `setPlan` to the purchase provider (e.g. RevenueCat / StoreKit / Stripe).
+ *
+ * The plan must then come from the purchase Apple has verified, every launch,
+ * and never from what's saved: a backup is a text file anyone can edit, which
+ * is why a saved 'premium' is dropped on its way in (`plan` in store/safeData).
  */
 /**
  * Whether Premium can actually be bought. Until purchases ship, every plan /
@@ -49,7 +55,7 @@ const PLANS: Record<Plan, { features: Feature[]; limits: Limits }> = {
 };
 
 export function entitlementsFor(plan: Plan) {
-  const p = PLANS[plan];
+  const p = own(PLANS, plan) ?? PLANS.free;
   return {
     plan,
     isPremium: plan === 'premium',

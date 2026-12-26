@@ -1,13 +1,14 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 
 import { useGoneItem } from '@/hooks/useGoneItem';
+import { useLinkParams } from '@/hooks/useLinkParams';
 import { ColorPicker, DateTimeField, PremiumColorDots } from '@/components/pickers';
 import { Button, Card, Chip, Field, Icon, Label, Press, SheetHeader, Text, TextInput, Toggle, showDialog, SheetScreen, resolveFont } from '@/components/ui';
 import { IconTile } from '@/features/icons/IconTile';
 import { REMINDER_OPTIONS, isMissed, repeatFromDays, repeatSummary, repeatWeekdays } from '@/features/tasks/logic';
-import { addDays, formatDay, formatDuration, formatTime, minutesBetween, todayKey, weekdayLetters, weekdayLong, type DayKey } from '@/lib/dates';
+import { addDays, formatDay, formatDuration, formatTime, isDayKey, isTimeKey, minutesBetween, todayKey, weekdayLetters, weekdayLong, type DayKey } from '@/lib/dates';
 import { formatTimeRange } from '@/lib/timeRange';
 import { addTask, deleteTask, skipOccurrence, updateTask } from '@/store/actions/tasks';
 import { missTask, unmissTask } from '@/features/nudges/missed';
@@ -21,27 +22,32 @@ const LENGTHS = [30, 60, 90, 120];
 
 export default function TaskEditor() {
   const { c, fonts, paint } = useTheme();
-  const params = useLocalSearchParams<{ id?: string; date?: string; day?: string; title?: string; time?: string; duration?: string; quick?: string }>();
+  const params = useLinkParams<'id' | 'date' | 'day' | 'title' | 'time' | 'duration' | 'quick'>();
   const existing = useStore((s) => s.tasks.find((t) => t.id === params.id && !t.deletedAt));
   useGoneItem(params.id, !!existing, '/');
+  // A link can say anything: only a real date, time and length are used.
+  const askedTime = isTimeKey(params.time) ? params.time : null;
+  const askedMinutes = Math.round(Number(params.duration));
   const { use24h, notificationsEnabled, weekStartsOn } = useSettings();
 
   const [title, setTitle] = useState(existing?.title ?? params.title ?? '');
   const [notes, setNotes] = useState(existing?.notes ?? '');
-  const [date, setDate] = useState<DayKey>(existing?.date ?? params.date ?? todayKey());
-  const [time, setTime] = useState<string | null>(existing?.time ?? params.time ?? null);
+  const [date, setDate] = useState<DayKey>(existing?.date ?? (isDayKey(params.date) ? params.date : todayKey()));
+  const [time, setTime] = useState<string | null>(existing?.time ?? askedTime);
   // The plan's length is stored as minutes: a quick chip, or Custom for any length (typed minutes or an end time).
-  const startDuration = existing?.duration ?? (params.duration ? Number(params.duration) : null);
+  const startDuration = existing?.duration ?? (askedMinutes < 24 * 60 ? askedMinutes : null);
   const [length, setLength] = useState<number | null>(startDuration && startDuration > 0 ? startDuration : null);
   const [custom, setCustom] = useState(length != null && !LENGTHS.includes(length));
   const [hoursText, setHoursText] = useState(length && length >= 60 ? String(Math.floor(length / 60)) : '');
   const [minutesText, setMinutesText] = useState(length ? String(length % 60) : '');
-  const [reminder, setReminder] = useState<number | null>(existing?.reminder ?? (params.time ? 0 : null));
+  const [reminder, setReminder] = useState<number | null>(existing?.reminder ?? (askedTime ? 0 : null));
   // Repeat: the weekdays it comes back on (0 = Sunday), or every month on the same date.
   const [days, setDays] = useState<number[]>(() => (existing ? repeatWeekdays(existing) ?? [] : []));
   const [monthly, setMonthly] = useState(existing?.repeat === 'monthly');
   const [color, setColor] = useState<string | null>(existing?.color ?? null);
   const [icon, setIcon] = useState(existing?.icon ?? '');
+  // The day it was opened from (a repeating plan has many), or its own.
+  const day = isDayKey(params.day) ? params.day : (existing?.date ?? date);
 
   // No overnight plans: a length that runs past 23:59 is cut to end at 23:59.
   const duration = time && length && length > 0 ? Math.min(length, minutesBetween(time, '23:59')) : null;
@@ -98,7 +104,6 @@ export default function TaskEditor() {
 
   const remove = () => {
     if (!existing) return;
-    const day = params.day ?? existing.date;
     if (existing.repeat !== 'none') {
       showDialog({ title: t('Delete repeating task'), actions: [
         { label: t('Delete only {day}', { day: formatDay(day) }), onPress: () => (skipOccurrence(existing, day), close()) },
@@ -340,10 +345,9 @@ export default function TaskEditor() {
           // Own it instead of deleting it: stays on its day, counted in "missed this week".
           <Button
             kind="secondary"
-            icon={isMissed(existing, params.day ?? existing.date) ? 'arrow-undo' : 'close-circle-outline'}
-            label={isMissed(existing, params.day ?? existing.date) ? t('Not missed') : t('I missed this')}
+            icon={isMissed(existing, day) ? 'arrow-undo' : 'close-circle-outline'}
+            label={isMissed(existing, day) ? t('Not missed') : t('I missed this')}
             onPress={() => {
-              const day = params.day ?? existing.date;
               if (isMissed(existing, day)) unmissTask(existing, day);
               else missTask(existing, day);
               close();

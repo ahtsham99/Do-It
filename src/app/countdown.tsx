@@ -1,8 +1,9 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useGoneItem } from '@/hooks/useGoneItem';
+import { useLinkParams } from '@/hooks/useLinkParams';
 import { ColorPicker, DateTimeField, PremiumColorDots } from '@/components/pickers';
 import { Card, Chip, Field, Glyph, Icon, type IconName, Label, Press, SheetHeader, Text, TextInput, showDialog, SheetScreen, resolveFont } from '@/components/ui';
 import { ALERT_CHOICES, alertLabel } from '@/features/countdowns/alerts';
@@ -10,6 +11,7 @@ import { openIconPicker } from '@/features/icons/iconPick';
 import { CATEGORY_DEFAULTS, DEFAULT_CATEGORIES, countdownLabel, daysUntil } from '@/features/countdowns/logic';
 import { addDays, todayKey, type DayKey, type TimeKey } from '@/lib/dates';
 import { t } from '@/lib/i18n';
+import { own } from '@/lib/own';
 import { addCountdown, deleteCountdown, updateCountdown } from '@/store/actions/countdowns';
 import { useCountdowns, useSettings } from '@/store/hooks';
 import { useStore } from '@/store/store';
@@ -28,7 +30,7 @@ const repeatLabel = (r: CountdownRepeat) =>
 export default function CountdownEditor() {
   const { c, paint, fonts } = useTheme();
   const { use24h, notificationsEnabled } = useSettings();
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id } = useLinkParams<'id'>();
   const existing = useStore((s) => s.countdowns.find((x) => x.id === id && !x.deletedAt));
   useGoneItem(id, !!existing, '/countdowns');
   const all = useCountdowns();
@@ -58,7 +60,7 @@ export default function CountdownEditor() {
   const chooseCategory = (cat: string) => {
     setCategory(cat);
     // Until the user picks their own look, follow the category's default.
-    const d = CATEGORY_DEFAULTS[cat];
+    const d = own(CATEGORY_DEFAULTS, cat);
     if (d && !touchedLook) {
       setIcon(d.icon);
       setColor(d.color);

@@ -1,4 +1,3 @@
-import { useLocalSearchParams } from "expo-router";
 import { useRef, useState, type ComponentRef } from "react";
 import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import { captureRef } from "react-native-view-shot";
@@ -12,8 +11,9 @@ import {
 } from "@/components/ui";
 import { DayCard, type DayCardStyle } from "@/features/today/DayCard";
 import { shareImage } from "@/features/today/shareImage";
+import { useLinkParams } from "@/hooks/useLinkParams";
 import { useSheetTopInset } from "@/hooks/useTopInset";
-import { todayKey } from "@/lib/dates";
+import { isDayKey, todayKey } from "@/lib/dates";
 import { space, useTheme } from "@/theme";
 import { t } from "@/lib/i18n";
 
@@ -21,8 +21,8 @@ import { t } from "@/lib/i18n";
 export default function ShareDayScreen() {
   const { c } = useTheme();
   const top = useSheetTopInset();
-  const { day } = useLocalSearchParams<{ day?: string }>();
-  const date = day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : todayKey();
+  const { day } = useLinkParams<"day">();
+  const date = isDayKey(day) ? day : todayKey();
   const card = useRef<ComponentRef<typeof View>>(null);
   const [busy, setBusy] = useState(false);
   const [look, setLook] = useState<DayCardStyle>("names");

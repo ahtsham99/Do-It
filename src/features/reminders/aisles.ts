@@ -62,9 +62,17 @@ const LISTS = Object.entries(W).map(([id, words]) => ({
 }));
 const fold = (s: string) => s.toLowerCase().normalize('NFKC');
 
+// A guess tries every word in the lists, and a shopping list asks again on every redraw: each name is looked up once.
+const guesses = new Map<string, AisleId>();
+/** The start of a name says what it is. Searching a whole pasted page would freeze the list. */
+const NAME_LENGTH = 200;
+
 /** Which aisle an item goes in, from its name. Unknown things go under Other. */
 export function guessAisle(title: string): AisleId {
-  const t = ` ${fold(title)} `;
+  const name = title.slice(0, NAME_LENGTH);
+  const known = guesses.get(name);
+  if (known) return known;
+  const t = ` ${fold(name)} `;
   let best: { id: AisleId; len: number } | null = null;
   for (const { id, words } of LISTS) {
     for (const { w, test } of words) {
@@ -72,7 +80,10 @@ export function guessAisle(title: string): AisleId {
       if ((!best || w.length > best.len) && test(t)) best = { id, len: w.length };
     }
   }
-  return best?.id ?? 'other';
+  const aisle = best?.id ?? 'other';
+  if (guesses.size >= 1000) guesses.clear();
+  guesses.set(name, aisle);
+  return aisle;
 }
 
 export const isAisle = (x: unknown): x is AisleId => AISLES.some((a) => a.id === x);

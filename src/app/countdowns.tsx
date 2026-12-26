@@ -1,8 +1,9 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Empty, Fab, Field, Icon, IconButton, Press, Screen, Segmented, Text, showDialog } from '@/components/ui';
+import { useLinkParams } from '@/hooks/useLinkParams';
 import { useTabBarBottom } from '@/hooks/useTopInset';
 import { CountdownGroups } from '@/features/countdowns/CountdownsBody';
 import { groupCountdowns, isUpcoming } from '@/features/countdowns/logic';
@@ -20,7 +21,7 @@ export default function CountdownsScreen() {
   const items = useCountdowns();
   const today = todayKey();
   // "Past countdowns ›" on the Reminders tab opens this on Past.
-  const params = useLocalSearchParams<{ when?: string }>();
+  const params = useLinkParams<'when'>();
   const [when, setWhen] = useState<When>(params.when === 'past' ? 'past' : 'future');
   const [category, setCategory] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
