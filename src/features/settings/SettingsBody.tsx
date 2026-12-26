@@ -10,6 +10,7 @@ import { PERSONAS } from '@/features/onboarding/suggestions';
 import { Avatar } from '@/features/profile/Avatar';
 import { APP_VERSION } from '@/lib/appInfo';
 import { saveBackup } from '@/lib/backup';
+import { cloudSupported } from '@/lib/cloudBackup';
 import { t, deviceVariant, variantName, tk } from '@/lib/i18n';
 import { requestNotificationPermission, supportsLocalNotifications } from '@/lib/notifications';
 import { PREMIUM_AVAILABLE, showLockedPremium, useEntitlements } from '@/lib/premium';
@@ -325,7 +326,10 @@ export function SettingsBody() {
         {eraseArmed && (
           <View style={styles.erase}>
             <Text variant="small" tone="muted">
-              {t('Your data and its automatic copies will be gone for good.')}
+              {/* Erasing leaves the iCloud copy alone (see resetAll), so it mustn't promise that every copy goes. */}
+              {cloudSupported
+                ? t('Everything on this iPhone will be erased for good. Any iCloud backup stays: to remove it too, delete the Do It folder in iCloud Drive (Files app).')
+                : t('Your data and its automatic copies will be gone for good.')}
             </Text>
             <SlideToConfirm label={t('Slide to erase everything')} onConfirm={() => resetAll()} />
             <Press onPress={() => setEraseArmed(false)} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'center' }}>

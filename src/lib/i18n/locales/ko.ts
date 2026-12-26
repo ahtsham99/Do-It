@@ -1174,6 +1174,7 @@ const d: Dictionary = {
   "What’s here now is saved as a copy first, so you can switch back.": "지금 내용은 먼저 사본으로 저장되니 다시 되돌릴 수 있어요.",
   "Yes, erase everything": "네, 모두 지울게요",
   "Your data and its automatic copies will be gone for good.": "데이터와 자동 사본이 영구적으로 삭제돼요.",
+  "Everything on this iPhone will be erased for good. Any iCloud backup stays: to remove it too, delete the Do It folder in iCloud Drive (Files app).": "이 iPhone의 모든 데이터가 영구적으로 지워져요. iCloud 백업은 그대로 남아요. 백업도 없애려면 iCloud Drive(파일 앱)에서 Do It 폴더를 삭제하세요.",
   "Plans: {tasks}, habits: {habits}": "계획: {tasks}개, 습관: {habits}개",
   "Back to today": "오늘로 돌아가기",
   "Celebrate a finished day": "하루를 마치면 축하하기",

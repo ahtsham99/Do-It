@@ -1174,6 +1174,7 @@ const d: Dictionary = {
   "What’s here now is saved as a copy first, so you can switch back.": "Şu anki hâli önce kopya olarak kaydedilir, böylece geri dönebilirsin.",
   "Yes, erase everything": "Evet, her şeyi sil",
   "Your data and its automatic copies will be gone for good.": "Verilerin ve otomatik kopyaları tamamen silinecek.",
+  "Everything on this iPhone will be erased for good. Any iCloud backup stays: to remove it too, delete the Do It folder in iCloud Drive (Files app).": "Bu iPhone’daki her şey kalıcı olarak silinecek. Varsa iCloud yedeği kalır: onu da kaldırmak için iCloud Drive’daki (Dosyalar uygulaması) Do It klasörünü sil.",
   "Plans: {tasks}, habits: {habits}": "Plan: {tasks}, alışkanlık: {habits}",
   "Back to today": "Bugüne dön",
   "Celebrate a finished day": "Biten bir günü kutla",

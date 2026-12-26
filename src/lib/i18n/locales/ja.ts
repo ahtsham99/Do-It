@@ -1174,6 +1174,7 @@ const d: Dictionary = {
   "What’s here now is saved as a copy first, so you can switch back.": "今の内容は先にコピーとして保存されるので、元に戻せます。",
   "Yes, erase everything": "はい、すべて消去します",
   "Your data and its automatic copies will be gone for good.": "データとその自動コピーは完全に削除されます。",
+  "Everything on this iPhone will be erased for good. Any iCloud backup stays: to remove it too, delete the Do It folder in iCloud Drive (Files app).": "このiPhone上のデータはすべて完全に消去されます。iCloudのバックアップは残ります。それも削除するには、iCloud Drive（「ファイル」アプリ）のDo Itフォルダを削除してください。",
   "Plans: {tasks}, habits: {habits}": "プラン：{tasks}件・習慣：{habits}件",
   "Back to today": "今日に戻る",
   "Celebrate a finished day": "1日の完了をお祝いする",

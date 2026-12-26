@@ -1174,6 +1174,7 @@ const d: Dictionary = {
   "What’s here now is saved as a copy first, so you can switch back.": "Текущие данные сначала сохранятся как копия, так что можно будет вернуться.",
   "Yes, erase everything": "Да, стереть всё",
   "Your data and its automatic copies will be gone for good.": "Ваши данные и их автоматические копии будут удалены навсегда.",
+  "Everything on this iPhone will be erased for good. Any iCloud backup stays: to remove it too, delete the Do It folder in iCloud Drive (Files app).": "Всё на этом iPhone будет удалено навсегда. Резервная копия в iCloud, если она есть, останется: чтобы удалить и её, удалите папку Do It в iCloud Drive (приложение «Файлы»).",
   "Plans: {tasks}, habits: {habits}": "Планов: {tasks}, привычек: {habits}",
   "Back to today": "Назад к сегодня",
   "Celebrate a finished day": "Отмечать завершённый день",

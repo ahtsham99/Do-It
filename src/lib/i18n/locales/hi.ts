@@ -1174,6 +1174,7 @@ const d: Dictionary = {
   "What’s here now is saved as a copy first, so you can switch back.": "अभी जो है, वह पहले एक कॉपी के रूप में सेव होगा, ताकि आप वापस जा सकें।",
   "Yes, erase everything": "हाँ, सब कुछ मिटाएँ",
   "Your data and its automatic copies will be gone for good.": "आपका डेटा और उसकी अपने-आप बनी कॉपियाँ हमेशा के लिए मिट जाएँगी।",
+  "Everything on this iPhone will be erased for good. Any iCloud backup stays: to remove it too, delete the Do It folder in iCloud Drive (Files app).": "इस iPhone पर मौजूद सब कुछ हमेशा के लिए मिट जाएगा। iCloud बैकअप, अगर है, तो बना रहेगा: उसे भी हटाने के लिए iCloud Drive (Files ऐप) में Do It फ़ोल्डर मिटाएँ।",
   "Plans: {tasks}, habits: {habits}": "प्लान: {tasks}, आदतें: {habits}",
   "Back to today": "आज पर वापस",
   "Celebrate a finished day": "दिन पूरा होने पर जश्न मनाएँ",
