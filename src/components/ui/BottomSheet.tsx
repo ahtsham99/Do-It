@@ -1,4 +1,4 @@
-import { createContext, memo, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, memo, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Keyboard, Modal, PanResponder, Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type LayoutChangeEvent, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -186,7 +186,8 @@ function Sheet({ visible, onClose, onShow, onGone, background, most = 0.88, foot
       onGone();
     },
   });
-  const dim = Animated.multiply(at, swipe.progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }));
+  // The same one through every redraw, or iPhone has to swap it for a new one in the middle of a slide.
+  const dim = useMemo(() => Animated.multiply(at, swipe.progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0] })), [at, swipe.progress]);
 
   return (
     <Modal visible transparent animationType="none" onShow={onShow} onRequestClose={() => shut()}>

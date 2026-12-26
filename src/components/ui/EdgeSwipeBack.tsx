@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, PanResponder, StyleSheet, View, useWindowDimensions, type GestureResponderHandlers, type StyleProp, type ViewStyle } from 'react-native';
 
 import { layoutRTL } from '@/lib/i18n';
@@ -91,7 +91,7 @@ export function useEdgeSwipeBack({ onBack, enabled = true, after = 'leave' }: { 
     });
   });
 
-  const progress = x.interpolate({ inputRange: width ? [-width, 0, width] : [-1, 0, 1], outputRange: [1, 0, 1], extrapolate: 'clamp' });
+  const progress = useMemo(() => x.interpolate({ inputRange: width ? [-width, 0, width] : [-1, 0, 1], outputRange: [1, 0, 1], extrapolate: 'clamp' }), [x, width]);
   return { panHandlers: pan.panHandlers, x, progress, transform: { translateX: x } };
 }
 
