@@ -299,7 +299,14 @@ export function SettingsBody() {
         <ListRow
           icon="lock-closed-outline"
           label={t('Privacy')}
-          detail={Platform.OS === 'web' ? t('Your data stays in this browser, on this device.') : t('Your data stays on this device.')}
+          // Reads the same with iCloud backup switched off, because the backups already in iCloud stay there.
+          detail={
+            Platform.OS === 'web'
+              ? t('Your data stays in this browser, on this device.')
+              : cloudSupported
+                ? t('Your data stays only on this device or in your own iCloud.')
+                : t('Your data stays on this device.')
+          }
           onPress={() => router.push('/privacy-policy')}
         />
         <ListRow

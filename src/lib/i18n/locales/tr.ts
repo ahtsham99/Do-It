@@ -1060,6 +1060,7 @@ const d: Dictionary = {
   "Your data stays in this browser, on this device.": "Verilerin bu tarayıcıda, bu cihazda kalır.",
   "Your data stays on this device.": "Verilerin bu cihazda kalır.",
   "Your data stays on your device": "Verilerin cihazında kalır",
+  "Your data stays only on this device or in your own iCloud.": "Verilerin yalnızca bu cihazda ya da kendi iCloud’unda kalır.",
   "Your day": "Günün",
   "Your history": "Geçmişin",
   "Your name": "Adın",

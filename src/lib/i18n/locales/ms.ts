@@ -1060,6 +1060,7 @@ const d: Dictionary = {
   "Your data stays in this browser, on this device.": "Data anda kekal dalam pelayar ini, pada peranti ini.",
   "Your data stays on this device.": "Data anda kekal pada peranti ini.",
   "Your data stays on your device": "Data anda kekal pada peranti anda",
+  "Your data stays only on this device or in your own iCloud.": "Data anda kekal pada peranti ini atau dalam iCloud anda sendiri sahaja.",
   "Your day": "Hari anda",
   "Your history": "Sejarah anda",
   "Your name": "Nama anda",
