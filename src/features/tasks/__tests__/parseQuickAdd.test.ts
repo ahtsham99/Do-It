@@ -24,6 +24,25 @@ describe('parseQuickAdd', () => {
     expect(p('Revise from 2 to 4pm')).toMatchObject({ title: 'Revise', time: '14:00', duration: 120 });
   });
 
+  it('leaves times and lengths that don’t exist in the title', () => {
+    for (const s of ['Gym at 99', 'Gym 3:75pm', 'Gym 99pm', 'Gym 9959am', 'Gym at 10:75', 'Gym 7:99-8:99', 'Gym 30-40pm', 'Fast for 48 hours', 'Gym for 999999999999 hours', 'Rest for 0 minutes']) {
+      expect(p(s)).toEqual({ title: s, spans: [] });
+    }
+  });
+
+  it('keeps a plan inside its day', () => {
+    expect(p('Party at 10pm for 5 hours')).toMatchObject({ title: 'Party', time: '22:00', duration: 119 });
+    expect(p('Party at 24')).toMatchObject({ title: 'Party', time: '23:59' });
+    expect(p('Party at midnight for 2 hours').duration).toBeUndefined();
+  });
+
+  // It runs on every letter typed. Spaces after a number used to take four times as long for twice as many.
+  it('doesn’t slow down on a long paste', () => {
+    const start = Date.now();
+    p(`a 1${' '.repeat(100_000)}b`);
+    expect(Date.now() - start).toBeLessThan(1000);
+  });
+
   it('leaves plain number ranges in the title', () => {
     expect(p('Read pages 10-20')).toEqual(expect.objectContaining({ title: 'Read pages 10-20' }));
     expect(p('Read pages 10-20').time).toBeUndefined();

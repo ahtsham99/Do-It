@@ -131,14 +131,14 @@ export function parseWhen(input: string, locale: string, today: DayKey = todayKe
 
   // Chinese and Japanese: 下午6点, 午後6時半, 6点30分
   if (!time)
-    take(/(午前|午後|上午|下午|晚上|早上|中午)?\s*(\d{1,2})\s*(?:時|点|點)(?:\s*(半)|\s*(\d{1,2})\s*分)?/, (m) => {
+    take(/(?:(午前|午後|上午|下午|晚上|早上|中午)\s*)?(\d{1,2})\s*(?:時|点|點)(?:\s*(半)|\s*(\d{1,2})\s*分)?/, (m) => {
       let h = Number(m[2]);
       if (m[1] && /午後|下午|晚上/.test(m[1]) && h < 12) h += 12;
       return setTime(h, m[3] ? 30 : Number(m[4] ?? 0));
     });
   // Korean: 오후 6시 30분, 6시 반
   if (!time)
-    take(/(오전|오후|저녁|아침)?\s*(\d{1,2})\s*시(?:\s*(반)|\s*(\d{1,2})\s*분)?/, (m) => {
+    take(/(?:(오전|오후|저녁|아침)\s*)?(\d{1,2})\s*시(?:\s*(반)|\s*(\d{1,2})\s*분)?/, (m) => {
       let h = Number(m[2]);
       if (m[1] && /오후|저녁/.test(m[1]) && h < 12) h += 12;
       return setTime(h, m[3] ? 30 : Number(m[4] ?? 0));

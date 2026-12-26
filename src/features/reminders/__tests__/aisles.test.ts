@@ -31,4 +31,11 @@ describe('guessAisle', () => {
     ];
     for (const [item, aisle] of cases) expect([item, guessAisle(item)]).toEqual([item, aisle]);
   });
+
+  // The list asks about every item on every redraw, and a whole page can be pasted in as one.
+  it('goes by the start of a very long name', () => {
+    const start = Date.now();
+    for (let i = 0; i < 200; i++) expect(guessAisle(`Milk ${i}${' and more'.repeat(20_000)}`)).toBe('dairy');
+    expect(Date.now() - start).toBeLessThan(1000);
+  });
 });

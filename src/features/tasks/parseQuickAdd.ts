@@ -1,4 +1,4 @@
-import { addDays, todayKey, weekday, type DayKey, type TimeKey } from '@/lib/dates';
+import { addDays, minutesBetween, todayKey, weekday, type DayKey, type TimeKey } from '@/lib/dates';
 
 export interface ParsedQuickAdd {
   title: string;
@@ -13,6 +13,8 @@ export interface ParsedQuickAdd {
 const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 const SHORT = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const pad = (n: number) => String(n).padStart(2, '0');
+/** Something a clock can show. "3:75pm" and "at 99" aren't, so they stay in the title. */
+const onClock = (h: string, m = '0') => Number(h) < 24 && Number(m) < 60;
 
 /**
  * Understands the little bits people type naturally:
@@ -43,9 +45,10 @@ export function parseQuickAdd(input: string, today: DayKey = todayKey()): Parsed
 
   // Ranges: "7-8am", "7am-8:30am", "9:00-10:30", "from 2 to 4pm".
   // A bare "10-20" or "3 to 5" is a count, not a time ("Read pages 10-20").
-  take(/\s(from\s+)?(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\s*(?:-|–|to)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\b/i, (m) => {
+  take(/\s(from\s+)?(\d{1,2})(?:[:.](\d{2}))?(?:\s*(am|pm))?\s*(?:-|–|to)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\b/i, (m) => {
     const [, from, h1, m1, mer1, h2, m2, mer2] = m;
     if (!from && !mer1 && !mer2 && m1 === undefined && m2 === undefined) return false;
+    if (!onClock(h1, m1) || !onClock(h2, m2)) return false;
     const endMer = mer2?.toLowerCase();
     const startMer = mer1?.toLowerCase() ?? endMer;
     const to24 = (h: number, mer?: string) => (mer ? (h % 12) + (mer === 'pm' ? 12 : 0) : h);
@@ -55,18 +58,20 @@ export function parseQuickAdd(input: string, today: DayKey = todayKey()): Parsed
     if (startMer && !mer1 && sh > eh) sh -= 12;
     const start = sh * 60 + Number(m1 ?? 0);
     const end = eh * 60 + Number(m2 ?? 0);
-    if (!(end > start && sh >= 0 && eh < 24)) return false;
+    if (!(end > start && sh >= 0)) return false;
     time = `${pad(Math.floor(start / 60))}:${pad(start % 60)}`;
     duration = end - start;
   });
-  // "for 1h", "for 30 min", "for 1.5 hours", "for 2 hrs"
+  // "for 1h", "for 30 min", "for 1.5 hours", "for 2 hrs". A plan fits in its day, so "Fast for 48 hours" is a title.
   take(/\sfor\s+(\d+(?:\.\d+)?)\s*(h|hr|hrs|hour|hours|m|min|mins|minutes)\b/i, (m) => {
-    const n = Number(m[1]);
-    duration = Math.round(/^h/i.test(m[2]) ? n * 60 : n);
+    const minutes = Math.round(Number(m[1]) * (/^h/i.test(m[2]) ? 60 : 1));
+    if (!(minutes > 0 && minutes < 24 * 60)) return false;
+    duration = minutes;
   });
 
   // Times: "at 3pm", "3:30 pm", "15:00", "at 9", "noon", "midnight"
   if (!time) take(/\s(?:at\s+)?(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)\b/i, (m) => {
+    if (!onClock(m[1], m[2])) return false;
     let h = Number(m[1]) % 12;
     if (m[3].toLowerCase() === 'pm') h += 12;
     time = `${pad(h)}:${pad(Number(m[2] ?? 0))}`;
@@ -74,16 +79,18 @@ export function parseQuickAdd(input: string, today: DayKey = todayKey()): Parsed
   // "610am", "1130pm"
   if (!time)
     take(/\s(?:at\s+)?(\d{1,2})([0-5]\d)\s*(am|pm)\b/i, (m) => {
+      if (!onClock(m[1])) return false;
       let h = Number(m[1]) % 12;
       if (m[3].toLowerCase() === 'pm') h += 12;
       time = `${pad(h)}:${m[2]}`;
     });
   if (!time) take(/\s(?:at\s+)?([01]?\d|2[0-3])[:.]([0-5]\d)\b/, (m) => (time = `${pad(Number(m[1]))}:${m[2]}`));
   if (!time)
-    take(/\sat\s+(\d{1,2})\b/i, (m) => {
+    take(/\sat\s+(\d{1,2})\b(?![:.]\d)/i, (m) => {
       const h = Number(m[1]);
-      // "at 7" → 7am before 7, otherwise assume the evening for small numbers
-      time = `${pad(h <= 6 ? h + 12 : h)}:00`;
+      if (h > 24) return false;
+      // "at 7" → 7am before 7, otherwise assume the evening for small numbers. "at 24" is midnight.
+      time = h === 24 ? '23:59' : `${pad(h <= 6 ? h + 12 : h)}:00`;
     });
   if (!time) take(/\s(?:at\s+)?noon\b/i, () => (time = '12:00'));
   if (!time) take(/\s(?:at\s+)?midnight\b/i, () => (time = '23:59'));
@@ -116,6 +123,9 @@ export function parseQuickAdd(input: string, today: DayKey = todayKey()): Parsed
       time = '20:00';
       date = date ?? today;
     });
+
+  // No overnight plans: one that would run past midnight ends at 23:59, like in the editor.
+  if (time && duration) duration = Math.min(duration, minutesBetween(time, '23:59'));
 
   const title = text.replace(/\s+/g, ' ').replace(/\s(on|at|by)\s*$/i, '').trim();
   spans.sort((a, b) => a[0] - b[0]);

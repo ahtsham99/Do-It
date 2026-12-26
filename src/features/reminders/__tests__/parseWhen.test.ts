@@ -30,6 +30,25 @@ describe('parseWhen', () => {
     expect(w('Pasado mañana dentista', 'es-ES')).toMatchObject({ title: 'dentista', date: '2026-12-01' });
   });
 
+  it('reads times with spaces in them', () => {
+    expect(w('給料 午後  6 時 半', 'ja-JP')).toMatchObject({ title: '給料', time: '18:30' });
+    expect(w('회의  오후 6 시 30 분', 'ko-KR')).toMatchObject({ title: '회의', time: '18:30' });
+    expect(w('开会  6点', 'zh-CN')).toMatchObject({ title: '开会', time: '06:00' });
+  });
+
+  it('leaves times that don’t exist in the title', () => {
+    expect(w('开会 99点', 'zh-CN')).toEqual({ title: '开会 99点' });
+    expect(w('회의 6시 75분', 'ko-KR').time).toBeUndefined();
+  });
+
+  // Long runs of spaces used to take four times as long for twice as many.
+  it('doesn’t slow down on a long paste', () => {
+    const start = Date.now();
+    w(`a${' '.repeat(100_000)}点`);
+    w(`a${' '.repeat(100_000)}시`);
+    expect(Date.now() - start).toBeLessThan(1000);
+  });
+
   it('leaves English am/pm and plain words for the English parser', () => {
     expect(w('Call mum 6:30pm')).toMatchObject({ title: 'Call mum 6:30pm' });
     expect(w('Buy a morgenrock')).toMatchObject({ title: 'Buy a morgenrock' });
