@@ -6,14 +6,16 @@
   NODE_VERSION = "22"
 
 # Basic hardening for every page: no framing (clickjacking), no MIME sniffing,
-# no plugins, and no access to hardware the app doesn't use.
+# no plugins, and no access to hardware the app doesn't use. Only the app's own
+# files can run or be loaded, so a script that got into the page would do
+# nothing. Same as in vercel.json.
 [[headers]]
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Frame-Options = "DENY"
-    Content-Security-Policy = "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    Content-Security-Policy = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data:; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
     Strict-Transport-Security = "max-age=31536000; includeSubDomains"
 
