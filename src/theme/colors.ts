@@ -1,4 +1,5 @@
 import { tk } from '@/lib/i18n';
+import { own } from '@/lib/own';
 
 /**
  * Swatches users can pick for countdowns, habits, goals, plans and notes:
@@ -308,14 +309,14 @@ export function customColor(hex: string): AppColor {
 
 export function colorFor(choice: string, custom?: string) {
   if (choice === 'custom') return customColor(custom ?? '#2F8A5F');
-  return NIGHT_COLORS[choice as NightColor] ?? NIGHT_COLORS.forest;
+  return own(NIGHT_COLORS, choice) ?? NIGHT_COLORS.forest;
 }
 
 /** Day mode with the chosen app colour and background. */
 export function lightFor(choice: string, custom?: string, bgChoice: DayBackground = 'paper'): ThemeColors {
   const d = colorFor(choice, custom).day;
   // Linen was replaced by Peach.
-  const b = DAY_BACKGROUNDS[(bgChoice as string) === 'linen' ? 'peach' : bgChoice] ?? DAY_BACKGROUNDS.paper;
+  const b = own(DAY_BACKGROUNDS, (bgChoice as string) === 'linen' ? 'peach' : bgChoice) ?? DAY_BACKGROUNDS.paper;
   return {
     ...light,
     bg: b.bg,
@@ -347,7 +348,7 @@ const NIGHT_TEXT = '#F4F3EE';
 export function darkFor(choice: string, custom?: string, bgChoice: NightBackground = 'black'): ThemeColors {
   const n = colorFor(choice, custom);
   // A background this build doesn't have (e.g. the old Jet) shows as Black.
-  const b = NIGHT_BACKGROUNDS[bgChoice] ?? NIGHT_BACKGROUNDS.black;
+  const b = own(NIGHT_BACKGROUNDS, bgChoice) ?? NIGHT_BACKGROUNDS.black;
   return {
     bg: b.bg,
     surface: b.surface,

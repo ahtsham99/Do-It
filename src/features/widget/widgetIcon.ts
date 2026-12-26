@@ -1,6 +1,7 @@
 import type { ImageProps } from '@expo/ui/swift-ui';
 
 import { isGlossy, plainIcon } from '@/lib/glossyIcons';
+import { own } from '@/lib/own';
 
 type SymbolName = NonNullable<ImageProps['systemName']>;
 
@@ -173,7 +174,7 @@ export type WidgetArt = Record<string, string>;
  */
 export function widgetIcon(value: string | null | undefined, art: WidgetArt = {}): { icon: string; symbol: string; art: string } {
   const v = value || '';
-  if (isGlossy(v)) return { icon: plainIcon(v), symbol: '', art: art[v] || '' };
+  if (isGlossy(v)) return { icon: plainIcon(v), symbol: '', art: own(art, v) || '' };
   return { ...lineOrEmoji(v), art: '' };
 }
 
@@ -181,6 +182,7 @@ function lineOrEmoji(v: string): { icon: string; symbol: string } {
   // Only line icons are saved by name; anything else is already an emoji.
   if (!/^[a-z0-9-]+$/.test(v)) return { icon: v, symbol: '' };
   const name = v.replace(/-(outline|sharp)$/, '');
-  if (EMOJI[name]) return { icon: EMOJI[name], symbol: '' };
-  return { icon: '', symbol: SYMBOLS[name] ?? 'hourglass' };
+  const emoji = own(EMOJI, name);
+  if (emoji) return { icon: emoji, symbol: '' };
+  return { icon: '', symbol: own(SYMBOLS, name) ?? 'hourglass' };
 }

@@ -1,9 +1,12 @@
 import { useSyncExternalStore } from 'react';
 
+import { isDayKey, isTimeKey, toKey } from '@/lib/dates';
 import { deviceUses24h } from '@/lib/i18n';
 import { reportWriteError, storage, storageKey } from '@/lib/storage';
 
+import { COUNTDOWN, FOLDER, GOAL, HABIT, NOTE, REMINDER, SESSION, SETTINGS, STATS, TASK, dayOrNull, days, isRec, safeLines, safeSteps, safeTimer, stampOrNull, strings, text, tidy, weekdays, type Rec } from './safeData';
 import { clearSnapshots, dailySnapshotDue, dropOldestSnapshot, saveSnapshot, type SnapshotReason } from './snapshots';
+import { DEFAULT_ITEM_COLOR } from '@/theme/colors';
 import { DEFAULT_FONTS, OLD_DEFAULT_FONTS } from '@/theme/fontDefaults';
 
 import { DEFAULT_GOAL_FOLDERS, DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, DEFAULT_TIMER, MAIN_GOAL_FOLDER, type AppState, type GoalFolder, type Task } from './types';
@@ -289,27 +292,29 @@ export function receiveExternalChange(key: string | null, newValue: string | nul
 /** Deleted items stay this long (for undo and, later, sync) before they're cleared out. */
 const KEEP_DELETED_MS = 30 * 86_400_000;
 
-type Rec = Record<string, unknown>;
-const isRec = (v: unknown): v is Rec => !!v && typeof v === 'object' && !Array.isArray(v);
-const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
-
 /**
  * Records from storage or a backup file: drops anything that isn't a record
  * with an id, fills the fields screens rely on, and clears long-deleted items.
- * A damaged or hand-edited backup then can't crash the app.
+ * A damaged or hand-edited backup then can't crash the app (see safeData.ts).
  */
-function records<T>(v: unknown, fill: (r: Rec) => Rec = (r) => r, now = Date.now()): T[] {
+function records<T>(v: unknown, fill: (r: Rec, createdAt: number) => Rec, now = Date.now()): T[] {
   if (!Array.isArray(v)) return [];
   const out: T[] = [];
   for (const r of v) {
     if (!isRec(r) || typeof r.id !== 'string') continue;
     if (typeof r.deletedAt === 'number' && now - r.deletedAt > KEEP_DELETED_MS) continue;
-    const createdAt = typeof r.createdAt === 'number' ? r.createdAt : now;
-    out.push({ ...fill(r), createdAt, updatedAt: typeof r.updatedAt === 'number' ? r.updatedAt : createdAt } as T);
+    const createdAt = stampOrNull(r.createdAt) ?? now;
+    out.push({
+      ...fill(r, createdAt),
+      createdAt,
+      updatedAt: stampOrNull(r.updatedAt) ?? createdAt,
+      ...(r.deletedAt !== undefined ? { deletedAt: stampOrNull(r.deletedAt) } : {}),
+    } as T);
   }
   return out;
 }
-const text = (v: unknown, d = '') => (typeof v === 'string' ? v : d);
+/** The day a record is for. One that's damaged goes on the day it was made. */
+const dayOf = (v: unknown, createdAt: number) => dayOrNull(v) ?? toKey(new Date(createdAt));
 
 /**
  * The profile picture is shown as an image, so only accept what the app itself
@@ -327,54 +332,55 @@ function safeSettings(s: AppState['settings']): AppState['settings'] {
 
 /** Saved slices → full state, merged with defaults so newly added fields get sensible values. */
 function fromSaved(version: number, saved: Partial<Record<Slice, unknown>>): AppState {
-  const obj = <T,>(v: unknown) => (isRec(v) ? (v as Partial<T>) : {});
-  const lists = records<AppState['lists'][number]>(saved.lists, (r) => ({ ...r, name: text(r.name), icon: text(r.icon), type: r.type === 'groceries' || r.type === 'standard' ? r.type : undefined }));
-  const goalFolders = withMainFolder(records<AppState['goalFolders'][number]>(saved.goalFolders, (r) => ({ ...r, name: text(r.name) })));
+  const obj = (v: unknown): Rec => (isRec(v) ? v : {});
+  const lists = records<AppState['lists'][number]>(saved.lists, (r) => ({ ...tidy(r, {}), name: text(r.name), icon: text(r.icon), type: r.type === 'groceries' || r.type === 'standard' ? r.type : undefined }));
+  const goalFolders = withMainFolder(records<AppState['goalFolders'][number]>(saved.goalFolders, (r) => ({ ...tidy(r, FOLDER), name: text(r.name) })));
   return migrate(version, {
     hydrated: true,
-    tasks: records(saved.tasks, (r) => ({
-      ...r,
-      title: text(r.title),
-      date: text(r.date),
-      completedDates: strings(r.completedDates),
-      ...(r.skippedDates !== undefined ? { skippedDates: strings(r.skippedDates) } : {}),
-      ...(r.missedDates !== undefined ? { missedDates: strings(r.missedDates) } : {}),
-      ...safeRepeat(r.repeat, r.repeatDays),
-      reminder: typeof r.reminder === 'number' ? r.reminder : null,
-      ...(r.icon !== undefined ? { icon: text(r.icon) || null } : {}),
-    })),
+    tasks: records(saved.tasks, (r, createdAt) => {
+      const date = dayOf(r.date, createdAt);
+      // Ticks on a day that had to be put right move with it.
+      const ticks = (v: unknown) => days(strings(v).map((x) => (x === r.date ? date : x)));
+      return {
+        ...tidy(r, TASK),
+        title: text(r.title),
+        date,
+        completedDates: ticks(r.completedDates),
+        ...(r.skippedDates !== undefined ? { skippedDates: ticks(r.skippedDates) } : {}),
+        ...(r.missedDates !== undefined ? { missedDates: ticks(r.missedDates) } : {}),
+        ...safeRepeat(r.repeat, r.repeatDays),
+        ...(r.reminder === undefined ? { reminder: null } : {}),
+      };
+    }),
     habits: records(saved.habits, (r) => ({
-      ...r,
+      timesPerWeek: 1,
+      color: DEFAULT_ITEM_COLOR,
+      ...tidy(r, HABIT),
       name: text(r.name),
       icon: text(r.icon),
-      color: text(r.color),
       frequency: r.frequency === 'weekly' ? 'weekly' : 'daily',
-      timesPerWeek: typeof r.timesPerWeek === 'number' ? r.timesPerWeek : 1,
-      history: strings(r.history),
-      ...(r.counts !== undefined ? { counts: isRec(r.counts) ? r.counts : {} } : {}),
+      history: days(r.history),
     })),
-    countdowns: records(saved.countdowns, (r) => safeCountdown({ ...r, title: text(r.title), date: text(r.date), category: text(r.category), icon: text(r.icon), color: text(r.color) })),
-    settings: safeSettings({ ...freshSettings(), ...obj<AppState['settings']>(saved.settings) }),
-    stats: { ...DEFAULT_STATS, ...obj<AppState['stats']>(saved.stats) },
-    timer: { ...DEFAULT_TIMER, ...obj<AppState['timer']>(saved.timer) },
-    sessions: records(saved.sessions, (r) => ({ ...r, minutes: typeof r.minutes === 'number' ? r.minutes : 0, day: text(r.day) })),
+    countdowns: records(saved.countdowns, (r, createdAt) =>
+      safeCountdown({ color: DEFAULT_ITEM_COLOR, ...tidy(r, COUNTDOWN), title: text(r.title), date: dayOf(r.date, createdAt), category: text(r.category), icon: text(r.icon) }),
+    ),
+    settings: safeSettings({ ...freshSettings(), ...tidy(obj(saved.settings), SETTINGS) }),
+    stats: { ...DEFAULT_STATS, ...tidy(obj(saved.stats), STATS) },
+    timer: { ...DEFAULT_TIMER, ...safeTimer(obj(saved.timer)) },
+    sessions: records(saved.sessions, (r, createdAt) => ({ label: '', minutes: 0, ...tidy(r, SESSION), day: dayOf(r.day, createdAt) })),
     goals: records(saved.goals, (r) => ({
-      ...r,
+      kind: 'steps',
+      color: DEFAULT_ITEM_COLOR,
+      ...tidy(r, GOAL),
       title: text(r.title),
       icon: text(r.icon),
-      color: text(r.color),
-      steps: Array.isArray(r.steps) ? r.steps.filter(isRec) : [],
-      ...(r.folderId !== undefined ? { folderId: typeof r.folderId === 'string' && r.folderId ? r.folderId : MAIN_GOAL_FOLDER } : {}),
+      steps: safeSteps(r.steps),
+      ...(r.folderId !== undefined ? { folderId: text(r.folderId) || MAIN_GOAL_FOLDER } : {}),
     })),
     goalFolders,
     lists: lists.length ? lists : DEFAULT_LISTS,
-    reminders: records(saved.reminders, (r) => ({ ...r, title: text(r.title), listId: text(r.listId), done: !!r.done })),
-    notes: records(saved.notes, (r) => ({
-      ...r,
-      title: text(r.title),
-      lines: Array.isArray(r.lines) ? r.lines.filter(isRec).map((l) => ({ ...l, id: text(l.id), kind: l.kind === 'check' ? 'check' : 'text', text: text(l.text) })) : [],
-      editedAt: typeof r.editedAt === 'number' ? r.editedAt : typeof r.createdAt === 'number' ? r.createdAt : 0,
-    })),
+    reminders: records(saved.reminders, (r) => ({ ...tidy(r, REMINDER), title: text(r.title), listId: text(r.listId), done: !!r.done })),
+    notes: records(saved.notes, (r, createdAt) => ({ ...tidy(r, NOTE), title: text(r.title), lines: safeLines(r.lines), editedAt: stampOrNull(r.editedAt) ?? createdAt })),
   });
 }
 
@@ -461,10 +467,8 @@ function migrate(from: number, s: AppState): AppState {
  */
 function safeRepeat(repeat: unknown, repeatDays: unknown): { repeat: Task['repeat']; repeatDays?: number[] } {
   if (repeat == null) return { repeat: 'none' };
-  if (repeat !== 'days') return { repeat: repeat as Task['repeat'] };
-  const days = Array.isArray(repeatDays)
-    ? [...new Set(repeatDays.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b)
-    : [];
+  if (repeat !== 'days') return { repeat: (typeof repeat === 'string' ? repeat : 'none') as Task['repeat'] };
+  const days = weekdays(repeatDays);
   return days.length ? { repeat: 'days', repeatDays: days } : { repeat: 'weekly' };
 }
 
@@ -480,17 +484,15 @@ function withMainFolder(folders: GoalFolder[]): GoalFolder[] {
 }
 
 const REPEATS = ['none', 'weekly', 'monthly', 'yearly'] as const;
-const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
-const TIME_RE = /^\d{2}:\d{2}$/;
 
 /** Drops any new countdown field that isn't valid, keeping the countdown itself. */
 export function safeCountdown<T extends Record<string, unknown> & { date: string }>(r: T): T {
   const out: Record<string, unknown> = { ...r };
   if (out.subtitle !== undefined && typeof out.subtitle !== 'string') delete out.subtitle;
-  if (out.time != null && !(typeof out.time === 'string' && TIME_RE.test(out.time))) delete out.time;
-  if (out.endDate != null && !(typeof out.endDate === 'string' && DAY_RE.test(out.endDate) && out.endDate > r.date)) delete out.endDate;
+  if (out.time != null && !isTimeKey(out.time)) delete out.time;
+  if (out.endDate != null && !(isDayKey(out.endDate) && out.endDate > r.date)) delete out.endDate;
   if (out.repeat !== undefined && !REPEATS.includes(out.repeat as never)) out.repeat = 'none';
-  if (out.alert != null && !(typeof out.alert === 'number' && Number.isFinite(out.alert) && out.alert >= 0)) out.alert = null;
+  if (out.alert != null && !(typeof out.alert === 'number' && out.alert >= 0 && out.alert <= 366)) out.alert = null;
   return out as T;
 }
 

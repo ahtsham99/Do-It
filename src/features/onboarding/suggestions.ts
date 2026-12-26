@@ -1,4 +1,5 @@
 import type { IconName } from '@/components/ui';
+import { own } from '@/lib/own';
 import type { HabitFrequency, Persona, Repeat } from '@/store/types';
 
 /**
@@ -166,6 +167,9 @@ export const SUGGESTIONS: Record<Persona, Suggestion[]> = {
     ...COMMON,
   ],
 };
+
+/** The starter kit for someone (who you are can come from a backup: one this build doesn't know gets the general kit). */
+export const suggestionsFor = (persona: Persona) => own(SUGGESTIONS, persona) ?? SUGGESTIONS.other;
 
 export function suggestionKey(s: Suggestion) {
   return s.kind === 'task' ? `t:${s.title}` : s.kind === 'goal' ? `g:${s.title}` : `h:${s.name}`;

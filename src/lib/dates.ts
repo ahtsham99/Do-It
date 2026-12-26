@@ -8,6 +8,24 @@ export type TimeKey = string; // HH:mm (24h)
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
+const DAY = /^[1-9]\d{3}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/**
+ * A real day of the calendar: "2026-02-30" and "zzz" aren't. The year has to
+ * have four digits, because day keys are compared as text.
+ */
+export function isDayKey(v: unknown): v is DayKey {
+  if (typeof v !== 'string' || !DAY.test(v)) return false;
+  const d = Number(v.slice(8));
+  return d <= 28 || d <= daysInMonth(startOfMonth(v));
+}
+
+/** A real time of day, 00:00 to 23:59. */
+export function isTimeKey(v: unknown): v is TimeKey {
+  return typeof v === 'string' && TIME.test(v);
+}
+
 export function toKey(d: Date): DayKey {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }

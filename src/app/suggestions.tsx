@@ -8,7 +8,7 @@ import { applySuggestions } from '@/features/onboarding/applySuggestions';
 import { IntentBox } from '@/features/onboarding/IntentBox';
 import { SuggestionPicker } from '@/features/onboarding/SuggestionPicker';
 import { useIntentPicks } from '@/features/onboarding/useIntentPicks';
-import { PERSONAS, SUGGESTIONS } from '@/features/onboarding/suggestions';
+import { PERSONAS, suggestionsFor } from '@/features/onboarding/suggestions';
 import { updateSettings } from '@/store/actions/settings';
 import { useSettings } from '@/store/hooks';
 import type { Persona } from '@/store/types';
@@ -30,7 +30,7 @@ export default function SuggestionsScreen() {
   };
 
   const add = () => {
-    const n = applySuggestions(intent.chosen(SUGGESTIONS[persona]));
+    const n = applySuggestions(intent.chosen(suggestionsFor(persona)));
     showToast(n ? t('Added {n}.', { n }) : t('You already have those.'));
     if (router.canGoBack()) router.back();
     else router.replace('/settings');
@@ -68,7 +68,7 @@ export default function SuggestionsScreen() {
             ))}
           </View>
         </View>
-        <SuggestionPicker items={SUGGESTIONS[persona]} selected={selected} onToggle={toggle} />
+        <SuggestionPicker items={suggestionsFor(persona)} selected={selected} onToggle={toggle} />
         <Button label={selected.size ? t('Add {n}', { n: selected.size }) : t('Pick some to add')} disabled={!selected.size} onPress={add} />
       </ScrollView>
     </View>

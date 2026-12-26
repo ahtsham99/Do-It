@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
+import { isDayKey, isTimeKey } from '@/lib/dates';
 import type { StorageDriver } from '@/lib/storage';
 
 type Store = typeof import('../store');
@@ -222,6 +223,153 @@ describe('safety of backup files', () => {
   it('refuses absurdly large files', async () => {
     const { store } = launch(makeDriver().driver);
     await expect(store.restoreAll('x'.repeat(25_000_001))).rejects.toBeInstanceOf(store.NotABackupError);
+  });
+});
+
+/**
+ * Storage, a backup file and another tab can hand over anything. One wrong value used to leave
+ * the whole app blank, and it stayed blank each time it was opened.
+ */
+describe('damaged or hostile data', () => {
+  const at = Date.UTC(2026, 11, 1, 12);
+  const meta = { createdAt: at, updatedAt: at };
+  /** One of everything with every field filled in, the way the app saves it. */
+  const good = {
+    tasks: [{ ...meta, id: 't1', title: 'Gym', notes: 'Bring water', date: '2026-12-01', time: '07:00', duration: 45, reminder: 10, repeat: 'days', repeatDays: [1, 3], completedDates: ['2026-12-02'], skippedDates: ['2026-12-07'], missedDates: ['2026-12-09'], snoozedUntil: at, startedAt: at, color: '#2F4F40', icon: '3d:🔥', pushedBack: 2 }],
+    habits: [{ ...meta, id: 'h1', name: 'Water', icon: '💧', color: '#4a6b8a', frequency: 'weekly', timesPerWeek: 3, history: ['2026-12-01'], archived: false, goalId: 'g1', perDay: 8, counts: { '2026-12-02': 5 }, order: 1 }],
+    countdowns: [{ ...meta, id: 'c1', title: 'Trip', subtitle: 'Rome', date: '2027-01-01', time: '09:30', endDate: '2027-01-05', repeat: 'yearly', alert: 7, category: 'Travel', icon: 'airplane', color: '#A8554B', notes: 'Passport' }],
+    goals: [{ ...meta, id: 'g1', title: 'Save', why: 'A home', icon: '🏡', color: '#2F4F40', kind: 'number', targetDate: '2027-06-30', steps: [{ id: 's1', title: 'Open an account', doneAt: at }], target: 5000.5, current: 1200, unit: '£', completedAt: null, order: 2, folderId: 'f1' }],
+    goalFolders: [{ id: 'gf_main', name: 'Goals', order: 0, createdAt: 0, updatedAt: 0 }, { ...meta, id: 'f1', name: 'Money', order: 1 }],
+    lists: [{ ...meta, id: 'l1', name: 'Shop', icon: '🛒', type: 'groceries' }],
+    reminders: [{ ...meta, id: 'r1', listId: 'l1', title: 'Milk', notes: 'Oat', done: true, doneAt: at, remindAt: at, snoozedUntil: at, startedAt: at, flagged: true, aisle: 'dairy' }],
+    notes: [{ ...meta, id: 'n1', title: 'Ideas', lines: [{ id: 'x', kind: 'check', text: 'One', done: true }, { id: 'y', kind: 'text', text: 'Two' }], color: '#4A6B8A', pinned: true, editedAt: at }],
+    sessions: [{ ...meta, id: 'f1', mode: 'focus', label: 'Study', plannedMin: 25, minutes: 24, completed: true, day: '2026-12-01', taskId: 't1', habitId: null }],
+    stats: { activeDays: ['2026-12-01'], plannedDays: ['2026-12-01'], bestStreak: 12, earlyDays: ['2026-12-01'], plannedAheadDays: ['2026-12-01'], promiseDay: '2026-12-01', summitShownAt: at, celebratedDay: '2026-12-01' },
+    timer: { status: 'running', mode: 'focus', durationSec: 1500, endsAt: at, remainingSec: 1500, startedAt: at, label: 'Study', taskId: 't1', habitId: null, rounds: 4, round: 2, roundMinutes: 25, countUp: false },
+  };
+
+  const str = (v: unknown) => typeof v === 'string';
+  const flag = (v: unknown) => typeof v === 'boolean';
+  const num = (min: number, max: number) => (v: unknown) => typeof v === 'number' && v >= min && v <= max;
+  const moment = (v: unknown) => num(0, 8.64e15)(v) && !Number.isNaN(new Date(v as number).getTime());
+  const hex = (v: unknown) => str(v) && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v as string);
+  const list = (ok: (v: unknown) => boolean) => (v: unknown) => Array.isArray(v) && v.every(ok);
+  const or = (...empty: unknown[]) => (ok: (v: unknown) => boolean) => (v: unknown) => empty.includes(v) || ok(v);
+  const maybe = or(undefined, null);
+  /** What every screen counts on. */
+  const USABLE: Record<string, Record<string, (v: unknown) => boolean>> = {
+    tasks: { title: str, notes: maybe(str), date: isDayKey, time: maybe(isTimeKey), duration: maybe(num(1e-9, 1440)), reminder: maybe(num(0, 1e6)), repeat: str, repeatDays: maybe(list(num(0, 6))), completedDates: list(isDayKey), skippedDates: maybe(list(isDayKey)), missedDates: maybe(list(isDayKey)), snoozedUntil: maybe(moment), startedAt: maybe(moment), color: maybe(hex), icon: maybe(str), pushedBack: num(0, 1e9) },
+    habits: { name: str, icon: str, color: hex, frequency: str, timesPerWeek: num(1, 7), history: list(isDayKey), archived: flag, goalId: maybe(str), perDay: num(1, 1000), counts: (v) => list(isDayKey)(Object.keys(v as object)) && list(num(0, 1e9))(Object.values(v as object)), order: maybe(num(-1e9, 1e9)) },
+    countdowns: { title: str, subtitle: maybe(str), date: isDayKey, time: maybe(isTimeKey), endDate: maybe(isDayKey), repeat: str, alert: maybe(num(0, 366)), category: str, icon: str, color: hex, notes: str },
+    goals: { title: str, why: str, icon: str, color: hex, kind: str, targetDate: maybe(isDayKey), steps: list((x) => str((x as { id: unknown }).id) && str((x as { title: unknown }).title)), target: num(0, 1e12), current: num(0, 1e12), unit: str, completedAt: maybe(moment), order: maybe(num(-1e9, 1e9)), folderId: str },
+    goalFolders: { name: str, order: maybe(num(-1e9, 1e9)) },
+    lists: { name: str, icon: str, type: maybe(str) },
+    reminders: { listId: str, title: str, notes: str, done: flag, doneAt: maybe(moment), remindAt: maybe(moment), snoozedUntil: maybe(moment), startedAt: maybe(moment), flagged: flag, aisle: maybe(str) },
+    notes: { title: str, lines: list((x) => str((x as { id: unknown }).id) && str((x as { text: unknown }).text)), color: maybe(hex), pinned: flag, editedAt: moment },
+    sessions: { mode: str, label: str, plannedMin: num(0, 1e5), minutes: num(0, 1e5), completed: flag, day: isDayKey, taskId: maybe(str), habitId: maybe(str) },
+    stats: { activeDays: list(isDayKey), plannedDays: list(isDayKey), bestStreak: num(0, 1e9), earlyDays: maybe(list(isDayKey)), plannedAheadDays: maybe(list(isDayKey)), promiseDay: maybe(isDayKey), summitShownAt: maybe(moment), celebratedDay: maybe(isDayKey) },
+    timer: { status: str, mode: str, durationSec: num(0, 1e6), endsAt: maybe(moment), remainingSec: num(0, 1e6), startedAt: maybe(moment), label: str, taskId: maybe(str), habitId: maybe(str), rounds: num(1, 100), round: num(1, 100), roundMinutes: maybe(num(1, 600)), countUp: flag },
+  };
+  const unusable = (slice: string, r: object) => Object.entries(USABLE[slice]).flatMap(([field, ok]) => (ok((r as Record<string, unknown>)[field]) ? [] : [`${slice}.${field} = ${JSON.stringify((r as Record<string, unknown>)[field])}`]));
+  /** A backup file. "∞" stands for 1e999, which a file can hold and JSON.stringify can't write. */
+  const file = (data: object) => JSON.stringify({ app: 'do-it', schemaVersion: 13, data }).replace(/"∞"/g, '1e999');
+  const NASTY = [null, true, -1, 0.5, 1e300, '∞', '', 'zzz', '__proto__', 'constructor', '2026-13-45', '99:99', [], [null, {}, 'zzz', -1, ['x']], {}, { a: { b: 1 }, '2026-12-01': 'x' }];
+
+  it('good data comes back exactly as it was saved', async () => {
+    const { store } = launch(makeDriver().driver);
+    await store.restoreAll(file(good));
+    const state = store.getState();
+    for (const slice of Object.keys(good) as (keyof typeof good)[]) expect([slice, state[slice]]).toEqual([slice, good[slice]]);
+  });
+
+  it('whatever a field holds, the record stays and every screen can show it', async () => {
+    const { store } = launch(makeDriver().driver);
+    const slices = Object.keys(USABLE).filter((k) => Array.isArray(good[k as keyof typeof good]));
+    const data = Object.fromEntries(
+      slices.map((slice) => {
+        const [one] = good[slice as 'tasks'].slice(-1);
+        const wrong = NASTY.flatMap((v, i) => [
+          // One field at a time, then all of them at once.
+          ...Object.keys(USABLE[slice]).map((field) => ({ ...one, id: `${field}-${i}`, [field]: v })),
+          { ...Object.fromEntries(Object.keys(one).map((field) => [field, v])), id: `all-${i}` },
+        ]);
+        return [slice, [...wrong, 'not a record', null, 7, [], {}, { id: 5 }]];
+      }),
+    );
+    await store.restoreAll(file(data));
+    for (const slice of slices) {
+      const kept = (store.getState()[slice as 'tasks'] as { id: string }[]).filter((r) => r.id !== 'gf_main');
+      expect([slice, kept.length]).toEqual([slice, NASTY.length * (Object.keys(USABLE[slice]).length + 1)]);
+      expect(kept.flatMap((r) => unusable(slice, r))).toEqual([]);
+    }
+  });
+
+  it('nor can damaged settings, progress or a damaged timer', async () => {
+    const { store } = launch(makeDriver().driver);
+    const usual = structuredClone(store.getState().settings);
+    /** Without the fields this build doesn't know: those are kept as they are. */
+    const pick = (o: object, known: object) => Object.fromEntries(Object.entries(o).filter(([k]) => k in known));
+    for (const v of NASTY) {
+      const all = (keys: object) => Object.fromEntries(Object.keys(keys).map((k) => [k, v]));
+      await store.restoreAll(file({ settings: all(usual), stats: all(good.stats), timer: all(good.timer) }));
+      const { settings, stats, timer } = store.getState();
+      expect([v, ...unusable('stats', stats), ...unusable('timer', timer)]).toEqual([v]);
+      // Every setting is still the kind of thing it always is.
+      const kinds = (s: object) => Object.fromEntries(Object.entries(s).filter(([k]) => k !== 'persona').map(([k, x]) => [k, typeof x]));
+      expect([v, kinds(settings)]).toEqual([v, kinds(usual)]);
+      expect([v, isTimeKey(settings.dailyPromptTime), isTimeKey(settings.planTomorrowTime), isTimeKey(settings.eveningCheckTime)]).toEqual([v, true, true, true]);
+      expect([v, kinds({ ...usual.display, ...pick(settings.display, usual.display) })]).toEqual([v, kinds(usual.display)]);
+    }
+    for (const slice of ['settings', 'stats', 'timer', 'tasks', 'goalFolders'] as const) {
+      await store.restoreAll(file({ [slice]: 'zzz' }));
+      expect([slice, typeof store.getState()[slice]]).toEqual([slice, 'object']);
+    }
+  });
+
+  it('a plan whose day is damaged goes on the day it was made, and keeps its ticks', async () => {
+    const { store } = launch(makeDriver().driver);
+    const plan = (id: string, extra: object) => ({ ...task(id), ...meta, ...extra });
+    await store.restoreAll(
+      file({
+        tasks: [
+          plan('gone', { date: 'zzz', completedDates: ['zzz'] }),
+          // The web's date box used to take six-digit years, and "Gym at 24" was saved as 24:00.
+          plan('year', { date: '202612-12-24', completedDates: ['202612-12-24'] }),
+          plan('midnight', { time: '24:00', duration: 59_999_999 }),
+        ],
+      }),
+    );
+    expect(store.getState().tasks).toMatchObject([
+      { id: 'gone', date: '2026-12-01', completedDates: ['2026-12-01'] },
+      { id: 'year', date: '2026-12-24', completedDates: ['2026-12-24'] },
+      { id: 'midnight', time: '23:59', duration: 1440 },
+    ]);
+  });
+
+  it('can’t change anything outside its own record', async () => {
+    const { store } = launch(makeDriver().driver);
+    const evil = '"__proto__":{"polluted":"yes","done":true,"color":"#fff"},"constructor":{"prototype":{"polluted":"yes"}}';
+    const record = (id: string) => `{"id":"${id}",${evil}}`;
+    const slices = ['tasks', 'habits', 'countdowns', 'goals', 'goalFolders', 'lists', 'reminders', 'notes', 'sessions'] as const;
+    await store.restoreAll(`{"app":"do-it","schemaVersion":13,${evil},"data":{${evil},"settings":{${evil}},"stats":{${evil}},"timer":{${evil}},${slices.map((k) => `"${k}":[${record(k)}]`).join()}}}`);
+    expect([({} as { polluted?: string }).polluted, ([] as { polluted?: string }).polluted]).toEqual([undefined, undefined]);
+    const state = store.getState();
+    for (const r of [state.settings, state.stats, state.timer, ...slices.map((k) => (state[k] as { id: string }[]).find((x) => x.id === k)!)]) {
+      expect(Object.getPrototypeOf(r)).toBe(Object.prototype);
+      expect((r as { polluted?: string }).polluted).toBeUndefined();
+    }
+  });
+
+  it('a file edited by hand can’t switch Premium on, and nothing else in it is lost', async () => {
+    const { store } = launch(makeDriver().driver);
+    await store.restoreAll(file({ settings: { name: 'Sam', plan: 'premium', nightColor: 'ruby', tone: 'savage' } }));
+    expect(store.getState().settings).toMatchObject({ name: 'Sam', plan: 'free', nightColor: 'ruby', tone: 'savage' });
+  });
+
+  it('a timer that says it’s running but not until when is stopped', async () => {
+    const { store } = launch(makeDriver().driver);
+    await store.restoreAll(file({ timer: { ...good.timer, endsAt: 'x' } }));
+    expect(store.getState().timer).toMatchObject({ status: 'idle', endsAt: null, label: 'Study' });
   });
 });
 

@@ -1,5 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
+import { own } from './own';
+
 /*
  * Do It's Premium icons: glossy 3D pictures from Microsoft's Fluent Emoji
  * (MIT licence: credited in Settings > Open-source licences).
@@ -526,7 +528,7 @@ const ART: Record<string, () => ImageSourcePropType> = {
 export const glossy = (emoji: string) => PREFIX + emoji;
 
 /** Whether an emoji has a glossy version. */
-export const hasGlossy = (emoji: string) => emoji in ART;
+export const hasGlossy = (emoji: string) => !!own(ART, emoji);
 
 export const isGlossy = (value: string) => value.startsWith(PREFIX);
 
@@ -535,5 +537,5 @@ export const plainIcon = (value: string) => (isGlossy(value) ? value.slice(PREFI
 
 /** The picture for a saved icon, or null when it isn't a glossy one. */
 export function glossyArt(value: string): ImageSourcePropType | null {
-  return (isGlossy(value) && ART[plainIcon(value)]?.()) || null;
+  return (isGlossy(value) && own(ART, plainIcon(value))?.()) || null;
 }

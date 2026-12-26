@@ -1,5 +1,6 @@
 import type { Tone } from '@/store/types';
 import { t, tn } from '@/lib/i18n';
+import { own } from '@/lib/own';
 
 /**
  * Copy for nudges. Each situation has lines per tone; `pick` chooses one
@@ -215,8 +216,11 @@ function hash(s: string) {
   return Math.abs(h);
 }
 
+/** The lines for a tone (a tone this build doesn't know talks like the middle one). */
+const linesFor = (situation: Situation, tone: Tone) => own(MESSAGES[situation] as Bank, tone) ?? MESSAGES[situation].balanced;
+
 export function pick(situation: Situation, tone: Tone, seed: string | number = new Date().toDateString()) {
-  const list = MESSAGES[situation][tone];
+  const list = linesFor(situation, tone);
   return t(list[hash(`${situation}:${seed}`) % list.length]);
 }
 
@@ -229,7 +233,7 @@ export function chaseLine(kind: 'chase' | 'wake', level: number, seed: string) {
 }
 
 export function randomLine(situation: Situation, tone: Tone) {
-  const list = MESSAGES[situation][tone];
+  const list = linesFor(situation, tone);
   return t(list[Math.floor(Math.random() * list.length)]);
 }
 
