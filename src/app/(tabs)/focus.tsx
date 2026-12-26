@@ -65,7 +65,6 @@ export default function FocusScreen() {
   const [typing, setTyping] = useState(false);
   const [typed, setTyped] = useState('');
   const openLength = () => {
-    setSheet(null);
     if (nativeDurationWheel) setWheel(true);
     else {
       setTyped('');
@@ -171,22 +170,21 @@ export default function FocusScreen() {
 
   return (
     <>
-      {wheel && <DurationSheet visible minutes={minutes} onClose={() => setWheel(false)} onSet={setMinutes} />}
-      {sheet === 'settings' && (
-        <SettingsSheet
-          kind={kind}
-          minutes={minutes}
-          onMinutes={setMinutes}
-          rounds={rounds}
-          onRounds={setRounds}
-          onCustom={openLength}
-          sound={sound}
-          onSound={chooseSound}
-          onClose={() => setSheet(null)}
-        />
-      )}
-      {sheet === 'tag' && <TagSheet options={options} value={target} custom={custom} onPick={setTarget} onCustom={setCustom} onClose={() => setSheet(null)} />}
-      {sheet === 'history' && <HistorySheet onClose={() => setSheet(null)} />}
+      <DurationSheet visible={wheel} minutes={minutes} onClose={() => setWheel(false)} onSet={setMinutes} />
+      <SettingsSheet
+        visible={sheet === 'settings'}
+        kind={kind}
+        minutes={minutes}
+        onMinutes={setMinutes}
+        rounds={rounds}
+        onRounds={setRounds}
+        onCustom={openLength}
+        sound={sound}
+        onSound={chooseSound}
+        onClose={() => setSheet(null)}
+      />
+      <TagSheet visible={sheet === 'tag'} options={options} value={target} custom={custom} onPick={setTarget} onCustom={setCustom} onClose={() => setSheet(null)} />
+      <HistorySheet visible={sheet === 'history'} onClose={() => setSheet(null)} />
 
       <Screen title={t('Focus')} contentStyle={{ flexGrow: 1 }}>
         <View style={styles.body}>
