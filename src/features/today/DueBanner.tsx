@@ -108,7 +108,7 @@ export function DueBanner() {
       entering={FadeInUp.duration(260)}
       exiting={FadeOutUp.duration(200)}
       pointerEvents="box-none"
-      style={[styles.host, { top: insets.top * 0 + 360 }]}>
+      style={[styles.host, { top: insets.top + 4 }]}>
       <View style={styles.inner}>
         {many && <View style={[styles.under, { backgroundColor: dark ? '#2E2E30' : c.surfaceAlt, borderColor: c.border }]} />}
         <View style={[styles.shadow, { backgroundColor: bg, shadowOpacity: dark ? 0.55 : 0.16 }]}>
