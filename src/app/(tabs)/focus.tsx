@@ -23,6 +23,7 @@ import { getState, useStore } from '@/store/store';
 import { SERIF, cardShadow, radius, space, useTheme } from '@/theme';
 import { TourSpot } from '@/features/tour/TourSpot';
 import { useQuick } from '@/features/tabbar/quick';
+import { slowMotion } from '@/components/ui/SheetScreen';
 
 const KINDS: { value: FocusKind; label: string }[] = [
   { value: 'pomo', label: 'Pomo' },
@@ -56,6 +57,7 @@ export default function FocusScreen() {
   const [target, setTarget] = useState<Target>({ kind: 'none', id: null, label: '' });
   const [custom, setCustom] = useState('');
   const [sheet, setSheet] = useState<Sheet>(null);
+  const [times, setTimes] = useState(slowMotion.times);
 
   const minutes = kind === 'pomo' ? pomoMin : timerMin;
   const setMinutes = kind === 'pomo' ? setPomoMin : setTimerMin;
@@ -269,6 +271,12 @@ export default function FocusScreen() {
           </View>
         </View>
       </Screen>
+      <Press
+        onPress={() => setTimes((slowMotion.times = times === 1 ? 20 : 1))}
+        accessibilityLabel="Slow motion"
+        style={{ position: 'absolute', top: 62, start: 160, padding: 10, borderRadius: 10, backgroundColor: '#b00' }}>
+        <Text color="#fff">{`${times}×`}</Text>
+      </Press>
     </>
   );
 }
