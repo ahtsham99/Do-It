@@ -260,7 +260,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
           return (
             <Press
               key={route.key}
-              onPress={focused ? onLongPress : onPress}
+              onPress={onPress}
               onLongPress={onLongPress}
               delayLongPress={320}
               onPressMove={(e) => quickMenuOpen() && dragQuickMenu(e.nativeEvent.pageX, e.nativeEvent.pageY)}

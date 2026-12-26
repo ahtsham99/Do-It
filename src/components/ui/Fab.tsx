@@ -54,7 +54,7 @@ export function Fab({
     // The outer box holds the position, so the tour can measure it.
     <TourSpot id={tour} style={[styles.spot, side === 'left' ? styles.left : styles.right, { bottom }]}>
       <Press
-        onPress={onLongPress ?? onPress}
+        onPress={onPress}
         onLongPress={onLongPress}
         delayLongPress={320}
         onPressMove={menu ? (e) => quickMenuOpen() && dragQuickMenu(e.nativeEvent.pageX, e.nativeEvent.pageY) : undefined}
