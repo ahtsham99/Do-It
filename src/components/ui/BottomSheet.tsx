@@ -6,7 +6,7 @@ import { t } from '@/lib/i18n';
 import { radius, space, useTheme } from '@/theme';
 
 import { useEdgeSwipeBack } from './EdgeSwipeBack';
-import { SHEET_SPRING, useKeyboardHeight } from './SheetScreen';
+import { SHEET_SPRING, useKeyboardHeight, slowMotion } from './SheetScreen';
 
 /** How long it takes to slide off after a tap (ms). A flick can be quicker, never slower. */
 const LEAVE_MS = 240;
@@ -114,7 +114,7 @@ function Sheet({ visible, onClose, onShow, onGone, background, most = 0.88, foot
     leaving.current = true;
     Keyboard.dismiss();
     const duration = speed > 0 ? Math.max(120, Math.min(LEAVE_MS, (2 * Math.max(0, size.current - dragged)) / speed)) : LEAVE_MS;
-    Animated.timing(at, { toValue: 0, duration, easing: speed > 0 ? Easing.out(Easing.quad) : Easing.out(Easing.cubic), useNativeDriver: true }).start(({ finished }) => {
+    Animated.timing(at, { toValue: 0, duration: duration * slowMotion.times, easing: speed > 0 ? Easing.out(Easing.quad) : Easing.out(Easing.cubic), useNativeDriver: true }).start(({ finished }) => {
       if (finished) latest.current.onGone();
     });
   };

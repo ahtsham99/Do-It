@@ -13,7 +13,18 @@ import { useEdgeSwipeBack } from './EdgeSwipeBack';
  * mark, a soft landing, and never past its place, which would show a strip of
  * the page under the sheet.
  */
-export const SHEET_SPRING = { stiffness: 1000, damping: 500, mass: 3, overshootClamping: true, useNativeDriver: true } as const;
+export const slowMotion = { times: 1 };
+export const SHEET_SPRING = {
+  get stiffness() {
+    return 1000 / slowMotion.times ** 2;
+  },
+  get damping() {
+    return 500 / slowMotion.times;
+  },
+  mass: 3,
+  overshootClamping: true,
+  useNativeDriver: true,
+};
 
 const SheetClose = createContext<(() => void) | null>(null);
 
