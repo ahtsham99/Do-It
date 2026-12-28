@@ -32,13 +32,7 @@ export function BrandRow({
   return (
     <View style={[styles.top, { paddingTop: space.sm }]}>
       <View style={{ flex: 1, minWidth: 0 }} onLayout={(e) => setRoom(e.nativeEvent.layout.width)}>
-        <Text
-          variant="small"
-          color={c.textOnGlow}
-          numberOfLines={1}
-          style={{ fontWeight: '500' }}
-          // TEST BUILD ONLY: crashes the app, to get to the Home Screen.
-          onPress={() => setTimeout(() => { throw new Error('TEST BUILD ONLY: to the Home Screen'); }, 100)}>
+        <Text variant="small" color={c.textOnGlow} numberOfLines={1} style={{ fontWeight: '500' }}>
           {fits ? date : short}
         </Text>
       </View>
