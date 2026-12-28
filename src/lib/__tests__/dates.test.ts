@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { isDayKey, isTimeKey } from '../dates';
+import { formatDay, isDayKey, isTimeKey } from '../dates';
 
 describe('real days and times', () => {
   it('knows a day of the calendar from anything else', () => {
@@ -12,5 +12,13 @@ describe('real days and times', () => {
   it('knows a time of day from anything else', () => {
     for (const time of ['00:00', '09:05', '19:30', '23:59']) expect([time, isTimeKey(time)]).toEqual([time, true]);
     for (const time of ['24:00', '99:00', '15:75', '7:00', '07:00:00', '07:00\n', 'noon', '', 7, null, undefined, ['07:00']]) expect([time, isTimeKey(time)]).toEqual([time, false]);
+  });
+});
+
+describe('a day in words', () => {
+  it('short, long, or only the day and month', () => {
+    expect(formatDay('2031-03-03', { relative: false })).toBe('Mon 3 Mar 2031');
+    expect(formatDay('2031-03-03', { relative: false, long: true })).toBe('Monday, 3 March 2031');
+    expect(formatDay('2031-03-03', { relative: false, bare: true })).toBe('3 Mar');
   });
 });

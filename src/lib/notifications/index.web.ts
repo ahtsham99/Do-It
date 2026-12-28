@@ -14,4 +14,6 @@ export async function requestNotificationPermission(): Promise<boolean> {
   return false;
 }
 
+export function markSeen() {}
+
 export async function rescheduleAll(_state: AppState) {}

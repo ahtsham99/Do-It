@@ -250,6 +250,15 @@ describe('planNotifications', () => {
       expect(brief.day).toBe(today);
     });
 
+    it('goes instead of the plan-your-day nudge, never with it (they share an id)', () => {
+      const mornings = (over: Partial<AppState>) =>
+        planNotifications(state(over), now)
+          .filter((n) => n.id === `plan-${today}`)
+          .map((n) => n.image ?? 'no picture');
+      expect(mornings({ tasks: [task('a', 'Gym', '07:00')] })).toEqual(['planToday']);
+      expect(mornings({})).toEqual(['no picture']);
+    });
+
     it('sends reminders due today as their own smaller note', () => {
       const remindAt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 15, 0).getTime();
       const plan = planNotifications(

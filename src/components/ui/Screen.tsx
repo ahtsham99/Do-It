@@ -1,10 +1,10 @@
 import { BlurView } from 'expo-blur';
 import { createContext, useContext, useEffect, useMemo, useState, type ComponentRef, type ReactNode } from 'react';
-import { Keyboard, Platform, StyleSheet, View, type ScrollViewProps } from 'react-native';
+import { Keyboard, Platform, StyleSheet, View, useWindowDimensions, type ScrollViewProps } from 'react-native';
 import Animated, { interpolate, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
 import { useTabBarBottom, useTopInset } from '@/hooks/useTopInset';
-import { TAB_BAR_SPACE, space, useTheme } from '@/theme';
+import { TAB_BAR_SPACE, font, space, useTheme } from '@/theme';
 
 import { Glow } from './Glow';
 import { Icon } from './Icon';
@@ -13,6 +13,9 @@ import { Text } from './Text';
 import { t } from '@/lib/i18n';
 import { TourSpot } from '@/features/tour/TourSpot';
 import { foldBarOnUI } from '@/features/tabbar/barState';
+import { DueBell } from '@/features/today/DueBell';
+import { textEms } from '@/features/today/titleSize';
+import { useWaiting } from '@/features/today/tucked';
 
 export const MAX_WIDTH = 640;
 const web = Platform.OS === 'web';
@@ -86,6 +89,12 @@ export function Screen({
   // so small jitters and the bounce at either end don't flip it back and forth.
   const run = useSharedValue(0);
   const page = !!onBack;
+  // Due now alerts that were slid away wait behind a bell at the top of every tab (Today puts it in its own top row).
+  const bell = useWaiting() > 0 && !page;
+  // Beside the bell a long title ("Erinnerungen", next to Notes) gets a little smaller, instead of breaking in two.
+  const [titleRoom, setTitleRoom] = useState(Infinity);
+  const { fontScale } = useWindowDimensions();
+  const beside = bell && title ? { fontSize: Math.min(font.display.fontSize, Math.floor(titleRoom / textEms(title) / fontScale)) } : undefined;
   const onScroll = useAnimatedScrollHandler({
     onScroll: (e) => {
       if (page) {
@@ -184,7 +193,7 @@ export function Screen({
                 onLayout={(e) => {
                   titleEnd.value = e.nativeEvent.layout.y + e.nativeEvent.layout.height;
                 }}>
-                <View style={{ flex: 1, gap: 4 }}>
+                <View style={{ flex: 1, gap: 4 }} onLayout={(e) => setTitleRoom(e.nativeEvent.layout.width)}>
                   {title &&
                     (onTitlePress ? (
                       <TourSpot id={titleTour} style={{ alignSelf: 'flex-start', maxWidth: '100%' }}>
@@ -196,11 +205,18 @@ export function Screen({
                         </Press>
                       </TourSpot>
                     ) : (
-                      <Text variant="display">{title}</Text>
+                      <Text variant="display" numberOfLines={beside && 1} style={beside}>
+                        {title}
+                      </Text>
                     ))}
                   {subtitle && <Text color={c.textOnGlow}>{subtitle}</Text>}
                 </View>
-                {right && <View style={styles.right}>{right}</View>}
+                {(right || bell) && (
+                  <View style={styles.right}>
+                    {bell && <DueBell />}
+                    {right}
+                  </View>
+                )}
               </Animated.View>
             )}
           </View>
@@ -231,6 +247,11 @@ export function Screen({
               <Icon name="chevron-back" size={24} color={c.accentInk} />
             </Press>
           )}
+          {bell && (
+            <View style={[styles.slimBell, { top }]}>
+              <DueBell look="bare" />
+            </View>
+          )}
         </Animated.View>
       ) : null}
     </View>
@@ -253,8 +274,9 @@ const styles = StyleSheet.create({
   slim: { position: 'absolute', top: 0, left: 0, right: 0 },
   slimTap: { position: 'absolute', left: 60, right: 60, height: BAR, alignItems: 'center', justifyContent: 'center' },
   slimBack: { position: 'absolute', start: space.sm, width: 44, height: BAR, alignItems: 'center', justifyContent: 'center' },
+  slimBell: { position: 'absolute', end: space.sm, width: 44, height: BAR, alignItems: 'center', justifyContent: 'center' },
   back: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', marginStart: -6, paddingTop: space.xs },
   slimText: { fontSize: 16, fontWeight: '600', textAlign: 'center' },
   titleButton: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', maxWidth: '100%' },
-  right: { flexDirection: 'row', gap: space.sm, marginStart: space.md, paddingTop: 2 },
+  right: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginStart: space.md, paddingTop: 2 },
 });

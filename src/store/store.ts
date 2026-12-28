@@ -17,7 +17,7 @@ import { DEFAULT_GOAL_FOLDERS, DEFAULT_LISTS, DEFAULT_SETTINGS, DEFAULT_STATS, D
  * write through the action modules in `src/store/actions/*`.
  */
 
-const SCHEMA_VERSION = 13;
+const SCHEMA_VERSION = 14;
 type Slice = Exclude<keyof AppState, 'hydrated'>;
 const SLICES: Slice[] = ['tasks', 'habits', 'countdowns', 'settings', 'stats', 'timer', 'sessions', 'goals', 'goalFolders', 'lists', 'reminders', 'notes'];
 
@@ -457,6 +457,7 @@ function migrate(from: number, s: AppState): AppState {
   // v12 adds tasks' pushedBack and stats' earlyDays, plannedAheadDays, promiseDay and summitShownAt
   // for milestones (all optional, counted from now on): nothing to change.
   // v13 adds an icon to tasks (optional): plans from before have none, nothing to change.
+  // v14 adds alertClosedAt to tasks (optional): no alert has been closed yet, nothing to change.
   return next;
 }
 

@@ -1,21 +1,41 @@
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
-import { Press } from '@/components/ui';
+import { Press, Text } from '@/components/ui';
 import { StreakPill } from '@/features/nudges/StreakPill';
 import { useNudges } from '@/features/nudges/useNudges';
 import { Avatar } from '@/features/profile/Avatar';
-import { space } from '@/theme';
+import { font, space, useTheme } from '@/theme';
 import { t } from '@/lib/i18n';
 import { TourSpot } from '@/features/tour/TourSpot';
 
-/** The small row at the very top of Today: a quiet label on the left, then your streak and initials. */
-export function BrandRow({ left, actions }: { left: ReactNode; actions?: ReactNode }) {
+import { textEms } from './titleSize';
+import { useWaiting } from './tucked';
+
+/** The small row at the very top of Today: the date in quiet letters, then its buttons, your streak and initials. */
+export function BrandRow({
+  date,
+  short,
+  actions,
+}: {
+  date: string;
+  /** Shown instead while the bell is there too, if that leaves too little room for `date`. */
+  short: string;
+  actions?: ReactNode;
+}) {
+  const { c } = useTheme();
   const n = useNudges();
+  const { fontScale } = useWindowDimensions();
+  const [room, setRoom] = useState(Infinity);
+  const fits = useWaiting() === 0 || textEms(date) * font.small.fontSize * fontScale <= room;
   return (
     <View style={[styles.top, { paddingTop: space.sm }]}>
-      <View style={{ flex: 1, minWidth: 0 }}>{left}</View>
+      <View style={{ flex: 1, minWidth: 0 }} onLayout={(e) => setRoom(e.nativeEvent.layout.width)}>
+        <Text variant="small" color={c.textOnGlow} numberOfLines={1} style={{ fontWeight: '500' }}>
+          {fits ? date : short}
+        </Text>
+      </View>
       {actions}
       <StreakPill streak={n.streak} activeToday={n.activeToday} />
       <TourSpot id="today.me">

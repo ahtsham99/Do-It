@@ -2,16 +2,19 @@ import { Asset } from 'expo-asset';
 import { File, Paths } from 'expo-file-system';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
-import { Platform } from 'react-native';
+import { AppState as App, Platform } from 'react-native';
 
 import { spotlight } from '@/features/spotlight/spotlight';
 import { isClosed, isDone } from '@/features/tasks/logic';
 import { t } from '@/lib/i18n';
+import { storage } from '@/lib/storage';
 import { snoozeReminder, startReminder, toggleReminder } from '@/store/actions/reminders';
 import { snoozeTask, startTask, toggleTask } from '@/store/actions/tasks';
+import { stampOrNull } from '@/store/safeData';
 import { getState, subscribe } from '@/store/store';
 import type { AppState } from '@/store/types';
 
+import { about, badgeAt, type Arrival } from './badge';
 import { planNotifications, type NotificationTarget, type PlannedNotification } from './plan';
 
 /** The loud alert sound (assets/sounds, listed in the expo-notifications plugin in app.json). */
@@ -166,6 +169,12 @@ function stillOpen(s: AppState, target: NotificationTarget) {
   return !!item && !item.deletedAt && !item.done;
 }
 
+/** Put off to later: it doesn't wait for you until then. */
+function snoozed(s: AppState, target: NotificationTarget) {
+  const it = (target.kind === 'task' ? s.tasks : s.reminders).find((x) => x.id === target.id);
+  return (it?.snoozedUntil ?? 0) > Date.now();
+}
+
 /** Once something is ticked, clear its pile of pings off the lock screen. */
 async function clearFinished(s: AppState) {
   const shown = await Notifications.getPresentedNotificationsAsync();
@@ -218,11 +227,38 @@ export async function requestNotificationPermission(): Promise<boolean> {
   return next.granted;
 }
 
+/**
+ * Up to when notifications have been seen: the app was on screen then. Saved,
+ * because Snooze on a notification can start the app without opening it.
+ */
+const SEEN_KEY = 'notificationsSeenAt';
+let seenAt: number | null = null;
+
+/** The app is on screen, or was until just now: everything that has come in so far has been seen. */
+export function markSeen() {
+  seenAt = Date.now();
+  storage.write(SEEN_KEY, seenAt, { quiet: true });
+}
+
+/** What has come in since the app was last on screen and still waits in Notification Centre. */
+async function unread(s: AppState): Promise<Arrival[]> {
+  if (App.currentState === 'active') return [];
+  seenAt ??= stampOrNull(await storage.read<unknown>(SEEN_KEY, 0)) ?? 0;
+  const seen = seenAt;
+  const shown = await Notifications.getPresentedNotificationsAsync();
+  return shown.flatMap((n) => {
+    // Seconds on iPhone, milliseconds on Android.
+    const at = Platform.OS === 'ios' ? n.date * 1000 : n.date;
+    const target = n.request.content.data?.target as NotificationTarget | undefined;
+    return at > seen && (!target || (stillOpen(s, target) && !snoozed(s, target))) ? [{ about: about(n.request.identifier, target), at }] : [];
+  });
+}
+
 let lastScheduled = '';
 
 /** What a notification says and when: if this matches, the pending one can stay as it is. */
 function signature(n: PlannedNotification, category: string | undefined) {
-  return JSON.stringify([n.date.getTime(), n.title, n.subtitle, n.body, n.url, n.urgent, n.day, n.color, n.image, n.target, category]);
+  return JSON.stringify([n.date.getTime(), n.title, n.subtitle, n.body, n.url, n.urgent, n.day, n.color, n.image, n.target, n.badge, category]);
 }
 
 async function schedule(n: PlannedNotification, sig: string, category: string | undefined, withPicture = true) {
@@ -234,6 +270,7 @@ async function schedule(n: PlannedNotification, sig: string, category: string | 
       body: n.body,
       attachments: withPicture && n.image ? await attachment(n.image, n.id) : undefined,
       color: n.color,
+      badge: n.badge,
       data: { url: n.url, target: n.target, day: n.day, sig },
       sound: n.target ? SOUND : true,
       categoryIdentifier: category,
@@ -261,7 +298,10 @@ const rank = (n: PlannedNotification) => (n.id.startsWith('plan-tomorrow-') || n
  */
 export async function rescheduleAll(state: AppState) {
   const perm = state.settings.notificationsEnabled ? await Notifications.getPermissionsAsync() : null;
-  const plan = perm?.granted ? planNotifications(state) : [];
+  const waiting = perm?.granted ? await unread(state).catch(() => []) : [];
+  // The number on the icon first: this can be the moment the app is left for the Home Screen.
+  await Notifications.setBadgeCountAsync(perm?.granted ? badgeAt(state, new Date(), waiting) : 0).catch((e) => console.warn('[notifications] number', e));
+  const plan = perm?.granted ? planNotifications(state, new Date(), waiting) : [];
   if (perm?.granted) await clearFinished(state).catch((e) => console.warn('[notifications] clear', e));
   const relentless = state.settings.tone === 'savage';
   const wanted = plan.map((n) => {
