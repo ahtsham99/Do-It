@@ -6,7 +6,21 @@ import { SUPPORT_EMAIL } from '@/lib/appInfo';
 import { cloudSupported } from '@/lib/cloudBackup';
 import { fromKey } from '@/lib/dates';
 import { locale, t } from '@/lib/i18n';
+import { updateSettings } from '@/store/actions/settings';
+import type { Settings } from '@/store/types';
 import { SERIF, radius, space, useTheme } from '@/theme';
+
+// TEST BUILD ONLY: tapping the top right corner goes through these looks.
+const LOOKS: Partial<Settings>[] = [
+  { theme: 'light', dayBackground: 'latte', nightBackground: 'black', nightColor: 'custom', customColor: '#259eda' },
+  { theme: 'dark' },
+  { theme: 'light', dayBackground: 'paper', nightColor: 'forest', language: 'ja-JP' },
+  { language: 'ko-KR' },
+  { language: 'hi-IN' },
+  { language: 'de-DE' },
+];
+let look = -1;
+const nextLook = () => updateSettings(LOOKS[(look = (look + 1) % LOOKS.length)]);
 
 /** The day these words last changed. */
 const UPDATED = '2026-12-28';
@@ -73,6 +87,9 @@ export default function PrivacyPolicyScreen() {
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <View style={{ paddingTop: top }}>
         <SheetHeader title={t('Privacy')} cancelLabel={t('Close')} />
+        <Press accessibilityLabel="Next look" onPress={nextLook} style={{ position: 'absolute', bottom: 0, end: 0, width: 100, height: 56 }}>
+          <View style={{ flex: 1 }} />
+        </Press>
       </View>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={[styles.block, { backgroundColor: c.accentBlock }]}>
