@@ -140,7 +140,7 @@ export function formatTime(t?: TimeKey | null, use24h = false): string {
 }
 
 /** "Today", "Tomorrow", "Yesterday", "Mon 12 Mar", or with year if not this year. */
-export function formatDay(key: DayKey, opts: { relative?: boolean; long?: boolean; /** Without its weekday: "28 Dec". */ bare?: boolean } = {}): string {
+export function formatDay(key: DayKey, opts: { relative?: boolean; long?: boolean; /** Only the day and month: "28 Dec". */ bare?: boolean } = {}): string {
   const { relative = true, long = false, bare = false } = opts;
   const today = todayKey();
   if (relative) {
@@ -150,7 +150,7 @@ export function formatDay(key: DayKey, opts: { relative?: boolean; long?: boolea
     if (diff === -1) return t('Yesterday');
   }
   const d = fromKey(key);
-  const year = d.getFullYear() === fromKey(today).getFullYear() ? {} : { year: 'numeric' as const };
+  const year = bare || d.getFullYear() === fromKey(today).getFullYear() ? {} : { year: 'numeric' as const };
   if (currentLanguage() === 'en') {
     const month = fmt(d, { month: 'long' });
     // US and Canada put the month first: "Saturday, November 28".
