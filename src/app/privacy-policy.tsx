@@ -1,48 +1,13 @@
 import type { ComponentProps } from 'react';
-import { Linking, Platform, ScrollView, StyleSheet, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
+import { Linking, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { Icon, Press, SheetHeader, Text, showDialog, type IconName } from '@/components/ui';
 import { useSheetTopInset } from '@/hooks/useTopInset';
 import { SUPPORT_EMAIL } from '@/lib/appInfo';
 import { cloudSupported } from '@/lib/cloudBackup';
 import { fromKey } from '@/lib/dates';
-<<<<<<< HEAD
 import { currentLanguage, locale, t } from '@/lib/i18n';
-=======
-import { locale, t } from '@/lib/i18n';
-import { updateSettings } from '@/store/actions/settings';
-import type { Settings } from '@/store/types';
->>>>>>> be4f1af (TEST BUILD ONLY: the Privacy page's top right corner goes through every language by itself)
 import { SERIF, radius, space, useTheme } from '@/theme';
-
-// TEST BUILD ONLY: tapping the top right corner goes through every look and language by itself, from top to bottom.
-const BLUE: Partial<Settings> = { nightBackground: 'black', nightColor: 'custom', customColor: '#259eda' };
-const LOOKS: [number, Partial<Settings>][] = [
-  [2500, { ...BLUE, theme: 'light', dayBackground: 'latte' }],
-  [2500, { ...BLUE, theme: 'dark' }],
-  ...['de-DE', 'fr-FR', 'es-ES', 'it-IT', 'id-ID', 'ms-MY', 'tr-TR', 'ru-RU', 'hi-IN', 'ja-JP', 'ko-KR', 'zh-CN', 'zh-TW'].map(
-    (language) => [1200, { theme: 'light', dayBackground: 'paper', nightColor: 'forest', language }] as [number, Partial<Settings>],
-  ),
-];
-let page: ScrollViewInstance | null = null;
-let touring = false;
-function tour() {
-  if (touring) return;
-  touring = true;
-  const steps = LOOKS.flatMap(([ms, look]): [number, () => void][] => [
-    [ms + 300, () => { page?.scrollTo({ y: 0, animated: false }); updateSettings(look); }],
-    [ms, () => page?.scrollTo({ y: 640, animated: false })],
-    [ms, () => page?.scrollTo({ y: 1280, animated: false })],
-    [ms, () => page?.scrollToEnd({ animated: false })],
-  ]);
-  const next = () => {
-    const step = steps.shift();
-    if (!step) return void (touring = false);
-    step[1]();
-    setTimeout(next, step[0]);
-  };
-  next();
-}
 
 /** The day these words last changed. */
 const UPDATED = '2026-12-28';
@@ -126,11 +91,8 @@ export default function PrivacyPolicyScreen() {
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <View style={{ paddingTop: top }}>
         <SheetHeader title={t('Privacy')} cancelLabel={t('Close')} />
-        <Press accessibilityLabel="Next look" onPress={tour} style={{ position: 'absolute', bottom: 0, end: 0, width: 100, height: 56 }}>
-          <View style={{ flex: 1 }} />
-        </Press>
       </View>
-      <ScrollView ref={(r) => void (page = r ?? page)} contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content}>
         <View style={[styles.block, { backgroundColor: c.accentBlock }]}>
           <View style={{ gap: 6 }}>
             {/* Japanese has a line break here. In one text, iPhone would draw its two lines closer together. */}
