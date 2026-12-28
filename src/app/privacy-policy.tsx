@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import { Linking, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { Icon, Press, SheetHeader, Text, showDialog, type IconName } from '@/components/ui';
@@ -14,6 +15,20 @@ const UPDATED = '2026-12-28';
 /** Without a mail app, show the address instead. */
 const emailUs = () =>
   Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() => showDialog({ title: t('Questions? Email us'), message: SUPPORT_EMAIL, actions: [{ label: t('OK'), onPress: () => {} }] }));
+
+/**
+ * Text to read. "Do It" stays on one line, and so do the last two words, or a paragraph could end on a line
+ * with one word. Not when the phone's text is very large: two words can then be wider than the screen.
+ */
+function Words({ children, ...rest }: Omit<ComponentProps<typeof Text>, 'children'> & { children: string }) {
+  const { fontScale } = useWindowDimensions();
+  const words = children.replace(/Do It/g, 'Do\u00A0It');
+  return (
+    <Text lineBreakStrategyIOS="standard" {...rest}>
+      {fontScale < 1.5 ? words.replace(/ (?=\S+$)/, '\u00A0') : words}
+    </Text>
+  );
+}
 
 /** The privacy policy, in the app. public/privacy.html says the same at /privacy: change them together. */
 export default function PrivacyPolicyScreen() {
@@ -77,16 +92,21 @@ export default function PrivacyPolicyScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={[styles.block, { backgroundColor: c.accentBlock }]}>
           <View style={{ gap: 6 }}>
-            <Text accessibilityRole="header" maxFontSizeMultiplier={2} lineBreakStrategyIOS="standard" color={c.accentBlockText} style={styles.promise}>
-              {t('We can’t see your data')}
-            </Text>
-            <Text lineBreakStrategyIOS="standard" color={c.accentBlockText} style={styles.text}>
+            {/* Japanese has a line break here. In one text, iPhone would draw its two lines closer together. */}
+            <View accessible={!web} accessibilityRole="header">
+              {t('We can’t see your data').split('\n').map((line) => (
+                <Words key={line} maxFontSizeMultiplier={2} color={c.accentBlockText} style={styles.promise}>
+                  {line}
+                </Words>
+              ))}
+            </View>
+            <Words color={c.accentBlockText} style={styles.text}>
               {web
                 ? t('It stays only in this browser, on this device.')
                 : cloudSupported
                   ? t('It stays only on this device or in your own iCloud.')
                   : t('It stays only on this device.')}
-            </Text>
+            </Words>
           </View>
           <View style={{ gap: 9 }}>
             {points.map((p) => (
@@ -94,35 +114,40 @@ export default function PrivacyPolicyScreen() {
                 <View aria-hidden style={[styles.pointIcon, { height: styles.text.lineHeight * fontScale }]}>
                   <Icon name={p.icon} color={c.accentBlockText} />
                 </View>
-                <Text lineBreakStrategyIOS="standard" color={c.accentBlockText} style={[styles.text, { flex: 1, fontWeight: '500' }]}>
+                <Words color={c.accentBlockText} style={[styles.text, { flex: 1, fontWeight: '500' }]}>
                   {p.text}
-                </Text>
+                </Words>
               </View>
             ))}
           </View>
         </View>
-        <Text variant="small" tone="faint" style={{ marginTop: 14 }}>
+        <Words variant="small" tone="faint" style={{ marginTop: 14 }}>
           {t('1 minute read · Updated {date}', { date: fromKey(UPDATED).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }) })}
-        </Text>
+        </Words>
         <View style={{ marginVertical: 22, gap: space.xl }}>
           {answers.map(({ q, a }) => (
             <View key={q} style={{ gap: space.xs }}>
-              <Text accessibilityRole="header" lineBreakStrategyIOS="standard" style={styles.question}>
+              <Words accessibilityRole="header" style={styles.question}>
                 {q}
-              </Text>
+              </Words>
               <View style={{ gap: space.sm }}>
-                {a.map((words) => (
-                  <Text key={words} lineBreakStrategyIOS="standard" style={styles.text}>
-                    {words}
-                  </Text>
+                {a.map((part) => (
+                  <Words key={part} style={styles.text}>
+                    {part}
+                  </Words>
                 ))}
               </View>
             </View>
           ))}
         </View>
-        <Press accessibilityRole="link" onPress={emailUs} style={[styles.email, { backgroundColor: c.surface, borderColor: c.border }]}>
+        <Press
+          accessibilityRole="link"
+          accessibilityLabel={t('Questions? Email us')}
+          onPress={emailUs}
+          style={[styles.email, { backgroundColor: c.surface, borderColor: c.border }]}
+        >
           <Icon name="mail-outline" size={20} color={c.accentInk} />
-          <Text style={[styles.text, { flex: 1 }]}>{t('Questions? Email us')}</Text>
+          <Words style={[styles.text, { flex: 1 }]}>{t('Questions? Email us')}</Words>
           <Icon name="chevron-forward" size={18} color={c.outline} />
         </Press>
       </ScrollView>

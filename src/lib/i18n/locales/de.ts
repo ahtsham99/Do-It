@@ -1374,7 +1374,7 @@ const d: Dictionary = {
   "Checking…": "Wird geprüft …",
   "Couldn’t back up to iCloud. Do It will try again.": "Sicherung in iCloud fehlgeschlagen. Do It versucht es erneut.",
   "Getting your backup from iCloud…": "Dein Backup wird aus iCloud geladen …",
-  "Go to Settings → Erase everything, or delete the app. That removes it from this device. To remove the iCloud backup too, delete the Do It folder in iCloud Drive (Files app).": "Gehe zu Einstellungen → Alles löschen, oder lösche die App. Das entfernt die Daten von diesem Gerät. Um auch das iCloud-Backup zu entfernen, lösche den Ordner „Do It“ in iCloud Drive (Dateien-App).",
+  "Go to Settings → Erase everything, or delete the app. That removes it from this device. To remove the iCloud backup too, delete the Do It folder in iCloud Drive (Files app).": "Gehe zu Einstellungen → Alles löschen, oder lösche die App. Das entfernt die Daten von diesem Gerät. Um auch das iCloud-Backup zu entfernen, lösche den Ordner „Do It“ in iCloud Drive (App „Dateien“).",
   "Last backup: {when}": "Letztes Backup: {when}",
   "No account needed. Your iCloud backup comes back on a new iPhone, or if you delete and reinstall Do It: just sign in with the same Apple ID.": "Kein Konto nötig. Dein iCloud-Backup kommt auf einem neuen iPhone zurück oder wenn du Do It löschst und neu installierst: Melde dich einfach mit derselben Apple-ID an.",
   "Nothing to back up yet": "Noch nichts zu sichern",
@@ -1518,7 +1518,7 @@ const d: Dictionary = {
   "How can I delete everything?": "Wie kann ich alles löschen?",
   "Will this policy change?": "Wird sich diese Richtlinie ändern?",
   "If it does, we’ll update it here. If Do It ever starts collecting more, we’ll say so in the app first.": "Wenn ja, aktualisieren wir sie hier. Sollte Do It jemals mehr Daten sammeln, sagen wir es zuerst in der App.",
-  "Questions? Email us": "Fragen? Schreib uns eine E-Mail",
+  "Questions? Email us": "Fragen? Schreib uns",
 };
 
 export default d;

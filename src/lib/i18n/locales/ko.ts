@@ -1493,7 +1493,7 @@ const d: Dictionary = {
   "No backup in iCloud yet": "iCloud에 아직 백업이 없어요",
   "Check this iPhone uses the same Apple ID as before. On a new phone, iCloud can need a few minutes to catch up.": "이 iPhone이 전과 같은 Apple ID를 쓰는지 확인하세요. 새 휴대폰에서는 iCloud가 반영되는 데 몇 분 걸릴 수 있어요.",
   "Earlier copy · {when}": "이전 사본 · {when}",
-  "We can’t see your data": "저희는 여러분의 데이터를 볼 수 없어요",
+  "We can’t see your data": "저희는 여러분의 데이터를 볼 수 없어요",
   "It stays only on this device or in your own iCloud.": "이 기기나 나만의 iCloud에만 보관돼요.",
   "It stays only in this browser, on this device.": "이 브라우저, 이 기기에만 보관돼요.",
   "It stays only on this device.": "이 기기에만 보관돼요.",
