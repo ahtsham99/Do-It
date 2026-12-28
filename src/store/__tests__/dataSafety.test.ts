@@ -135,14 +135,14 @@ describe('never losing saved progress', () => {
     const pre = list.find((s) => s.reason === 'before-update');
     expect(pre).toMatchObject({ habits: 1 });
     expect(JSON.parse((await snaps.readSnapshot(pre!.key))!).schemaVersion).toBe(2);
-    expect(saved(env.mem, 'schemaVersion')).toBe(13);
+    expect(saved(env.mem, 'schemaVersion')).toBe(14);
   });
 
   it('never marks newer data as older (e.g. after an update is rolled back)', async () => {
     env.mem.set('doit:schemaVersion', '12');
     const { store } = launch(env.driver);
     await store.hydrate();
-    expect(saved(env.mem, 'schemaVersion')).toBe(13);
+    expect(saved(env.mem, 'schemaVersion')).toBe(14);
   });
 
   it('keeps only a few restore points, dropping old ones to make room', async () => {
@@ -235,7 +235,7 @@ describe('damaged or hostile data', () => {
   const meta = { createdAt: at, updatedAt: at };
   /** One of everything with every field filled in, the way the app saves it. */
   const good = {
-    tasks: [{ ...meta, id: 't1', title: 'Gym', notes: 'Bring water', date: '2026-12-01', time: '07:00', duration: 45, reminder: 10, repeat: 'days', repeatDays: [1, 3], completedDates: ['2026-12-02'], skippedDates: ['2026-12-07'], missedDates: ['2026-12-09'], snoozedUntil: at, startedAt: at, color: '#2F4F40', icon: '3d:🔥', pushedBack: 2 }],
+    tasks: [{ ...meta, id: 't1', title: 'Gym', notes: 'Bring water', date: '2026-12-01', time: '07:00', duration: 45, reminder: 10, repeat: 'days', repeatDays: [1, 3], completedDates: ['2026-12-02'], skippedDates: ['2026-12-07'], missedDates: ['2026-12-09'], snoozedUntil: at, startedAt: at, alertClosedAt: at, color: '#2F4F40', icon: '3d:🔥', pushedBack: 2 }],
     habits: [{ ...meta, id: 'h1', name: 'Water', icon: '💧', color: '#4a6b8a', frequency: 'weekly', timesPerWeek: 3, history: ['2026-12-01'], archived: false, goalId: 'g1', perDay: 8, counts: { '2026-12-02': 5 }, order: 1 }],
     countdowns: [{ ...meta, id: 'c1', title: 'Trip', subtitle: 'Rome', date: '2027-01-01', time: '09:30', endDate: '2027-01-05', repeat: 'yearly', alert: 7, category: 'Travel', icon: 'airplane', color: '#A8554B', notes: 'Passport' }],
     goals: [{ ...meta, id: 'g1', title: 'Save', why: 'A home', icon: '🏡', color: '#2F4F40', kind: 'number', targetDate: '2027-06-30', steps: [{ id: 's1', title: 'Open an account', doneAt: at }], target: 5000.5, current: 1200, unit: '£', completedAt: null, order: 2, folderId: 'f1' }],
@@ -258,7 +258,7 @@ describe('damaged or hostile data', () => {
   const maybe = or(undefined, null);
   /** What every screen counts on. */
   const USABLE: Record<string, Record<string, (v: unknown) => boolean>> = {
-    tasks: { title: str, notes: maybe(str), date: isDayKey, time: maybe(isTimeKey), duration: maybe(num(1e-9, 1440)), reminder: maybe(num(0, 1e6)), repeat: str, repeatDays: maybe(list(num(0, 6))), completedDates: list(isDayKey), skippedDates: maybe(list(isDayKey)), missedDates: maybe(list(isDayKey)), snoozedUntil: maybe(moment), startedAt: maybe(moment), color: maybe(hex), icon: maybe(str), pushedBack: num(0, 1e9) },
+    tasks: { title: str, notes: maybe(str), date: isDayKey, time: maybe(isTimeKey), duration: maybe(num(1e-9, 1440)), reminder: maybe(num(0, 1e6)), repeat: str, repeatDays: maybe(list(num(0, 6))), completedDates: list(isDayKey), skippedDates: maybe(list(isDayKey)), missedDates: maybe(list(isDayKey)), snoozedUntil: maybe(moment), startedAt: maybe(moment), alertClosedAt: maybe(moment), color: maybe(hex), icon: maybe(str), pushedBack: num(0, 1e9) },
     habits: { name: str, icon: str, color: hex, frequency: str, timesPerWeek: num(1, 7), history: list(isDayKey), archived: flag, goalId: maybe(str), perDay: num(1, 1000), counts: (v) => list(isDayKey)(Object.keys(v as object)) && list(num(0, 1e9))(Object.values(v as object)), order: maybe(num(-1e9, 1e9)) },
     countdowns: { title: str, subtitle: maybe(str), date: isDayKey, time: maybe(isTimeKey), endDate: maybe(isDayKey), repeat: str, alert: maybe(num(0, 366)), category: str, icon: str, color: hex, notes: str },
     goals: { title: str, why: str, icon: str, color: hex, kind: str, targetDate: maybe(isDayKey), steps: list((x) => str((x as { id: unknown }).id) && str((x as { title: unknown }).title)), target: num(0, 1e12), current: num(0, 1e12), unit: str, completedAt: maybe(moment), order: maybe(num(-1e9, 1e9)), folderId: str },
@@ -272,7 +272,7 @@ describe('damaged or hostile data', () => {
   };
   const unusable = (slice: string, r: object) => Object.entries(USABLE[slice]).flatMap(([field, ok]) => (ok((r as Record<string, unknown>)[field]) ? [] : [`${slice}.${field} = ${JSON.stringify((r as Record<string, unknown>)[field])}`]));
   /** A backup file. "∞" stands for 1e999, which a file can hold and JSON.stringify can't write. */
-  const file = (data: object) => JSON.stringify({ app: 'do-it', schemaVersion: 13, data }).replace(/"∞"/g, '1e999');
+  const file = (data: object) => JSON.stringify({ app: 'do-it', schemaVersion: 14, data }).replace(/"∞"/g, '1e999');
   const NASTY = [null, true, -1, 0.5, 1e300, '∞', '', 'zzz', '__proto__', 'constructor', '2026-13-45', '99:99', [], [null, {}, 'zzz', -1, ['x']], {}, { a: { b: 1 }, '2026-12-01': 'x' }];
 
   it('good data comes back exactly as it was saved', async () => {
@@ -351,7 +351,7 @@ describe('damaged or hostile data', () => {
     const evil = '"__proto__":{"polluted":"yes","done":true,"color":"#fff"},"constructor":{"prototype":{"polluted":"yes"}}';
     const record = (id: string) => `{"id":"${id}",${evil}}`;
     const slices = ['tasks', 'habits', 'countdowns', 'goals', 'goalFolders', 'lists', 'reminders', 'notes', 'sessions'] as const;
-    await store.restoreAll(`{"app":"do-it","schemaVersion":13,${evil},"data":{${evil},"settings":{${evil}},"stats":{${evil}},"timer":{${evil}},${slices.map((k) => `"${k}":[${record(k)}]`).join()}}}`);
+    await store.restoreAll(`{"app":"do-it","schemaVersion":14,${evil},"data":{${evil},"settings":{${evil}},"stats":{${evil}},"timer":{${evil}},${slices.map((k) => `"${k}":[${record(k)}]`).join()}}}`);
     expect([({} as { polluted?: string }).polluted, ([] as { polluted?: string }).polluted]).toEqual([undefined, undefined]);
     const state = store.getState();
     for (const r of [state.settings, state.stats, state.timer, ...slices.map((k) => (state[k] as { id: string }[]).find((x) => x.id === k)!)]) {
@@ -384,7 +384,7 @@ describe('v6: order for habits and goals', () => {
     const s = store.getState();
     expect(s.habits.map((h) => [h.id, h.order, h.history])).toEqual([['h1', 0, ['2026-12-01']], ['h2', 1, []]]);
     expect(s.goals[0]).toMatchObject({ id: 'g1', order: 0, steps: [{ id: 's', doneAt: 5 }] });
-    expect(saved(env.mem, 'schemaVersion')).toBe(13);
+    expect(saved(env.mem, 'schemaVersion')).toBe(14);
   });
 });
 
@@ -399,7 +399,7 @@ describe('v7: countdown subtitle, time, end date, repeat and alert', () => {
     expect(store.getState().countdowns).toEqual([{ ...cd, repeat: 'none', alert: null }]);
     await store.flush();
     expect(saved(env.mem, 'countdowns')).toEqual([{ ...cd, repeat: 'none', alert: null }]);
-    expect(saved(env.mem, 'schemaVersion')).toBe(13);
+    expect(saved(env.mem, 'schemaVersion')).toBe(14);
   });
 
   it('drops broken new fields but keeps the countdown', async () => {
@@ -428,7 +428,7 @@ describe('v9: tasks that repeat on chosen days', () => {
     const { store } = launch(env.driver);
     await store.hydrate();
     expect(store.getState().tasks).toEqual(old);
-    expect(saved(env.mem, 'schemaVersion')).toBe(13);
+    expect(saved(env.mem, 'schemaVersion')).toBe(14);
   });
 
   it('keeps chosen days, and a task whose days are damaged still repeats weekly', async () => {
@@ -467,7 +467,7 @@ describe('v8: goal folders', () => {
       { ...g2, folderId: 'gf_main' },
     ]);
     expect(saved(env.mem, 'goalFolders').map((f: { id: string }) => f.id)).toEqual(['gf_main']);
-    expect(saved(env.mem, 'schemaVersion')).toBe(13);
+    expect(saved(env.mem, 'schemaVersion')).toBe(14);
   });
 
   it('an old backup (no folders) restores with every goal in the main folder', async () => {
@@ -551,7 +551,7 @@ describe('v10: Modern is the standard font', () => {
     expect(store.getState().tasks).toEqual([task('a')]);
     await store.flush();
     expect(saved(env.mem, 'settings')).toMatchObject(want);
-    expect(saved(env.mem, 'schemaVersion')).toBe(13);
+    expect(saved(env.mem, 'schemaVersion')).toBe(14);
   });
 
   it('upgrading keeps fonts someone picked themselves', async () => {
@@ -583,7 +583,7 @@ describe('v11: missed plans', () => {
     const { store } = launch(env.driver);
     await store.hydrate();
     expect(store.getState().tasks).toEqual(old);
-    expect(saved(env.mem, 'schemaVersion')).toBe(13);
+    expect(saved(env.mem, 'schemaVersion')).toBe(14);
   });
 
   it('keeps the days marked missed, and drops damaged entries', async () => {
@@ -617,7 +617,7 @@ describe('v13: an icon on a plan', () => {
     const { store } = launch(env.driver);
     await store.hydrate();
     expect(store.getState().tasks).toEqual(old);
-    expect(saved(env.mem, 'schemaVersion')).toBe(13);
+    expect(saved(env.mem, 'schemaVersion')).toBe(14);
   });
 
   it('keeps the icon through a restart and a backup, and drops a damaged one but not its plan', async () => {

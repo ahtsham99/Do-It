@@ -140,8 +140,8 @@ export function formatTime(t?: TimeKey | null, use24h = false): string {
 }
 
 /** "Today", "Tomorrow", "Yesterday", "Mon 12 Mar", or with year if not this year. */
-export function formatDay(key: DayKey, opts: { relative?: boolean; long?: boolean } = {}): string {
-  const { relative = true, long = false } = opts;
+export function formatDay(key: DayKey, opts: { relative?: boolean; long?: boolean; /** Only the day and month: "28 Dec". */ bare?: boolean } = {}): string {
+  const { relative = true, long = false, bare = false } = opts;
   const today = todayKey();
   if (relative) {
     const diff = diffDays(today, key);
@@ -150,16 +150,17 @@ export function formatDay(key: DayKey, opts: { relative?: boolean; long?: boolea
     if (diff === -1) return t('Yesterday');
   }
   const d = fromKey(key);
-  const year = d.getFullYear() === fromKey(today).getFullYear() ? {} : { year: 'numeric' as const };
+  const year = bare || d.getFullYear() === fromKey(today).getFullYear() ? {} : { year: 'numeric' as const };
   if (currentLanguage() === 'en') {
     const month = fmt(d, { month: 'long' });
     // US and Canada put the month first: "Saturday, November 28".
     const monthFirst = currentVariant() === 'en-US' || currentVariant() === 'en-CA';
     const dm = (m: string) => (monthFirst ? `${m} ${d.getDate()}` : `${d.getDate()} ${m}`);
-    const base = long ? `${fmt(d, { weekday: 'long' })}, ${dm(month)}` : `${fmt(d, { weekday: 'short' })}${monthFirst ? ',' : ''} ${dm(month.slice(0, 3))}`;
+    const short = dm(month.slice(0, 3));
+    const base = long ? `${fmt(d, { weekday: 'long' })}, ${dm(month)}` : bare ? short : `${fmt(d, { weekday: 'short' })}${monthFirst ? ',' : ''} ${short}`;
     return year.year ? `${base} ${d.getFullYear()}` : base;
   }
-  return fmt(d, long ? { weekday: 'long', day: 'numeric', month: 'long', ...year } : { weekday: 'short', day: 'numeric', month: 'short', ...year });
+  return fmt(d, long ? { weekday: 'long', day: 'numeric', month: 'long', ...year } : { ...(bare ? null : { weekday: 'short' }), day: 'numeric', month: 'short', ...year });
 }
 
 export function isoWeekId(key: DayKey, weekStartsOn: 0 | 1 = 1): DayKey {

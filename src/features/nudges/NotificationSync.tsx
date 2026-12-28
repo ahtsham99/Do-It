@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
-import { configureNotifications, rescheduleAll } from '@/lib/notifications';
+import { configureNotifications, markSeen, rescheduleAll } from '@/lib/notifications';
 import { getState, useStore } from '@/store/store';
 
 let running = false;
@@ -28,7 +28,7 @@ async function sync() {
   }
 }
 
-/** Keeps scheduled local notifications in step with tasks and settings. */
+/** Keeps scheduled local notifications, and the number on the app's icon, in step with tasks and settings. */
 export function NotificationSync() {
   const tasks = useStore((s) => s.tasks);
   const settings = useStore((s) => s.settings);
@@ -46,8 +46,13 @@ export function NotificationSync() {
   }, [tasks, settings, stats, timer, goals, reminders, habits]);
 
   useEffect(() => {
+    let open = AppState.currentState === 'active';
+    if (open) markSeen();
     const sub = AppState.addEventListener('change', (s) => {
-      if (s === 'active') sync();
+      // Also on the way out: the icon is about to show, and what came in while the app was open has been seen.
+      if (open || s === 'active') markSeen();
+      open = s === 'active';
+      sync();
     });
     return () => sub.remove();
   }, []);

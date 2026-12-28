@@ -94,6 +94,7 @@ export const TASK: Checks = {
   repeatDays: weekdays,
   snoozedUntil: stampOrNull,
   startedAt: stampOrNull,
+  alertClosedAt: stampOrNull,
   color: colorOr(null),
   icon: (v) => text(v) || null,
   pushedBack: num(0, MANY, 0),

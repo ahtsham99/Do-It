@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, useEffect, type ReactNode } from 'react';
 import { Animated, StyleSheet, Text, View, type ViewStyle } from 'react-native';
-import { createRoot, type TestInstance } from 'test-renderer';
+import { createRoot } from 'test-renderer';
+
+import { drag } from '@/testing/finger';
 
 import { BottomSheet, SheetScroll } from '../BottomSheet';
 
@@ -20,36 +22,6 @@ const wait = ((value: Animated.Value, { toValue }: { toValue: number }) => ({
     before?.done?.({ finished: false });
   },
 })) as unknown as typeof Animated.timing;
-
-/**
- * A finger that lands on `target`, moves down to each of `stops` (points from where it landed) and lets go.
- * Goes by React Native's rules on iPhone: the innermost view that wants the finger as it lands gets it, and if
- * none does, the Modal takes it. From then on only the views around the one that has it are asked.
- */
-function drag(target: TestInstance, stops: number[]) {
-  const around = (n: TestInstance | null): TestInstance[] => (n ? [n, ...around(n.parent)] : []);
-  const at = { touchActive: true, startPageX: 200, startPageY: 300, currentPageX: 200, currentPageY: 300, previousPageX: 200, previousPageY: 300, startTimeStamp: 1, currentTimeStamp: 1, previousTimeStamp: 1 };
-  const event = { nativeEvent: { touches: [at] }, touchHistory: { touchBank: [at], numberActiveTouches: 1, indexOfSingleActiveTouch: 0, mostRecentTimeStamp: 1 } };
-  const call = (n: TestInstance, name: string) => n.props[name]?.(event);
-  const ask = (path: TestInstance[], name: string) => [...path].reverse().find((n) => call(n, `${name}Capture`) === true) ?? path.find((n) => call(n, name) === true);
-
-  let has = ask(around(target), 'onStartShouldSetResponder') ?? around(target).find((n) => n.type === 'Modal')!;
-  for (const stop of stops) {
-    Object.assign(at, { previousPageY: at.currentPageY, currentPageY: 300 + stop, previousTimeStamp: at.currentTimeStamp, currentTimeStamp: at.currentTimeStamp + 100 });
-    event.touchHistory.mostRecentTimeStamp = at.currentTimeStamp;
-    const wants = ask(around(has.parent), 'onMoveShouldSetResponder');
-    if (wants) {
-      call(wants, 'onResponderGrant');
-      if (call(has, 'onResponderTerminationRequest') === false) call(wants, 'onResponderReject');
-      else {
-        call(has, 'onResponderTerminate');
-        has = wants;
-      }
-    }
-    call(has, 'onResponderMove');
-  }
-  call(has, 'onResponderRelease');
-}
 
 function open(props: Partial<Parameters<typeof BottomSheet>[0]> = {}) {
   const root = createRoot();

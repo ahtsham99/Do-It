@@ -36,6 +36,12 @@ export interface Task extends SyncMeta {
   snoozedUntil?: number | null;
   /** Relentless: when "I'm on it" was tapped (epoch ms). Stops that day's follow-ups. */
   startedAt?: number | null;
+  /**
+   * When its Due now alert was closed with ✕ (epoch ms). Alerts that had gone
+   * off by then stay away; the next one (another day, a new time, the end of a
+   * snooze) shows again. From v14.
+   */
+  alertClosedAt?: number | null;
   /** Optional colour, shown on the timeline and week. */
   color?: string | null;
   /** Optional icon beside the title (emoji, line icon name or "3d:" and an emoji for a glossy one). From v13. */

@@ -63,6 +63,9 @@ listing. The support email and website can wait until you go public.
   should still open that plan.
 - Start a short focus session, leave the app: "Focus session complete"
   arrives when it ends.
+- Leave that plan unticked and go to the Home Screen: the app's icon has a
+  red 1. Tick the plan and the number goes. (Settings → Notifications → Do It
+  → Badges has to be on.)
 - Settings → Notifications off, then on: nothing arrives while off.
 - Change the language, then tap a notification: it should still open the
   right screen.
