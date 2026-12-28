@@ -32,7 +32,6 @@ const DATA_FILES = [
   'theme/colors.ts',
   'theme/fonts.ts',
   'store/types.ts',
-  'app/privacy-policy.tsx',
 ];
 
 function walk(dir, out = []) {

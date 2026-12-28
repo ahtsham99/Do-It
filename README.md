@@ -145,7 +145,8 @@ In short (needs your accounts):
 4. `npm run build:ios` builds in the cloud and asks for your Apple login
    to set up signing. `npm run submit:ios` sends it to App Store Connect / TestFlight.
 5. In App Store Connect, use your deployed `/privacy` page as the privacy
-   policy URL. The app collects no data, so the privacy label is "Data Not Collected".
+   policy URL. The privacy label is not "Data Not Collected", because looking
+   for updates sends Expo a random install number: docs/APP_STORE.md has the answers.
 
 For testing on your own phone first: `npx eas-cli@latest build -p ios --profile development`.
 Notifications and the native date/time pickers need a build like this (they

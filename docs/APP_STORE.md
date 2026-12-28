@@ -91,8 +91,13 @@ listing. The support email and website can wait until you go public.
 
 **App Privacy**
 - Privacy policy URL: `https://<your-site>/privacy`
-- Data collection: **"No, we do not collect data from this app"**.
-  This matches the code: no accounts, servers, analytics or tracking.
+- Data collection: **"Yes, we collect data from this app"**. Nothing people
+  add to the app is collected, but looking for updates (`expo-updates`) sends
+  Expo a random number for the install and, after a failed start, the error.
+  Pick these two, as [Expo's own page](https://docs.expo.dev/eas-update/store-privacy-declarations/) says:
+  - Identifiers → Device ID, for App Functionality and Analytics
+  - Diagnostics → Crash Data, for App Functionality
+  - For both: not linked to the user's identity, not used for tracking
 
 **Pricing and Availability**: Free, all countries (or pick some).
 

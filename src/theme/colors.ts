@@ -34,6 +34,9 @@ export interface ThemeColors {
   accentInk: string;
   accentText: string;
   accentSoft: string;
+  /** The accent behind sentences, and their colour. At night a bright accent gives way to its deeper day shade. */
+  accentBlock: string;
+  accentBlockText: string;
   /** Near-black "ink" used for strong selected pills. */
   ink: string;
   inkText: string;
@@ -73,6 +76,8 @@ export const light: ThemeColors = {
   accentInk: '#2F4F40',
   accentText: '#FFFFFF',
   accentSoft: '#E8EEEA',
+  accentBlock: '#2F4F40',
+  accentBlockText: '#FFFFFF',
   ink: '#1E1C19',
   inkText: '#FFFFFF',
   flame: '#C8553D',
@@ -334,6 +339,7 @@ export function lightFor(choice: string, custom?: string, bgChoice: DayBackgroun
     accent: d.accent,
     accentInk: shadeToRead(d.accent, [b.bg, b.surface, wash(b.surface, d.accent, 0.12)]),
     accentSoft: hexAlpha(d.accent, 0.12),
+    accentBlock: d.accent,
     success: d.accent,
     successSoft: hexAlpha(d.accent, 0.12),
     tag: d.accent,
@@ -349,6 +355,8 @@ export function darkFor(choice: string, custom?: string, bgChoice: NightBackgrou
   const n = colorFor(choice, custom);
   // A background this build doesn't have (e.g. the old Jet) shows as Black.
   const b = own(NIGHT_BACKGROUNDS, bgChoice) ?? NIGHT_BACKGROUNDS.black;
+  // Under a button's few bold words any accent will do. Sentences need more contrast than some have.
+  const reads = contrast(n.accent, n.accentText) >= 4.5;
   return {
     bg: b.bg,
     surface: b.surface,
@@ -366,6 +374,8 @@ export function darkFor(choice: string, custom?: string, bgChoice: NightBackgrou
     accentInk: shadeToRead(n.accent, [b.bg, b.surface, wash(b.surface, n.accent, 0.22)]),
     accentText: n.accentText,
     accentSoft: hexAlpha(n.accent, 0.22),
+    accentBlock: reads ? n.accent : n.day.accent,
+    accentBlockText: reads ? n.accentText : '#FFFFFF',
     ink: NIGHT_TEXT,
     inkText: b.bg,
     flame: '#FF8A5C',

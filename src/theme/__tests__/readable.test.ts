@@ -65,6 +65,11 @@ describe.each(LOOKS)('%s background', (name, look) => {
     // Also on a soft tint of the same colour, like the chips under the add field.
     for (const under of [t.bg, t.surface, shown(t.accentSoft, t.surface)]) expect(contrast(t.accentInk, under)).toBeGreaterThanOrEqual(TEXT);
   });
+
+  it.each(APP_COLORS)('keeps sentences readable on a block of %s %s', (color, custom) => {
+    const t = look(color, custom);
+    expect(contrast(t.accentBlockText, t.accentBlock)).toBeGreaterThanOrEqual(TEXT);
+  });
 });
 
 describe('the app colour', () => {
