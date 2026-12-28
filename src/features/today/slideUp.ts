@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, PanResponder, Settings, type LayoutChangeEvent } from 'react-native';
+import { Animated, Easing, PanResponder, type LayoutChangeEvent } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { blockPresses, tap } from '@/components/ui/Pressable';
 
 /** Out of sight above any phone's screen, shadow included: where it waits, and drops in from. */
-const ABOVE = -320 - Number(Settings.get('dueAt') ?? 0); // TEST BUILD ONLY
+const ABOVE = -320;
 /** Let go this far up (px) and it goes the rest of the way by itself. */
 const FAR = 36;
 /** Or after a shorter way, with a flick this fast (px/ms). */

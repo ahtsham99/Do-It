@@ -1,6 +1,6 @@
 import { router, useSegments } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Animated as RNAnimated, ScrollView, Settings, StyleSheet, View } from 'react-native';
+import { Animated as RNAnimated, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -107,13 +107,6 @@ export function DueBanner() {
   return <Banner alerts={shown} />;
 }
 
-// TEST BUILD ONLY. -dueAt 360: the alert half-way down, where the simulator's finger can reach it.
-// Without it, it's where it belongs, and a finger anywhere on the page slides it.
-const dueAt = Number(Settings.get('dueAt') ?? 0);
-// -lag 170: a slow phone. The words come in that many ms after the alert (kept for the next launches).
-const lag = Number(Settings.get('lag') ?? 0);
-if (lag) Settings.set({ lag });
-
 function Banner({ alerts }: { alerts: Alert[] }) {
   const insets = useSafeAreaInsets();
   const { c, dark } = useTheme();
@@ -124,16 +117,14 @@ function Banner({ alerts }: { alerts: Alert[] }) {
   const at = Math.min(index, alerts.length - 1);
   const bg = dark ? '#262628' : c.surface;
   const many = alerts.length > 1;
-  const top = dueAt || insets.top + 4;
+  const top = insets.top + 4;
 
   return (
-    <>
-    {!dueAt && <View {...slide.panHandlers} style={StyleSheet.absoluteFill} />}
     <Animated.View exiting={FadeOutUp.duration(200)} pointerEvents="box-none" style={[styles.host, { top }]}>
       <RNAnimated.View {...slide.panHandlers} onLayout={(e) => slide.measure(e, top)} onAccessibilityEscape={slide.away} style={[styles.inner, slide.style]}>
         {many && <View style={[styles.under, { backgroundColor: dark ? '#2E2E30' : c.surfaceAlt, borderColor: c.border }]} />}
         <View style={[styles.shadow, { backgroundColor: bg, shadowOpacity: dark ? 0.55 : 0.16 }]}>
-          <View onLayout={({ nativeEvent: { layout } }) => (lag ? setTimeout(() => setWidth(layout.width), lag) : setWidth(layout.width))} style={[styles.card, { borderColor: dark ? 'rgba(255,255,255,0.08)' : c.border }]}>
+          <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={[styles.card, { borderColor: dark ? 'rgba(255,255,255,0.08)' : c.border }]}>
             {width > 0 && (
               <ScrollView
                 horizontal
@@ -158,7 +149,6 @@ function Banner({ alerts }: { alerts: Alert[] }) {
         </View>
       </RNAnimated.View>
     </Animated.View>
-    </>
   );
 }
 
