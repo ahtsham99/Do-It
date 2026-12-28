@@ -112,7 +112,7 @@ function Banner({ alerts }: { alerts: Alert[] }) {
   const { c, dark } = useTheme();
   const [width, setWidth] = useState(0);
   const [index, setIndex] = useState(0);
-  const slide = useSlideUp(() => tuck(alerts.map((a) => a.key)));
+  const slide = useSlideUp(() => tuck(alerts.map((a) => a.key)), width > 0);
 
   const at = Math.min(index, alerts.length - 1);
   const bg = dark ? '#262628' : c.surface;

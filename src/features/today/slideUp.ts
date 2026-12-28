@@ -4,7 +4,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 
 import { blockPresses, tap } from '@/components/ui/Pressable';
 
-/** Out of sight above any phone's screen, shadow included: where it drops in from. */
+/** Out of sight above any phone's screen, shadow included: where it waits, and drops in from. */
 const ABOVE = -320;
 /** Let go this far up (px) and it goes the rest of the way by itself. */
 const FAR = 36;
@@ -16,8 +16,12 @@ const FLICK = 0.3;
  * of the way, like one of iPhone's own notifications. It stays under the finger;
  * let go, and it flies off the top at the finger's speed or drops back. Taps on
  * it and sideways swipes inside it keep working.
+ *
+ * It waits out of sight until its contents are in (`ready`). iPhone blurs the
+ * top of a scroll view that's put on the screen while it's behind the clock, and
+ * that blur stays: contents that came in half-way down couldn't be read.
  */
-export function useSlideUp(onAway: () => void) {
+export function useSlideUp(onAway: () => void, ready: boolean) {
   // With Reduce Motion on, it's simply there.
   const still = useReducedMotion();
   const [y] = useState(() => new Animated.Value(still ? 0 : ABOVE));
@@ -93,8 +97,8 @@ export function useSlideUp(onAway: () => void) {
   });
 
   useEffect(() => {
-    if (!still) card.drop();
-  }, [card, still]);
+    if (ready && !still) card.drop();
+  }, [card, ready, still]);
 
   return {
     panHandlers: card.pan.panHandlers,
