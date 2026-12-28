@@ -95,6 +95,11 @@ export function startTask(id: string) {
   updateTask(id, { startedAt: Date.now(), snoozedUntil: null });
 }
 
+/** ✕ on its Due now alert: that alert stays away. The plan's next one shows again. */
+export function closeAlert(id: string) {
+  updateTask(id, { alertClosedAt: Date.now() });
+}
+
 /** Move one-off plans to another day (keeps their time). Returns [id, oldDate] pairs for undo. */
 export function moveToDay(ids: string[], date: DayKey): [string, DayKey][] {
   const set = new Set(ids);

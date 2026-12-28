@@ -24,6 +24,7 @@ import { FromEarlier } from '@/features/today/FromEarlier';
 import { NudgeStrip, type Nudge } from '@/features/today/NudgeStrip';
 import { StatCard } from '@/features/today/StatCard';
 import { BrandRow } from '@/features/today/BrandRow';
+import { DueBell } from '@/features/today/DueBell';
 import { addDays, addMonths, diffDays, formatDay, fromKey, monthName, range, startOfWeek, type DayKey } from '@/lib/dates';
 import { isUpcoming, sortCountdowns } from '@/features/countdowns/logic';
 import { useCountdowns, useGoals, useHabits, useSettings, useTasks } from '@/store/hooks';
@@ -169,11 +170,12 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
   // The one big number: what's done out of what's planned (the day, or the week).
   const weekOcc = span === 'week' ? occurrencesInRange(tasks, weekStart, 7) : [];
   const count = showMonth ? null : span === 'week' ? { done: weekOcc.filter((o) => o.done).length, total: weekOcc.length } : { done, total: items.length };
-  const dateLabel = showMonth
-    ? formatDay(day, { relative: false, long: true })
-    : span === 'week'
-      ? `${formatDay(weekStart, { relative: false })} – ${formatDay(addDays(weekStart, 6), { relative: false })}`
-      : formatDay(day, { relative: false, long: true });
+  // "Monday, 28 December" (or the week's first and last day), and a shorter way to say it.
+  const weekEnd = addDays(weekStart, 6);
+  const [date, short] =
+    span === 'week' && !showMonth
+      ? [false, true].map((bare) => `${formatDay(weekStart, { relative: false, bare })} – ${formatDay(weekEnd, { relative: false, bare })}`)
+      : [true, false].map((long) => formatDay(day, { relative: false, long }));
   const menu = () =>
     showDialog({
       title: t('More'),
@@ -187,12 +189,14 @@ export function PlannerView({ onStats }: { onStats: () => void }) {
   const header = (
     <>
       <BrandRow
-        left={
-          <Text variant="small" color={c.textOnGlow} numberOfLines={1} style={{ fontWeight: '500' }}>
-            {dateLabel}
-          </Text>
+        date={date}
+        short={short}
+        actions={
+          <>
+            <DueBell look="glass" />
+            <IconButton icon="ellipsis-horizontal" label={t('More')} size={18} diameter={36} onPress={menu} glass />
+          </>
         }
-        actions={<IconButton icon="ellipsis-horizontal" label={t('More')} size={18} diameter={36} onPress={menu} glass />}
       />
 
       {/* The day (or week, or month) in big type, and the one big number */}

@@ -8,6 +8,8 @@ import { currentStreak, hasStreakGrace } from '@/store/actions/stats';
 import { formatTimeRange } from '@/lib/timeRange';
 import type { AppState } from '@/store/types';
 
+import { about, badgeAt, type Arrival } from './badge';
+
 export interface PlannedNotification {
   id: string;
   date: Date;
@@ -26,6 +28,8 @@ export interface PlannedNotification {
   subtitle?: string;
   /** Tapping it opens Today on this day. */
   day?: DayKey;
+  /** The number on the app's icon once it has come in (see badge.ts). */
+  badge?: number;
 }
 
 export type NotificationTarget = { kind: 'task'; id: string; day: DayKey } | { kind: 'reminder'; id: string };
@@ -145,9 +149,10 @@ const essential = (n: PlannedNotification) => n.id.startsWith('plan-tomorrow-') 
 
 /**
  * Pure function: decides which local notifications should exist for the next
- * week. Platform code just cancels everything and schedules this list.
+ * week. Platform code brings the pending ones in line with this list.
+ * `unread`: what had already come in and hasn't been seen (the app isn't open).
  */
-export function planNotifications(state: AppState, now = new Date()): PlannedNotification[] {
+export function planNotifications(state: AppState, now = new Date(), unread: Arrival[] = []): PlannedNotification[] {
   const { settings, tasks: all, stats } = state;
   const tasks = all.filter((t) => !t.deletedAt);
   const habits = state.habits.filter((h) => !h.deletedAt && !h.archived);
@@ -361,5 +366,10 @@ export function planNotifications(state: AppState, now = new Date()): PlannedNot
   out.sort(byTime);
   const must = out.filter(essential).slice(0, MAX);
   const rest = out.filter((n) => !essential(n)).slice(0, MAX - must.length);
-  return [...must, ...rest].sort(byTime);
+  const list = [...must, ...rest].sort(byTime);
+  // iOS puts a notification's number on the icon as it is, so each one has to know how many will be waiting by then.
+  const arrivals = [...unread, ...list.map((n) => ({ about: about(n.id, n.target), at: n.date.getTime() }))];
+  // One-off plans from before today can't be due again, and there can be years of them.
+  const ahead = { tasks: tasks.filter((x) => x.repeat !== 'none' || x.date >= today), reminders: state.reminders };
+  return list.map((n) => ({ ...n, badge: badgeAt(ahead, n.date, arrivals) }));
 }

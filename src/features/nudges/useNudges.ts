@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
 
-import { isClosed, isOpen, occurrencesOn, overdue, type Occurrence } from '@/features/tasks/logic';
-import { combine, timeFromDate, toKey } from '@/lib/dates';
+import { isOpen, occurrencesOn, overdue, type Occurrence } from '@/features/tasks/logic';
+import { timeFromDate, toKey } from '@/lib/dates';
 import { hasStreakGrace, streakInfo } from '@/store/actions/stats';
 import { useSettings, useTasks } from '@/store/hooks';
 import { useStore } from '@/store/store';
 
+import { dueSince } from './due';
 import { useNow } from './useNow';
 
 export interface NudgeState {
@@ -14,7 +15,7 @@ export interface NudgeState {
   todays: Occurrence[];
   open: Occurrence[];
   overdue: Occurrence[];
-  /** Reminders whose time has come today (web fallback for notifications). */
+  /** Plans whose alert has gone off today and still waits (the Due now banner). */
   dueReminders: Occurrence[];
   planned: boolean;
   streak: number;
@@ -38,20 +39,7 @@ export function useNudges(): NudgeState {
     const todays = occurrencesOn(tasks, today);
     const open = todays.filter(isOpen);
     const late = overdue(tasks, today, time);
-    const nowMs = now.getTime();
-    const dueReminders = open.filter((o) => {
-      if (isClosed(o.task, today)) return false;
-      const snooze = o.task.snoozedUntil;
-      // Snoozed: hidden until the snooze ends, then it comes back even without a reminder set.
-      if (snooze && snooze > nowMs) return false;
-      if (snooze && toKey(new Date(snooze)) === today) return true;
-      if (o.task.reminder == null) return false;
-      const at = combine(today, o.task.time ?? '09:00').getTime() - o.task.reminder * 60_000;
-      // Its time had already gone by when the plan was added (e.g. a 9am starter plan
-      // added during evening setup): don't pop it up as "Due now" straight away.
-      if (o.task.createdAt && at < o.task.createdAt) return false;
-      return at <= nowMs;
-    });
+    const dueReminders = open.filter((o) => dueSince(o.task, today, now.getTime()) !== null);
     const activeToday = stats.activeDays.includes(today);
     const { streak, paused: streakPaused } = streakInfo(stats.activeDays, today, hasStreakGrace(plan));
     const evening = time >= eveningCheckTime;
