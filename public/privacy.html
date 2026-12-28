@@ -4,170 +4,159 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Privacy Policy · Do It</title>
-    <meta name="description" content="Do It keeps everything on your device. No accounts, no ads, no tracking." />
+    <meta name="description" content="We can’t see your data. It stays only on your device or in your own iCloud. No account, no ads and no tracking." />
     <meta name="theme-color" content="#F8F7F3" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#050505" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <style>
-      /* Styled like the app: warm paper, forest green, serif headings. No web fonts or third-party requests. */
+      /* The words and look of the app's own page (src/app/privacy-policy.tsx): change them together. No web fonts, and nothing from other sites. */
       :root {
+        color-scheme: light dark;
         --bg: #f8f7f3;
         --surface: #ffffff;
         --border: #e5e3db;
+        --outline: #918f8a;
         --text: #1e1c19;
-        --muted: #6f6c66;
+        --faint: #6e6c66;
         --accent: #2f4f40;
-        --accent-soft: #e8eeea;
-        --glow-1: #b9cfc2;
-        --glow-2: #dce6df;
+        --block: #2f4f40;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #050505;
-          --surface: #141414;
-          --border: #262626;
+          --bg: #000000;
+          --surface: #0e0e0e;
+          --border: #1e1e1e;
+          --outline: rgba(244, 243, 238, 0.37);
           --text: #f4f3ee;
-          --muted: rgba(244, 243, 238, 0.62);
-          --accent: #4fb385;
-          --accent-soft: rgba(40, 122, 83, 0.22);
-          --glow-1: #155537;
-          --glow-2: #07170f;
+          --faint: rgba(244, 243, 238, 0.49);
+          --accent: #339b69;
+          --block: #287a53;
         }
       }
-      * { box-sizing: border-box; }
-      html, body { margin: 0; background: var(--bg); color: var(--text); }
+      * { box-sizing: border-box; margin: 0; }
       body {
-        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        font-size: 17px;
-        line-height: 1.6;
+        background: var(--bg);
+        color: var(--text);
+        font: 1.0625rem/1.47 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        text-wrap: pretty;
         -webkit-text-size-adjust: 100%;
-        min-height: 100vh;
-        background: linear-gradient(170deg, var(--glow-1) 0%, var(--glow-2) 32%, var(--bg) 62%) no-repeat;
-        background-size: 100% 520px;
       }
-      main {
-        max-width: 640px;
-        margin: 0 auto;
-        padding: calc(48px + env(safe-area-inset-top)) 20px calc(56px + env(safe-area-inset-bottom));
+      header {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        min-height: calc(56px + env(safe-area-inset-top));
+        padding: env(safe-area-inset-top) 16px 0;
+        border-bottom: 1px solid var(--border);
       }
-      .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
-      .brand img { width: 36px; height: 36px; border-radius: 9px; }
-      .brand span { font-family: ui-serif, "New York", "Iowan Old Style", Georgia, serif; font-size: 24px; }
-      h1, h2 { font-family: ui-serif, "New York", "Iowan Old Style", Georgia, serif; font-weight: 500; letter-spacing: -0.01em; }
-      h1 { font-size: 46px; line-height: 1.05; margin: 36px 0 8px; }
-      h2 { font-size: 24px; margin: 0 0 6px; }
-      .updated { color: var(--muted); margin: 0 0 28px; }
-      .summary {
-        background: var(--accent);
-        color: #fff;
-        border-radius: 24px;
-        padding: 20px 22px;
-        margin-bottom: 18px;
-      }
-      @media (prefers-color-scheme: dark) { .summary { color: #050505; } }
-      .summary p { margin: 0; font-size: 18px; line-height: 1.5; }
-      .card {
+      header a { justify-self: start; display: flex; }
+      header img { width: 30px; height: 30px; border-radius: 7px; }
+      h1 { font-size: 1rem; font-weight: 500; }
+      main { max-width: 640px; margin: 0 auto; padding: 16px 16px calc(32px + env(safe-area-inset-bottom)); }
+      svg { flex: none; width: 24px; height: 24px; }
+      .block { background: var(--block); color: #ffffff; border-radius: 22px; padding: 20px; }
+      .block h2 { font-size: 1.875rem; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 6px; }
+      .block ul { list-style: none; padding: 0; margin-top: 16px; }
+      .block li { display: flex; gap: 12px; font-weight: 500; }
+      .block li + li { margin-top: 9px; }
+      .updated { color: var(--faint); font-size: 0.875rem; line-height: 1.3; margin: 14px 0 22px; }
+      section h2 { font-size: 1.25rem; line-height: 1.3; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 4px; }
+      section + section { margin-top: 24px; }
+      p + p { margin-top: 8px; }
+      .email {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 52px;
+        margin-top: 22px;
+        padding: 12px 16px;
+        color: inherit;
+        text-decoration: none;
         background: var(--surface);
         border: 1px solid var(--border);
-        border-radius: 24px;
-        padding: 20px 22px;
-        margin-bottom: 14px;
-        box-shadow: 0 6px 22px rgba(30, 28, 25, 0.05);
+        border-radius: 18px;
       }
-      .card p { margin: 0; }
-      .card p + p, .card ul { margin-top: 8px; }
-      ul { padding-left: 20px; margin: 0; }
-      li + li { margin-top: 4px; }
-      .label {
-        font-size: 12px;
-        letter-spacing: 0.18em;
-        text-transform: uppercase;
-        color: var(--muted);
-        margin: 28px 4px 10px;
-      }
-      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-      .chip {
-        background: var(--accent-soft);
-        color: var(--accent);
-        font-weight: 600;
-        font-size: 14px;
-        padding: 6px 12px;
-        border-radius: 999px;
-      }
-      a { color: var(--accent); }
-      footer { color: var(--muted); font-size: 14px; margin-top: 32px; text-align: center; }
+      .email span { flex: 1; }
+      .email svg { width: 20px; height: 20px; color: var(--accent); }
+      .email svg:last-child { width: 18px; height: 18px; color: var(--outline); }
+      footer { color: var(--faint); font-size: 0.875rem; margin-top: 24px; text-align: center; }
     </style>
   </head>
   <body>
-    <main>
-      <a class="brand" href="/"><img src="/icons/icon-192.png" alt="" /><span>Do It</span></a>
-
+    <header>
+      <a href="/"><img src="/icons/icon-192.png" alt="Do It" /></a>
       <h1>Privacy Policy</h1>
-      <p class="updated">Last updated 20 December 2026</p>
+    </header>
 
-      <div class="summary">
-        <p>Do It keeps everything on your device, with a backup in your own iCloud on iPhone. We don’t collect anything, we don’t have servers that receive your data, and there are no accounts, ads or tracking.</p>
+    <main>
+      <!-- Icons: Ionicons (MIT), as in the app. -->
+      <div class="block">
+        <h2>We can’t see your data</h2>
+        <p>It stays only on your device or in your own iCloud.</p>
+        <ul>
+          <li>
+            <svg viewBox="0 0 512 512" fill="none" stroke="currentColor" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M376 144c-3.92 52.87-44 96-88 96s-84.15-43.12-88-96c-4-55 35-96 88-96s92 42 88 96zM288 304c-87 0-175.3 48-191.64 138.6-2 10.92 4.21 21.4 15.65 21.4H464c11.44 0 17.62-10.48 15.65-21.4C463.3 352 375 304 288 304zM144 232H32" /></svg>
+            No account or sign-up
+          </li>
+          <li>
+            <svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><path d="M432 448a15.92 15.92 0 01-11.31-4.69l-352-352a16 16 0 0122.62-22.62l352 352A16 16 0 01432 448zM255.66 384c-41.49 0-81.5-12.28-118.92-36.5-34.07-22-64.74-53.51-88.7-91v-.08c19.94-28.57 41.78-52.73 65.24-72.21a2 2 0 00.14-2.94L93.5 161.38a2 2 0 00-2.71-.12c-24.92 21-48.05 46.76-69.08 76.92a31.92 31.92 0 00-.64 35.54c26.41 41.33 60.4 76.14 98.28 100.65C162 402 207.9 416 255.66 416a239.13 239.13 0 0075.8-12.58 2 2 0 00.77-3.31l-21.58-21.58a4 4 0 00-3.83-1 204.8 204.8 0 01-51.16 6.47zM490.84 238.6c-26.46-40.92-60.79-75.68-99.27-100.53C349 110.55 302 96 255.66 96a227.34 227.34 0 00-74.89 12.83 2 2 0 00-.75 3.31l21.55 21.55a4 4 0 003.88 1 192.82 192.82 0 0150.21-6.69c40.69 0 80.58 12.43 118.55 37 34.71 22.4 65.74 53.88 89.76 91a.13.13 0 010 .16 310.72 310.72 0 01-64.12 72.73 2 2 0 00-.15 2.95l19.9 19.89a2 2 0 002.7.13 343.49 343.49 0 0068.64-78.48 32.2 32.2 0 00-.1-34.78zM256 160a95.88 95.88 0 00-21.37 2.4 2 2 0 00-1 3.38l112.59 112.56a2 2 0 003.38-1A96 96 0 00256 160zM165.78 233.66a2 2 0 00-3.38 1 96 96 0 00115 115 2 2 0 001-3.38z" /></svg>
+            No ads and no tracking
+          </li>
+          <li>
+            <svg viewBox="0 0 512 512" fill="none" stroke="currentColor" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M112 112l20 320c.95 18.49 14.4 32 32 32h184c17.67 0 30.87-13.51 32-32l20-320M80 112h352M192 112V72a23.93 23.93 0 0124-24h80a23.93 23.93 0 0124 24v40M256 176v224M184 176l8 224M328 176l-8 224" /></svg>
+            Erase it all whenever you like
+          </li>
+        </ul>
       </div>
+      <p class="updated">2 minute read · Updated <time datetime="2026-12-28">28 December 2026</time></p>
 
-      <div class="chips">
-        <span class="chip">No accounts</span>
-        <span class="chip">No ads</span>
-        <span class="chip">No tracking</span>
-        <span class="chip">No analytics</span>
-        <span class="chip">Stays on your device</span>
-      </div>
-
-      <div class="label">The details</div>
-
-      <section class="card">
-        <h2>Your data stays on your device</h2>
-        <p>Your plans, habits, reminders, countdowns, goals, focus sessions, settings, name and profile picture are stored on your device. On iPhone, a backup copy is also kept in your own iCloud Drive, which only your Apple ID can reach. Nothing is ever sent to us or anyone else.</p>
+      <section>
+        <h2>Where is my data kept?</h2>
+        <p>On your device: your plans, habits, reminders, notes, countdowns, goals, focus sessions, settings, name and profile picture. On iPhone, a backup copy is also kept in your own iCloud Drive, which only your Apple ID can reach. None of it is ever sent to us or anyone else.</p>
+      </section>
+      <section>
+        <h2>What do you collect?</h2>
+        <p>Nothing you add to Do&nbsp;It. There is no sign-up, account or login, and no analytics, advertising or tracking tools. We don’t sell or share your data, because we never have it.</p>
+      </section>
+      <section>
+        <h2>When does Do&nbsp;It go online?</h2>
+        <p>Only to look for updates and, on iPhone, for your iCloud backup. When it opens, it asks Expo, the service that delivers our updates, for a newer version. That sends a random number for this install, the app’s version, your internet address and, if the app failed to open last time, the error. We only use this to deliver updates and count installs.</p>
+      </section>
+      <section>
+        <h2>What if I use it in a browser?</h2>
+        <p>Your data stays in that browser, on your device. The browser only loads the app’s own files. Like any website, our web host may keep technical logs of those requests, such as your internet address. We don’t use them to identify you.</p>
+      </section>
+      <section>
+        <h2>How do reminders work?</h2>
+        <p>Your phone’s own notification system sends them from your device, not from a server. Turning them off stops them completely.</p>
+      </section>
+      <section>
+        <h2>What about my photos?</h2>
+        <p>Do&nbsp;It only sees the photo you pick as your profile picture, and keeps a small copy on your device. Nothing else is read or uploaded.</p>
+      </section>
+      <section>
+        <h2>How do backups work?</h2>
+        <p>On iPhone, Do&nbsp;It backs up to your own iCloud Drive, so your data comes back on a new phone or after reinstalling. You can turn this off in Profile.</p>
+        <p>You can also back up to a file, and save or email it wherever you choose. We never see either. Restoring reads only the backup you pick.</p>
+      </section>
+      <section>
+        <h2>How can I delete everything?</h2>
+        <p>Go to Settings → Erase everything, or delete the app. That removes it from your device. To remove the iCloud backup too, delete the Do&nbsp;It folder in iCloud Drive (Files app).</p>
+      </section>
+      <section>
+        <h2>Is it the same for children?</h2>
+        <p>Yes. We never collect what anyone adds to Do&nbsp;It, including children.</p>
+      </section>
+      <section>
+        <h2>Will this policy change?</h2>
+        <p>If it does, we’ll update it here. If Do&nbsp;It ever starts collecting more, we’ll say so in the app first.</p>
       </section>
 
-      <section class="card">
-        <h2>We collect nothing</h2>
-        <p>Do It does not collect, store or share personal information. There is no sign-up, no account and no login. We don’t use analytics, advertising, crash-reporting or tracking tools, and we don’t sell or share data, because we never have it.</p>
-      </section>
-
-      <section class="card">
-        <h2>Notifications are local</h2>
-        <p>Reminders and nudges are scheduled on your device by your phone’s own notification system. They are not sent from a server, and turning them off in the app or in your phone’s settings stops them completely.</p>
-      </section>
-
-      <section class="card">
-        <h2>Photos</h2>
-        <p>If you choose a profile picture, Do It opens your photo library only for the photo you pick. A small copy is kept with your settings on your device. Nothing else in your library is read or uploaded.</p>
-      </section>
-
-      <section class="card">
-        <h2>Backups are yours</h2>
-        <p>On iPhone, Do It backs up to your own iCloud Drive (iCloud Drive › Do It in the Files app), so your data comes back on a new phone or after reinstalling. You can turn this off in Profile. “Back up to a file” creates a file that you save or email wherever you choose. We never see either. “Restore from a backup” reads only the backup you pick.</p>
-      </section>
-
-      <section class="card">
-        <h2>Deleting your data</h2>
-        <p>Go to Settings → Erase everything, or delete the app. That removes it from your device. To remove the iCloud backup too, delete the Do It folder in iCloud Drive (Files app).</p>
-      </section>
-
-      <section class="card">
-        <h2>The web version</h2>
-        <p>If you use Do It in a web browser, your data is stored in that browser on your device, in the same way. Our hosting provider delivers the app’s files to your browser and, like any website host, may keep standard technical request logs. We don’t use these to identify you.</p>
-      </section>
-
-      <section class="card">
-        <h2>Children</h2>
-        <p>Do It doesn’t collect personal information from anyone, including children.</p>
-      </section>
-
-      <section class="card">
-        <h2>Changes</h2>
-        <p>If this policy changes, we’ll update this page and the date above. If Do It ever starts collecting data, we’ll say so here and in the app first.</p>
-      </section>
-
-      <section class="card">
-        <h2>Contact</h2>
-        <p>Questions? Email <a href="mailto:ahtsham.azam@gmail.com">ahtsham.azam@gmail.com</a>.</p>
-      </section>
+      <a class="email" href="mailto:ahtsham.azam@gmail.com">
+        <svg viewBox="0 0 512 512" fill="none" stroke="currentColor" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="48" y="96" width="416" height="320" rx="40" /><path d="M112 160l144 112 144-112" /></svg>
+        <span>Questions? Email us</span>
+        <svg viewBox="0 0 512 512" fill="none" stroke="currentColor" stroke-width="48" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M184 112l144 144-144 144" /></svg>
+      </a>
 
       <footer>© 2026 Do It</footer>
     </main>
