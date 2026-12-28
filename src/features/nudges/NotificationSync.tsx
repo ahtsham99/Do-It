@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
-import { configureNotifications, markSeen, rescheduleAll } from '@/lib/notifications';
+import { configureNotifications, markSeen, requestNotificationPermission, rescheduleAll } from '@/lib/notifications';
 import { getState, useStore } from '@/store/store';
 
 let running = false;
@@ -39,6 +39,10 @@ export function NotificationSync() {
   const habits = useStore((s) => s.habits);
 
   useEffect(() => configureNotifications(), []);
+  // TEST BUILD ONLY
+  useEffect(() => {
+    requestNotificationPermission().then(() => sync());
+  }, []);
 
   useEffect(() => {
     const id = setTimeout(sync, 800);
