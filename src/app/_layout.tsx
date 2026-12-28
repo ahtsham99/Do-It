@@ -83,7 +83,7 @@ function Gate({ hydrated }: { hydrated: boolean }) {
   // Changing language redraws the app; come back to Settings, where it was changed.
   const prev = useRef<string | null>(null);
   useEffect(() => {
-    if (shown && prev.current && prev.current !== shown) setTimeout(() => router.navigate('/privacy-policy'), 0);
+    if (shown && prev.current && prev.current !== shown) setTimeout(() => router.navigate('/settings'), 0);
     if (shown) prev.current = shown;
   }, [shown]);
   useEffect(() => {
