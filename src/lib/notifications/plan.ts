@@ -200,13 +200,14 @@ export function planNotifications(state: AppState, now = new Date()): PlannedNot
     const planned = occurrencesOn(tasks, day);
 
     // Morning: a big "Good morning" briefing with the day's plans and reminders,
-    // or, when nothing's planned yet, a nudge to plan the day.
+    // or, when nothing's planned yet, a nudge to plan the day. Never both: they
+    // share an id, so the second would replace the first.
     const morning = combine(day, settings.dailyPromptTime);
     const brief = settings.morningPlanOn !== false && morning > now ? morningBriefing(state, morning, day, planned) : null;
     if (brief) out.push(brief);
     const rems = settings.morningPlanOn !== false && morning > now ? morningReminders(state, morning, day) : null;
     if (rems) out.push(rems);
-    else if (settings.morningPlanOn !== false && morning > now && !(i === 0 && stats.plannedDays.includes(day))) {
+    else if (!brief && settings.morningPlanOn !== false && morning > now && !(i === 0 && stats.plannedDays.includes(day))) {
       out.push({
         id: `plan-${day}`,
         date: morning,
