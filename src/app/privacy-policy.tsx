@@ -6,7 +6,7 @@ import { useSheetTopInset } from '@/hooks/useTopInset';
 import { SUPPORT_EMAIL } from '@/lib/appInfo';
 import { cloudSupported } from '@/lib/cloudBackup';
 import { fromKey } from '@/lib/dates';
-import { locale, t } from '@/lib/i18n';
+import { currentLanguage, locale, t } from '@/lib/i18n';
 import { SERIF, radius, space, useTheme } from '@/theme';
 
 /** The day these words last changed. */
@@ -16,16 +16,19 @@ const UPDATED = '2026-12-28';
 const emailUs = () =>
   Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() => showDialog({ title: t('Questions? Email us'), message: SUPPORT_EMAIL, actions: [{ label: t('OK'), onPress: () => {} }] }));
 
+/** Chinese and Japanese have no spaces: there, the last three characters stay together. */
+const LAST_THREE = /([\u3040-\u30FF\u3400-\u9FFF])([\u3040-\u30FF\u3400-\u9FFF])([\u3040-\u30FF\u3400-\u9FFF][。？?]?)$/;
+
 /**
- * Text to read. "Do It" stays on one line, and so do the last two words, or a paragraph could end on a line
- * with one word. Not when the phone's text is very large: two words can then be wider than the screen.
+ * Text to read. "Do It" and "e-mail" stay on one line, and so do the last two words, or a paragraph could end
+ * on a line with one word. Not when the phone's text is very large: two words can then be wider than the screen.
  */
-function Words({ children, ...rest }: Omit<ComponentProps<typeof Text>, 'children'> & { children: string }) {
+function Words({ children, style, ...rest }: Omit<ComponentProps<typeof Text>, 'children'> & { children: string }) {
   const { fontScale } = useWindowDimensions();
-  const words = children.replace(/Do It/g, 'Do\u00A0It');
+  const words = children.replace(/Do It/g, 'Do\u00A0It').replace(/\b(e)-/gi, '$1\u2011');
   return (
-    <Text lineBreakStrategyIOS="standard" {...rest}>
-      {fontScale < 1.5 ? words.replace(/ (?=\S+$)/, '\u00A0') : words}
+    <Text lineBreakStrategyIOS="standard" {...rest} style={[style, currentLanguage() === 'ur' && styles.urdu]}>
+      {fontScale < 1.5 ? words.replace(/ (?=\S+$)/, '\u00A0').replace(LAST_THREE, '$1\u2060$2\u2060$3') : words}
     </Text>
   );
 }
@@ -110,7 +113,7 @@ export default function PrivacyPolicyScreen() {
           </View>
           <View style={{ gap: 9 }}>
             {points.map((p) => (
-              <View key={p.icon} style={styles.point}>
+              <View key={p.icon} style={[styles.point, currentLanguage() === 'ur' && { alignItems: 'center' }]}>
                 <View aria-hidden style={[styles.pointIcon, { height: styles.text.lineHeight * fontScale }]}>
                   <Icon name={p.icon} color={c.accentBlockText} />
                 </View>
@@ -122,7 +125,8 @@ export default function PrivacyPolicyScreen() {
           </View>
         </View>
         <Words variant="small" tone="faint" style={{ marginTop: 14 }}>
-          {t('1 minute read · Updated {date}', { date: fromKey(UPDATED).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }) })}
+          {/* The date stays whole where the line is too long, as in Spanish. */}
+          {t('1 minute read · Updated {date}', { date: fromKey(UPDATED).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }).replace(/ /g, '\u00A0') })}
         </Words>
         <View style={{ marginVertical: 22, gap: space.xl }}>
           {answers.map(({ q, a }) => (
@@ -164,5 +168,7 @@ const styles = StyleSheet.create({
   pointIcon: { width: 24, alignItems: 'center', justifyContent: 'center' },
   question: { fontSize: 20, lineHeight: 26, fontWeight: '600', letterSpacing: -0.3 },
   text: { fontSize: 17, lineHeight: 25 },
+  // An iPhone in Urdu writes in Nastaliq, whose letters are twice as tall: lines as tall as its font asks for, or their tops are cut off.
+  urdu: { lineHeight: undefined },
   email: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52, paddingHorizontal: space.lg, paddingVertical: space.md, borderRadius: radius.lg, borderWidth: 1 },
 });
