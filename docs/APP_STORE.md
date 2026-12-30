@@ -81,6 +81,15 @@ listing. The support email and website can wait until you go public.
 - After midnight it switches to the new day on its own.
 - Tapping it opens the app.
 
+**App icon**
+- Hold the app's icon on the Home Screen: New plan, New habit, New note and
+  Start timer (with your usual focus length under it). They come after setup,
+  not before.
+- Tap each one, with the app open and fully closed. The first three open with
+  the keyboard up; Start timer starts right away, full screen.
+- iPhone shows four at most. "Send Beta Feedback" is TestFlight's own and
+  isn't there in the App Store version.
+
 ## 5. Fill in the listing
 
 **App Information**
@@ -125,8 +134,8 @@ listing. The support email and website can wait until you go public.
   > • Home-screen widgets and a Today card on the Lock Screen
   > • Themes, colours and fonts to make it yours, light and dark
   >
-  > Everything stays on your phone. No account, no ads, no tracking.
-  > Back up to a file whenever you like.
+  > Everything stays on your phone or in your own iCloud. No account, no
+  > ads, no tracking. Back up to a file whenever you like.
 - Keywords (100 max): `to-do,todo,schedule,routine,reminder,focus,timer,tracker,adhd,goals,streak,tasks,organizer,agenda`
   (97). "Daily", "planner", "habits" and "procrastination" are left out
   because the name and subtitle already cover them.
@@ -136,8 +145,10 @@ listing. The support email and website can wait until you go public.
 
 **App Review Information**
 - Sign-in required: No
-- Notes: *No account needed. All data is stored on the device. Reminders
-  use local notifications only.*
+- Notes: *No account needed. All data stays on the device or in the user's
+  own iCloud. Reminders are local notifications. Widgets and the Lock Screen
+  focus timer work after adding them from the Home Screen or starting a
+  focus session.*
 
 Then **Add for Review → Submit**. First reviews usually take 1–3 days.
 

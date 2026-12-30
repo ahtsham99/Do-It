@@ -187,3 +187,8 @@ export function formatDuration(min: number) {
   const m = Math.round(min % 60);
   return h ? (m ? t('{h}h {m}m', { h, m }) : t('{h}h', { h })) : t('{m}m', { m });
 }
+
+/** 45 → "45 min", 90 → "1h 30m": for a length on its own, where "45m" could be anything. */
+export function formatLength(min: number) {
+  return min >= 60 ? formatDuration(min) : t('{m} min', { m: min });
+}

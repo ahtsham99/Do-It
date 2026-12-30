@@ -856,6 +856,7 @@ const d: Dictionary = {
   "Stand up, stretch, drink water": "Bangun, regangkan badan, minum air",
   "Start a focus session for this": "Mulakan sesi fokus untuk ini",
   "Start focus": "Mula fokus",
+  "Start timer": "Mulakan pemasa",
   "Start it.": "Mulakan.",
   "Start one small habit": "Mulakan satu tabiat kecil",
   "Start planning": "Mula merancang",

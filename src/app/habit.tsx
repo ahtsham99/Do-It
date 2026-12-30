@@ -19,7 +19,7 @@ import { t } from '@/lib/i18n';
 
 export default function HabitEditor() {
   const { c, paint } = useTheme();
-  const params = useLinkParams<'id' | 'name' | 'icon'>();
+  const params = useLinkParams<'id' | 'name' | 'icon' | 'quick'>();
   const existing = useStore((s) => s.habits.find((h) => h.id === params.id && !h.deletedAt));
   useGoneItem(params.id, !!existing, '/habits');
   const { weekStartsOn } = useSettings();
@@ -57,7 +57,7 @@ export default function HabitEditor() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
           <IconTile {...pick} ink={paint(color)} style={{ borderRadius: 29, borderWidth: 3, borderColor: paint(color), backgroundColor: c.surface }} />
           <View style={{ flex: 1 }}>
-            <Field placeholder={t('e.g. Read 20 pages')} value={name} onChangeText={setName} />
+            <Field autoFocus={!existing && params.quick === '1'} placeholder={t('e.g. Read 20 pages')} value={name} onChangeText={setName} />
           </View>
         </View>
 

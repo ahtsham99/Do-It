@@ -856,6 +856,7 @@ const d: Dictionary = {
   "Stand up, stretch, drink water": "Levez-vous, étirez-vous, buvez de l’eau",
   "Start a focus session for this": "Lancer une session de concentration pour ça",
   "Start focus": "Commencer la concentration",
+  "Start timer": "Lancer le minuteur",
   "Start it.": "Commencez-le.",
   "Start one small habit": "Commencez une petite habitude",
   "Start planning": "Commencer à planifier",

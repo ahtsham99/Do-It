@@ -14,10 +14,12 @@ import { CloudBackupWatcher } from '@/features/data/CloudBackupWatcher';
 import { SaveWatcher } from '@/features/data/SaveWatcher';
 import { AllSetHost } from '@/features/intro/AllSetHost';
 import { OpeningIntro } from '@/features/intro/OpeningIntro';
+import { FocusLinks } from '@/features/focus/FocusLinks';
 import { FocusMode, useFocusModeOpen } from '@/features/focus/FocusMode';
 import { TimerWatcher } from '@/features/focus/TimerWatcher';
 import { SummitWatcher } from '@/features/profile/SummitWatcher';
 import { NotificationSync } from '@/features/nudges/NotificationSync';
+import { IconShortcutsSync } from '@/features/shortcuts/IconShortcutsSync';
 import { WidgetSync } from '@/features/widget/WidgetSync';
 import { applyLanguage, isLanguageLoaded, isRTL, loadLanguage, resolveVariant, t } from '@/lib/i18n';
 import { start as fitViewport } from '@/lib/viewport';
@@ -201,6 +203,9 @@ function Navigator() {
       <CloudBackupWatcher />
       <NotificationSync />
       <WidgetSync />
+      <IconShortcutsSync />
+      {/* Before TimerWatcher, which would ask what's next after a session that ran out: a link that starts one has answered that. */}
+      <FocusLinks />
       <TimerWatcher />
       <SummitWatcher />
       <FocusMode />
