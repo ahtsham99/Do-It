@@ -1,3 +1,5 @@
+import '@/demo/boot'; // TEST BUILD ONLY
+import '@/demo/remote'; // TEST BUILD ONLY
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, router } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { reloadAppAsync } from 'expo';

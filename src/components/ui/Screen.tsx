@@ -1,7 +1,8 @@
 import { BlurView } from 'expo-blur';
 import { createContext, useContext, useEffect, useMemo, useState, type ComponentRef, type ReactNode } from 'react';
 import { Keyboard, Platform, StyleSheet, View, useWindowDimensions, type ScrollViewProps } from 'react-native';
-import Animated, { interpolate, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { registerScroll } from '@/demo/remote'; // TEST BUILD ONLY
+import Animated, { Easing, interpolate, scrollTo as uiScrollTo, useAnimatedReaction, withTiming, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
 import { useTabBarBottom, useTopInset } from '@/hooks/useTopInset';
 import { TAB_BAR_SPACE, font, space, useTheme } from '@/theme';
@@ -119,6 +120,24 @@ export function Screen({
       else if (run.value < -36) foldBarOnUI(false);
     },
   });
+
+  // TEST BUILD ONLY: an even scroll that a script can ask for.
+  const demoY = useSharedValue(-1);
+  useAnimatedReaction(
+    () => demoY.value,
+    (v) => {
+      if (v >= 0) uiScrollTo(scroll, 0, v, false);
+    },
+  );
+  const demoName = title ?? 'Today';
+  useEffect(
+    () =>
+      registerScroll(demoName, (to: number, ms: number) => {
+        demoY.value = Math.max(0, y.get());
+        demoY.value = withTiming(to, { duration: ms, easing: Easing.bezier(0.45, 0, 0.15, 1) });
+      }),
+    [demoName, demoY, y],
+  );
 
   const ctx = useMemo(
     () => ({

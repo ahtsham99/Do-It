@@ -1,5 +1,7 @@
 import { addUserInteractionListener } from 'expo-widgets';
 
+import { offset } from '@/demo/boot'; // TEST BUILD ONLY
+
 import { todayKey } from '@/lib/dates';
 import { applyWidgetTaps } from '@/store/actions/widget';
 import type { AppState } from '@/store/types';
@@ -51,7 +53,7 @@ function push(name: string, widget: AnyWidget, list: Entry[], force: boolean, th
   const entries = list.map((e) => ({ ...e, props: plistSafe({ ...e.props, theme }) }));
   const key = JSON.stringify(entries.map((e) => [e.date.getTime() > Date.now() ? e.date.toISOString() : 'now', e.props]));
   if (!force && last.get(name) === key) return;
-  widget.updateTimeline(entries);
+  widget.updateTimeline(entries.map((e) => ({ ...e, date: new Date(e.date.getTime() - offset()) }))); // TEST BUILD ONLY: iOS goes by its own clock
   last.set(name, key);
 }
 
@@ -132,9 +134,10 @@ async function syncTodayActivity(state: AppState, today: string, force: boolean)
     const inWindow = (hm >= '04:00' && (until < '05:00' || hm < until)) || now.getTime() < showUntil;
     const props = settings.todayCardOn !== false && settings.notificationsEnabled && inWindow ? todayActivityProps(state, today, now) : null;
     if (props) props.artDir = await activityArtDir();
+    if (props) { props.parts = props.parts.map((x) => ({ ...x, at: x.at - offset() })); props.endsAt -= offset(); } // TEST BUILD ONLY
     // The stale time is the next change of greeting (afternoon, evening…): iOS
     // redraws the card then. Keyed in so each app open re-arms it.
-    const staleAt = props ? nextPartChange(props.parts, props.day, now) : null;
+    const staleAt = props ? new Date(props.endsAt) : null; // TEST BUILD ONLY
     const key = JSON.stringify([props, staleAt?.getTime()]);
     const again = restartToday;
     restartToday = false;
@@ -182,6 +185,7 @@ let restartToday = false;
 async function syncFocusActivity(state: AppState) {
   try {
     const props = focusActivityProps(state);
+    if (props) { props.from -= offset(); props.to -= offset(); } // TEST BUILD ONLY
     // Only real changes redraw the card: the clock's span moves with the time
     // while paused, and the running clock's text isn't shown (iOS ticks it).
     const key = JSON.stringify(props && (props.status === 'paused' ? { ...props, from: 0, to: 0 } : { ...props, shown: '' }));
