@@ -856,6 +856,7 @@ const d: Dictionary = {
   "Stand up, stretch, drink water": "起床、伸展、喝水",
   "Start a focus session for this": "為此開始專注",
   "Start focus": "開始專注",
+  "Start timer": "開始計時",
   "Start it.": "開始做。",
   "Start one small habit": "開始一個小習慣",
   "Start planning": "開始規劃",

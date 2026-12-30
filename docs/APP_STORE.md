@@ -81,6 +81,15 @@ listing. The support email and website can wait until you go public.
 - After midnight it switches to the new day on its own.
 - Tapping it opens the app.
 
+**App icon**
+- Hold the app's icon on the Home Screen: New plan, New habit, New note and
+  Start timer (with your usual focus length under it). They come after setup,
+  not before.
+- Tap each one, with the app open and fully closed. The first three open with
+  the keyboard up; Start timer starts right away, full screen.
+- iPhone shows four at most. "Send Beta Feedback" is TestFlight's own and
+  isn't there in the App Store version.
+
 ## 5. Fill in the listing
 
 **App Information**

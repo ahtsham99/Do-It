@@ -856,6 +856,7 @@ const d: Dictionary = {
   "Stand up, stretch, drink water": "일어나서 스트레칭하고 물 마시기",
   "Start a focus session for this": "이 일로 집중 세션 시작",
   "Start focus": "집중 시작",
+  "Start timer": "타이머 시작",
   "Start it.": "시작해요.",
   "Start one small habit": "작은 습관 시작하기",
   "Start planning": "계획 시작",

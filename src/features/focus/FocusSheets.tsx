@@ -2,7 +2,7 @@ import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { BottomSheet, Chip, Field, Glyph, Icon, Press, SheetScroll, Text, glyphBox } from '@/components/ui';
-import { addDays, formatDay, formatDuration, formatTime, todayKey } from '@/lib/dates';
+import { addDays, formatDay, formatDuration, formatLength, formatTime, todayKey } from '@/lib/dates';
 import { t, tn } from '@/lib/i18n';
 import { updateSettings } from '@/store/actions/settings';
 import { STOPWATCH_CAP_MIN } from '@/store/actions/timer';
@@ -19,8 +19,6 @@ const POMO_LENGTHS = [15, 25, 45, 50];
 const TIMER_LENGTHS = [5, 10, 15, 30, 45, 60, 90];
 const ROUNDS = [1, 2, 3, 4, 6];
 const BREAKS = [5, 10, 15];
-
-const fmt = (m: number) => (m >= 60 ? formatDuration(m) : t('{m} min', { m }));
 
 interface SheetProps {
   /** Slides in and out by itself, so keep the sheet mounted and only change this. */
@@ -109,7 +107,7 @@ function SettingsBody({ kind, minutes, onMinutes, rounds, onRounds, onCustom, so
           {lengths.map((m) => (
             <Chip key={m} label={m >= 60 ? formatDuration(m) : `${m}m`} selected={minutes === m} onPress={() => onMinutes(m)} />
           ))}
-          <Chip label={lengths.includes(minutes) ? t('Other…') : fmt(minutes)} selected={!lengths.includes(minutes)} icon="create-outline" onPress={onCustom} />
+          <Chip label={lengths.includes(minutes) ? t('Other…') : formatLength(minutes)} selected={!lengths.includes(minutes)} icon="create-outline" onPress={onCustom} />
         </Group>
       )}
       {kind === 'pomo' && (
@@ -126,9 +124,9 @@ function SettingsBody({ kind, minutes, onMinutes, rounds, onRounds, onCustom, so
           </Group>
           <Text variant="small" tone="muted">
             {rounds > 1
-              ? t('{rounds} × {length} with {breakMinutes}-min breaks', { rounds, length: fmt(minutes), breakMinutes: settings.breakMinutes }) +
-                t(' · {total} total', { total: fmt(rounds * minutes + (rounds - 1) * settings.breakMinutes) })
-              : t('{length} of focus', { length: fmt(minutes) })}
+              ? t('{rounds} × {length} with {breakMinutes}-min breaks', { rounds, length: formatLength(minutes), breakMinutes: settings.breakMinutes }) +
+                t(' · {total} total', { total: formatLength(rounds * minutes + (rounds - 1) * settings.breakMinutes) })
+              : t('{length} of focus', { length: formatLength(minutes) })}
           </Text>
           {minutes !== settings.focusMinutes && (
             <Press onPress={() => updateSettings({ focusMinutes: minutes })} style={{ alignSelf: 'flex-start' }}>
@@ -285,8 +283,8 @@ function HistoryBody() {
   return (
     <>
       <View style={{ flexDirection: 'row', gap: space.sm }}>
-        {tile(fmt(todayMin), tn(todayCount, 'Today · {n} session', 'Today · {n} sessions'))}
-        {tile(fmt(weekMin), t('Last 7 days'))}
+        {tile(formatLength(todayMin), tn(todayCount, 'Today · {n} session', 'Today · {n} sessions'))}
+        {tile(formatLength(weekMin), t('Last 7 days'))}
       </View>
       {recent.length === 0 ? (
         <Text tone="muted" style={{ textAlign: 'center', paddingVertical: space.lg }}>
@@ -309,7 +307,7 @@ function HistoryBody() {
                     {s.completed ? '' : t(' · ended early')}
                   </Text>
                 </View>
-                <Text variant="bodyStrong">{fmt(s.minutes)}</Text>
+                <Text variant="bodyStrong">{formatLength(s.minutes)}</Text>
               </View>
             );
           })}
