@@ -99,6 +99,9 @@ describe('a slide to confirm', () => {
     await s.slide([-40, 0], [-230, 0]);
     expect(s.onConfirm).toHaveBeenCalledTimes(1);
     expect(s.at()).toBe(-240);
+    // And the arrows on the thumb point that way too.
+    const turned = (n: { props: Record<string, any> }) => (StyleSheet.flatten(n.props.style) as ViewStyle | undefined)?.transform;
+    expect(root.container.queryAll((n) => n.type === 'Text' && JSON.stringify(turned(n)) === '[{"scaleX":-1}]')).toHaveLength(2);
     rtl.restore();
   });
 

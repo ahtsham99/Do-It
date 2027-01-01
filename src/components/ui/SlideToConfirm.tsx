@@ -92,7 +92,6 @@ export function SlideToConfirm({ label, onConfirm }: { label: string; onConfirm:
   const melts = useMemo(() => ({ opacity: held.interpolate({ inputRange: [0, 1], outputRange: [1, liquidGlass ? 0 : 1] }) }), [held]);
   const fades = useMemo(() => ({ opacity: x.interpolate({ inputRange: [0, travel * 0.6], outputRange: [1, 0], extrapolate: 'clamp' }) }), [x, travel]);
 
-  const arrow = layoutRTL() ? 'chevron-back' : 'chevron-forward';
   return (
     <View
       onLayout={(e) => setTrackW(e.nativeEvent.layout.width)}
@@ -111,10 +110,10 @@ export function SlideToConfirm({ label, onConfirm }: { label: string; onConfirm:
         <Animated.View {...pan.panHandlers} style={[styles.grip, moves]}>
           <Animated.View style={[styles.thumb, swells]}>
             {liquidGlass && <GlassFill clear radius={THUMB / 2} fallbackColor="transparent" />}
-            {liquidGlass && <Icon name={arrow} size={24} color="#FFFFFF" />}
+            {liquidGlass && <Icon name="chevron-forward" size={24} color="#FFFFFF" />}
             {/* On top of the glass, never around it: glass inside something see-through goes blank. */}
             <Animated.View style={[StyleSheet.absoluteFill, styles.cap, melts]}>
-              <Icon name={arrow} size={24} color={red} />
+              <Icon name="chevron-forward" size={24} color={red} />
             </Animated.View>
           </Animated.View>
         </Animated.View>
