@@ -1,3 +1,4 @@
+import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { useSyncExternalStore } from 'react';
 
@@ -64,6 +65,8 @@ export async function eraseEverything(): Promise<boolean> {
     // An erase also brings back the phone's own language. With its words at hand, the app is redrawn only once for it.
     await loadLanguage(deviceVariant().lang);
     await resetAll();
+    // From Arabic to English (or back) the phone restarts the app, which would open the page of an earlier link again.
+    Linking.clearInitialURL();
     // The tabs send anyone who isn't set up to the welcome screen (app/(tabs)/_layout), as soon as they're in front.
     if (router.canDismiss()) router.dismissAll();
     await whenWelcomeReady();

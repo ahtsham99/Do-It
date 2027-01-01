@@ -17,6 +17,7 @@ jest.mock('@/store/store', () => ({
   },
 }));
 jest.mock('@/lib/i18n', () => ({ deviceVariant: () => ({ lang: 'ar' }), loadLanguage: async (lang: string) => void mockSteps.push(`load ${lang}`) }));
+jest.mock('expo-linking', () => ({ clearInitialURL: () => void mockSteps.push('forget the link') }));
 jest.mock('expo-router', () => ({ router: { canDismiss: () => mockPages, dismissAll: () => void mockSteps.push('close the pages') } }));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -53,7 +54,7 @@ describe('Erase everything', () => {
     // Nothing is touched while the page underneath can still be seen.
     expect(mockSteps).toEqual(['cover in']);
     await coverArrives();
-    expect(mockSteps).toEqual(['cover in', 'load ar', 'erase', 'close the pages']);
+    expect(mockSteps).toEqual(['cover in', 'load ar', 'erase', 'forget the link', 'close the pages']);
     await welcomeIsDrawn();
     expect(mockSteps.at(-1)).toBe('cover out');
     expect(erased).toBeUndefined();
@@ -76,7 +77,7 @@ describe('Erase everything', () => {
     let erased: boolean | undefined;
     await act(async () => void eraseEverything().then((ok) => (erased = ok)));
     for (let i = 0; i < 3; i++) await act(async () => jest.advanceTimersByTimeAsync(3000));
-    expect(mockSteps).toEqual(['cover in', 'load ar', 'erase', 'close the pages', 'cover out', 'cover null']);
+    expect(mockSteps).toEqual(['cover in', 'load ar', 'erase', 'forget the link', 'close the pages', 'cover out', 'cover null']);
     expect(erased).toBe(true);
   });
 
@@ -84,7 +85,7 @@ describe('Erase everything', () => {
     mockPages = false;
     await act(async () => void eraseEverything());
     await coverArrives();
-    expect(mockSteps.at(-1)).toBe('erase');
+    expect(mockSteps).not.toContain('close the pages');
     await welcomeIsDrawn();
     await coverArrives();
     expect(mockSteps.at(-1)).toBe('cover null');
