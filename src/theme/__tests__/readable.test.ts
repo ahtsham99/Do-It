@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { DAY_BACKGROUNDS, NIGHT_BACKGROUNDS, NIGHT_COLORS, darkFor, hslToHex, lightFor, wash, type DayBackground, type NightBackground, type ThemeColors } from '../colors';
+import { APPLE_RED, DAY_BACKGROUNDS, NIGHT_BACKGROUNDS, NIGHT_COLORS, darkFor, hslToHex, lightFor, wash, type DayBackground, type NightBackground, type ThemeColors } from '../colors';
 
 // Small text needs 4.5:1 against what's behind it, icons and outlines 3:1 (WCAG AA).
 const TEXT = 4.5;
@@ -76,5 +76,12 @@ describe('the app colour', () => {
   it('stays exactly as picked on buttons, and as text by day where it already reads', () => {
     expect(darkFor('forest').accent).toBe(NIGHT_COLORS.forest.accent);
     expect(lightFor('forest').accentInk).toBe(NIGHT_COLORS.forest.day.accent);
+  });
+});
+
+describe('Apple’s red', () => {
+  // The words on it are big and bold, and white as on Apple's own buttons. It's too light for white small print.
+  it.each(Object.values(APPLE_RED))('keeps white words readable on %s', (red) => {
+    expect(contrast('#FFFFFF', red)).toBeGreaterThanOrEqual(SHAPE);
   });
 });
