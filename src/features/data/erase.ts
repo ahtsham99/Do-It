@@ -54,7 +54,7 @@ const move = (to: 'in' | 'out') =>
  * first, so nobody watches the app colour fall back to green or the open pages close, and it lifts once the welcome
  * screen is drawn. Without it the erased app stayed on Settings until you left that page yourself.
  *
- * False if the data couldn't be erased: then everything is still where it was.
+ * False if that failed: the cover lifts off Settings again, and the app still has everything it had open.
  */
 export async function eraseEverything(): Promise<boolean> {
   if (cover) return true;
