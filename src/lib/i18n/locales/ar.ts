@@ -383,6 +383,7 @@ const d: Dictionary = {
   "Erase all data": "مسح كل البيانات",
   "Erase everything": "مسح كل شيء",
   "Erase everything?": "مسح كل شيء؟",
+  "Couldn’t erase everything. Try again.": "تعذّر مسح كل شيء. حاول مرة أخرى.",
   "Evening check-in": "مراجعة المساء",
   "Events": "مناسبة",
   "Every day": "كل يوم",

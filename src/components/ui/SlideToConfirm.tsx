@@ -1,15 +1,22 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, PanResponder, StyleSheet, View } from 'react-native';
 
-import { radius, useTheme } from '@/theme';
+import { useSwipeBackFromEdgeOnly } from '@/hooks/useSwipeBackFromEdgeOnly';
 import { layoutRTL } from '@/lib/i18n';
+import { APPLE_RED, useTheme } from '@/theme';
 
+import { GlassFill, ScreenGlass, liquidGlass } from './Glass';
 import { Icon } from './Icon';
 import { tap } from './Pressable';
 import { Text } from './Text';
 
-const THUMB = 46;
+const TRACK = 60;
 const INSET = 4;
+const THUMB = TRACK - INSET * 2;
+/** How much the thumb grows while it's held. Turned to glass, it fills the height of the track, like Apple's sliders. */
+const HELD = liquidGlass ? TRACK / THUMB : 1.06;
+/** How far past the thumb a finger can land and still take hold of it. */
+const GRIP = 14;
 /** Share of the track the thumb must pass before letting go confirms. */
 const CONFIRM_AT = 0.85;
 
@@ -17,15 +24,25 @@ const CONFIRM_AT = 0.85;
  * For a step that can't be taken back: drag the thumb all the way across to
  * confirm. Let go early and it springs home. Screen readers get a plain
  * "activate" action instead of the drag.
+ *
+ * Only the thumb can be dragged. Swiping right anywhere on a page is how iPhone
+ * goes back, so a swipe that happens to start on the track must do nothing.
+ *
+ * iOS 26+: Liquid Glass in Apple's red, which swells and lights up under the
+ * finger. The white thumb turns into clear glass while it's held, and bends the
+ * words it slides over. Elsewhere: plain red, and the thumb stays white.
  */
-export function SlideToConfirm({ label, onConfirm, color }: { label: string; onConfirm: () => void; color?: string }) {
-  const { c } = useTheme();
-  const tint = color ?? c.danger;
+export function SlideToConfirm({ label, onConfirm }: { label: string; onConfirm: () => void }) {
+  const { dark } = useTheme();
+  const red = dark ? APPLE_RED.dark : APPLE_RED.light;
+  useSwipeBackFromEdgeOnly();
   const [x] = useState(() => new Animated.Value(0));
+  const [held] = useState(() => new Animated.Value(0));
   const [trackW, setTrackW] = useState(0);
-  const travel = Math.max(1, trackW - THUMB - INSET * 2);
+  const travel = Math.max(1, trackW - TRACK);
   const dir = layoutRTL() ? -1 : 1;
   const done = useRef(false);
+  const past = useRef(false);
   // Read by the gesture handlers, which are made once.
   const live = useRef({ travel, dir, onConfirm });
   useEffect(() => {
@@ -33,27 +50,47 @@ export function SlideToConfirm({ label, onConfirm, color }: { label: string; onC
   }, [travel, dir, onConfirm]);
 
   // eslint-disable-next-line react-hooks/refs -- refs are read in the gesture callbacks, not during render
-  const [pan] = useState(() =>
-      PanResponder.create({
-        onStartShouldSetPanResponder: () => !done.current,
-        onMoveShouldSetPanResponder: (_, g) => !done.current && Math.abs(g.dx) > Math.abs(g.dy),
-        onPanResponderTerminationRequest: () => false,
-        onPanResponderGrant: () => tap('light'),
-        onPanResponderMove: (_, g) => x.setValue(Math.min(live.current.travel, Math.max(0, g.dx * live.current.dir))),
-        onPanResponderRelease: (_, g) => {
-          const { travel: t, onConfirm: confirm } = live.current;
-          const at = Math.max(0, g.dx * live.current.dir);
-          if (at >= t * CONFIRM_AT) {
-            done.current = true;
-            tap('success');
-            Animated.timing(x, { toValue: t, duration: 120, useNativeDriver: false }).start(() => confirm());
-          } else {
-            Animated.spring(x, { toValue: 0, friction: 6, tension: 120, useNativeDriver: false }).start();
-          }
-        },
-        onPanResponderTerminate: () => Animated.spring(x, { toValue: 0, useNativeDriver: false }).start(),
-      }),
-  );
+  const [pan] = useState(() => {
+    const along = (dx: number) => Math.min(live.current.travel, Math.max(0, dx * live.current.dir));
+    const hold = (on: boolean) => Animated.timing(held, { toValue: on ? 1 : 0, duration: on ? 140 : 220, useNativeDriver: false }).start();
+    const home = () => {
+      hold(false);
+      // Without a bounce: that would throw the thumb out of the end of the track.
+      Animated.spring(x, { toValue: 0, stiffness: 320, damping: 36, mass: 1, useNativeDriver: false }).start();
+    };
+    return PanResponder.create({
+      onStartShouldSetPanResponder: () => !done.current,
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderGrant: () => {
+        past.current = false;
+        tap('light');
+        hold(true);
+      },
+      onPanResponderMove: (_, g) => {
+        const at = along(g.dx);
+        x.setValue(at);
+        // A notch under the finger where letting go starts to count.
+        const now = at >= live.current.travel * CONFIRM_AT;
+        if (now && !past.current) tap('medium');
+        past.current = now;
+      },
+      onPanResponderRelease: (_, g) => {
+        const { travel: end } = live.current;
+        if (along(g.dx) < end * CONFIRM_AT) return home();
+        done.current = true;
+        tap('success');
+        hold(false);
+        Animated.timing(x, { toValue: end, duration: 120, useNativeDriver: false }).start(() => live.current.onConfirm());
+      },
+      onPanResponderTerminate: home,
+    });
+  });
+
+  // Made once: with gesture code around, the compiler doesn't keep these, and new ones would restart a movement.
+  const moves = useMemo(() => ({ transform: [{ translateX: Animated.multiply(x, dir) }] }), [x, dir]);
+  const swells = useMemo(() => ({ transform: [{ scale: held.interpolate({ inputRange: [0, 1], outputRange: [1, HELD] }) }] }), [held]);
+  const melts = useMemo(() => ({ opacity: held.interpolate({ inputRange: [0, 1], outputRange: [1, liquidGlass ? 0 : 1] }) }), [held]);
+  const fades = useMemo(() => ({ opacity: x.interpolate({ inputRange: [0, travel * 0.6], outputRange: [1, 0], extrapolate: 'clamp' }) }), [x, travel]);
 
   return (
     <View
@@ -63,30 +100,35 @@ export function SlideToConfirm({ label, onConfirm, color }: { label: string; onC
       accessibilityLabel={label}
       accessibilityActions={[{ name: 'activate' }]}
       onAccessibilityAction={(e) => e.nativeEvent.actionName === 'activate' && onConfirm()}
-      style={[styles.track, { backgroundColor: c.surfaceAlt, borderColor: c.border }]}>
-      {/* Fills in behind the thumb as it travels. */}
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          styles.fill,
-          { backgroundColor: tint, width: Animated.add(x, THUMB + INSET * 2), opacity: x.interpolate({ inputRange: [0, travel], outputRange: [0.25, 1] }) },
-        ]}
-      />
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.center, { opacity: x.interpolate({ inputRange: [0, travel * 0.6], outputRange: [1, 0], extrapolate: 'clamp' }) }]}>
-        <Text variant="bodyStrong" color={tint} style={{ paddingStart: THUMB + INSET * 2, paddingEnd: 12 }} numberOfLines={1}>
-          {label}
-        </Text>
-      </Animated.View>
-      <Animated.View {...pan.panHandlers} style={[styles.thumb, { backgroundColor: tint, transform: [{ translateX: Animated.multiply(x, dir) }] }]}>
-        <Icon name={layoutRTL() ? 'chevron-back' : 'chevron-forward'} size={22} color="#fff" />
-      </Animated.View>
+      style={styles.track}>
+      <ScreenGlass radius={TRACK / 2} tint={red} interactive fallback="solid" fallbackColor={red} style={styles.swelling}>
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.words, fades]}>
+          <Text numberOfLines={2} maxFontSizeMultiplier={1.25} color="#FFFFFF" style={styles.label}>
+            {label}
+          </Text>
+        </Animated.View>
+        <Animated.View {...pan.panHandlers} style={[styles.grip, moves]}>
+          <Animated.View style={[styles.thumb, swells]}>
+            {liquidGlass && <GlassFill clear radius={THUMB / 2} fallbackColor="transparent" />}
+            {liquidGlass && <Icon name="chevron-forward" size={24} color="#FFFFFF" />}
+            {/* On top of the glass, never around it: glass inside something see-through goes blank. */}
+            <Animated.View style={[StyleSheet.absoluteFill, styles.cap, melts]}>
+              <Icon name="chevron-forward" size={24} color={red} />
+            </Animated.View>
+          </Animated.View>
+        </Animated.View>
+      </ScreenGlass>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  track: { height: THUMB + INSET * 2, borderRadius: radius.pill, borderWidth: 1, padding: INSET, overflow: 'hidden', justifyContent: 'center' },
-  fill: { position: 'absolute', top: 0, bottom: 0, start: 0, borderRadius: radius.pill },
-  center: { alignItems: 'center', justifyContent: 'center' },
-  thumb: { width: THUMB, height: THUMB, borderRadius: THUMB / 2, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start' },
+  track: { height: TRACK },
+  // Liquid Glass grows a little past its box while it's touched.
+  swelling: { overflow: 'visible' },
+  words: { alignItems: 'center', justifyContent: 'center', paddingStart: TRACK + 6, paddingEnd: 18 },
+  label: { fontSize: 17, lineHeight: 21, fontWeight: '600', textAlign: 'center' },
+  grip: { position: 'absolute', top: 0, bottom: 0, start: 0, width: TRACK + GRIP, padding: INSET },
+  thumb: { width: THUMB, height: THUMB, alignItems: 'center', justifyContent: 'center' },
+  cap: { borderRadius: THUMB / 2, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', boxShadow: '0px 1px 4px rgba(0,0,0,0.18)' },
 });

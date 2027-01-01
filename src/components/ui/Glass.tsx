@@ -1,7 +1,7 @@
 import { BlurView } from 'expo-blur';
 import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { useIsFocused } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
@@ -62,6 +62,7 @@ export function ScreenGlass({ visible = true, ...props }: Parameters<typeof Glas
 
 /**
  * A glass background layer. Put it first inside a rounded, absolutely sized box; it fills the box.
+ * With `children` they're inside the glass: `interactive` glass swells and lights up under a finger on them, and they move along.
  * iOS 26+: Apple's Liquid Glass, following the app's own day/night theme (not the phone's).
  * Elsewhere: `fallback` decides: 'blur' is the frosted look DoIt had before, 'solid' is a plain fill.
  */
@@ -69,11 +70,13 @@ export function GlassFill({
   radius,
   tint,
   interactive = false,
+  clear = false,
   fallback = 'blur',
   fallbackColor,
   intensity = 60,
   visible = true,
   style,
+  children,
 }: {
   /** Liquid Glass only: animates the glass in and out the way iOS does (fading a glass view's opacity doesn't work). */
   visible?: boolean;
@@ -82,10 +85,13 @@ export function GlassFill({
   tint?: string;
   /** Glass that reacts to touch (wobbles and lights up), for buttons. */
   interactive?: boolean;
+  /** Liquid Glass only: see-through like a lens, bending what's behind it. Words on it need a strong colour behind them. */
+  clear?: boolean;
   fallback?: 'blur' | 'solid';
   fallbackColor: string;
   intensity?: number;
   style?: StyleProp<ViewStyle>;
+  children?: ReactNode;
 }) {
   const { dark } = useTheme();
   const box = [StyleSheet.absoluteFill, { borderRadius: radius, overflow: 'hidden' as const }, style];
@@ -93,16 +99,15 @@ export function GlassFill({
     return (
       <GlassView
         pointerEvents={interactive ? 'auto' : 'none'}
-        glassEffectStyle={{ style: visible ? 'regular' : 'none', animate: true }}
+        glassEffectStyle={{ style: !visible ? 'none' : clear ? 'clear' : 'regular', animate: true }}
         colorScheme={dark ? 'dark' : 'light'}
         tintColor={tint}
         isInteractive={interactive}
-        style={box}
-      />
+        style={box}>
+        {children}
+      </GlassView>
     );
   }
-  if (fallback === 'blur') {
-    return <BlurView pointerEvents="none" intensity={intensity} tint={dark ? 'dark' : 'light'} style={[box, { backgroundColor: fallbackColor }]} />;
-  }
-  return <View pointerEvents="none" style={[box, { backgroundColor: fallbackColor }]} />;
+  const plain = { pointerEvents: interactive && children ? 'auto' : 'none', style: [box, { backgroundColor: fallbackColor }], children } as const;
+  return fallback === 'blur' ? <BlurView intensity={intensity} tint={dark ? 'dark' : 'light'} {...plain} /> : <View {...plain} />;
 }

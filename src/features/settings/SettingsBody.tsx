@@ -1,27 +1,25 @@
-import { useState } from 'react';
 import { router } from 'expo-router';
 import { Platform, StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { DateTimeField } from '@/components/pickers';
-import { Button, Card, Icon, IconButton, ListRow, Press, Segmented, SlideToConfirm, Text, Toggle, showDialog, showToast } from '@/components/ui';
+import { Button, Card, Icon, IconButton, ListRow, Press, Segmented, Text, Toggle, showDialog, showToast } from '@/components/ui';
 import { pick } from '@/features/nudges/messages';
 import { PERSONAS } from '@/features/onboarding/suggestions';
 import { Avatar } from '@/features/profile/Avatar';
 import { APP_VERSION } from '@/lib/appInfo';
-import { saveBackup } from '@/lib/backup';
 import { cloudSupported } from '@/lib/cloudBackup';
 import { t, deviceVariant, variantName, tk } from '@/lib/i18n';
 import { requestNotificationPermission, supportsLocalNotifications } from '@/lib/notifications';
 import { PREMIUM_AVAILABLE, showLockedPremium, useEntitlements } from '@/lib/premium';
 import { updateSettings } from '@/store/actions/settings';
 import { useSettings } from '@/store/hooks';
-import { resetAll } from '@/store/store';
 import type { ThemePreference, Tone } from '@/store/types';
 import { DAY_BACKGROUNDS, FREE_COLORS, NIGHT_BACKGROUNDS, NIGHT_COLORS, customColor, radius, setColorPreview, space, useTheme, type DayBackground, type NightBackground } from '@/theme';
 import { styleFor } from '@/theme/fonts';
 import { startTour } from '@/features/tour/tour';
 
+import { EraseEverything } from './EraseEverything';
 import { PremiumPalettes } from './PremiumPalettes';
 
 const TONES: { value: Tone; label: string; blurb: string }[] = [
@@ -39,8 +37,6 @@ const THEMES: { value: ThemePreference; label: string; icon?: 'sunny-outline' | 
 export function SettingsBody() {
   const { c } = useTheme();
   const s = useSettings();
-  // After "Erase all data", the last step is a slide rather than another tap.
-  const [eraseArmed, setEraseArmed] = useState(false);
   const entitlements = useEntitlements();
   const { isPremium } = entitlements;
 
@@ -309,43 +305,7 @@ export function SettingsBody() {
           }
           onPress={() => router.push('/privacy-policy')}
         />
-        <ListRow
-          icon="trash-outline"
-          label={t('Erase everything')}
-          danger
-          last
-          onPress={() =>
-            showDialog({
-              title: t('Erase everything?'),
-              message: t('All reminders, habits, countdowns, focus history and streaks will be deleted. This can’t be undone.'),
-              actions: [
-                { label: t('Back up first'), onPress: () => saveBackup().catch(() => showToast(t('Couldn’t save the backup'), 'alert-circle-outline')) },
-                {
-                  label: t('Erase all data'),
-                  destructive: true,
-                  // A second, separate step: erasing is the one thing that can't be brought back.
-                  onPress: () => setEraseArmed(true),
-                },
-              ],
-            })
-          }
-        />
-        {eraseArmed && (
-          <View style={styles.erase}>
-            <Text variant="small" tone="muted">
-              {/* Erasing leaves the iCloud copy alone (see resetAll), so it mustn't promise that every copy goes. */}
-              {cloudSupported
-                ? t('Everything on this iPhone will be erased for good. Any iCloud backup stays: to remove it too, delete the Do It folder in iCloud Drive (Files app).')
-                : t('Your data and its automatic copies will be gone for good.')}
-            </Text>
-            <SlideToConfirm label={t('Slide to erase everything')} onConfirm={() => resetAll()} />
-            <Press onPress={() => setEraseArmed(false)} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'center' }}>
-              <Text variant="bodyStrong" tone="muted">
-                {t('Cancel')}
-              </Text>
-            </Press>
-          </View>
-        )}
+        <EraseEverything />
       </Card>
 
       <View style={{ alignItems: 'center' }}>
@@ -432,7 +392,6 @@ function Stepper({ value, min, max, step, onChange }: { value: number; min: numb
 }
 
 const styles = StyleSheet.create({
-  erase: { padding: space.md, gap: space.md },
   groupLabel: { marginBottom: -space.xs, marginTop: space.xs },
   group: { paddingHorizontal: space.xl - 4 },
   avatar: { width: 52, height: 52, borderRadius: 26, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },

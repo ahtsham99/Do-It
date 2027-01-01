@@ -13,6 +13,9 @@ export const SWATCHES = [
   '#0090FF', '#3E63DD', '#8E4EC6', '#D6409F', '#E8577E',
 ];
 
+/** Apple's own red, as on iOS 26 and later: for what deletes or erases, and the numbers on a bell. White goes on it. */
+export const APPLE_RED = { light: '#FF383C', dark: '#FF4245' };
+
 export interface ThemeColors {
   bg: string;
   surface: string;
