@@ -11,6 +11,8 @@ import { DialogHost, EdgeSwipeBack, ToastHost, showDialog } from '@/components/u
 import { QuickMenuHost } from '@/features/tabbar/QuickMenu';
 import { DayDoneHost } from '@/features/today/DayDoneHost';
 import { CloudBackupWatcher } from '@/features/data/CloudBackupWatcher';
+import { EraseCover } from '@/features/data/EraseCover';
+import { useErasing } from '@/features/data/erase';
 import { SaveWatcher } from '@/features/data/SaveWatcher';
 import { AllSetHost } from '@/features/intro/AllSetHost';
 import { OpeningIntro } from '@/features/intro/OpeningIntro';
@@ -23,7 +25,7 @@ import { IconShortcutsSync } from '@/features/shortcuts/IconShortcutsSync';
 import { WidgetSync } from '@/features/widget/WidgetSync';
 import { applyLanguage, isLanguageLoaded, isRTL, loadLanguage, resolveVariant, t } from '@/lib/i18n';
 import { start as fitViewport } from '@/lib/viewport';
-import { flush, hydrate, useStore } from '@/store/store';
+import { flush, getState, hydrate, useStore } from '@/store/store';
 import { AppThemeProvider, useTheme } from '@/theme';
 import { SpotlightHost } from '@/features/spotlight/SpotlightHost';
 import { TourHost } from '@/features/tour/TourHost';
@@ -47,6 +49,8 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <AppThemeProvider>
         <Gate hydrated={hydrated} />
+        {/* Not inside the Gate: an erase can change the language, and that draws the whole app afresh. */}
+        <EraseCover />
       </AppThemeProvider>
     </SafeAreaProvider>
   );
@@ -82,10 +86,11 @@ function Gate({ hydrated }: { hydrated: boolean }) {
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
-  // Changing language redraws the app; come back to Settings, where it was changed.
+  // Changing language redraws the app; come back to Settings, where it was changed. (Not after an erase, which also
+  // brings the phone's own language back: that goes to the welcome screen.)
   const prev = useRef<string | null>(null);
   useEffect(() => {
-    if (shown && prev.current && prev.current !== shown) setTimeout(() => router.navigate('/settings'), 0);
+    if (shown && prev.current && prev.current !== shown && getState().settings.onboarded) setTimeout(() => router.navigate('/settings'), 0);
     if (shown) prev.current = shown;
   }, [shown]);
   useEffect(() => {
@@ -155,9 +160,13 @@ function Navigator() {
   const { dark, c } = useTheme();
   const navTheme = dark ? DarkTheme : DefaultTheme;
   // On iOS each page says what colour the clock at the top is (iOS 27 ignores <StatusBar style>). Without it the
-  // clock follows the phone's day/night setting, not the app's. Full-screen focus is always dark, over any page.
+  // clock follows the phone's day/night setting, not the app's. Full-screen focus is always dark, over any page, and so
+  // is the page that covers an erase.
   const focusOpen = useFocusModeOpen();
-  const clock = Platform.OS === 'ios' ? ({ statusBarStyle: dark || focusOpen ? 'light' : 'dark' } as const) : {};
+  const erasing = useErasing();
+  const clock = Platform.OS === 'ios' ? ({ statusBarStyle: dark || focusOpen || erasing ? 'light' : 'dark' } as const) : {};
+  // Under that cover the pages change at once: nobody sees them slide, and the welcome screen is there sooner.
+  const still = erasing ? ({ animation: 'none' } as const) : {};
   return (
     <ThemeProvider
       value={{
@@ -175,7 +184,7 @@ function Navigator() {
         <Stack.Screen name="habit" options={SHEET} />
         <Stack.Screen name="goal" options={SHEET} />
         <Stack.Screen name="note" options={PAGE} />
-        <Stack.Screen name="settings" options={PAGE} />
+        <Stack.Screen name="settings" options={{ ...PAGE, ...still }} />
         <Stack.Screen name="countdowns" options={PAGE} />
         <Stack.Screen name="notes" options={PAGE} />
         <Stack.Screen name="progress" options={PAGE} />
@@ -196,7 +205,7 @@ function Navigator() {
         <Stack.Screen name="icons" options={PAGE} />
         {/* Welcome slides and setup steps: always a dark colour behind the clock.
             Fades in place: on the first open it's under the logo, and a page sliding in from the side showed through. */}
-        <Stack.Screen name="onboarding" options={{ gestureEnabled: false, animation: 'fade', ...LIGHT_CLOCK }} />
+        <Stack.Screen name="onboarding" options={{ gestureEnabled: false, animation: 'fade', ...LIGHT_CLOCK, ...still }} />
       </Stack>
       <DueBanner />
       <SaveWatcher />

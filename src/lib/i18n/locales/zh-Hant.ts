@@ -383,6 +383,7 @@ const d: Dictionary = {
   "Erase all data": "清除所有資料",
   "Erase everything": "清除全部",
   "Erase everything?": "清除全部？",
+  "Couldn’t erase everything. Try again.": "無法清除全部內容，請再試一次。",
   "Evening check-in": "晚間回顧",
   "Events": "活動",
   "Every day": "每天",

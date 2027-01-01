@@ -383,6 +383,7 @@ const d: Dictionary = {
   "Erase all data": "Tüm verileri sil",
   "Erase everything": "Her şeyi sil",
   "Erase everything?": "Her şey silinsin mi?",
+  "Couldn’t erase everything. Try again.": "Her şey silinemedi. Tekrar dene.",
   "Evening check-in": "Akşam kontrolü",
   "Events": "Etkinlikler",
   "Every day": "Her gün",

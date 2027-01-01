@@ -6,13 +6,11 @@ import { tap } from '@/components/ui';
 import { useStore } from '@/store/store';
 
 import { LogoMark } from './LogoMark';
-import { markIntroDone, whenWelcomeReady } from './welcomeReady';
+import { WELCOME_BG, markIntroDone, whenWelcomeReady } from './welcomeReady';
 
 /** Same size and colours as the native splash (app.json expo-splash-screen). */
 const SPLASH_SIZE = 120;
 const SPLASH_BG = { light: '#F7F5F0', dark: '#14120F' };
-/** The first welcome slide's navy (its mountain print's ink), so the logo's page turns into it. */
-const WELCOME_BG = '#0E183A';
 
 /** Plays once per launch: a later redraw (e.g. a language change) skips it. */
 let played = false;

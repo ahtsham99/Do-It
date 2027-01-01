@@ -383,6 +383,7 @@ const d: Dictionary = {
   "Erase all data": "सारा डेटा मिटाएँ",
   "Erase everything": "सब कुछ मिटाएँ",
   "Erase everything?": "सब कुछ मिटाएँ?",
+  "Couldn’t erase everything. Try again.": "सब कुछ नहीं मिट सका। फिर से कोशिश करें।",
   "Evening check-in": "शाम की समीक्षा",
   "Events": "मौका",
   "Every day": "हर दिन",

@@ -383,6 +383,7 @@ const d: Dictionary = {
   "Erase all data": "すべてのデータを消去",
   "Erase everything": "すべて消去",
   "Erase everything?": "すべて消去しますか？",
+  "Couldn’t erase everything. Try again.": "すべてを消去できませんでした。もう一度お試しください。",
   "Evening check-in": "夜の振り返り",
   "Events": "イベント",
   "Every day": "毎日",

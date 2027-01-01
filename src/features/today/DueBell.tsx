@@ -7,12 +7,9 @@ import { Icon } from '@/components/ui/Icon';
 import { Press } from '@/components/ui/Pressable';
 import { Text } from '@/components/ui/Text';
 import { t } from '@/lib/i18n';
-import { cardShadow, useTheme } from '@/theme';
+import { APPLE_RED, cardShadow, useTheme } from '@/theme';
 
 import { justRang, tuck, useWaiting } from './tucked';
-
-/** iOS system red, like the numbers on the Home Screen. */
-const RED = { light: '#FF3B30', dark: '#FF453A' };
 
 /**
  * Stands in for Due now alerts that were slid up out of the way (see DueBanner),
@@ -59,7 +56,7 @@ function Bell({ n, look }: { n: number; look: 'solid' | 'glass' | 'bare' }) {
         <Animated.View style={[styles.swing, swingStyle]}>
           <Icon name="notifications" size={bare ? 21 : 18} color={c.text} />
         </Animated.View>
-        <View pointerEvents="none" style={[styles.badge, bare ? styles.onIcon : styles.onEdge, { backgroundColor: dark ? RED.dark : RED.light }]}>
+        <View pointerEvents="none" style={[styles.badge, bare ? styles.onIcon : styles.onEdge, { backgroundColor: dark ? APPLE_RED.dark : APPLE_RED.light }]}>
           <Text color="#FFFFFF" maxFontSizeMultiplier={1} style={styles.number}>
             {n > 99 ? '99+' : n}
           </Text>

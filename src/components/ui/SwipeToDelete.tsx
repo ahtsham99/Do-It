@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, PanResponder, Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { radius, useTheme } from '@/theme';
+import { APPLE_RED, radius, useTheme } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
 import { Press, tap } from './Pressable';
@@ -10,8 +10,6 @@ import { layoutRTL, t } from '@/lib/i18n';
 
 const ACTION_W = 112;
 const GAP = 10;
-/** iOS system red. */
-const SYSTEM_RED = { light: '#FF3B30', dark: '#FF453A' };
 const FULL_SWIPE = 200;
 /** iOS system green, for swipe right to complete. */
 const SYSTEM_GREEN = { light: '#34C759', dark: '#30D158' };
@@ -192,7 +190,7 @@ export function SwipeToDelete({
                 {named && <Text color="#fff" style={styles.name} numberOfLines={1}>{a.label}</Text>}
               </Press>
             ))}
-            <Press onPress={remove} accessibilityRole="button" accessibilityLabel={label} style={[styles.round, named && styles.named, { width: btnW, height: round, backgroundColor: dark ? SYSTEM_RED.dark : SYSTEM_RED.light }]}>
+            <Press onPress={remove} accessibilityRole="button" accessibilityLabel={label} style={[styles.round, named && styles.named, { width: btnW, height: round, backgroundColor: dark ? APPLE_RED.dark : APPLE_RED.light }]}>
               <Icon name="trash" size={named ? 18 : round < 44 ? 18 : 20} color="#fff" />
               {named && <Text color="#fff" style={styles.name} numberOfLines={1}>{label}</Text>}
             </Press>
@@ -202,7 +200,7 @@ export function SwipeToDelete({
             onPress={remove}
             accessibilityRole="button"
             accessibilityLabel={label}
-            style={[styles.action, { backgroundColor: dark ? SYSTEM_RED.dark : SYSTEM_RED.light, borderRadius: 999 }]}>
+            style={[styles.action, { backgroundColor: dark ? APPLE_RED.dark : APPLE_RED.light, borderRadius: 999 }]}>
             <Icon name="trash" size={22} color="#fff" />
           </Press>
         )}
